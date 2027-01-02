@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-02 10:12 (UTC+07:00)
 - **Ảnh hưởng đến** Mọi màn của app.
-- **Bản sửa của** Không có. Chủ dự án chốt 2/1 10:07: giao diện tiếng Anh có trước beta. Thiết kế: L3 mục 9. TL sửa 2/1 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/1030.md). TL sửa 2/1 theo [kiểm định mã nguồn 15:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-02/1548.md), mục 1.
+- **Bản sửa của** Không có. Chủ dự án chốt 2/1 10:07: giao diện tiếng Anh có trước beta. Thiết kế: L3 mục 9. TL sửa 2/1 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/1030.md). TL sửa 2/1 theo [kiểm định mã nguồn 15:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-02/1548.md), mục 1. TL sửa 2/1 theo [kiểm định mã nguồn 2/1 19:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-02/1948.md).
 
 - **Làn** C · **Bước** Đợt 5 (trước beta) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** [P-U10](P-U10-soat-giao-dien-tieng-anh.md)
@@ -34,6 +34,7 @@ Cài đặt › Giao diện › «Ngôn ngữ giao diện»: Theo hệ thống, 
 | 5 | Câu Anh còn thiếu | hiện câu Việt, cảnh báo khi dev; không bao giờ hiện mã khóa |
 | 6 | `{count\|chapter\|chapters}` với 1, 0, 2 | «1 chapter», «0 chapters», «2 chapters»; câu Việt không đổi cách viết |
 | 7 | Ngày, giờ, số, «2 ngày trước», tên ngôn ngữ, xếp A–Z ở khoảng 25 chỗ đang ghi cứng `"vi"` | theo ngôn ngữ giao diện, qua **một** tệp chung; xếp tên truyện, hồ sơ vẫn đúng với chữ Việt |
+| 7a2 | Tên có số: «Tầng 1», «Tầng 2», «Tầng 9», «Tầng 10», «Tầng 11» ở danh sách Wiki, hộp gộp hồ sơ, Ý tưởng, Timeline, ô chọn chung, Bảng lệnh | 1, 2, 9, 10, 11 ở mọi nơi: một phép xếp tên có so số (`numeric`) ở `app/src/lib/text/`, hàng 7 dùng chính phép đó. Kệ Truyện ở lõi để nguyên, ghi ở Bàn giao |
 | 7b | **Đọc** số tác giả gõ ở năm nơi chỉ hiểu dấu chấm kiểu Việt (`parseTarget`, `parseFirstChapter`, `parseLength`, `readNumber`, `numberProblem`): giao diện tiếng Anh điền sẵn «1,000» rồi báo số sai, hay hiểu «1,440» là 1,44 | một hàm đọc đặt cạnh hàm viết ở tệp chung, cả năm nơi gọi. Ca: số nào app viết ra thì đọc lại đúng số đó, ở cả hai ngôn ngữ. Ô trường của Wiki vẫn không đoán «1.500» |
 | 8 | Chữ của tác giả, `lang` của vùng viết, bộ đếm, cột Kiểm tra | theo ngôn ngữ tài liệu, không đổi |
 | 9 | Chữ viết cứng trong màn, ngoài `t()` | không còn; phép kiểm đỏ khi có chỗ mới |

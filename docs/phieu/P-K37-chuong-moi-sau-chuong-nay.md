@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-02 00:44 (UTC+07:00)
 - **Ảnh hưởng đến** Trang Truyện, trang Quyển, Soạn thảo.
-- **Bản sửa của** Không có. [đối chiếu mục đích 2/1 0:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-02/0010-cau-truc.md), MD-387. TL sửa 2/1 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0130.md).
+- **Bản sửa của** Không có. [đối chiếu mục đích 2/1 0:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-02/0010-cau-truc.md), MD-387. TL sửa 2/1 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0130.md). TL sửa 2/1 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/1930.md), mục 4.
 
 - **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng, UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
@@ -28,7 +28,8 @@ Biên tập xong Quyển 1, thấy thiếu một cảnh nối giữa Chương 12
 | 2 | Chương cuối Quyển 1, Quyển 2 đứng sau | Chương mới thuộc Quyển 1 |
 | 3 | Chương không thuộc Quyển nào | Chương mới cũng không thuộc Quyển nào, đứng ngay sau |
 | 4 | Cuối Quyển đang có Chương trống | vẫn tạo Chương mới sau Chương 12, không mở lại Chương trống đó |
-| 4b | Ngay sau Chương 12 đã có Chương trống chưa đặt tên | mở lại Chương đó, không tạo thêm |
+| 4b | Ngay sau Chương 12 đã có Chương trống chưa đặt tên, **cùng Quyển và cùng loại** | mở lại Chương đó, không tạo thêm; cùng điều kiện với `empty_last_chapter` ở lõi (chưa ghi chú, chưa nhãn) |
+| 4b2 | Chương 12 là Chương cuối Quyển 1, Chương đầu Quyển 2 đang trống; Chương trống đứng sau khác loại | tạo mới trong Quyển 1, không mở Chương của Quyển 2 hay Chương khác loại |
 | 4c | Chương 12 là ngoại truyện ([P-F13](P-F13-ngoai-truyen-so-rieng.md)) | Chương mới cùng loại với Chương đứng trước |
 | 5 | Chương 12 vừa bị dời ở nơi khác; vừa bị cất | vẫn chèn ngay sau Chương 12 ở chỗ mới, thông báo nêu số và Quyển; đã cất thì `notfound.archived`, đọc lại danh sách |
 | 6 | Gửi lại cùng `op_id` | một Chương |
