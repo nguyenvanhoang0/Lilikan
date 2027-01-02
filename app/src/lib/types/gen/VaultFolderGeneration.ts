@@ -10,4 +10,8 @@ story_count: number | null, id: string, directory: string, commit_seq: number, p
 /**
  * Phần viết sao lưu sau thế hệ Toàn Thư viện này (P-G72); vắng khi không có.
  */
-later?: VaultLaterWriting, };
+later?: VaultLaterWriting, 
+/**
+ * Lượt sao lưu gần nhất đã đọc kiểm đủ bản này. Sai thì mới chỉ đọc kê khai (P-G59).
+ */
+checked: boolean, };
