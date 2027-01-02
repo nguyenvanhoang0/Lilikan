@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 09:00 (UTC+07:00)
 - **Ảnh hưởng đến** Cài đặt, Hành trình viết.
-- **Bản sửa của** Không có. Chủ dự án chốt 31/12 08:53, câu 11 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md): bản đầu có, hỏi lại trước khi xóa. TL sửa 31/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0930.md). TL sửa 31/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1130.md). TL sửa 1/1 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1230.md). TL sửa 1/1 theo mô phỏng [#1853](https://github.com/nguyenvanhoang0/Lilikan/pull/1853). TL sửa 1/1 theo mô phỏng [#1862](https://github.com/nguyenvanhoang0/Lilikan/pull/1862). TL sửa 1/1 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1830.md).
+- **Bản sửa của** Không có. Chủ dự án chốt 31/12 08:53, câu 11 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md): bản đầu có, hỏi lại trước khi xóa. TL sửa 31/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0930.md). TL sửa 31/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1130.md). TL sửa 1/1 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1230.md). TL sửa 1/1 theo mô phỏng [#1853](https://github.com/nguyenvanhoang0/Lilikan/pull/1853). TL sửa 1/1 theo mô phỏng [#1862](https://github.com/nguyenvanhoang0/Lilikan/pull/1862). TL sửa 1/1 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1830.md). TL sửa 2/1 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0930.md).
 
 - **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N6), Hợp đồng, UI/UX · **Mô phỏng** #1862 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-G65](P-G65-phuc-hoi-nhan-lai-nhat-ky.md) đã gộp #1679) ([P-F51](P-F51-muc-tieu-theo-ky.md) đã gộp #1714); **Mở khóa** —
@@ -17,7 +17,7 @@
 | 2 | `docs/phat-trien/sqlite/journal/m08_journey/0001_khoi_tao.sql` | dòng 1–68 | 1–68 | 375 |
 | 3 | `src-tauri/src/journal.rs` | dòng 1–140 | 1–140 | 695 |
 | 4 | `docs/phat-trien/sqlite/so_chu_so_huu.toml` | dòng 907–1002 | 907–1002 | 191 |
-| 5 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 290–333 | 290–333 | 1.121 |
+| 5 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 290–333 | 290–333 | 1.108 |
 | 6 | `crates/lilikan-core/src/modules/m08_journey/goal_progress.rs` | dòng 420–468 | 420–468 | 227 |
 | 7 | `src-tauri/src/journal.rs` | dòng 222–250 | 222–250 | 99 |
 | 8 | `src-tauri/src/journal/worker.rs` | dòng 65–166 | 65–166 | 696 |
@@ -41,6 +41,7 @@ Cài đặt › Dữ liệu › «Hoạt động trên máy này» › «Xóa to
 | 1 | Ca ở Mục tiêu, chuột và chỉ bàn phím | — | như Mục tiêu |
 | 2 | Đang mở một Chương để viết | — | phiên đang mở bỏ cùng, phiên mới tính từ lúc xóa; chữ chưa lưu và con trỏ còn nguyên |
 | 3 | Mục tiêu hôm nay đang «600 / 800» | — | về «0 / 800»; các kỳ đã qua ghi «Không có nhật ký», không ghi hụt |
+| 3b | Mục tiêu 3.000 tiếng mỗi tuần, xóa nhật ký vào thứ Năm, chưa tắt ghi lần nào | — | tuần này ghi «đã trừ 3 ngày không có nhật ký»; ngày cũ ghi «Không có nhật ký»; không nơi nào nói «tắt ghi» |
 | 4 | Đang tắt ghi | — | xóa được, vẫn tắt |
 | 4b | Xóa giữa lúc gõ, gõ tiếp 200 tiếng | — | Sản lượng ghi 200, bộ ghi không kẹt |
 | 5 | Nhật ký trống: không còn hàng nào ở mọi bảng sẽ bị xóa | — | nút mờ, «Chưa có nhật ký nào» |
@@ -63,7 +64,7 @@ Cài đặt › Dữ liệu › «Hoạt động trên máy này» › «Xóa to
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4), kèm bảng: từng bảng của tệp nhật ký, ai là chủ ghi, xóa hay giữ.
 - `jour_erase_preview` trả số phiên, ngày đầu, ngày cuối, số ghi chú phiên, số việc ghi tay, `has_wiki_words` và `can_erase` (còn hàng nào sẽ bị xóa không); nút chỉ mờ theo `can_erase`; `jour_erase_all` { `op_id` }. Mỗi chủ xóa bảng của mình trong cùng giao dịch: N6 xóa phiên, quãng, số đếm và các bảng tổng; M8 xóa ghi chú phiên và việc ghi tay.
 - **Giờ xóa (ca 9b):** khóa `journal.last_erased_utc_ms` (`int`, 0 là chưa xóa) ở `local_settings`. Chỉ nhớ trên máy đã bấm xóa. Hai tệp SQLite không chung giao dịch: mở và bắt đầu ghi được tệp nhật ký rồi mới ghi khóa, và ghi khóa **trước** khi xóa, bị ngắt ở giữa thì gửi lại cùng `op_id` là xong, và P-G92 cùng lắm không tự đưa nhật ký về.
-- **Chỗ đọc khoảng trống:** `goal_progress.rs` lọc cứng `reason_code = 'recording_off'`, Sản lượng cũng dùng chung phép đó. Nhận thêm `erased`; kỳ nào dính khoảng đã xóa thì theo đúng luật của lúc tắt ghi.
+- **Chỗ đọc khoảng trống:** `goal_progress.rs` lọc cứng `reason_code = 'recording_off'`, Sản lượng cũng dùng chung phép đó. Nhận thêm `erased`; kỳ nào dính khoảng đã xóa thì **tính** như lúc tắt ghi, nhưng trả trạng thái riêng `erased` (`GoalDayStatus`, `TrackingGap` kèm lý do); một ngày vừa tắt ghi vừa bị xóa thì lấy `erased`.
 - Bất biến 3: đặt `secure_delete` trên kết nối ghi trước khi xóa, `wal_checkpoint(TRUNCATE)` sau commit. Lệnh đó trả `busy` khi còn nơi đang đọc: thử lại có hạn; vẫn bận thì lệnh vẫn thành công, trả `cleanup_pending: true`, đặt khóa `journal.erase_cleanup_pending` (`bool`) và dọn ở lần mở kho kế. Màn ghi «Đã xóa. Phần tệp tạm sẽ dọn nốt ở lần mở app sau.»; ca thử tìm chuỗi của ghi chú trong byte của mọi tệp nhật ký.
 - Không có Hoàn tác: hộp nói rõ «Không lấy lại được».
 - Tệp báo lỗi của app là thứ khác, tự xóa sau 14 ngày: hộp không nhắc tới.

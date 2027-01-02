@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-01 18:34 (UTC+07:00)
 - **Ảnh hưởng đến** Tiến độ xuất bản.
-- **Bản sửa của** Không có. Tách 1/1 từ [P-G64](P-G64-nhieu-noi-dang-cung-luc.md) ca 13, 14 theo mô phỏng [#1865](https://github.com/nguyenvanhoang0/Lilikan/pull/1865). MD-349, MD-350. TL sửa 1/1 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1930.md).
+- **Bản sửa của** Không có. Tách 1/1 từ [P-G64](P-G64-nhieu-noi-dang-cung-luc.md) ca 13, 14 theo mô phỏng [#1865](https://github.com/nguyenvanhoang0/Lilikan/pull/1865). MD-349, MD-350. TL sửa 1/1 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1930.md). [đối chiếu mục đích 2/1 12:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-02/1212-tien-do-dang.md), MD-430.
 
 - **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-F57](P-F57-ghi-lan-dang-dung-ban.md) ([P-G61](P-G61-chuong-da-sua-sau-khi-dang.md) đã gộp #1848); **Mở khóa** —
@@ -39,6 +39,8 @@ Chuyển sang Lilikan bằng cách nhập 32 Chương từ đúng tệp đã đ�
 | 5 | Nhập 32 Chương từ đúng tệp đã đăng rồi ghi đã đăng (MD-350) | nút thứ ba cho cả danh sách: «Chữ đã nhập là chữ đã đăng», chọn mốc nhập của mỗi Chương; chỉ hiện khi có Chương không có bản nào trước ngày đăng. «Gắn bản…» ở Chương đó chọn sẵn mốc nhập. App không tự chọn. Chọn lối này thì không hiện «Bản này sửa sau ngày…» của P-F57 ca 2, vì tác giả vừa xác nhận |
 | 6 | Đã sửa vài Chương sau khi nhập rồi mới ghi | mốc nhập vẫn chọn được; Chương đã sửa có cờ «đã sửa sau khi đăng» |
 | 7 | Gửi lại cùng `op_id`; kho chỉ đọc; 3.000 Chương | một lượt; mờ kèm lý do; ghi số đo |
+| 8 | Đổi một cái tên trong kho: 16 Chương thành «Đã sửa sau khi xác nhận», nay hai lần bấm mỗi Chương (MD-430) | Kho có từ hai Chương như vậy thì có «Xác nhận lại 16 Chương…»: xem danh sách, bỏ ra được từng Chương, một lượt, một Hoàn tác |
+| 9 | Chuyển sang Lilikan với 16 Chương chờ đăng: nay 64 lần bấm | cùng hộp, mở từ Theo Chương: xác nhận từ Chương đến Chương; Chương chưa có chữ, hay đã xác nhận đúng bản, thì bỏ ra và nêu tên |
 
 ## Phạm vi sửa
 
@@ -46,6 +48,7 @@ Chuyển sang Lilikan bằng cách nhập 32 Chương từ đúng tệp đã đ�
 
 ## Hợp đồng
 
+- Ca 8, 9 cần một lệnh xác nhận nhiều Chương ở `m09_pub`, tên nêu ở PR. Mã lượt dùng chung với lượt xác nhận nhiều nơi của [P-G64](P-G64-nhieu-noi-dang-cung-luc.md): bên gộp sau nối.
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
 - `pub_record_add_many` nay chặn mọi Chương đã có lần đăng ở nơi đó (`BatchOutcome::Blocked`). Dùng cờ «bản cập nhật» của [P-G61](P-G61-chuong-da-sua-sau-khi-dang.md) ca 11, không thêm trường thứ hai; lõi của phiếu này chỉ thêm ca thử nếu thiếu.
 - Mốc nhập là mốc `import` **đầu tiên** của Chương: nhận bản từ gói của máy khác cũng ghi loại đó.

@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-02 02:34 (UTC+07:00)
 - **Ảnh hưởng đến** Danh sách Wiki, trang hồ sơ, trang Soạn, khung bên.
-- **Bản sửa của** Không có. [đối chiếu giao diện 2/1 2:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-02/0213-wiki-danh-sach.md), HD-517 đến HD-521; [đối chiếu mục đích 2/1 2:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-02/0216-ho-so-wiki.md), MD-390, MD-392, MD-393, MD-394. [đối chiếu giao diện 2/1 4:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-02/0411-wiki-soan.md), HD-526.
+- **Bản sửa của** Không có. [đối chiếu giao diện 2/1 2:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-02/0213-wiki-danh-sach.md), HD-517 đến HD-521; [đối chiếu mục đích 2/1 2:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-02/0216-ho-so-wiki.md), MD-390, MD-392, MD-393, MD-394. [đối chiếu giao diện 2/1 4:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-02/0411-wiki-soan.md), HD-526. TL sửa 2/1 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0830.md).
 
 - **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-F54](P-F54-danh-sach-wiki-tim-lai-duoc.md); **Mở khóa** —
@@ -27,8 +27,9 @@ Mở hồ sơ Hạnh để đọc, lỡ Ctrl+A rồi gõ vào ô «Giọng nói�
 | # | Nay | Sau khi sửa |
 |---|---|---|
 | 1 | Xóa trống một trường: lưu ngay, không báo; cả nguồn của trường cũng mất (MD-390) | thông báo «Đã xóa Giọng nói» có Hoàn tác, trả cả chữ lẫn nguồn; mọi trường, không chỉ trường có nguồn |
-| 2 | Gõ đè một trường rồi rời trang, Ctrl+Z không làm gì | ô có «Lấy lại chữ trước»: giá trị lúc mở ô, nhớ tới khi đóng app; lấy lại xong thì nút đổi thành «Lấy lại chữ vừa rồi» |
-| 3 | Đưa «Tính cách và động cơ» lên đầu ở trang Soạn mà trang đọc, khung bên vẫn theo danh sách ghi cứng (MD-392) | hồ sơ đã được xếp lại thì nhóm đứng theo mục đầu tiên của nó; chưa xếp thì như nay. Vẫn tám nhóm |
+| 2 | Gõ đè một trường rồi rời trang, Ctrl+Z không làm gì | ô có «Lấy lại chữ trước»: giữ giá trị **đầu tiên** của ô trong lần mở app, lần mở ô sau không ghi đè; giá trị ngay trước lần ghi cuối mà khác thì giữ thêm. Trả cả nguồn và vị trí của trường như hàng 1; lấy lại xong thì nút đổi thành «Lấy lại chữ vừa rồi». Đổi kho thì quên |
+| 2b | Gõ «x» đè hai câu, rời ô, bấm lại vào ô hai lần, rồi lấy lại | về đúng hai câu gốc |
+| 3 | Đưa «Tính cách và động cơ» lên đầu ở trang Soạn mà trang đọc, khung bên vẫn theo danh sách ghi cứng (MD-392) | trang đọc và khung bên theo đúng thứ tự ở trang Soạn: nhóm đứng theo mục đầu tiên đang có, mục trong nhóm cũng vậy; nhóm chưa dùng đứng sau, theo danh sách nay. Vẫn tám nhóm. Kho không ghi hồ sơ nào «đã xếp lại», nên vài hồ sơ cũ đổi thứ tự một lần |
 | 4 | «Soạn» ở khung bên mở trang đọc (MD-393) | mở thẳng trang Soạn |
 | 5 | Đang lọc tag, loại mà tạo hồ sơ thì hồ sơ mới không có tag, loại đó (MD-394) | trang tạo chọn sẵn loại; tag đang lọc là một viên bỏ được, tạo xong thì gắn |
 | 6 | Hồ sơ của Truyện chưa đặt tên: bốn chỗ ghi tên Truyện để trắng (HD-517) | «Truyện chưa đặt tên», một hàm chung |
@@ -46,7 +47,7 @@ Mở hồ sơ Hạnh để đọc, lỡ Ctrl+A rồi gõ vào ô «Giọng nói�
 
 - Hàng 1: Hoàn tác ghi lại giá trị rồi gắn lại nguồn bằng lệnh sẵn có; [P-F53](P-F53-gan-nguon-cho-ho-so.md) ca 5b làm cùng việc cho trường có nguồn, bên gộp sau dùng lại.
 - Hàng 2: nhớ trong bộ nhớ app, theo hồ sơ và trường; không ghi kho. Lịch sử lâu dài của trường để sau, xét cùng [P-K40](P-K40-ban-truoc-cua-y-tuong.md).
-- Hàng 3: lõi đã trả thứ tự, chỉ sửa `pageOf`.
+- Hàng 3: lõi đã trả thứ tự, sửa `applicableGroups` (`wiki-browse/browse.ts`, thứ tự nhóm đang ghi cứng ở đó) và `pageOf`.
 
 ## Miền hỗ trợ
 

@@ -424,6 +424,7 @@ fn g51_stuck_page_child() {
                     zip: Box::new(|| None),
                     image: Box::new(|| None),
                     save: Box::new(|_| None),
+                    manuscripts: Box::new(|| None),
                 },
                 Instant::now(),
             )?;

@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 10:45 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo, trang Truyện.
-- **Bản sửa của** Không có. Tách 30/12 từ [P-E99](P-E99-hanh-trinh-thuat-ngu-la-tab-soan-thao.md) theo mô phỏng [#1371](https://github.com/nguyenvanhoang0/Lilikan/pull/1371): địa chỉ Soạn thảo nay luôn đòi một Doc. TL sửa 30/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1130.md). TL sửa 31/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0030.md). TL sửa 31/12 theo [đối chiếu mục đích 8:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0813-muc-tieu-hanh-trinh.md). TL sửa 1/1 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1030.md).
+- **Bản sửa của** Không có. Tách 30/12 từ [P-E99](P-E99-hanh-trinh-thuat-ngu-la-tab-soan-thao.md) theo mô phỏng [#1371](https://github.com/nguyenvanhoang0/Lilikan/pull/1371): địa chỉ Soạn thảo nay luôn đòi một Doc. TL sửa 30/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1130.md). TL sửa 31/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0030.md). TL sửa 31/12 theo [đối chiếu mục đích 8:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0813-muc-tieu-hanh-trinh.md). TL sửa 1/1 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1030.md). TL sửa 2/1 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0830.md).
 
 - **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E99](P-E99-hanh-trinh-thuat-ngu-la-tab-soan-thao.md) đã gộp #1413); **Mở khóa** —
@@ -14,10 +14,10 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/app/router.ts` | dòng 1–111 | 1–111 | 748 |
-| 2 | `app/src/app/StudioPage.svelte` | dòng 297–351 | 297–351 | 362 |
-| 3 | `app/src/app/StudioPage.svelte` | dòng 590–635 | 590–635 | 261 |
-| 4 | `app/src/app/App.svelte` | dòng 850–866 | 850–866 | 82 |
-| 5 | `app/src/app/App.svelte` | dòng 940–985 | 940–985 | 210 |
+| 2 | `app/src/app/StudioPage.svelte` | dòng 297–351 | 297–351 | 370 |
+| 3 | `app/src/app/StudioPage.svelte` | dòng 590–635 | 590–635 | 242 |
+| 4 | `app/src/app/App.svelte` | dòng 850–866 | 850–866 | 95 |
+| 5 | `app/src/app/App.svelte` | dòng 940–985 | 940–985 | 205 |
 
 ## Mục tiêu
 
@@ -36,7 +36,7 @@ Từ trang Truyện bấm «Hành trình viết»: vào Soạn thảo, đúng ta
 | 7 | Tải lại; Lùi, Tiến | về đúng tab; không khép phiên viết hai lần |
 | 8 | Thuật ngữ tắt ở Truyện; Hành trình viết tắt ở Thư viện, hay chỉ tắt riêng ở Truyện | liên kết Thuật ngữ ẩn; liên kết Hành trình viết ẩn khi tắt ở Thư viện, tắt riêng ở Truyện thì vẫn hiện. Cả hai đọc `feature`, `featureScope` ở `register.ts`. Địa chỉ cũ hiện câu «đang tắt» |
 | 9 | Hôm qua để ba tab; mở app rồi bấm «Hành trình viết» từ trang Truyện (sau P-E68) | nạp bố cục đã lưu rồi thêm tab vào, ba tab còn đủ. Chưa có bố cục, hoặc `ed.restore_tabs` tắt: tab mở một mình và **không ghi đè** bố cục cũ tới khi có một khung bản thảo được mở |
-| 10 | Chỉ có nháp rời, chưa có Truyện (MD-247): nay «+» và Bảng lệnh giấu «Hành trình viết» | có ở «+», ở Bảng lệnh («hanh trinh», «muc tieu»), và một liên kết ở trang Thư viện cạnh Wiki, Ý tưởng, Lưu trữ, chỉ khi công cụ bật. Phạm vi mặc định «Tất cả»; danh sách phạm vi chỉ có «Tất cả» và «Bản thảo độc lập». «Mục tiêu viết…» ẩn tới khi [P-F51](P-F51-muc-tieu-theo-ky.md) có «Mọi Truyện» |
+| 10 | Chỉ có nháp rời, chưa có Truyện (MD-247): nay «+» và Bảng lệnh giấu «Hành trình viết» | có ở «+», ở Bảng lệnh («hanh trinh», «muc tieu»), và một liên kết ở trang Thư viện cạnh Wiki, Ý tưởng, Lưu trữ, chỉ khi công cụ bật. Phạm vi mặc định «Tất cả»; danh sách phạm vi chỉ có «Tất cả» và «Bản thảo độc lập». «Mục tiêu viết…» ẩn tới khi [P-G93](P-G93-danh-sach-muc-tieu-viet.md) có «Mọi Truyện» (P-F51 đã gộp mà chưa có phạm vi đó) |
 
 ## Phạm vi sửa
 

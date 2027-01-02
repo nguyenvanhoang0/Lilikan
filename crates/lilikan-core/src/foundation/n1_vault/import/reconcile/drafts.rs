@@ -162,7 +162,14 @@ impl<'a> Reconciliation<'a> {
         self.drafts.withheld.contains_key(&(OBJECTS, id))
     }
 
-    fn withheld_by(&self, record: &Value) -> Option<Uuid> {
+    /// Chương không được nhận mà bản ghi này phải ở ngoài cùng.
+    pub(in crate::foundation::n1_vault::import) fn withheld_by(
+        &self,
+        record: &Value,
+    ) -> Option<Uuid> {
+        if self.drafts.withheld.is_empty() {
+            return None;
+        }
         record.as_object()?.keys().find_map(|field| {
             let key = self.field_key(record, field, None, &[])?;
             self.drafts.withheld.get(&key).copied()
@@ -174,9 +181,6 @@ impl<'a> Reconciliation<'a> {
         &self,
         record: &Value,
     ) -> Option<MetadataAction> {
-        if self.drafts.withheld.is_empty() {
-            return None;
-        }
         let chapter = self.withheld_by(record)?;
         let kept = match self.decision_for_object(chapter) {
             Some(decision) => decision == ImportDecision::KeepLocal,

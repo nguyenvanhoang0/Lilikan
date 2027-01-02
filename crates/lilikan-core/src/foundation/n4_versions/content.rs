@@ -51,10 +51,39 @@ impl ContentBlob {
         &self.key
     }
 
-    /// Ghi blob trong giao dịch của revision. Blob đã có cùng khóa được dùng lại.
-    pub(in crate::foundation) fn store(&self, tx: &Transaction<'_>) -> Result<(), AppError> {
+    /// Nén sẵn ngoài giao dịch, cho lượt ghi nhiều Doc một lúc.
+    pub(in crate::foundation) fn pack(&self) -> Result<PackedBlob, AppError> {
         let payload = zstd::bulk::compress(&self.raw, zstd::DEFAULT_COMPRESSION_LEVEL)
             .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?;
+        Ok(PackedBlob {
+            key: self.key.clone(),
+            sha256: self.sha256.clone(),
+            raw_bytes: self.raw.len() as i64,
+            payload,
+        })
+    }
+
+    /// Ghi blob trong giao dịch của revision. Blob đã có cùng khóa được dùng lại.
+    pub(in crate::foundation) fn store(&self, tx: &Transaction<'_>) -> Result<(), AppError> {
+        self.pack()?.store(tx)
+    }
+}
+
+/// Blob đã kiểm và đã nén, chỉ còn ghi.
+pub(in crate::foundation) struct PackedBlob {
+    key: String,
+    sha256: String,
+    raw_bytes: i64,
+    payload: Vec<u8>,
+}
+
+impl PackedBlob {
+    pub(in crate::foundation) fn key(&self) -> &str {
+        &self.key
+    }
+
+    /// Như [`ContentBlob::store`].
+    pub(in crate::foundation) fn store(&self, tx: &Transaction<'_>) -> Result<(), AppError> {
         tx.execute(
             "INSERT INTO content_blobs
              (content_key, schema_version, sha256, codec, raw_bytes, stored_bytes, payload)
@@ -64,9 +93,9 @@ impl ContentBlob {
                 self.key,
                 SCHEMA_VERSION,
                 self.sha256,
-                self.raw.len() as i64,
-                payload.len() as i64,
-                payload,
+                self.raw_bytes,
+                self.payload.len() as i64,
+                self.payload,
             ],
         )?;
         Ok(())

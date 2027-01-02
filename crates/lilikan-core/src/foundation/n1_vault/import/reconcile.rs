@@ -18,8 +18,11 @@ use crate::{
         error::AppError,
         id::{ContextId, DocId},
     },
-    foundation::n4_versions::{
-        ContentBlob, find_revision, has_other_label, read_working_revision, write_revision,
+    foundation::{
+        n3_editor::anchor::BindingNumbers,
+        n4_versions::{
+            ContentBlob, find_revision, has_other_label, read_working_revision, write_revision,
+        },
     },
 };
 
@@ -28,6 +31,7 @@ use super::super::package::{
     identity::{OBJECTS, namespace, object_kinds, record_id_field},
 };
 
+pub(super) mod bindings;
 mod children;
 mod copies;
 mod drafts;
@@ -47,6 +51,8 @@ pub(super) struct AcceptedItems {
     pub(super) heads: AcceptedHeads,
     /// Hàng siêu dữ liệu và đầu Doc mà lượt trước đã để như kho.
     pub(super) kept: BTreeSet<String>,
+    /// Số lần gắn mà lượt trước đã cấp cho neo của gói, theo (neo, số trong gói).
+    pub(super) bindings: BindingNumbers,
 }
 
 pub(super) struct KitDivergence {
@@ -105,6 +111,8 @@ pub(super) struct Reconciliation<'a> {
     drafts: drafts::ChapterDrafts<'a>,
     /// ID dùng làm giá trị ở codec khác đã đổi khi vào kho này.
     pub(super) value_ids: BTreeMap<Uuid, Uuid>,
+    /// Số lần gắn ở kho này của các neo đi theo bản nhận từ gói.
+    pub(super) bindings: bindings::Rebound,
 }
 
 /// Codec khai tham chiếu này buộc có trong gói hay không.
@@ -289,6 +297,7 @@ impl<'a> Reconciliation<'a> {
             metadata: metadata::ItemMetadata::default(),
             drafts: drafts::ChapterDrafts::default(),
             value_ids: BTreeMap::new(),
+            bindings: bindings::Rebound::known(accepted.bindings.clone()),
         };
         let mut config_owners = BTreeSet::new();
         let mut incoming_kits = BTreeMap::<Uuid, (&'static str, Vec<&Value>)>::new();
@@ -649,6 +658,35 @@ impl<'a> Reconciliation<'a> {
         }
     }
 
+    /// Theo dõi kết quả của cha này khi ghi, dù gói không có bản ghi con nào của nó.
+    pub(super) fn watch_parent(&mut self, (kind, id): Parent) {
+        self.parent_kinds.insert(id, kind);
+    }
+
+    /// Loại của mục theo gói.
+    pub(super) fn source_kind(&self, id: Uuid) -> Option<&'a str> {
+        self.source_kinds.get(&id).copied()
+    }
+
+    /// Mục mà hàng lõi này thuộc về, theo cách xem trước gom mục: chữ của Chương thuộc Chương.
+    pub(super) fn row_item(&self, row: &Value) -> Option<Uuid> {
+        let kind = row["kind"].as_str().unwrap_or_default();
+        match kind {
+            "object" => uuid(row, "object_id"),
+            "scope" => uuid(row, "scope_id"),
+            "chapter_placement" | "work_progress" | "chapter_note" => uuid(row, "chapter_id"),
+            "story" | "volume" | "chapter" | "asset" => uuid(row, "id"),
+            "provenance" => uuid(row, "dest_object_id"),
+            "scope_shared_ref" => uuid(row, "using_scope_id"),
+            _ if is_config_kind(kind) => self.config_owner(row).map(|(_, id)| id),
+            _ => self
+                .document(row)
+                .or_else(|| uuid(row, "story_id"))
+                .or_else(|| uuid(row, "asset_id")),
+        }
+        .map(|id| self.item_of(id))
+    }
+
     pub(super) fn copies_object(&self, id: Uuid) -> bool {
         self.copies.contains_key(&(OBJECTS, id))
     }
@@ -787,6 +825,7 @@ impl<'a> Reconciliation<'a> {
         if !self.value_ids.is_empty() {
             codec.remap_values(&mut mapped, &|id| self.value_ids.get(&id).copied())?;
         }
+        self.bindings.apply(&mut mapped, codec);
         Ok(mapped)
     }
 
@@ -1027,7 +1066,7 @@ impl<'a> Reconciliation<'a> {
         Some((target_id, div))
     }
 
-    fn decision_for_object(&self, id: Uuid) -> Option<ImportDecision> {
+    pub(super) fn decision_for_object(&self, id: Uuid) -> Option<ImportDecision> {
         self.decisions.get(&(OBJECTS, id)).copied()
     }
 
