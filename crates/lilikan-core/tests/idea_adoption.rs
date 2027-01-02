@@ -2,6 +2,9 @@
 //! Đặt ở đây vì bộ thử trong thư mục của M2 không được gọi M1.
 #![cfg(test)]
 
+#[path = "common/template.rs"]
+mod template;
+
 use std::collections::BTreeMap;
 
 use lilikan_core::{
@@ -117,6 +120,7 @@ fn idea_rows(vault: &Vault) -> Vec<Vec<Cell>> {
 #[test]
 fn an_adopted_sentence_survives_reopening_and_follows_edits_of_the_idea() {
     let dir = Dir(std::env::temp_dir().join(format!("lilikan-adoption-{}", Uuid::new_v4())));
+    template::seed(&dir.0);
     let vault = Vault::open(&dir.0).unwrap();
     let story = lib_story_create(&vault, LibStoryCreateReq { op_id: OpId::new() }, 1)
         .unwrap()

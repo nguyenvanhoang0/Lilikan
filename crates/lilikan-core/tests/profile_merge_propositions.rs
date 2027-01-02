@@ -1,6 +1,9 @@
 //! Nghiệm thu P-M65: gộp hồ sơ qua M2 thật, đọc lại bằng API của M6 và ảnh chụp bảng.
 #![cfg(test)]
 
+#[path = "common/template.rs"]
+mod template;
+
 use lilikan_core::{
     common::{error::AppError, id::*},
     contracts::profile_merge::{ReviewItem, ReviewKind},
@@ -54,6 +57,7 @@ type Snapshot = Vec<(&'static str, Vec<Vec<Cell>>)>;
 impl Case {
     fn new() -> Self {
         let dir = Dir(std::env::temp_dir().join(Uuid::new_v4().to_string()));
+        template::seed(&dir.0);
         let v = Vault::open(&dir.0).unwrap();
         let story = lib_story_create(&v, LibStoryCreateReq { op_id: OpId::new() }, 1)
             .unwrap()

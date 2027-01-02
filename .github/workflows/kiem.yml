@@ -161,14 +161,17 @@ jobs:
         if: hashFiles('src-tauri/Cargo.toml') != ''
         shell: bash
         run: mkdir -p app/dist
-      - shell: bash
+      - run: cargo fmt --check
         if: matrix.shard == '1/2'
-        run: |
-          cargo fmt --check
-          rustfmt --check --edition 2024 tools/test_bundled_sqlite.rs
       - run: cargo clippy --all-targets -- -D warnings
         id: clippy
         if: matrix.shard == '1/2'
+      # Kho của bộ thử chép từ khuôn thay vì chạy lại mọi migration (P-C23, P-C52): ca trong `src/` của lõi có sẵn;
+      # bộ thử ở `crates/lilikan-core/tests/` gọi `template::seed` ở `common/template.rs`; bộ thử Tauri dựng kho bằng
+      # `Harness::create_vault`. Ca mới cần kho thì đi cùng đường đó, không thì bộ thử lại chậm dần.
+      # Ca về lượt mở, sổ và migration vẫn dựng thật.
+      # Phiên bản SQLite nhúng kiểm ở ca `bundled_sqlite_includes_the_wal_reset_fix` của lõi, cùng bản rusqlite mà
+      # lõi liên kết, nên không còn bước dựng riêng.
       - run: cargo test --no-fail-fast --workspace --bins --test '*'
         if: matrix.shard == '1/2' && runner.os == 'Linux'
       - run: cargo test --no-fail-fast --workspace --exclude lilikan --bins --test '*'
@@ -192,9 +195,6 @@ jobs:
             printf 'Generated TypeScript differs from the commit:\n%s\n' "$generated_status"
             exit 1
           fi
-      - name: Phiên bản SQLite nhúng
-        if: ${{ !cancelled() && matrix.shard == '1/2' }}
-        run: python tools/test_bundled_sqlite.py
 
   tauri:
     name: Tauri (windows-latest)

@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** mọi PR có mã Rust, đợt gộp và `main`.
 - **Bản sửa của** Không có. Chủ dự án đồng ý 1/1 22:35. TL đo ngày 1/1 trên lượt CI đủ của `6760b076e` ([#1840](https://github.com/nguyenvanhoang0/Lilikan/pull/1840)). [kiểm định mã nguồn 1/1 23:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/2348.md), mục 2.
 
-- **Làn** C · **Bước** Đợt 3 (dọn CI) · **Cỡ** M · **Hạng** Thường · **Dấu** CI · **Trạng thái** san_sang · **Nhận** —
+- **Làn** C · **Bước** Đợt 3 (dọn CI) · **Cỡ** M · **Hạng** Thường · **Dấu** CI · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** —; **Mở khóa** —
 - **Gấp** (1/1): cùng lý do với P-C51, phần bộ thử Rust.
 
@@ -72,14 +72,14 @@ Bộ thử và đồ dựng của bộ thử ở `crates/lilikan-core/` và `src
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Bảng đo trước và sau, từng hệ, ở Bàn giao; đạt mức ở Mục tiêu hoặc nói rõ còn kẹt ở đâu.
-- [ ] Mọi ca của Bảng ca.
+- [x] Bảng đo trước và sau, từng hệ, ở Bàn giao; đạt mức ở Mục tiêu hoặc nói rõ còn kẹt ở đâu.
+- [x] Mọi ca của Bảng ca.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -88,4 +88,26 @@ Giảm số ca để lấy thời gian.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 2/2. Đọc thêm `storage/template.rs`, `opening.rs`, `src-tauri/src/vault.rs` (chỗ nối khuôn).
+- **Nguyên nhân chính** Khuôn kho của P-C23 bỏ qua mọi ca `n1_vault`, còn bộ thử tích hợp và Tauri không có khuôn, nên ca nào cũng chạy lại toàn bộ migration.
+- **Đã xong**
+  - Ô 1: `n1_vault` dùng khuôn, trừ phần lưu trữ; ở đó chỉ ca về ảnh, việc nền, sự kiện, vòng đời, mốc dữ liệu dùng. Ca lượt mở, sổ, migration vẫn dựng thật. Bộ thử tích hợp và Tauri dùng chung `tests/common/template.rs`; `vault_template.rs` so khuôn với kho thật.
+  - Ô 2: chờ 6,2 giây còn 0,3; chờ 15 giây còn 4.
+  - Ô 5: thành ca `bundled_sqlite_includes_the_wal_reset_fix`; bỏ hai tệp `tools/test_bundled_sqlite.*`.
+  - Ô 7: `tests/common/contract_sample.rs`.
+  - Ô 3, 4: không giảm lượng, không xóa hay gộp ca nào.
+- **Trước và sau** (phần chạy ca trên CI, `944ef7ec5` → `bd4f8d9a1`; đạt mức 28 phút)
+
+| Job | Trước | Sau |
+|---|---|---|
+| Lõi Rust, Linux | 33 phút 34 giây | 21 phút 17 giây |
+| Lõi Rust, Windows | 42 phút 48 giây | 33 phút 23 giây |
+| Tauri, Windows | 14 phút 25 giây | 13 phút 10 giây |
+
+- **Kiểm** Ở Linux: fmt, clippy, mọi bộ kiểm trong `docs/` và `tools/` đạt. Mười lượt liền, mỗi lượt 6.175 ca (sáu lượt một luồng, bốn lượt hai luồng), cùng kết quả. Sau khi lấy `main` mới, 6.511 ca cùng kết quả; `cargo test` cả bộ 24 phút 23 giây. Ba ca `rebuild_faults` cần tệp chỉ đọc đỏ khi chạy bằng root, trên mã cũ cũng vậy; chạy bằng người dùng thường thì đạt.
+- **Ca đỏ** Làm sai bốn chỗ (hàng ghi chung, lượt gửi lại, khuôn chụp muộn, ngưỡng SQLite): năm ca liên quan đều đỏ đúng chỗ.
+- **Chạm mã app** Một dòng `#[cfg(test)]` ở `src-tauri/src/vault.rs`, không vào bản phát hành.
+- **Tiêu hao** Một phiên; % hạn mức không đọc được.
+- **Còn mở** Không có.
+
+**Câu hỏi cho TL:** bốn luồng chạy chậm hơn bốn tiến trình vì SQLite giữ khóa bộ nhớ chung. Dựng thử với `LIBSQLITE3_FLAGS="-DSQLITE_DEFAULT_MEMSTATUS=0 -USQLITE_ENABLE_MEMORY_MANAGEMENT"`: 862 ca từ 156 giây còn 36 giây. Chưa đưa vào vì SQLite của bộ thử sẽ khác bản app dùng. Có đặt ở CI, hay cho cả app, không?
