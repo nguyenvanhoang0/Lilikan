@@ -17,6 +17,7 @@ mod check_dismissals;
 mod empty_drafts;
 mod history;
 mod language;
+pub mod prose;
 pub(super) mod rebuild_rows;
 mod relocation;
 mod rename;
@@ -622,6 +623,21 @@ pub(super) fn record_content_write(
         },
         now,
     )?;
+    Ok(())
+}
+
+/// Doc còn nội dung và đúng loại. Loại khác, Doc thiếu hoặc đã xóa vĩnh viễn trả `notfound.object`.
+fn require_doc_kind(conn: &Connection, doc_id: DocId, kind: &str) -> Result<(), AppError> {
+    let valid: bool = conn
+        .prepare_cached(
+            "SELECT EXISTS (SELECT 1 FROM docs d JOIN objects o ON o.object_id = d.doc_id
+             WHERE d.doc_id = ?1 AND d.doc_kind = ?2 AND o.presence = 'present'
+               AND o.lifecycle <> 'purged_stub')",
+        )?
+        .query_row(params![doc_id.to_bytes(), kind], |row| row.get(0))?;
+    if !valid {
+        return Err(AppError::new("notfound.object"));
+    }
     Ok(())
 }
 

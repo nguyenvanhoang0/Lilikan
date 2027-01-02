@@ -70,7 +70,28 @@ pub(crate) fn wiki_profile_rename(
     state: State<'_, AppState>,
     req: WikiProfileRenameReq,
 ) -> Result<WikiProfileRenameRes, AppError> {
-    commands::wiki_profile_rename(&state.session()?.vault, req, utc_now_ms()?)
+    // Chữ trong Chương đổi thì neo của mọi phần phải dời theo, như một lượt tự lưu.
+    let session = state.session()?;
+    let hooks = session.editor.registered_anchor_hooks();
+    commands::wiki_profile_rename(&session.vault, req, &hooks, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn wiki_profile_rename_preview(
+    state: State<'_, AppState>,
+    req: commands::WikiProfileRenamePreviewReq,
+) -> Result<commands::WikiProfileRenamePreviewRes, AppError> {
+    commands::wiki_profile_rename_preview(&state.session()?.vault, req)
+}
+
+#[tauri::command]
+pub(crate) fn wiki_profile_rename_undo(
+    state: State<'_, AppState>,
+    req: commands::WikiProfileRenameUndoReq,
+) -> Result<commands::WikiProfileRenameUndoRes, AppError> {
+    let session = state.session()?;
+    let hooks = session.editor.registered_anchor_hooks();
+    commands::wiki_profile_rename_undo(&session.vault, req, &hooks, utc_now_ms()?)
 }
 
 #[tauri::command]

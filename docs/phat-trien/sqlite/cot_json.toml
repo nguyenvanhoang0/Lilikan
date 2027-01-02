@@ -47,6 +47,10 @@ value = "gia_tri.schema.json"
 field_choices = "tu_do: attribute_code → hồ sơ được giữ giá trị"
 moved_links = "tu_do: danh sách (bảng, ID) đã chuyển sang hồ sơ giữ lại"
 dropped = "tu_do: danh sách quan hệ, trường đã bỏ"
+[workspace.local_wiki_rename_ops]
+names = "tu_do: hàng tên trước lượt đổi, ID hàng thêm và (liên kết, tên cũ)"
+places = "tu_do: danh sách Doc, revision trước và sau, các chỗ đã thay"
+undone = "tu_do: số chỗ đã trả lại, số chỗ giữ và các Doc đã đổi"
 [workspace.rel_types]
 from_types = "chung.schema.json#/$defs/danh_sach_ma"
 to_types = "chung.schema.json#/$defs/danh_sach_ma"

@@ -6,6 +6,7 @@ use uuid::Uuid;
 
 use super::{
     DocTarget, DocWrite, Editor, SaveKind, anchor::AnchorSaveHook, n4_versions, read_context_owner,
+    require_doc_kind,
 };
 use crate::common::{UtcMs, error::AppError, id::OpId};
 
@@ -58,15 +59,5 @@ pub fn save(
 }
 
 fn require_body(conn: &Connection, target: DocTarget) -> Result<(), AppError> {
-    let valid: bool = conn.query_row(
-        "SELECT EXISTS (SELECT 1 FROM docs d JOIN objects o ON o.object_id = d.doc_id
-         WHERE d.doc_id = ?1 AND d.doc_kind = 'body' AND o.presence = 'present'
-           AND o.lifecycle <> 'purged_stub')",
-        [target.doc_id.to_bytes()],
-        |row| row.get(0),
-    )?;
-    if !valid {
-        return Err(AppError::new("notfound.object"));
-    }
-    Ok(())
+    require_doc_kind(conn, target.doc_id, "body")
 }
