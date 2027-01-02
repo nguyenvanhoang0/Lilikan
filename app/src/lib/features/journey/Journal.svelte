@@ -11,6 +11,7 @@
   import { isAppError } from "../../bridge/gen/commands";
   import type { StoryId } from "../../types/gen/StoryId";
   import { t } from "../../i18n/translate";
+  import { answered } from "../../workspace/idea-writes";
   import Button from "../../ui/basic/Button.svelte";
   import DailyGoal from "./DailyGoal.svelte";
   import JourneyPage from "./JourneyPage.svelte";
@@ -26,6 +27,7 @@
     type OutputRequest,
   } from "./journey";
   import { openJournal } from "./journal";
+  import { goalAnswered } from "./goal-request.svelte";
   import { inStudioTab } from "../../shell/tab-host";
   // `onback` chỉ dùng trong tab của Soạn thảo; trang riêng về trang Truyện.
   let { story, onback }: { story: string | null; onback: () => void } =
@@ -40,9 +42,11 @@
     writing = $state(false),
     loading = $state(false);
   let message = $state("");
+  let recordingOff = $state<"library" | "story" | null>(null);
   let retry = $state<(() => void) | null>(null);
   let page = $state<{ focusHeading: () => void }>();
   let failure = $state<HTMLDivElement>();
+  let goal = $state<{ refresh: () => Promise<void> }>();
   let period: JourneyPeriodKey = "current";
   // Giữ ở đây để lỗi rồi «Thử lại» không đưa tác giả về mục Phiên và kỳ này.
   let tab = $state<JourneyTab>("sessions");
@@ -86,6 +90,57 @@
     void refocus();
   }
 
+  // Khoảng tắt ở Thư viện phủ mọi Truyện. Đọc lỗi thì không báo gì, phần khác của màn vẫn dùng được.
+  async function readRecording(id: StoryId) {
+    const on = async (target: { kind: "story"; id: StoryId } | null) =>
+      (await app.cfgLocalGet({ key: "journal.enabled", target })).value !==
+      false;
+    try {
+      const next = !(await on(null))
+        ? "library"
+        : !(await on({ kind: "story", id }))
+          ? "story"
+          : null;
+      if (alive) recordingOff = next;
+    } catch {
+      if (alive) recordingOff = null;
+    }
+  }
+
+  // Tab hiện ra lại thì đọc lại phiên, kể cả trong cùng ngày; danh sách đang có vẫn đứng yên tới khi đọc xong.
+  async function reappear() {
+    if (!data || failed || loading) return;
+    void readRecording(data.story_id as StoryId);
+    void goal?.refresh();
+    const today = localDay(Date.now());
+    if (data.today !== today) return void change(period);
+    const token = version;
+    try {
+      const sessions = await journal.sessions(today, period);
+      if (token === version && data) {
+        seen = new SvelteSet();
+        data = { ...data, sessions };
+      }
+    } catch {
+      // Lượt đọc ngầm hỏng thì giữ danh sách đang có.
+    }
+  }
+
+  // Tab khuất của Soạn thảo vẫn gắn và mang `inert`; bỏ `inert` là tab vừa hiện ra.
+  let host = $state<HTMLDivElement>();
+  $effect(() => {
+    const panel = host?.closest('[role="tabpanel"][data-panel]');
+    if (!panel) return;
+    let hidden = panel.hasAttribute("inert");
+    const observer = new globalThis.MutationObserver(() => {
+      const now = panel.hasAttribute("inert");
+      if (hidden && !now) void reappear();
+      hidden = now;
+    });
+    observer.observe(panel, { attributeFilter: ["inert"] });
+    return () => observer.disconnect();
+  });
+
   async function load() {
     version++;
     loading = false;
@@ -96,20 +151,23 @@
       return;
     }
     try {
-      const result = await app
-        .libStoryGet({ story_id: story as StoryId })
-        .catch((e) => {
-          if (isAppError(e) && e.code === "notfound.object") missing = true;
-          throw e;
-        });
-      journal = await openJournal(app, result);
+      const result = await answered(
+        app.libStoryGet({ story_id: story as StoryId }),
+      ).catch((e) => {
+        if (isAppError(e) && e.code === "notfound.object") missing = true;
+        throw e;
+      });
+      journal = await answered(openJournal(app, result));
       const today = localDay(Date.now());
-      const [enabled, sessions, milestones] = await Promise.all([
-        app.features.isEnabled(journal.target, "jour.goal"),
-        journal.sessions(today, period),
-        journal.milestones(),
-      ]);
+      const [enabled, sessions, milestones] = await answered(
+        Promise.all([
+          app.features.isEnabled(journal.target, "jour.goal"),
+          journal.sessions(today, period),
+          journal.milestones(),
+        ]),
+      );
       off = !enabled;
+      void readRecording(result.story.story_id);
       seen = new SvelteSet();
       data = {
         today,
@@ -126,6 +184,8 @@
       frame = { ...data, docs: [], sessions: [], milestones: [] };
     } catch {
       failed = true;
+      // Như khi đọc mục tiêu lỗi: hộp không tự bật ở lượt đọc sau.
+      goalAnswered();
     }
   }
   // Thông báo sống ở vỏ ứng dụng, còn quyền Hoàn tác chỉ sống cùng trang này.
@@ -149,7 +209,7 @@
     loading = true;
     const today = localDay(Date.now());
     try {
-      const sessions = await journal.sessions(today, next);
+      const sessions = await answered(journal.sessions(today, next));
       if (token === version && data) {
         seen = new SvelteSet();
         data = { ...data, today, sessions };
@@ -212,22 +272,26 @@
         if (!committed) {
           if (action.kind === "create") {
             const { scope, name } = action.milestone;
-            await app.jourMilestoneCreate({ op_id, scope, name });
+            await answered(app.jourMilestoneCreate({ op_id, scope, name }));
           } else {
             const req = { op_id, milestone_id: action.milestone_id };
             if (action.kind === "rename")
-              await app.jourMilestoneRename({ ...req, name: action.name });
+              await answered(
+                app.jourMilestoneRename({ ...req, name: action.name }),
+              );
             else if (action.kind === "hide")
-              await app.jourMilestoneHiddenSet({
-                ...req,
-                hidden: action.hidden,
-              });
-            else if (action.pinned) await app.jourPinAdd(req);
-            else await app.jourPinRemove(req);
+              await answered(
+                app.jourMilestoneHiddenSet({
+                  ...req,
+                  hidden: action.hidden,
+                }),
+              );
+            else if (action.pinned) await answered(app.jourPinAdd(req));
+            else await answered(app.jourPinRemove(req));
           }
           committed = true;
         }
-        const milestones = await journal.milestones();
+        const milestones = await answered(journal.milestones());
         if (data) data = { ...data, milestones };
         return alive;
       } catch (e) {
@@ -270,14 +334,21 @@
   <h1>{t("journey.missing")}</h1>
   <a href="#/library">{t("journey.library")}</a>
 {:else}
+  <div hidden bind:this={host}></div>
   {#if message}<p role="alert">{message}</p>{/if}{#if retry}<Button
       label={t("journey.retry")}
       onclick={retryWrite}
     />{/if}
   <DailyGoal
+    bind:this={goal}
     story={story as StoryId}
     ready={!!data && !failed}
     disabled={off || app.readOnly()}
+    reason={off
+      ? t("loi.module.off")
+      : app.readOnly()
+        ? t("loi.vault.read_only")
+        : undefined}
     {showUndo}
     onday={focus}
     onoff={() => {
@@ -290,7 +361,8 @@
         bind:this={page}
         bind:tab
         bind:filter
-        readOutput={(request: OutputRequest) => journal.output(request)}
+        readOutput={(request: OutputRequest) =>
+          answered(journal.output(request))}
         data={data ?? frame}
         situation={!data || failed
           ? "loading"
@@ -309,8 +381,12 @@
             app.navigate({
               page: "feature",
               id: "toolset",
-              params: new URLSearchParams({ story: story ?? "" }),
+              // Lõi hỏi `jour.goal` ở Thư viện, nên bật lại ở «Mặc định cho Truyện mới» (P-F51, ca 8b).
+              params: new URLSearchParams({ scope: "new-story" }),
             }),
+          recordingOff,
+          openRecording: () =>
+            app.navigate({ page: "settings", group: "data" }),
           loading,
           busy: writing || !!retry,
           failure: failed ? readFailure : undefined,

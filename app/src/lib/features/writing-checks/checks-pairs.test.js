@@ -127,10 +127,10 @@ test("two syllables that repeat together make one row", () => {
     ),
     Array(4).fill("cảm giác"),
   );
-  // Còn đủ ba lần đứng riêng thì tiếng đó vẫn có dòng.
+  // Còn đủ ba lần đứng riêng thì tiếng đó vẫn có dòng, và ở đây chúng sát nhau hơn.
   assert.deepEqual(
     rows(check([...FEELING, "Cảm lạnh. Bị cảm nắng, hay cảm gió."])),
-    ["cảm giác × 4", "cảm × 3"],
+    ["cảm × 3", "cảm giác × 4"],
   );
   assert.deepEqual(rows(check([...FEELING, "Cảm lạnh. Bị cảm nắng."])), [
     "cảm giác × 4",

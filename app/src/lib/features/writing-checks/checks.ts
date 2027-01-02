@@ -11,18 +11,22 @@ import {
 } from "./names";
 import { wordPairs } from "./pairs";
 import {
-  densestCluster,
+  closeOccurrences,
   PHRASE_COUNT,
   repeatedPhrases,
   repeatedWords,
+  repeatPlaces,
+  tightestSpan,
   type Candidate,
   type Occurrence,
 } from "./repeats";
 import { sentenceSpans } from "./sentences";
 import { PARAMS } from "../../types/gen/params";
 import type { CheckKind } from "./check-items";
+import { readDismissalKey } from "./dismissal-key";
 import {
   isCapital,
+  plainWord,
   wordKey,
   type CheckParagraph,
   type NumberedParagraph,
@@ -32,7 +36,8 @@ import {
 
 export type RepeatScope = "here" | "doc" | "story";
 
-// Một điều tác giả đã bỏ qua. `key` trùng `key` của dòng báo; `paragraphIds` chỉ có ở phạm vi «Chỗ này» của từ lặp.
+// Một điều tác giả đã bỏ qua. `key` là khóa của dòng báo, câu dài và đoạn dài có thêm số tiếng ở đuôi (xem
+// `dismissal-key.ts`); `paragraphIds` chỉ có ở phạm vi «Chỗ này» của từ lặp.
 export interface Dismissal {
   readonly key: string;
   readonly scope: RepeatScope;
@@ -41,6 +46,7 @@ export interface Dismissal {
 
 export interface RepeatFinding {
   readonly key: string;
+  // Viết như ở lần đầu của nơi này; khóa thì đã quy cách đặt dấu thanh.
   readonly text: string;
   readonly phrase: boolean;
   readonly count: number;
@@ -50,6 +56,10 @@ export interface RepeatFinding {
   readonly ranges: readonly TextRange[];
   // Từng chỗ kèm tiếng bên cạnh; trống với cụm từ.
   readonly places: readonly string[];
+  // Số nơi khác trong bài cũng đủ số lần báo (phiếu P-G95).
+  readonly others: number;
+  // Số nơi còn lại nếu bỏ qua «Chỗ này»; một đoạn có thể chứa vài nơi.
+  readonly leftIfDismissed: number;
 }
 
 export type LengthKind = "sentence" | "paragraph" | "same_start";
@@ -81,6 +91,8 @@ export interface CheckReport {
   readonly repeats: readonly RepeatFinding[];
   readonly lengths: readonly LengthFinding[];
   readonly names: readonly NameMatch[];
+  // Số lượt bỏ qua đang che một chỗ của chính bài này (phiếu P-G95).
+  readonly muted: { readonly repeats: number; readonly lengths: number };
 }
 
 export interface CheckInput {
@@ -115,6 +127,13 @@ function parse(source: readonly CheckParagraph[]): ParsedText {
   const tokens: Token[] = [];
   const byParagraph = new Map<string, readonly Token[]>();
   const sentences: Sentence[] = [];
+  // Bài dài dùng lại ít chữ, nên mỗi chữ chỉ tạo khóa một lần.
+  const keys = new Map<string, string>();
+  const keyOf = (word: string): string => {
+    let key = keys.get(word);
+    if (key === undefined) keys.set(word, (key = wordKey(word)));
+    return key;
+  };
   let no = 0;
   const paragraphs = source.map((paragraph) => ({
     ...paragraph,
@@ -122,7 +141,7 @@ function parse(source: readonly CheckParagraph[]): ParsedText {
   }));
   for (const paragraph of paragraphs) {
     const own = wordSpans(paragraph.text).map(({ start, end }, at): Token => ({
-      key: wordKey(paragraph.text.slice(start, end)),
+      key: keyOf(paragraph.text.slice(start, end)),
       index: tokens.length + at,
       start,
       end,
@@ -200,9 +219,14 @@ const NOTHING: ReadonlySet<string> = new Set();
 class DismissedWords {
   readonly #everywhere = new Set<string>();
   readonly #here = new Map<string, Set<string>>();
+  readonly #rows: readonly (Dismissal & { readonly row: string })[];
 
   constructor(dismissals: readonly Dismissal[]) {
-    for (const { key, scope, paragraphIds = [] } of dismissals)
+    this.#rows = dismissals.map((dismissal) => ({
+      ...dismissal,
+      row: readDismissalKey(dismissal.key).row,
+    }));
+    for (const { row: key, scope, paragraphIds = [] } of this.#rows)
       if (scope === "here")
         this.#here.set(
           key,
@@ -233,6 +257,23 @@ class DismissedWords {
     return shared.length === 0 ? own : new Set([...own, ...shared]);
   }
 
+  // Các lượt làm từ này bị bỏ ở những đoạn `paragraphs`.
+  hiding(
+    text: string,
+    parts: readonly string[],
+    paragraphs: ReadonlySet<string>,
+  ): Dismissal[] {
+    const key = repeatKey(text);
+    const own = this.#rows.filter(
+      ({ row, scope, paragraphIds = [] }) =>
+        row === key &&
+        (scope !== "here" || paragraphIds.some((id) => paragraphs.has(id))),
+    );
+    return own.length > 0
+      ? own
+      : parts.flatMap((part) => this.hiding(part, [], paragraphs));
+  }
+
   // Từ hai tiếng đã bỏ qua: vẫn che hai tiếng của nó khi không còn đủ số lần báo.
   get pairs(): ReadonlySet<string> {
     return new Set(
@@ -244,17 +285,35 @@ class DismissedWords {
   }
 }
 
+const paragraphsOf = (occurrences: readonly Occurrence[]): Set<string> =>
+  new Set(occurrences.map(({ range }) => range.paragraphId));
+
+// Trong nhóm từ, chỗ lặp sát nhau nhất đứng đầu (phiếu P-G95): từ lặp thưa phần lớn là các từ ghép khác nhau.
+interface RankedFinding extends RepeatFinding {
+  readonly index: number;
+  readonly tightest: number;
+}
+
+const byNeed = (a: RankedFinding, b: RankedFinding): number =>
+  Number(b.phrase) - Number(a.phrase) ||
+  (a.phrase ? 0 : a.tightest - b.tightest) ||
+  b.count - a.count ||
+  a.index - b.index;
+
 function repeatsOf(
   parsed: ParsedText,
   language: CheckLanguage,
   limits: CheckLimits,
   dismissals: readonly Dismissal[],
   off: readonly CheckKind[],
-): RepeatFinding[] {
+): { findings: RepeatFinding[]; muted: number } {
   const { tokens } = parsed;
   const { repeatCount, repeatWindow } = limits;
   const dismissed = new DismissedWords(dismissals);
-  const findings: (RepeatFinding & { index: number })[] = [];
+  const findings: RankedFinding[] = [];
+  // Các lượt bỏ qua đã che một nơi đủ số lần báo, và lượt che của từng tiếng.
+  const muting = new Set<Dismissal>();
+  const mutedBy = new Map<number, readonly Dismissal[]>();
   // Tiếng đã thuộc một cụm hay từ hai tiếng đang báo hoặc đã bỏ qua thì không báo riêng.
   const covered = new Uint8Array(tokens.length);
   const report = (
@@ -262,33 +321,67 @@ function repeatsOf(
     minimum: number,
     parts?: readonly string[],
   ): void => {
-    const { key: text, phrase, occurrences } = candidate;
+    const { key, phrase, occurrences } = candidate;
     const cover = (own: readonly Occurrence[]) => {
       for (const { index, length } of own)
         covered.fill(1, index, index + length);
     };
-    if (dismissed.everywhere(text, parts)) {
-      cover(occurrences);
+    const mute = (own: readonly Occurrence[]) => {
+      if (own.length === 0) return;
+      cover(own);
+      const rows = dismissed.hiding(key, parts ?? [], paragraphsOf(own));
+      for (const { index, length } of own)
+        for (let at = index; at < index + length; at += 1)
+          mutedBy.set(at, rows);
+      const hidden = new Set(own);
+      const close = closeOccurrences(occurrences, minimum, repeatWindow).filter(
+        (occurrence) => hidden.has(occurrence),
+      );
+      if (close.length > 0)
+        for (const row of dismissed.hiding(
+          key,
+          parts ?? [],
+          paragraphsOf(close),
+        ))
+          muting.add(row);
+    };
+    if (dismissed.everywhere(key, parts)) {
+      mute(occurrences);
       return;
     }
-    const here = dismissed.here(text, parts);
-    const cluster = densestCluster(occurrences, minimum, repeatWindow, here);
-    if (!cluster) {
-      cover(occurrences.filter(({ range }) => here.has(range.paragraphId)));
+    const here = dismissed.here(key, parts);
+    const places = repeatPlaces(occurrences, minimum, repeatWindow, here);
+    if (!places) {
+      mute(occurrences.filter(({ range }) => here.has(range.paragraphId)));
       return;
     }
     cover(occurrences);
+    const { shown: cluster, others } = places;
     const index = cluster[0].index;
+    const rest = repeatPlaces(
+      occurrences,
+      minimum,
+      repeatWindow,
+      new Set([...here, ...paragraphsOf(cluster)]),
+    );
     findings.push({
-      key: repeatKey(text),
-      text,
+      key: repeatKey(key),
+      text: tokens
+        .slice(index, index + key.split(" ").length)
+        .map(({ paragraph, start, end }) =>
+          plainWord(paragraph.text.slice(start, end)),
+        )
+        .join(" "),
       phrase,
       count: cluster.length,
       distance: cluster[cluster.length - 1].index - index,
       paragraphNos: unique(cluster.map(({ paragraphNo }) => paragraphNo)),
       ranges: cluster.map(({ range }) => range),
       places: cluster.flatMap(({ place }) => place?.() ?? []),
+      others,
+      leftIfDismissed: rest ? rest.others + 1 : 0,
       index,
+      tightest: tightestSpan(cluster, minimum),
     });
   };
 
@@ -314,10 +407,26 @@ function repeatsOf(
     });
     if (free.length >= repeatCount)
       report({ ...word, occurrences: free }, repeatCount);
+    if (mutedBy.size === 0 || free.length === word.occurrences.length) continue;
+    // Tiếng đủ lần chỉ vì các lần nằm trong từ ghép đã bỏ qua: lượt bỏ qua đó cũng đang che một chỗ.
+    const open = new Set(free);
+    const close = closeOccurrences(
+      word.occurrences.filter(
+        (occurrence) => open.has(occurrence) || mutedBy.has(occurrence.index),
+      ),
+      repeatCount,
+      repeatWindow,
+    );
+    for (const occurrence of close)
+      if (!open.has(occurrence))
+        for (const row of mutedBy.get(occurrence.index) ?? []) muting.add(row);
   }
-  findings.sort((a, b) => b.count - a.count || a.index - b.index);
+  findings.sort(byNeed);
   const seen = new Set<string>();
-  return findings.filter(({ key }) => !seen.has(key) && seen.add(key));
+  return {
+    findings: findings.filter(({ key }) => !seen.has(key) && seen.add(key)),
+    muted: muting.size,
+  };
 }
 
 const textOf = (tokens: readonly Token[]): string => {
@@ -413,6 +522,34 @@ function withUniqueKeys(findings: readonly LengthFinding[]): LengthFinding[] {
   });
 }
 
+// Câu, đoạn đã bỏ qua thì im tới khi dài thêm quá một ngưỡng nữa so với lúc đó (phiếu P-G95).
+function splitMuted(
+  lengths: readonly LengthFinding[],
+  dismissals: readonly Dismissal[],
+  limits: CheckLimits,
+): { open: LengthFinding[]; muted: LengthFinding[] } {
+  const wordsAt = new Map<string, number>();
+  for (const { key } of dismissals) {
+    const { row, words } = readDismissalKey(key);
+    wordsAt.set(row, Math.max(words, wordsAt.get(row) ?? 0));
+  }
+  const room = {
+    sentence: limits.sentenceOver,
+    paragraph: limits.paragraphOver,
+    // Lượt bỏ qua của loại này không ghi số.
+    same_start: 0,
+  };
+  const open: LengthFinding[] = [];
+  const muted: LengthFinding[] = [];
+  for (const finding of lengths) {
+    const words = wordsAt.get(finding.key);
+    const quiet =
+      words !== undefined && finding.count - words <= room[finding.kind];
+    (quiet ? muted : open).push(finding);
+  }
+  return { open, muted };
+}
+
 // Mọi chỗ cần tô của một dòng; undefined khi dòng đó không còn.
 export function rangesOf(
   { repeats, lengths, names }: CheckReport,
@@ -453,7 +590,13 @@ export function checkText({
   const parsed = parse(paragraphs);
   const matches = findNames(parsed.byParagraph.values(), names);
   const report = { totals: totalsOf(parsed), names: matches };
-  if (!language || !limits) return { ...report, repeats: [], lengths: [] };
+  if (!language || !limits)
+    return {
+      ...report,
+      repeats: [],
+      lengths: [],
+      muted: { repeats: 0, lengths: 0 },
+    };
   const functionWords = FUNCTION_WORDS[language];
   for (const token of parsed.tokens)
     if (functionWords.has(token.key)) token.plain = true;
@@ -461,14 +604,24 @@ export function checkText({
     parsed.tokens,
     parsed.sentences.map(({ tokens }) => tokens),
   );
-  const dismissed = new Set(dismissals.map(({ key }) => key));
-  return {
-    ...report,
-    repeats: repeatsOf(parsed, language, limits, dismissals, off),
-    lengths: withUniqueKeys([
+  const repeats = repeatsOf(parsed, language, limits, dismissals, off);
+  const lengths = splitMuted(
+    withUniqueKeys([
       ...longSentences(parsed.sentences, limits.sentenceOver),
       ...longParagraphs(parsed, limits.paragraphOver),
       ...sameStarts(parsed.sentences, limits.sameStart),
-    ]).filter(({ key }) => !dismissed.has(key)),
+    ]),
+    dismissals,
+    limits,
+  );
+  return {
+    ...report,
+    repeats: repeats.findings,
+    lengths: lengths.open,
+    muted: {
+      repeats: repeats.muted,
+      lengths: lengths.muted.filter((finding) => !off.includes(kindOf(finding)))
+        .length,
+    },
   };
 }

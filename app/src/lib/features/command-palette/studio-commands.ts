@@ -26,6 +26,8 @@ export interface StudioActions {
   openView(view: FeatureView): void;
   // Bộ công cụ của Truyện của khung vừa viết (phiếu P-E99).
   openToolset(): void;
+  // Tab Hành trình viết, mở sẵn hộp «Mục tiêu viết…» (P-F51, HD-418).
+  openGoal(): void;
   // Phiếu P-F70: trang của vỏ, cột Phiên bản và hai việc của cột Timeline.
   openPlace(place: PlaceName): void;
   openVersions(): void;
@@ -45,6 +47,7 @@ export interface StudioSituation {
   readonly canFocusMode: boolean;
   readonly inFocusMode: boolean;
   readonly hasStory: boolean;
+  readonly canSetGoal: boolean;
   // Cột đang có nút trên ray: công cụ đang tắt hay tác giả đã ẩn thì không có lệnh.
   readonly hasVersions: boolean;
   readonly hasScenes: boolean;
@@ -123,6 +126,10 @@ const WIRES: Readonly<Record<string, Wire>> = {
   "story.toolset": {
     run: (actions) => actions.openToolset(),
     needs: "hasStory",
+  },
+  "story.goal": {
+    run: (actions) => actions.openGoal(),
+    needs: "canSetGoal",
   },
   "document.versions": {
     run: (actions) => actions.openVersions(),

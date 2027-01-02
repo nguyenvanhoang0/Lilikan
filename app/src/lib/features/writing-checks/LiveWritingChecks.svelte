@@ -33,15 +33,14 @@
 
   const editor = $derived(host.editor);
   const docKey = $derived(docKeyOf(host.target));
-  const story = $derived(host.place?.story_id ?? null);
+  // Null là bài ngoài Truyện; chưa biết chỗ của bài thì chưa đọc tên.
+  const story = $derived(host.place ? host.place.story_id : undefined);
   const language = $derived(checkLanguage(host.lang));
-  const stored = $derived(live.namesOf(story));
+  const stored = $derived(story === undefined ? null : live.namesOf(story));
   // Đọc tên lỗi thì vẫn kiểm được phần còn lại.
   const namesReady = $derived(
-    host.place !== null &&
-      (story === null ||
-        stored !== null ||
-        live.errorOf("names") !== undefined),
+    story !== undefined &&
+      (stored !== null || live.errorOf("names") !== undefined),
   );
   // Chưa đọc được điều đã bỏ qua của bài này: vẫn đếm chữ được, chưa báo từ và câu được.
   const unread = $derived(
@@ -72,7 +71,7 @@
   const readDismissals = (doc: DocTarget, again = false) =>
     void live.loadDismissals(doc, again);
   const readNames = (again = false) => {
-    if (story !== null) void live.loadNames(story, again);
+    if (story !== undefined) void live.loadNames(story, again);
   };
   $effect(() => {
     void docKey;
@@ -116,14 +115,19 @@
   function goTo(key: string): void {
     const marks = marker;
     if (!marks) return;
-    if (marks.active?.key === key) {
+    const again = marks.active?.key === key;
+    // Nơi này vừa sửa xong thì lượt bấm là để tới nơi kế, không phải để thôi tô (phiếu P-G95).
+    if (again && marks.active?.total !== 0) {
       marks.clear();
       return;
     }
     // Tính xong trước khi rời cửa sổ lớn: bảng ở đó bị gỡ cùng cửa sổ, còn chỗ tô là của editor.
     flushSync(() => watch?.flush());
     const ranges = report && rangesOf(report, key);
-    if (!ranges) return;
+    if (!ranges) {
+      if (again) marks.clear();
+      return;
+    }
     const go = () => marks.start(key, ranges);
     if (tools)
       tools.leaveWindow(go, `[data-check-row="${CSS.escape(key)}"] [data-go]`);
@@ -170,7 +174,7 @@
       showNotice={false}
       {unread}
       onreread={() => readDismissals(host.target, true)}
-      wikiError={story === null ? undefined : live.errorOf("names")}
+      wikiError={story === undefined ? undefined : live.errorOf("names")}
       onrereadwiki={() => readNames(true)}
       ongo={goTo}
       active={marker?.active}

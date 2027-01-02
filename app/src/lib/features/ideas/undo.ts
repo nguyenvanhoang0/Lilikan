@@ -6,7 +6,7 @@ import { t } from "../../i18n/translate";
 import { showToast } from "../../shell/toast";
 import type { OpId } from "../../types/gen/OpId";
 import { message } from "./idea-editor.svelte";
-import { PendingOp } from "./pending-op";
+import { PendingOp } from "../../bridge/pending-op";
 
 export type Send = (opId: OpId) => Promise<unknown>;
 

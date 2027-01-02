@@ -16,8 +16,9 @@ enum WhenStored {
 use WhenStored::*;
 
 /// Không gọi trong lượt quét, kèm lý do.
-const SKIPPED: [(&str, &str); 6] = [
+const SKIPPED: [(&str, &str); 7] = [
     ("vault_folder_pick", "opens a file dialog"),
+    ("vault_folder_show", "opens the file manager"),
     ("vault_replaced_folder_show", "opens the file manager"),
     ("vault_job_status", "takes a job, not a story"),
     ("lib_image_read", "takes an image file, not a story"),
