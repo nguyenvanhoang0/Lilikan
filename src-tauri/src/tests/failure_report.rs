@@ -215,6 +215,9 @@ fn windows_shutting_down_is_recorded_before_the_vault_closes() {
             let machine = root.join("machine");
             let app = start(&machine, Some(recorder));
             let handle = app._app.handle().clone();
+            // Dòng này xuống đĩa thì dòng của lượt chạy đã có: bộ ghi tự mở tệp trên luồng riêng, đĩa chậm thì trễ.
+            crash(&app, false);
+            assert_eq!(wait_for_codes(&app), ["crash_reload"]);
             window_recovery::session_message(&handle, window_recovery::SESSION_QUERIED, 0);
             let exiting = {
                 let state = handle.state::<AppState>();

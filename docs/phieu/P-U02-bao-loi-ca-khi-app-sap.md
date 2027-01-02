@@ -67,7 +67,7 @@ Màn trắng rồi app tự mở lại, mất câu cuối. Vào Trợ giúp, b�
 
 ## Bàn giao
 
-Hai phiên: làm, rồi sửa vòng 1. Đã đọc 3/3.
+Ba phiên: làm, sửa vòng 1, sửa vòng 2. Đã đọc 3/3.
 
 **Đã làm → bộ thử** (adapter: `tests/failure_report.rs`)
 
@@ -79,10 +79,12 @@ Hai phiên: làm, rồi sửa vòng 1. Đã đọc 3/3.
 
 **Sửa vòng 1:** hai ca chập chờn đã hết: ca sập thiếu thứ tự khi đọc (535/970 lần đỏ, nay 0/1.545), ca treo đóng bộ ghi quá sớm (nay 0/195). Bốn ca thêm hay mở rộng (hộp «không phản hồi», trang mất khi tắt máy, thứ tự, kết cục lạ) đều đỏ trước khi sửa.
 
+**Sửa vòng 2 (B3, chỉ bộ thử):** `windows_shutting_down_is_recorded_before_the_vault_closes` đọc tệp trước khi bộ ghi kịp tạo dòng của lượt chạy, nên đỏ trên đĩa chậm. Nay ca chờ một dòng xuống đĩa rồi mới báo tắt máy. Làm chậm mỗi lần ghi bền 40 và 80 ms: trước khi sửa đỏ 4/4 ở cả hai mức; nay 0/15 ở từng mức 0, 40, 80, 200 ms. Bảy ca còn lại của tệp: 0 đỏ ở 40 và 200 ms, mỗi ca 4 lần một mức.
+
 **Ngoài Phạm vi sửa:** `lenh_nen_v0.toml` (mô tả lệnh), `App.svelte`, `VaultHelp.svelte`, `sample-commands.ts` (kiểu trả về đổi), `no-hinh/P-U02.md`.
 
 **Chưa kiểm được ở đây:** Windows thật. Việc NWG nhận đúng tin tắt máy do ô Người kiểm xem.
 
 **Câu hỏi cho TL:** không còn; TL đã trả lời cả hai câu trên PR.
 
-**Tiêu hao:** hai phiên; không đo được % hạn mức. Hình: `no-hinh/P-U02.md`.
+**Tiêu hao:** ba phiên; không đo được % hạn mức. Hình: `no-hinh/P-U02.md`.
