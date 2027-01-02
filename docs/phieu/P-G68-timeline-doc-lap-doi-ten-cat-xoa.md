@@ -74,7 +74,7 @@ Tạo «Biên nien Bến Gió» ở Thư viện, ghi năm sự kiện, xóa mộ
 ## Miền hỗ trợ
 
 - Trong miền: MHT-02, MHT-05, MHT-06; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím; Telex, VNI.
-- **Ngoài miền:** xóa vĩnh viễn; chép Timeline sang Truyện (câu 63 ở Kế hoạch đợt 5 và 6).
+- **Ngoài miền:** xóa vĩnh viễn; chép Timeline sang Truyện ([P-K52](P-K52-dua-timeline-doc-lap-vao-truyen.md)).
 
 ## Tiến độ
 

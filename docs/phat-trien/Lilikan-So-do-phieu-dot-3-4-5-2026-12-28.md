@@ -226,6 +226,15 @@ graph LR
 | 3 | [P-K33](../phieu/P-K33-trang-thai-ban-dich-mot-luat.md) | Trạng thái bản dịch một luật (thêm 1/1) | — |
 | 5 | [P-U03](../phieu/P-U03-thay-kho-hong-lay-lai-chu-moi-hon.md) | Thay kho hỏng: lấy lại chữ mới hơn (thêm 1/1, trước beta) | P-G72 |
 | 5 | [P-U04](../phieu/P-U04-tim-kiem-ra-nhap-roi.md) | Tìm kiếm ra cả nháp rời (thêm 2/1, trước beta, Gấp) | — |
+| 5 | [P-U05](../phieu/P-U05-chon-ngon-ngu-giao-dien.md) | Chọn ngôn ngữ giao diện Việt, Anh (trước beta, Gấp) | — |
+| 5 | [P-U06](../phieu/P-U06-chu-do-loi-sinh-theo-ngon-ngu.md) | Chữ do lõi và vỏ Windows sinh ra có bản Anh (trước beta) | — |
+| 5 | [P-U07](../phieu/P-U07-ban-anh-khung-va-vung-viet.md) | Bản Anh: khung app, vùng viết (trước beta) | — |
+| 5 | [P-U08](../phieu/P-U08-ban-anh-cai-dat-va-du-lieu.md) | Bản Anh: Cài đặt, dữ liệu (trước beta) | — |
+| 5 | [P-U09](../phieu/P-U09-ban-anh-wiki-quan-he-timeline.md) | Bản Anh: Wiki, Quan hệ, Timeline (trước beta) | — |
+| 5 | [P-U10](../phieu/P-U10-soat-giao-dien-tieng-anh.md) | Soát giao diện tiếng Anh, mở cho bản phát hành (trước beta) | P-U05 đến P-U09 |
+| 5 | [P-U11](../phieu/P-U11-tim-trong-moi-truyen.md) | Tìm trong mọi Truyện (trước beta) | P-U04 |
+| 5 | [P-K51](../phieu/P-K51-gom-vao-quyen-giu-thu-tu-ke.md) | «Gom vào Quyển…» giữ thứ tự kể (trước beta) | — |
+| 6 | [P-K52](../phieu/P-K52-dua-timeline-doc-lap-vao-truyen.md) | Chép Timeline độc lập vào Truyện (sau beta) | P-C30, P-G68 |
 | 5 | [P-U01](../phieu/P-U01-phuc-hoi-xong-khong-cuop-con-tro.md) | Phục hồi xong không cướp con trỏ (thêm 1/1, trước beta) | P-F42, P-F88 |
 | 6 | [P-K35](../phieu/P-K35-khung-ben-di-theo-bai.md) | Khung bên đi theo bài (thêm 1/1) | P-F39, P-C30 |
 | 5 | [P-K36](../phieu/P-K36-thuoc-tinh-la-thi-chi-doc.md) | Thuộc tính lạ thì chỉ đọc (thêm 2/1, trước beta) | — |
