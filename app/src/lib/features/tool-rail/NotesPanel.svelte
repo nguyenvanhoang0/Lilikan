@@ -243,7 +243,8 @@
           {:else if book.wholeDoc}
             {t("tool_rail.notes.new_for_doc")}
           {:else}
-            {targetLabel}
+            <!-- Nhãn có cả vùng đang bôi, có thể dài nhiều đoạn. -->
+            <span class="excerpt">{targetLabel}</span>
           {/if}
         </span>
         <Button

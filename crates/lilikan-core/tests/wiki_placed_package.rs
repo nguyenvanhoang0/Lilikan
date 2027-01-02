@@ -31,7 +31,8 @@ use lilikan_core::{
         },
         n2_library::{shared_refs::add_shared_ref, *},
         n3_editor::{
-            DocKind, DocTarget, EdDocCreateReq, EdDocOpenReq, EdDocSaveReq, Editor, SaveKind,
+            DocKind, DocTarget, EdDocCreateReq, EdDocOpenReq, EdDocSaveReq, Editor, NoteAnchorSave,
+            SaveKind,
             anchor::{self, AnchorSaveHook, Boundary},
         },
         n6_framework::configuration::*,
@@ -89,7 +90,7 @@ impl RestoreRegistry for Destination {
     }
 }
 
-/// Một máy. `editor` có điểm nối của Wiki để neo dời theo lượt lưu như ở app.
+/// Một máy. `editor` có điểm nối của Wiki và của ghi chú để neo dời theo lượt lưu như ở app.
 struct Machine {
     vault: Vault,
     editor: Editor,
@@ -99,7 +100,9 @@ struct Machine {
 impl Machine {
     fn open(dir: Dir) -> Self {
         let vault = Vault::open(dir.0.join("workspace")).unwrap();
-        let editor = Editor::new_with_anchor_hooks(vault.clone(), vec![Box::new(WikiAnchorSave)]);
+        let hooks: Vec<Box<dyn AnchorSaveHook>> =
+            vec![Box::new(WikiAnchorSave), Box::new(NoteAnchorSave)];
+        let editor = Editor::new_with_anchor_hooks(vault.clone(), hooks);
         Self { vault, editor, dir }
     }
 
@@ -220,10 +223,21 @@ impl Machine {
     }
 
     fn write(&self, target: DocTarget, text: &str) {
-        let content = json!({"type": "doc", "content": [{
-            "type": "paragraph", "attrs": {"id": "p0"},
-            "content": [{"type": "text", "text": text}],
-        }]});
+        self.write_paragraphs(target, &[("p0", text)]);
+    }
+
+    fn write_paragraphs(&self, target: DocTarget, paragraphs: &[(&str, &str)]) {
+        let paragraphs: Vec<_> = paragraphs
+            .iter()
+            .map(|(id, text)| {
+                let inline: Vec<_> = (!text.is_empty())
+                    .then(|| json!({"type": "text", "text": text}))
+                    .into_iter()
+                    .collect();
+                json!({"type": "paragraph", "attrs": {"id": id}, "content": inline})
+            })
+            .collect();
+        let content = json!({"type": "doc", "content": paragraphs});
         let edit_token = self.editor.acquire_edit_rights(target, PANE).unwrap();
         self.editor
             .ed_doc_save(EdDocSaveReq {
@@ -426,7 +440,7 @@ impl Machine {
             allow_partial: false,
         };
         // Cùng điểm nối với `editor`, như lệnh nhập của app.
-        let hooks: [&dyn AnchorSaveHook; 1] = [&WikiAnchorSave];
+        let hooks: [&dyn AnchorSaveHook; 2] = [&WikiAnchorSave, &NoteAnchorSave];
         let cancel = AtomicBool::new(false);
         let result =
             vault_import_with_anchors(&self.vault, staged, &readers(), &request, &hooks, &cancel)

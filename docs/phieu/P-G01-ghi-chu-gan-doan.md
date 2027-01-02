@@ -113,6 +113,15 @@ Bảng Tài liệu.
 
 **Ngoài Phạm vi sửa:** `command-palette/` và `settings-general/` (mỗi nơi một mục; bộ thử danh mục đòi mọi màn thật có mặt), `shell/registry.ts` (một mã). Lượt lấy `main` sau P-C43: `scene-forms/` chỉ đổi chỗ để hàm đọc biên neo, vì bộ kiểm ranh giới không cho màn Ghi chú import tính năng khác; hàm dùng chung nay ở `lib/editor/paragraph-place.ts`. Không đổi hành vi.
 
+**Sửa sau duyệt vòng 1** (mỗi mục có ca đỏ trên mã cũ trước khi sửa):
+
+- B1: đoạn bị xóa trùm thì ghi chú cả đoạn thành «Cần gắn lại», Hoàn tác đưa về. Ghi chú chỉ sang đoạn khác khi đoạn đó nhận ít nhất nửa số chữ của đoạn cũ, cùng ngưỡng với P-G36, P-G63.
+- Nối nhiều lần rồi Hoàn tác, từng bước hay gộp một lượt lưu, thì ghi chú về đoạn đầu tiên. Dừng ở lần tác giả tự gắn lại.
+- Nhận Chương từ gói: ghi chú cả đoạn cũng theo đoạn bị nối, tách (`scan/incoming.rs`).
+- Thêm lại ở chỗ khác sau khi mất phản hồi: ghi chú nằm ở chỗ mới, vẫn một ghi chú. Bỏ ghi chú cũ rồi thêm mới chứ không `ed_note_relink`, vì lệnh đó không nhận «cả bài».
+- Nhãn chỗ gắn cắt ở hai dòng.
+- B2 chưa sửa, chờ TL (câu 3).
+
 **Quyết định TL 2/1 (ca 6b):** đã làm ở `anchor/transfer.rs`, ca đỏ trước ở `tests/chapter_split/rows.rs`.
 
 **Ca đã có sẵn trên `main`:** dời bản thảo, Sao chép Truyện, nhập gói (ca 6, 8) do bộ thử cũ của N1, N2 giữ.
@@ -120,7 +129,8 @@ Bảng Tài liệu.
 **Giới hạn:**
 
 - Ghi chú ôm nhiều đoạn mà Enter ngay trước chỗ bắt đầu thì hiện «chữ đã đổi», phải gắn lại.
-- Cắt cả đoạn dán chỗ khác với ID mới: ghi chú của cả đoạn thành «Cần gắn lại».
+- Cắt cả đoạn dán chỗ khác với ID mới: ghi chú của cả đoạn thành «Cần gắn lại». Đoạn trống bị xóa cũng vậy.
+- Xóa ghi chú ở Chương sau rồi hoàn tác chia Chương: bị từ chối, vì neo còn lại (gợi ý của người duyệt, chưa sửa).
 - Neo của ghi chú đã xóa ở lại trong kho để Hoàn tác.
 
 **Chỗ lệch bản sao** (A0 `1798520565-0dc5`): ghi ở [nợ hình](../phat-trien/no-hinh/P-G01.md).

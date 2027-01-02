@@ -499,6 +499,144 @@ fn a_relinked_paragraph_note_ignores_its_old_paragraph() {
     assert_eq!(case.spot(&note), at("p1", 0, Attached));
 }
 
+// Duyệt vòng 1, B1: xóa một vùng chọn trùm hết đoạn có ghi chú thì không còn chữ nào của đoạn để theo. «Cần gắn lại»,
+// và Hoàn tác đưa về, kể cả khi viết tiếp ở giữa.
+#[test]
+fn deleting_across_a_noted_paragraph_loses_its_note_until_undo() {
+    let (head, tail) = ("Hạnh nghe tiếng tre ", "ngang sân.");
+    let joined = format!("{head}{tail}");
+    // Chữ gõ thay vào có vài từ trùng với đoạn đã xóa.
+    let retyped = format!("{head}quạt cho bà ngoại xem, rồi khói {tail}");
+    let long = [START[0], ("x", "Ông Sáu chống sào."), START[1], START[2]];
+    for before in [&START[..], &long] {
+        for steps in [&[&joined][..], &[&retyped], &[&joined, &retyped]] {
+            let mut case = Case::new(before);
+            let note = case.add(whole("p2"));
+            for text in steps {
+                case.save(&[("p1", text)]);
+                assert_eq!(case.spot(&note), at("p2", 0, Lost), "{text}");
+            }
+            case.save(before);
+            assert_eq!(case.spot(&note), at("p2", 0, Attached), "{steps:?}");
+        }
+    }
+}
+
+// Kề B1: vùng xóa chỉ phạm một phần đoạn. Còn từ nửa số chữ thì ghi chú theo sang đoạn nhận chữ, ít hơn thì «Cần gắn lại».
+#[test]
+fn a_partly_deleted_paragraph_takes_its_note_along_from_half_its_text() {
+    let cases = [
+        ("quạt lửa cho nồi nước lá.", at("p1", 0, Attached)),
+        ("nước lá.", at("p2", 0, Lost)),
+    ];
+    for (rest, expected) in cases {
+        let mut case = Case::new(&START);
+        let note = case.add(whole("p2"));
+        case.save(&[("p1", &format!("Hạnh nghe {rest}")), START[2]]);
+        assert_eq!(case.spot(&note), expected, "{rest}");
+        case.save(&START);
+        assert_eq!(case.spot(&note), at("p2", 0, Attached), "{rest}");
+    }
+}
+
+// Kề B1: đoạn không có từ nào. Đoạn trống mất đi thì không có gì để theo; đoạn chỉ có dấu thì dấu là chữ của nó.
+#[test]
+fn a_paragraph_without_words_keeps_or_loses_its_note_by_its_marks() {
+    for (text, expected) in [
+        ("", at("p2", 0, Lost)),
+        ("  ", at("p2", 0, Lost)),
+        ("* * *", at("p1", 0, Attached)),
+    ] {
+        let before = [START[0], ("p2", text), START[2]];
+        let mut case = Case::new(&before);
+        let note = case.add(whole("p2"));
+        case.save(&[("p1", &format!("{FIRST}{text}")), START[2]]);
+        assert_eq!(case.spot(&note), expected, "{text:?}");
+        case.save(&before);
+        assert_eq!(case.spot(&note), at("p2", 0, Attached), "{text:?}");
+    }
+}
+
+// Duyệt vòng 1, mục Nên sửa: nối hai lần rồi Hoàn tác cả hai thì về đoạn đầu tiên, lưu từng bước hay gộp một lượt.
+#[test]
+fn undoing_several_joins_returns_the_note_to_its_first_paragraph() {
+    let once = format!("{SECOND}{THIRD}");
+    let twice = format!("{FIRST}{once}");
+    let one_join = [START[0], ("p2", once.as_str())];
+    for undo in [&[&one_join[..], &START][..], &[&START]] {
+        let mut case = Case::new(&START);
+        let notes = START.map(|(id, _)| case.add(whole(id)));
+        let spots = |case: &Case| notes.each_ref().map(|note| case.spot(note));
+        // Hai vòng nối rồi Hoàn tác, để lịch sử cũ không kéo ghi chú đi sai ở vòng sau.
+        for _ in 0..2 {
+            case.save(&one_join);
+            case.save(&[("p1", &twice)]);
+            assert_eq!(spots(&case), [(); 3].map(|()| at("p1", 0, Attached)));
+            for paragraphs in undo {
+                case.save(paragraphs);
+            }
+            assert_eq!(
+                spots(&case),
+                START.map(|(id, _)| at(id, 0, Attached)),
+                "{undo:?}"
+            );
+        }
+    }
+}
+
+// Kề ca trên: chữ nối từ giữa đoạn này tới giữa đoạn kia; và đoạn nhận chữ cũng mất trước khi Hoàn tác.
+#[test]
+fn undoing_a_cut_or_a_deletion_after_a_join_returns_the_note() {
+    let cut = [START[0], ("p2", "Bà ngoại quạt bay ngang sân.")];
+    let once = format!("{SECOND}{THIRD}");
+    let joined = [START[0], ("p2", once.as_str())];
+    for steps in [
+        &[&cut[..]][..],
+        &[&joined, &START[..1]],
+        &[&joined, &START[..1], &joined],
+    ] {
+        let mut case = Case::new(&START);
+        let note = case.add(whole("p3"));
+        for paragraphs in steps {
+            case.save(paragraphs);
+        }
+        case.save(&START);
+        assert_eq!(case.spot(&note), at("p3", 0, Attached), "{steps:?}");
+    }
+}
+
+// Kề ca trên: Enter ở đầu đoạn đã đưa ghi chú xuống đoạn mới; đoạn trên có lại cùng lúc thì ghi chú vẫn theo chữ.
+#[test]
+fn undoing_joins_keeps_the_note_with_the_text_it_moved_down_with() {
+    let split = [START[0], ("p2", "Trời sập tối."), ("n2", SECOND), START[2]];
+    let once = format!("Trời sập tối.{SECOND}");
+    let twice = format!("{FIRST}{once}");
+    let mut case = Case::new(&START);
+    let note = case.add(whole("p2"));
+    case.save(&[START[0], ("p2", ""), ("n2", SECOND), START[2]]);
+    case.save(&split);
+    assert_eq!(case.spot(&note), at("n2", 0, Attached));
+    case.save(&[START[0], ("p2", &once), START[2]]);
+    case.save(&[("p1", &twice), START[2]]);
+    assert_eq!(case.spot(&note), at("p1", 0, Attached));
+    case.save(&split);
+    assert_eq!(case.spot(&note), at("n2", 0, Attached));
+}
+
+// Kề ca trên: tác giả đã tự gắn lại thì đó là ý mới nhất, đoạn trước đó nữa có lại cũng không kéo ghi chú về.
+#[test]
+fn a_manual_relink_stops_the_note_from_returning_further() {
+    let once = format!("{SECOND}{THIRD}");
+    let joined = [START[0], ("p2", once.as_str())];
+    let mut case = Case::new(&START);
+    let note = case.add(whole("p3"));
+    case.save(&joined);
+    case.relink(&note, whole("p1")).unwrap();
+    case.relink(&note, whole("p2")).unwrap();
+    case.save(&START);
+    assert_eq!(case.spot(&note), at("p2", 0, Attached));
+}
+
 // Ca 14: chữ trích có hai chỗ ở các đoạn liền kề thì không đoán.
 #[test]
 fn does_not_guess_between_two_matching_places() {

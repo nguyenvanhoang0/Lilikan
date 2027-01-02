@@ -62,6 +62,10 @@ interface Addition {
   readonly target: NoteTarget;
 }
 
+// Mốc không tính: lưu thêm mà chỗ gắn vẫn thế thì vẫn là lượt cũ.
+const isSamePlace = (a: NoteTarget, b: NoteTarget): boolean =>
+  JSON.stringify(a.place) === JSON.stringify(b.place);
+
 export class NoteBook {
   readonly #store: NoteStore;
   #state: BookState;
@@ -229,8 +233,18 @@ export class NoteBook {
     });
   }
 
+  #drop(id: string): void {
+    this.#settled += 1;
+    const { notes, editing } = this.#state;
+    this.#write({
+      notes: (notes ?? []).filter((note) => note.id !== id),
+      ...(editing === id && { editing: undefined }),
+    });
+  }
+
   // Trả `false` khi không có chữ để lưu hoặc ghi lỗi; chữ vẫn ở ô. Bấm lại sau một lượt chưa rõ kết quả thì gửi lại đúng
-  // lượt đó, rồi mới sửa theo chữ mới, nên không bao giờ thành hai ghi chú.
+  // lượt đó trước, nên không bao giờ thành hai ghi chú. Chỉ khác chữ thì sửa chữ; đã sang chỗ khác thì bỏ ghi chú của lượt
+  // cũ rồi thêm ở chỗ mới, vì không có lệnh nào đổi ghi chú của một đoạn thành của cả bài.
   async add(
     prepare: (wholeDoc: boolean) => Promise<NoteTarget>,
   ): Promise<boolean> {
@@ -240,18 +254,21 @@ export class NoteBook {
     const store = this.#store;
     this.#write({ adding: true });
     const added = await this.#send(async () => {
+      const target = await prepare(wholeDoc);
+      const stuck = this.#unsure;
+      if (stuck && !isSamePlace(stuck.target, target)) {
+        // Bỏ xong mới quên lượt cũ: hỏng giữa chừng thì lần bấm sau làm lại từ đầu.
+        const { id } = await this.#sendAddition(stuck);
+        await store.remove(store.newOpId(), id);
+        this.#unsure = null;
+        this.#drop(id);
+      }
       const attempt = (this.#unsure ??= {
         opId: store.newOpId(),
         text,
-        target: await prepare(wholeDoc),
+        target,
       });
-      let note: Note;
-      try {
-        note = await store.add(attempt.opId, attempt.text, attempt.target);
-      } catch (error) {
-        if (!store.canResend(error)) this.#unsure = null;
-        throw error;
-      }
+      let note = await this.#sendAddition(attempt);
       this.#unsure = null;
       if (attempt.text !== text)
         note = await store.update(store.newOpId(), note.id, { text });
@@ -261,6 +278,15 @@ export class NoteBook {
     }, false);
     this.#write({ adding: false });
     return added;
+  }
+
+  async #sendAddition({ opId, text, target }: Addition): Promise<Note> {
+    try {
+      return await this.#store.add(opId, text, target);
+    } catch (error) {
+      if (!this.#store.canResend(error)) this.#unsure = null;
+      throw error;
+    }
   }
 
   // Đang sửa dở ghi chú khác thì lưu lại trước, lưu lỗi thì ở lại đó; phần sửa rỗng không lưu được nên giữ chữ cũ.
@@ -312,12 +338,7 @@ export class NoteBook {
     const opId = this.#store.newOpId();
     return this.#send(async () => {
       await this.#store.remove(opId, id);
-      this.#settled += 1;
-      const { notes, editing } = this.#state;
-      this.#write({
-        notes: (notes ?? []).filter((note) => note.id !== id),
-        ...(editing === id && { editing: undefined }),
-      });
+      this.#drop(id);
     });
   }
 

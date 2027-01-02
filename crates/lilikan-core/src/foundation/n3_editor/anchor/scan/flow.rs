@@ -297,12 +297,32 @@ impl<'a> Alignment<'a> {
             })
     }
 
-    /// Đoạn mới `to` là phần dưới của đoạn cũ `index` vừa bị tách. Hỏi sau `follow`.
-    pub(super) fn splits_into(&self, index: usize, to: usize) -> bool {
-        let below = self.new.paragraph(to);
-        self.flows
-            .get(&index)
-            .is_some_and(|flow| flow.new.start < below.start && below.end <= flow.new.end)
+    /// Dòng chữ nhận đoạn cũ `index` còn giữ ít nhất nửa số chữ của đoạn, tính cả dấu câu vì có đoạn chỉ có
+    /// dấu. Đoạn trống không có gì để giữ. Hỏi sau `follow`.
+    pub(super) fn keeps_half_of(&self, index: usize) -> bool {
+        let paragraph = self.old.paragraph(index);
+        let Some(flow) = (0..=index)
+            .rev()
+            .find(|&at| self.pairs[at].is_some())
+            .and_then(|host| self.flows.get(&host))
+            .filter(|flow| paragraph.end <= flow.old.end)
+        else {
+            return false;
+        };
+        let written = |range: Range<usize>| {
+            let text = &self.old.chars[range];
+            text.iter().filter(|c| !c.is_whitespace()).count()
+        };
+        let all = written(paragraph.clone());
+        let gone: usize = flow
+            .hunks
+            .iter()
+            .map(|hunk| {
+                let start = hunk.old.start.clamp(paragraph.start, paragraph.end);
+                written(start..hunk.old.end.clamp(start, paragraph.end))
+            })
+            .sum();
+        all > 0 && (all - gone) * 2 >= all
     }
 
     /// Khúc chữ `span` của một đoạn nay ở đâu khi đoạn đó bị tách hoặc nối. `on_compare` chạy trước mỗi

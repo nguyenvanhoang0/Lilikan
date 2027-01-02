@@ -94,6 +94,41 @@ test("adding again after a lost answer resends the first add, then the new text"
   assert.deepEqual([book.draft, book.dirty, book.failure], ["", false, null]);
 });
 
+test("adding at another place after lost answers leaves one note, at the new place", async () => {
+  const { book, calls, faults, rows } = vault();
+  const at = (paragraph_id) => () =>
+    Promise.resolve({
+      revisionId: paragraph_id,
+      place: { kind: "paragraph", paragraph_id },
+    });
+  book.draft = "cho đoạn một";
+  faults.push("timeout");
+  assert.equal(await book.add(at("p1")), false);
+  book.draft = "cho đoạn ba";
+  // Lượt bỏ ghi chú cũ cũng mất phản hồi: chữ còn ở ô, bấm nữa thì làm lại từ đầu.
+  faults.push(undefined, "timeout");
+  assert.equal(await book.add(at("p3")), false);
+  assert.equal(book.draft, "cho đoạn ba");
+  assert.equal(await book.add(at("p3")), true);
+  assert.deepEqual(
+    calls.map(([name, , subject, revision]) => [name, subject, revision]),
+    [
+      ["add", "cho đoạn một", "p1"],
+      ["add", "cho đoạn một", "p1"],
+      ["remove", "op-1", undefined],
+      ["add", "cho đoạn một", "p1"],
+      ["remove", "op-1", undefined],
+      ["add", "cho đoạn ba", "p3"],
+    ],
+  );
+  const texts = [...rows.values()].map(({ text }) => text);
+  assert.deepEqual(texts, ["cho đoạn ba"]);
+  assert.deepEqual(
+    book.notes.map(({ text }) => text),
+    texts,
+  );
+});
+
 test("a refused add starts over with a new operation", async () => {
   const { book, calls, faults } = vault();
   book.draft = "một";

@@ -9,10 +9,11 @@ use super::{
     Outcome, Place, Sources,
     flow::{Alignment, Flat, Marks},
     follow::same_paragraphs,
+    span::bindings_back,
 };
 use crate::{
     common::{breakpoint::breakpoint, error::AppError},
-    foundation::n3_editor::anchor::{AnchorBinding, read_binding},
+    foundation::n3_editor::anchor::AnchorBinding,
 };
 
 pub(super) fn is_paragraph_start(binding: &AnchorBinding) -> bool {
@@ -36,7 +37,41 @@ pub(super) fn returns(sources: &mut Sources<'_>, lost: &AnchorBinding) -> Result
         .is_some_and(|before| before.paragraph(id).is_none()))
 }
 
-/// Xét lại chỗ của các neo đầu đoạn khi lượt lưu có thêm hay bớt đoạn.
+/// Đoạn mà neo đứng trước khi các đoạn bị nối, khi lượt lưu từ bản `old` đưa đoạn đó trở lại, như lúc Hoàn tác
+/// (Bất biến 2). Lùi qua từng lần nối, nên nối nhiều lần rồi hoàn tác một lượt vẫn về đoạn đầu tiên. Lần neo theo
+/// chữ xuống đoạn mới không phải là nối, và lần tác giả tự gắn thì dừng ở đó.
+pub(super) fn before_joins(
+    sources: &mut Sources<'_>,
+    old: Uuid,
+    anchor_id: Uuid,
+    binding: &AnchorBinding,
+) -> Result<Option<String>, AppError> {
+    let next = sources.next;
+    let mut found: Option<String> = None;
+    let history = bindings_back(sources.tx, anchor_id, binding)?;
+    for (newer, older) in history.iter().zip(history.iter().skip(1)) {
+        let host = newer.range.start.paragraph_id.as_str();
+        let joined = older.range.start.paragraph_id.as_str();
+        let here = found
+            .as_deref()
+            .unwrap_or(&binding.range.start.paragraph_id);
+        if host != here || joined == here || next.paragraph(joined).is_none() {
+            continue;
+        }
+        let mut is_missing_at = |revision_id| -> Result<bool, AppError> {
+            Ok(sources
+                .text(revision_id)?
+                .is_some_and(|text| text.paragraph(joined).is_none()))
+        };
+        if is_missing_at(old)? && is_missing_at(newer.range.revision_id)? {
+            found = Some(joined.to_owned());
+        }
+    }
+    Ok(found)
+}
+
+/// Xét lại chỗ của các neo đầu đoạn khi lượt lưu có thêm hay bớt đoạn. Đoạn mất mà không để lại đủ chữ ở đâu thì
+/// neo mất chỗ, không nhận đoạn bên cạnh.
 pub(super) fn follow_starts(
     sources: &mut Sources<'_>,
     items: &mut [(Uuid, &AnchorBinding, &mut Outcome)],
@@ -62,7 +97,6 @@ pub(super) fn follow_starts(
     }
     let mut next_flat = None;
     for (revision_id, group) in groups {
-        let tx = sources.tx;
         let Some(source) = sources.text(revision_id)? else {
             continue;
         };
@@ -84,17 +118,13 @@ pub(super) fn follow_starts(
                 Ok::<_, AppError>(())
             })?;
             let mut to = followed
+                .filter(|_| new.index_of(id).is_some() || alignment.keeps_half_of(at))
                 .and_then(|(span, _)| new.boundary(span.start))
                 .map(|(id, _)| id.to_owned());
-            // Vừa nối đoạn rồi tách lại đúng đoạn cũ, như khi Hoàn tác: neo về đoạn nó đứng trước đó.
             if has_arrived
-                && let Some(before) = read_binding(tx, *anchor_id, binding.binding_no - 1)?
-                && is_paragraph_start(&before)
-                && old.index_of(&before.range.start.paragraph_id).is_none()
-                && let Some(back) = new.index_of(&before.range.start.paragraph_id)
-                && alignment.splits_into(at, back)
+                && let Some(back) = before_joins(sources, revision_id, *anchor_id, binding)?
             {
-                to = Some(before.range.start.paragraph_id);
+                to = Some(back);
             }
             if let Some(to) = to {
                 **outcome = Outcome::Found(Place {

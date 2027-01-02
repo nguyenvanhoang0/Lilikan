@@ -367,6 +367,53 @@ test("pressing Add again after a lost answer makes one note", async ({
   await expect(count(page)).toHaveText("1");
 });
 
+// Duyệt vòng 1: lượt đầu đã ghi mà mất phản hồi, rồi tác giả sang đoạn khác và viết ghi chú khác.
+for (const wholeDoc of [false, true]) {
+  const where = wholeDoc ? "the whole document" : "another paragraph";
+  test(`adding for ${where} after a lost answer puts the note there`, async ({
+    page,
+  }) => {
+    await openChapter(page);
+    await tool(page).click();
+    await paragraphs(page).nth(0).click();
+    await expect(panel(page)).toContainText("Gắn vào đoạn 1");
+    await field(page).fill("cho đoạn một");
+    await ipc(page).fail("edNoteAdd", 1, "op.timeout", { after: true });
+    await add(page).click();
+    await expect(panel(page).locator("[data-presentation]")).toBeVisible();
+
+    await field(page).fill("");
+    await paragraphs(page).nth(2).click();
+    await expect(panel(page)).toContainText("Gắn vào đoạn 3");
+    await field(page).fill("cho đoạn ba");
+    if (wholeDoc) await panel(page).getByRole("checkbox").check();
+    await add(page).click();
+    await expect(field(page)).toHaveValue("");
+    await expect(rows(page)).toHaveCount(1);
+    await expect(rows(page)).toContainText("cho đoạn ba");
+    const place = wholeDoc ? "Cả bài" : "Đoạn 3";
+    await expect(places(page)).toHaveText([place]);
+    await page.reload();
+    await expect(count(page)).toHaveText("1");
+    await tool(page).click();
+    await expect(places(page)).toHaveText([place]);
+  });
+}
+
+// Duyệt vòng 1: bôi nhiều đoạn thì nhãn chỗ gắn không đẩy nút Thêm khỏi màn.
+test("a long selection keeps the Add button in view", async ({ page }) => {
+  await openChapter(
+    page,
+    Array.from({ length: 30 }, () => LINES.join(" ").repeat(3)),
+  );
+  await editor(page).focus();
+  await page.keyboard.press("ControlOrMeta+a");
+  await button(bar(page), "Ghi chú").click();
+  await expect(field(page)).toBeFocused();
+  await expect(panel(page)).toContainText("Gắn vào vùng chọn");
+  await expect(add(page)).toBeInViewport({ ratio: 1 });
+});
+
 // Ca 11.
 test("the filter and the badge count the notes that are not done", async ({
   page,

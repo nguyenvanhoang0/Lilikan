@@ -232,6 +232,18 @@ pub(in crate::foundation::n3_editor) fn scan_saved_doc(
                 if sources.brings_back(&original)? {
                     let mut range = original.range.clone();
                     range.revision_id = revision_id;
+                    if is_paragraph_start(&original)
+                        && let Some(parent) = parent
+                        && let Some(back) = paragraph_start::before_joins(
+                            &mut sources,
+                            parent,
+                            anchor_id,
+                            &original,
+                        )?
+                    {
+                        range.start.paragraph_id.clone_from(&back);
+                        range.end.paragraph_id = back;
+                    }
                     returning.entry(owner).or_default().push(ReturningAnchor {
                         anchor_id,
                         excerpt: original.boundary_excerpt.clone(),
