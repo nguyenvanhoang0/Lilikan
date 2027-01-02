@@ -6,7 +6,6 @@ import type { ImportLeftover } from "../../types/gen/ImportLeftover";
 import type { VaultImportPackage } from "../../types/gen/VaultImportPackage";
 import type { VaultImportReady } from "../../types/gen/VaultImportReady";
 import type { JsonValue } from "../../types/gen/serde_json/JsonValue";
-import { readShelfStories } from "../../workspace/shelf-pages";
 import {
   fieldKindName,
   kindName,
