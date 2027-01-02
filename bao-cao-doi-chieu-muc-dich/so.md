@@ -114,14 +114,14 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-104 | 🟠 | Viết lại, bản cũ, bản gửi đi | Phiên bản không đổi tên được, v1 không bao giờ có tên, tạo nhầm không bỏ được; chưa có phiếu | đã sửa 02/01: P-F46 (#1678) |
 | MD-105 | 🟠 | Viết lại, bản cũ, bản gửi đi | Ở 1440 px, đóng So sánh hay bản cũ thì ra tab trống, Chương đang viết khuất đi; sửa được ở #1262 | đã sửa 02/01: P-F46 (#1678) |
 | MD-106 | 🟡 | Viết lại, bản cũ, bản gửi đi | So sánh tô cả đoạn, không chỉ ra chữ nào đổi | đã sửa 02/01: P-F46 (#1678) |
-| MD-107 | 🟠 | Mục tiêu, phiên viết, sản lượng | Nghỉ hơn hai tuần rồi quay lại thì app nói «Chưa có phiên được ghi»; chỉ xem được 14 ngày gần nhất | TL nhận: P-F49, lõi P-G20 |
-| MD-108 | 🟠 | Mục tiêu, phiên viết, sản lượng | Phiên đang viết không có trong danh sách; lõi trả 992 tiếng, 0 phút, 0 phiên tới khi đóng app hoặc nghỉ quá 15 phút | lõi đã sửa 31/12: P-G20; chữ «Đang viết»: P-F49 ca 7 |
-| MD-109 | 🟠 | Mục tiêu, phiên viết, sản lượng | Phiên mang tên bài mở đầu tiên dù cả buổi viết ở Chương khác; tên không bấm mở được | TL nhận: P-F49, lõi P-G20 |
-| MD-110 | 🟠 | Mục tiêu, phiên viết, sản lượng | «Đã ghim ở Thư viện» nhưng Thư viện không hiện cột mốc nào; chưa có phiếu | TL nhận: P-F49 |
-| MD-111 | 🟠 | Mục tiêu, phiên viết, sản lượng | Không có chỗ ghi chú lúc dừng (lõi có sẵn lệnh), không ghi được việc làm ngoài Soạn thảo; chưa có phiếu | TL nhận: P-F49 (ghi chú), P-G21 (việc ngoài Soạn thảo) |
-| MD-112 | 🟠 | Mục tiêu, phiên viết, sản lượng | Chỉ đặt được số tiếng mỗi ngày cho một Truyện; Mục tiêu theo kỳ (A27) có lõi, chưa có phiếu, không có trong kế hoạch | TL nhận: P-F51 |
-| MD-113 | 🟠 | Mục tiêu, phiên viết, sản lượng | App luôn ghi giờ viết mà không có chỗ tắt, xuất hay xóa nhật ký; chưa có phiếu | TL nhận: P-F51 Phần 2 (tắt ghi, #1714), P-G60 (xóa), Kế hoạch đợt 6 (xuất) |
-| MD-114 | 🟡 | Mục tiêu, phiên viết, sản lượng | Đặt mục tiêu xong thì về viết không thấy số; hộp không chỉ chỗ bật ở thanh trạng thái | TL nhận: P-F51 |
+| MD-107 | 🟠 | Mục tiêu, phiên viết, sản lượng | Nghỉ hơn hai tuần rồi quay lại thì app nói «Chưa có phiên được ghi»; chỉ xem được 14 ngày gần nhất | có mã ở #1876 (P-F49), đang xin duyệt |
+| MD-108 | 🟠 | Mục tiêu, phiên viết, sản lượng | Phiên đang viết không có trong danh sách; lõi trả 992 tiếng, 0 phút, 0 phiên tới khi đóng app hoặc nghỉ quá 15 phút | lõi đã sửa 31/12: P-G20; màn có mã ở #1876 (P-F49); số ở mục tiêu theo phút xem MD-424 |
+| MD-109 | 🟠 | Mục tiêu, phiên viết, sản lượng | Phiên mang tên bài mở đầu tiên dù cả buổi viết ở Chương khác; tên không bấm mở được | có mã ở #1876 (P-F49), đang xin duyệt |
+| MD-110 | 🟠 | Mục tiêu, phiên viết, sản lượng | «Đã ghim ở Thư viện» nhưng Thư viện không hiện cột mốc nào; chưa có phiếu | có mã ở #1876 (P-F49), đang xin duyệt |
+| MD-111 | 🟠 | Mục tiêu, phiên viết, sản lượng | Không có chỗ ghi chú lúc dừng (lõi có sẵn lệnh), không ghi được việc làm ngoài Soạn thảo; chưa có phiếu | ghi chú có mã ở #1876 (P-F49); việc ngoài Soạn thảo: P-G21 |
+| MD-112 | 🟠 | Mục tiêu, phiên viết, sản lượng | Chỉ đặt được số tiếng mỗi ngày cho một Truyện; Mục tiêu theo kỳ (A27) có lõi, chưa có phiếu, không có trong kế hoạch | phút, tuần, tạm dừng đã sửa 02/01: P-F51; phiên, Chương, tháng, Mọi Truyện: P-G93 |
+| MD-113 | 🟠 | Mục tiêu, phiên viết, sản lượng | App luôn ghi giờ viết mà không có chỗ tắt, xuất hay xóa nhật ký; chưa có phiếu | tắt ghi đã sửa 02/01: P-F51 Phần 2; xóa: P-G60; xuất: Kế hoạch đợt 6 |
+| MD-114 | 🟡 | Mục tiêu, phiên viết, sản lượng | Đặt mục tiêu xong thì về viết không thấy số; hộp không chỉ chỗ bật ở thanh trạng thái | đã sửa 02/01: P-F51 |
 | MD-115 | 🟡 | Mục tiêu, phiên viết, sản lượng | Xu hướng dài hạn (HTV-06), chuỗi ngày viết không có trong bảng đợt nào | TL nhận: Kế hoạch đợt 6 |
 | MD-116 | 🔴 | Đăng kỳ, tiến độ từng Chương | Đăng xong, sửa tiếp rồi mới ghi lần đăng: app chỉ cho chọn chữ mới nhất và gọi đó là bản đã đăng | TL nhận: P-G22, màn ở P-F57 |
 | MD-117 | 🟠 | Đăng kỳ, tiến độ từng Chương | Ghi nhầm lần đăng, quá 8 giây thì không sửa, không gỡ được; Chương rời kho luôn | TL nhận: P-G22, màn ở P-F57 |
@@ -256,7 +256,7 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-246 | 🟠 | Viết lại, bản cũ, bản gửi đi | Chia Chương rồi khôi phục mốc trước lúc chia thì nửa sau có ở hai Chương mà app không báo; sửa ở P-A99, P-G45 trước khi làm | TL nhận: P-A99 (lõi, đã gộp 02/01); câu ở hộp Khôi phục: P-F84 ca 12 |
 | MD-247 | 🟠 | Mục tiêu, phiên viết, sản lượng | Người chỉ có nháp rời không mở được Hành trình viết: «+», Bảng lệnh và Thư viện đều không có lối; nên vào P-F61 | TL nhận: P-F61 ca 10 |
 | MD-248 | 🟠 | Mục tiêu, phiên viết, sản lượng | Viết 2.010 tiếng ở nháp rồi đưa vào Truyện: Truyện ghi 0, Quyển ghi 2.010 (thử ở lõi); chưa phiếu nào nhận | TL nhận: P-C44 Phần 2 (P-G58 cũ) |
-| MD-249 | 🟠 | Mục tiêu, phiên viết, sản lượng | Tắt ghi một phút là mục tiêu bỏ cả ngày; tắt riêng một Truyện thì mục tiêu «Mọi Truyện» luôn trống (thử ở lõi); sửa trước P-F51 | TL nhận: P-F51 ca 5b |
+| MD-249 | 🟠 | Mục tiêu, phiên viết, sản lượng | Tắt ghi một phút là mục tiêu bỏ cả ngày; tắt riêng một Truyện thì mục tiêu «Mọi Truyện» luôn trống (thử ở lõi); sửa trước P-F51 | đã sửa 02/01: P-F51 ca 5b |
 | MD-250 | 🟠 | Đăng kỳ, tiến độ từng Chương | Sửa một câu sau khi xác nhận sẵn sàng: ghi lần đăng từ Kho thì nút mờ, chọn «Bản v1» lại ghi bản vừa sửa; Kho không nói Chương đã đổi; P-F57 chưa có ca này | TL nhận: P-F57 ca 2b, P-G61 |
 | MD-251 | 🟠 | Đăng kỳ, tiến độ từng Chương | Sửa Chương đã đăng thì không nơi nào nói Chương nào nay khác bản trên mạng; «chờ đăng» chỉ có khi tự xác nhận lại từng Chương | TL nhận: P-F57 ca 3c, P-G61 |
 | MD-252 | 🟠 | Đăng kỳ, tiến độ từng Chương | Đặt nhãn từng Chương: 28 Chương là 56 lần bấm; phần này của MD-120 chưa phiếu nào nhận, nên vào phần chọn nhiều của P-E91 | TL nhận: P-E91 Phần 3 ca 7, P-G61 |
@@ -353,9 +353,9 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-343 | 🟠 | Viết lại, bản cũ, bản gửi đi | «Các mốc» sẽ tự thưa dần rồi hết sau 180 ngày mà màn không nói; «Ghim» mốc có ở A24, 17 §5.3, chưa phiếu nào nhận | TL nhận: P-G86 |
 | MD-344 | 🟠 | Viết lại, bản cũ, bản gửi đi | Bản chính v1, đang viết v2: bấm cảnh ở Timeline thì mở v1, nơi không có cảnh đó (đã thử ở #1678); nên mở bản đang viết | TL nhận: P-F99 |
 | MD-345 | 🟠 | Viết lại, bản cũ, bản gửi đi | Gửi cả Quyển đọc thử thì phải ghi «đã gửi» từng Chương; P-F48 chưa có ca ghi nhiều Chương một lượt như P-F57 | TL nhận: P-F48 ca 10 |
-| MD-346 | 🟠 | Mục tiêu, phiên viết, sản lượng | Hai giờ sửa bài (đọc hai phút, sửa mười giây) chỉ được ghi 9 phút (thử ở lõi), mà P-F51 mời người đang sửa đặt mục tiêu theo giờ; hộp không nói phút tính thế nào; thêm câu trước khi #1714 nộp duyệt | TL nhận: P-F51 ca 2c (#1714); ngưỡng chờ câu 01/01 0914 |
-| MD-347 | 🟠 | Mục tiêu, phiên viết, sản lượng | Đặt 3.000 tiếng mỗi tuần vào thứ Sáu: app ghi «Tuần này 300 trên 1.286», không nói tuần đầu tính từ hôm đặt; cầu mẫu che mất; nên vào P-F51 | TL nhận: P-F51 ca 5e (#1714) |
-| MD-348 | 🟡 | Mục tiêu, phiên viết, sản lượng | Chữ viết ở điện thoại rồi dán vào không được tính (đúng chốt 29/12) nhưng không chỗ nào nói; Sản lượng còn giải thích 0 là «không viết thêm» | TL nhận: P-F51 ca 5f (#1714) |
+| MD-346 | 🟠 | Mục tiêu, phiên viết, sản lượng | Hai giờ sửa bài (đọc hai phút, sửa mười giây) chỉ được ghi 9 phút (thử ở lõi), mà P-F51 mời người đang sửa đặt mục tiêu theo giờ; hộp không nói phút tính thế nào; thêm câu trước khi #1714 nộp duyệt | câu ở hộp đã sửa 02/01: P-F51 ca 2c; ngưỡng ba phút: P-G98 |
+| MD-347 | 🟠 | Mục tiêu, phiên viết, sản lượng | Đặt 3.000 tiếng mỗi tuần vào thứ Sáu: app ghi «Tuần này 300 trên 1.286», không nói tuần đầu tính từ hôm đặt; cầu mẫu che mất; nên vào P-F51 | đã sửa 02/01: P-F51 ca 5e |
+| MD-348 | 🟡 | Mục tiêu, phiên viết, sản lượng | Chữ viết ở điện thoại rồi dán vào không được tính (đúng chốt 29/12) nhưng không chỗ nào nói; Sản lượng còn giải thích 0 là «không viết thêm» | đã sửa 02/01: P-F51 ca 5f |
 | MD-349 | 🟠 | Đăng kỳ, tiến độ từng Chương | Đăng lại nhiều Chương đã sửa phải ghi từng Chương: hộp ghi nhiều Chương (#1725) và lõi đều bỏ Chương đã đăng; 30 Chương là 120 lần bấm; nên vào P-G61 và P-F57 ca 3c | TL nhận: P-G61 ca 11, P-G64 ca 13 |
 | MD-350 | 🟠 | Đăng kỳ, tiến độ từng Chương | Nhập truyện đã đăng vào: mọi Chương thành «Chưa rõ bản», không có nút lấy bản vừa nhập cho cả danh sách, sửa ngay trong 4 giờ thì bản nhập còn không có để chọn; nên vào P-F57 ca 4 và P-G61 | TL nhận: P-G61 ca 12, P-G64 ca 14 |
 | MD-351 | 🟡 | Đăng kỳ, tiến độ từng Chương | Ghi lần đăng cho Chương đã đăng rồi: hộp không báo, chọn nhầm Chương thì ghi trùng; P-G64 ca 3 chỉ báo khi Truyện có từ hai nơi | TL nhận: P-F57 ca 8 (#1725) |
@@ -427,10 +427,14 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-417 | 🔴 | Tìm lại một chi tiết | Nháp rời ở Thư viện và nháp ngoài Quyển không bao giờ ra ở Tìm kiếm (thử với lõi thật): lõi đòi có dòng `doc_placements` mà các nháp này không có; P-C18 `:70` đã hỏi, chưa ai trả lời; nên có phiếu lõi cỡ S trước beta | TL nhận: P-U04 |
 | MD-418 | 🟠 | Tìm lại một chi tiết | Kết quả không nói là Chương mấy; Chương chưa đặt tên thì dòng trống trơn, cả ở Xem nhanh; nên vào P-G99 hoặc P-G08 | TL nhận: P-U04 |
 | MD-419 | 🟠 | Tìm lại một chi tiết | Tìm từ một nháp thì lần nào cũng chỉ trong nháp đó, chọn Thư viện rồi vẫn bị quên; nút «Tìm trong cả Truyện» ở #1924 đưa nháp rời sang Truyện đầu kệ; nên vào P-F39 ca 15, 15b | TL nhận: P-U04 |
-| MD-420 | 🔴 | Viết lại, bản cũ, bản gửi đi | Bỏ bản viết lại, về v1 bằng «Viết bản này» hay «Viết bản mới từ đây…»: tên đã nối ở các đoạn từng viết lại mất chỗ và không tự về, cảnh báo mất chỗ tới khi gõ thêm (thử ở lõi); «Khôi phục…» thì về đủ; nên có phiếu lõi S trước bản beta | mở |
-| MD-421 | 🟠 | Viết lại, bản cũ, bản gửi đi | Ghim v1, đang viết v2: sang Thư viện, Tìm kiếm, Cài đặt rồi trở lại (kể cả Esc) là ra v1 chỉ đọc, gõ không ra chữ; nên tách phiếu S hoặc thêm ca vào P-F99 | mở |
-| MD-422 | 🟠 | Viết lại, bản cũ, bản gửi đi | Chỉ so được với bản đang viết; muốn xem v1 và v2 khác gì khi đang viết v3 thì phải dời chỗ viết hai lần (PB-03: «So sánh hai bản») | mở |
-| MD-423 | 🟡 | Viết lại, bản cũ, bản gửi đi | Ctrl+Z ngay sau khi Khôi phục không làm gì, thông báo Hoàn tác tự ẩn sau 8 giây; nên dùng chung cách của P-F84 ca 9b | mở |
+| MD-420 | 🔴 | Viết lại, bản cũ, bản gửi đi | Bỏ bản viết lại, về v1 bằng «Viết bản này» hay «Viết bản mới từ đây…»: tên đã nối ở các đoạn từng viết lại mất chỗ và không tự về, cảnh báo mất chỗ tới khi gõ thêm (thử ở lõi); «Khôi phục…» thì về đủ; nên có phiếu lõi S trước bản beta | TL nhận: P-U12 |
+| MD-421 | 🟠 | Viết lại, bản cũ, bản gửi đi | Ghim v1, đang viết v2: sang Thư viện, Tìm kiếm, Cài đặt rồi trở lại (kể cả Esc) là ra v1 chỉ đọc, gõ không ra chữ; nên tách phiếu S hoặc thêm ca vào P-F99 | TL nhận: P-U12 |
+| MD-422 | 🟠 | Viết lại, bản cũ, bản gửi đi | Chỉ so được với bản đang viết; muốn xem v1 và v2 khác gì khi đang viết v3 thì phải dời chỗ viết hai lần (PB-03: «So sánh hai bản») | TL nhận: P-F48 |
+| MD-423 | 🟡 | Viết lại, bản cũ, bản gửi đi | Ctrl+Z ngay sau khi Khôi phục không làm gì, thông báo Hoàn tác tự ẩn sau 8 giây; nên dùng chung cách của P-F84 ca 9b | TL nhận: P-U12 |
+| MD-424 | 🟠 | Mục tiêu, phiên viết, sản lượng | Mục tiêu 60 phút mỗi ngày: viết liền 55 phút thì thanh trạng thái vẫn «0 / 60 phút» tới khi phiên khép, Sản lượng đã ghi 55 (thử ở lõi); phần lõi báo cáo 30/12 0830 đề xuất chưa phiếu nào nhận; nên vào P-G98 | mở |
+| MD-425 | 🟠 | Mục tiêu, phiên viết, sản lượng | Gõ nhầm 30.000 mỗi tuần hay muốn hạ chỉ tiêu: hộp luôn hẹn sang kỳ sau và không nói trước; A27 có «Áp từ hôm nay», lõi có sẵn; nên thêm ca cho hộp đặt nhanh ở P-G93 | mở |
+| MD-426 | 🟠 | Mục tiêu, phiên viết, sản lượng | Sang tuần mới là không còn chỗ nào xem tuần trước có đạt mục tiêu không; A27 vẽ ô từng kỳ mà P-G93 không có ca nào; ô Kỳ bảy ngày không trùng tuần của mục tiêu | mở |
+| MD-427 | 🟡 | Mục tiêu, phiên viết, sản lượng | Hộp nói «Tính cho cả Truyện» mà chữ, phút ở hồ sơ Wiki không tính và không câu nào nói; người dựng thế giới trước thấy 0 mỗi tối; sửa một câu ở P-G93 | mở |
 
 ## Câu hỏi chờ chủ dự án
 
@@ -514,3 +518,4 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | 02/01 0010 | Gom Chương ngoài Quyển vào Quyển đã có Chương thì có giữ thứ tự kể không (chốt 23/12: luôn xếp sau Chương cuối của Quyển; gom Chương 1–8 vào Quyển có Chương 9 thì Chương 9 thành Chương 1, bằng đúng các lựa chọn đặt sẵn) | Có: Chương đứng trước Quyển thì vào đầu Quyển, đứng sau thì vào cuối, xen giữa thì giữ chỗ; chọn sẵn Quyển gần nhất theo thứ tự kể; trước bản beta | Có, theo đề xuất, 2/1 10:07: P-K51 |
 | 02/01 0526 | Có lối đưa một Timeline độc lập vào Truyện không, và lúc nào (P-G68: ngoài miền; nay phải gõ lại từng cảnh) | Có, chép vào «Chưa phân bổ», bản gốc ở lại; sau bản beta, trước bản bán đầu; trong beta hộp «Timeline mới» mời tạo Truyện trước | Có, theo đề xuất, 2/1 10:07: P-K52 |
 | 02/01 0617 | Cảnh đứng ngay trước đoạn hồi tưởng có là việc «thiếu giờ cuối» không (09 `:954`, P-G39 Bất biến 4: có; 40 cảnh hai mạch xen kẽ ra 20 việc) | Không; cuối để trống, dòng nhỏ vẫn ghi «Cảnh sau sớm hơn»; nên trả lời trước khi P-G39 có người nhận | Không tính là việc, theo đề xuất, 2/1 10:07: P-G39 Bất biến 4 |
+| 02/01 1117 | Mục tiêu viết có được chọn tính cả hồ sơ Wiki không (P-C32: ngoài miền; người dựng thế giới trước khi viết không đặt được mục tiêu nào chạy) | Có, sau bản beta: một lựa chọn khi tạo mục tiêu, mặc định tắt; trong beta chỉ sửa câu ở hộp (MD-427) | chưa |
