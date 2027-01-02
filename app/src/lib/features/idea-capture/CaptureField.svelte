@@ -91,6 +91,7 @@
     {disabled}
     sending={capture.sending}
     oncomposing={(active: boolean) => capture.composing(active)}
+    onreplacing={() => capture.replacing()}
     busy={false}
     onsave={() => {
       void save();

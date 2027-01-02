@@ -128,7 +128,9 @@ Cùng thư mục `idea-capture/`, một commit riêng.
 - **Đã có từ phiếu trước:** hàng 12 (thông báo sau khi ghi) có từ P-E29, chỉ đổi câu và thêm «Xem ý vừa ghi».
 - **Ngoài Phạm vi sửa:** `StudioPage.svelte` (lệnh mờ trong ⋯, mở cột), `studio-context.ts` (dòng đầu của bản thảo để cùng tên với tab), `search-pick.ts`.
 - **Ca đổi kỳ vọng:** nhãn «Thôi dùng trong Mùa gió chướng»; trống lần đầu còn một nút «Ghi ý»; câu chỉ đọc ở đầu trang; câu sau khi ghi ý ở con trỏ.
-- **Kiểm:** 36 ca mới chạy lặp 10/10; 33 ca theo Bảng ca đỏ trên mã cũ đúng lỗi từng hàng, hàng 16 đỏ khi tắt nhánh `composing`. Hồi quy Playwright khoảng 1.500 ca ở tệp liên quan, `check`, `lint`, `format:check`, `node --test`, các bộ kiểm Python, `cargo fmt`, `clippy` đạt. `cargo test` chưa chạy hết: 917 ca đầu xanh, dừng ở 348/5.028 ca của lõi; PR không đụng Rust hay tệp Rust đọc.
+- **Sửa sau duyệt vòng 1:** ý đã Enter không bị ý kế tiếp thay, kể cả lúc gõ đè bằng bộ gõ; lượt ghi lỗi thì chữ đã gửi trở lại ô, trước phần mới. Tên bị từ chối ở lại ô tên kèm «Thử lại», dù nội dung gõ thêm đã lưu; cột không đổi sang ý khác. Sang Truyện hay kho khác thì cột về danh sách.
+- **Lấy main (P-F38):** lỗi «Viết từ ý này» báo dưới nút; không có nơi nhận thì ⋯ cũng không có lệnh.
+- **Kiểm:** 33 ca theo Bảng ca đỏ trên mã cũ; vòng 1 thêm 15 ca, 12 đỏ trước khi sửa, 3 là hồi quy. KIEM_MOI
 - **Chỗ lệch bản sao:** dùng «Bộ công cụ» như app, A1.1 còn ghi «Công cụ và kiểm tra». Kho chỉ còn ý ở Lưu trữ thì vẫn giữ bộ lọc, để tới được các ý đó. Hộp `idea-capture/AttachDialog.svelte` chỉ có ô chọn, không có ô tìm, nên hàng 9c không có gì để sửa.
 - **Còn mở:** ô Người kiểm; phần hình ở [nợ hình](../phat-trien/no-hinh/P-F45.md).
 - **Tiêu hao:** 1 phiên; không đọc được % hạn mức.

@@ -103,6 +103,21 @@
     watch.home?.error ?? (watch.error === undefined ? null : watch.error),
   );
 
+  // Ý đang đọc chỉ thuộc Truyện và kho lúc mở nó: sang Truyện khác thì cột về danh sách.
+  const home = $derived(
+    place && JSON.stringify([api.vaultFolder(), place.scope_id]),
+  );
+  const reading = $derived(
+    book.readingHome === undefined || !home || book.readingHome === home
+      ? book.reading
+      : undefined,
+  );
+  $effect(() => {
+    if (!home || book.reading === undefined) return;
+    if (book.readingHome === undefined) book.readingHome = home;
+    else if (book.readingHome !== home) book.reading = undefined;
+  });
+
   $effect(() => {
     const key = scopeKey;
     void book.version;
@@ -484,8 +499,8 @@
       {/if}
     {/if}
   </div>
-  {#if book.reading !== undefined}
-    {@const id = book.reading}
+  {#if reading !== undefined}
+    {@const id = reading}
     {#key id}
       <IdeaReader
         ideaId={id}
@@ -497,7 +512,7 @@
     {/key}
   {/if}
   <!-- Đang đọc một ý thì danh sách chỉ ẩn đi, để Quay lại còn nguyên các trang đã mở. -->
-  <div class="browse" class:away={book.reading !== undefined}>
+  <div class="browse" class:away={reading !== undefined}>
     <div class="scope" data-scope>
       <Dropdown
         label={t("idea_capture.panel.scope")}

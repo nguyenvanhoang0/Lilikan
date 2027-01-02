@@ -20,6 +20,8 @@
     sending?: boolean;
     // Bộ gõ bắt đầu hay vừa chốt một từ.
     oncomposing?: (active: boolean) => void;
+    // Chữ sắp gõ hay sắp xóa thay toàn bộ chữ trong ô.
+    onreplacing?: () => void;
     // Esc đóng ô, kể cả khi ô trống.
     cancelable?: boolean;
   }
@@ -32,6 +34,7 @@
     oncancel,
     sending = false,
     oncomposing,
+    onreplacing,
     cancelable = oncancel !== undefined,
   }: Props = $props();
 
@@ -62,6 +65,15 @@
   export function focus(): void {
     field.focus();
     field.select();
+  }
+
+  function onbeforeinput({ inputType }: InputEvent): void {
+    const whole =
+      value !== "" &&
+      field.selectionStart === 0 &&
+      field.selectionEnd === field.value.length;
+    // Hoàn tác không phải là thay chữ.
+    if (whole && !inputType.startsWith("history")) onreplacing?.();
   }
 
   function onkeydown(event: KeyboardEvent): void {
@@ -108,6 +120,7 @@
     {disabled}
     bind:this={field}
     bind:value
+    {onbeforeinput}
     oninput={() => (blank = false)}
     oncompositionstart={() => oncomposing?.(true)}
     oncompositionend={() => oncomposing?.(false)}

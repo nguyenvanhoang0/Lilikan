@@ -433,7 +433,7 @@ test("row 9b: the name is edited in place; empty shows the first line again", as
 }) => {
   await start(page);
   await capture(page, "Dòng đầu\nDòng sau");
-  const field = detail(page).getByRole("textbox", { name: /^Đổi tên/ });
+  const field = nameField(page);
   await button(detail(page), "Dòng đầu").click();
   await expect(field).toHaveValue("");
   // Chữ vừa gõ ở nội dung đi trước, tên đi sau trên mốc mới.
@@ -461,6 +461,86 @@ test("row 9b: the name is edited in place; empty shows the first line again", as
   await page.reload();
   await button(page, "Mở ý").click();
   await expect(body(page)).toHaveValue("Dòng đầu\nDòng sau nữa");
+});
+
+// Tên bị từ chối trong lúc tác giả đã gõ tiếp ở nội dung: lượt ghi sau chỉ mang nội dung, nên tên không được coi là xong.
+async function renameThenType(page, ...faults) {
+  await start(page);
+  await capture(page, "Ý khác", "Dòng đầu\nDòng sau");
+  await fault(page, ...faults);
+  await button(detail(page), "Dòng đầu").click();
+  await nameField(page).fill("Lá thư");
+  await body(page).click();
+  await expect.poll(() => held(page)).toBe(1);
+  await page.keyboard.press("Control+End");
+  await page.keyboard.type("!");
+}
+const nameField = (page) =>
+  detail(page).getByRole("textbox", { name: /^Đổi tên/ });
+const nameBox = (page) => detail(page).locator("[data-idea-name]");
+// Kho bận báo bằng `status` ở ô tên, `alert` ở ô nội dung, nên nhận ô tên đang lỗi qua nút của nó.
+const nameRetry = (page) => button(nameBox(page), "Thử lại");
+const refusedName = { command: "ideaUpdate", hold: true, code: "db.busy" };
+
+test("row 9b: a refused name stays in its field when the text moved on meanwhile", async ({
+  page,
+}) => {
+  await renameThenType(page, refusedName);
+  await release(page);
+  await expect(nameRetry(page)).toBeVisible();
+  await expect(nameField(page)).toHaveValue("Lá thư");
+  // Nội dung đã vào kho, nên chỉ ô tên còn báo lỗi.
+  await expect(detail(page).getByRole("alert")).toHaveCount(0);
+  await expect(body(page)).toHaveValue("Dòng đầu\nDòng sau!");
+  await nameRetry(page).click();
+  await expect(button(detail(page), "Lá thư")).toBeVisible();
+  const last = (await calls(page, "ideaUpdate")).at(-1);
+  expect(last).toMatchObject({
+    title: "Lá thư",
+    body: "Dòng đầu\nDòng sau!",
+  });
+});
+
+test("row 9b: a name and a text refused together are both still there, each with its error", async ({
+  page,
+}) => {
+  const busy = { command: "ideaUpdate", code: "db.busy" };
+  await renameThenType(page, refusedName, busy);
+  await release(page);
+  await expect(nameRetry(page)).toBeVisible();
+  await expect(detail(page).getByRole("alert")).toHaveCount(1);
+  await expect(nameField(page)).toHaveValue("Lá thư");
+  await nameRetry(page).click();
+  await expect(button(detail(page), "Lá thư")).toBeVisible();
+  await expect(detail(page).getByRole("alert")).toHaveCount(0);
+  await page.reload();
+  await expect(row(page, "Lá thư")).toBeVisible();
+  await button(row(page, "Lá thư"), "Mở ý").click();
+  await expect(body(page)).toHaveValue("Dòng đầu\nDòng sau!");
+});
+
+test("row 9b: a name that was written is not blamed for a text that was not", async ({
+  page,
+}) => {
+  const busy = { command: "ideaUpdate", code: "db.busy" };
+  await renameThenType(page, { command: "ideaUpdate", hold: true }, busy);
+  await release(page);
+  await expect(button(detail(page), "Lá thư")).toBeVisible();
+  await expect(detail(page).getByRole("alert")).toHaveCount(1);
+  await expect(nameRetry(page)).toHaveCount(0);
+  await button(detail(page).getByRole("alert"), "Thử lại").click();
+  await expect(detail(page).getByRole("alert")).toHaveCount(0);
+});
+
+test("row 9b: a refused name keeps its idea open when another one is asked for", async ({
+  page,
+}) => {
+  await renameThenType(page, refusedName);
+  await button(row(page, "Ý khác"), "Mở ý").click();
+  await release(page);
+  await expect(nameRetry(page)).toBeVisible();
+  await expect(nameField(page)).toHaveValue("Lá thư");
+  await expect(body(page)).toHaveValue("Dòng đầu\nDòng sau!");
 });
 
 test("row 9c: the story picker works from its search field", async ({

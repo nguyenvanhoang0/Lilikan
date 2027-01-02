@@ -286,6 +286,43 @@ test("row 17: «Đã dùng ở Chương này» attaches or changes the use, and 
   await expect(card(page, "Ý tự do")).toContainText("Đã dùng");
 });
 
+test("row 17: in a loose draft the command names the draft, and undoes too", async ({
+  page,
+}) => {
+  await openDraft(page, "Đêm trước khi đi");
+  await openPanel(page);
+  await jot(page, LINE);
+  const USED = "Đã dùng ở bản thảo này";
+  await menu(page, LINE, USED);
+  await expect(toast(page)).toContainText(
+    "Đã ghi là đã dùng ở Đêm trước khi đi.",
+  );
+  await expect(card(page, LINE)).toContainText("Đã dùng");
+  await button(toast(page), "Hoàn tác").click();
+  await expect(card(page, LINE)).toContainText("Tham khảo");
+});
+
+test("row 17: an open idea does not follow the author into another story", async ({
+  page,
+}) => {
+  await openChapter(page);
+  await openPanel(page);
+  await jot(page, LINE);
+  await button(cards(page), `Đọc ý «${LINE}»`).click();
+  const reader = panel(page).locator("[data-idea-reader]");
+  await expect(reader).toContainText(LINE);
+  // Cùng Truyện thì ý đang đọc còn nguyên.
+  await page.locator("a.back").click();
+  await addChapter(page, "Chương hai.");
+  await expect(reader).toContainText(LINE);
+
+  await page.goto("/#/");
+  await button(page, "+ Tạo Truyện").click();
+  await addChapter(page, "Truyện khác.");
+  await expect(panel(page)).toContainText("Chưa có ý gắn với Chương này.");
+  await expect(reader).toHaveCount(0);
+});
+
 test("row 18: line breaks stay; Shift+Enter breaks, Enter saves, a composing Enter does neither", async ({
   page,
 }) => {
@@ -368,7 +405,10 @@ test("row 21: a word corrected while saving goes into the idea, not back into th
   await input.fill("Ông Sau");
   await page.keyboard.press("Enter");
   await expect.poll(() => held(page)).toBe(1);
-  await input.fill("Ông Sáu");
+  // Như bộ gõ bỏ dấu sau: xóa lùi tới nguyên âm rồi gõ lại.
+  await page.keyboard.press("Backspace");
+  await page.keyboard.press("Backspace");
+  await page.keyboard.type("áu");
   await release(page);
   await expect(box(page)).toBeHidden();
   const [created] = await calls(page, "ideaCreate");
@@ -404,6 +444,110 @@ test("row 21: a word still being composed is finished before the box takes the r
   expect(await calls(page, "ideaUpdate")).toEqual([]);
 });
 
+// Ý đã bấm Enter không bị ý kế tiếp thay, dù tác giả xóa hết hay gõ đè lên chữ còn thấy trong ô.
+const NEXT = "Ông Hai bán đò trong đêm rằm";
+async function startSlowSave(page, root, ...faults) {
+  await fault(page, ...faults);
+  await field(root).fill(LINE);
+  await page.keyboard.press("Enter");
+  await expect.poll(() => held(page)).toBe(1);
+}
+const slow = { command: "ideaCreate", hold: true };
+const bodies = async (page, command) =>
+  (await calls(page, command)).map(({ body }) => body);
+
+for (const [how, keys] of [
+  ["emptying the box", ["Control+a", "Delete"]],
+  ["typing over it", ["Control+a"]],
+])
+  for (const where of ["box", "column"])
+    test(`row 21: the next idea written by ${how} in the ${where} leaves the sent one alone`, async ({
+      page,
+    }) => {
+      await openChapter(page);
+      const root = where === "box" ? box(page) : panel(page);
+      if (where === "box") await openBox(page);
+      else {
+        await openPanel(page);
+        await expect(panel(page).getByRole("checkbox")).toBeEnabled();
+      }
+      await startSlowSave(page, root, slow);
+      for (const key of keys) await page.keyboard.press(key);
+      await page.keyboard.type(NEXT);
+      await release(page);
+      await expect(toast(page)).toContainText("Đã g");
+      await expect(field(root)).toHaveValue(NEXT);
+      await expect(field(root)).toBeFocused();
+      await page.keyboard.press("Enter");
+      await expect.poll(() => bodies(page, "ideaCreate")).toEqual([LINE, NEXT]);
+      expect(await calls(page, "ideaUpdate")).toEqual([]);
+    });
+
+test("row 21: a word composed over the sent text belongs to the next idea", async ({
+  page,
+}) => {
+  await openChapter(page);
+  await openBox(page);
+  await startSlowSave(page, box(page), slow);
+  await page.keyboard.press("Control+a");
+  const cdp = await page.context().newCDPSession(page);
+  for (const text of ["O", "Ô", "Ôn", "Ông"])
+    await cdp.send("Input.imeSetComposition", {
+      text,
+      selectionStart: text.length,
+      selectionEnd: text.length,
+    });
+  await release(page);
+  await page.waitForTimeout(200);
+  await expect(field(box(page))).toHaveValue("Ông");
+  await cdp.send("Input.insertText", { text: "Ông" });
+  await expect(toast(page)).toContainText("Đã ghi ý vào");
+  await expect(field(box(page))).toHaveValue("Ông");
+  expect(await calls(page, "ideaUpdate")).toEqual([]);
+});
+
+test("row 21: emptying the box, or taking that back, keeps the sent idea as it was", async ({
+  page,
+}) => {
+  await openChapter(page);
+  for (const keys of [[], ["Control+z"]]) {
+    await openBox(page);
+    await startSlowSave(page, box(page), slow);
+    for (const key of ["Control+a", "Delete", ...keys])
+      await page.keyboard.press(key);
+    await expect(field(box(page))).toHaveValue(keys.length ? LINE : "");
+    await release(page);
+    await expect(box(page)).toBeHidden();
+  }
+  expect(await bodies(page, "ideaCreate")).toEqual([LINE, LINE]);
+  expect(await calls(page, "ideaUpdate")).toEqual([]);
+});
+
+for (const [kind, problem] of [
+  ["refused", { code: "db.busy" }],
+  ["without a reply", { code: "op.timeout", after: true }],
+])
+  test(`row 21: a save ${kind} puts the sent idea back before the next one`, async ({
+    page,
+  }) => {
+    await openChapter(page);
+    await openBox(page);
+    await startSlowSave(page, box(page), { ...slow, ...problem });
+    await page.keyboard.press("Control+a");
+    await page.keyboard.type(NEXT);
+    await release(page);
+    const both = `${LINE}\n${NEXT}`;
+    await expect(button(box(page), "Thử lại")).toBeVisible();
+    await expect(field(box(page))).toHaveValue(both);
+    await button(box(page), "Thử lại").click();
+    await expect(box(page)).toBeHidden();
+    const last = [
+      ...(await bodies(page, "ideaCreate")),
+      ...(await bodies(page, "ideaUpdate")),
+    ].at(-1);
+    expect(last).toBe(both);
+  });
+
 test("row 22: an unnamed draft is called what its tab is called, on one line", async ({
   page,
 }) => {
@@ -435,4 +579,16 @@ test("row 23: a story without ideas says so and offers all of them", async ({
   await expect(scope(page)).toContainText("Tất cả");
   await expect(scope(page)).toBeFocused();
   await expect(panel(page)).toContainText("Chưa có ý tưởng nào.");
+});
+
+test("row 23: no loose ideas yet says so and offers all of them", async ({
+  page,
+}) => {
+  await openDraft(page, "Đêm trước khi đi");
+  await openPanel(page);
+  await choose(page, "Độc lập");
+  await expect(panel(page)).toContainText("Chưa có ý độc lập nào.");
+  await button(panel(page), "Xem tất cả").click();
+  await expect(scope(page)).toContainText("Tất cả");
+  await expect(scope(page)).toBeFocused();
 });

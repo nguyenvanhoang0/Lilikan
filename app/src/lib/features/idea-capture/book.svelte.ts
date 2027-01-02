@@ -13,6 +13,8 @@ export class IdeaBook {
   filter = $state<ScopeFilter>("draft");
   // Ý đang đọc trọn trong cột; trống là đang xem danh sách (phiếu P-F45, hàng 17).
   reading = $state<string>();
+  // Truyện (hay Thư viện) và kho của ý đang đọc; trống là vừa mở, cột chưa ghi.
+  readingHome = $state<string>();
   // Vừa được mở bằng một lượt bấm: bảng dựng nó đưa focus vào, một lần.
   #opened = false;
   // Tăng sau mỗi lượt ghi để cột đọc lại.
@@ -30,6 +32,7 @@ export class IdeaBook {
   read(ideaId: string): void {
     this.#opened = true;
     this.reading = ideaId;
+    this.readingHome = undefined;
   }
 
   takeOpened(): boolean {
