@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Mệnh đề.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 3:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0314-menh-de.md), MD-76 đến MD-79, MD-81. TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 1, 7. TL sửa 31/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0330.md). TL sửa 31/12 theo [đối chiếu mục đích 4:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0413-menh-de.md). Chủ dự án chốt 31/12 08:03, câu 33 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 1/1 theo [báo cáo định kỳ 22:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2230.md). TL sửa 1/1 theo [đối chiếu mục đích 1/1 5:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0516-menh-de.md). TL sửa 1/1 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0630.md). [đối chiếu mục đích 2/1 7:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-02/0716-menh-de.md), MD-407 đến MD-410. Câu 3, 4 cho TL ở [#1878](https://github.com/nguyenvanhoang0/Lilikan/pull/1878). TL sửa 2/1 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/1430.md). TL sửa 2/1 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/1530.md), mục 6. TL sửa 2/1 theo [đối chiếu mục đích 2/1 17:17](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-02/1717-luu-tru-xoa.md), MD-447, 448. TL sửa 2/1 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/1730.md), mục 8. TL sửa 2/1 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/1830.md), mục 1, 2, 3.
 
-- **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-E42](P-E42-noi-man-menh-de.md) đã gộp #1878); **Mở khóa** —
 
 ## Mục lục đọc
@@ -81,8 +81,8 @@ Chương 3 tạo «Ai giết ông Bảy?» với hai nghi phạm. Chương 14 ng
 
 ## Nghiệm thu
 
-- [ ] Mọi hàng đạt, đỏ trước khi sửa.
-- [ ] Đi hết Mục tiêu bằng chuột và chỉ bằng bàn phím.
+- [x] Mọi hàng đạt, đỏ trước khi sửa (trừ các hàng để lại, xem Bàn giao).
+- [x] Đi hết Mục tiêu bằng chuột và chỉ bằng bàn phím.
 - [ ] **Người kiểm:** xem hình trên Windows.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
@@ -98,9 +98,9 @@ Mệnh đề lồng, phụ thuộc.
 - **Sửa kèm:** Timeline tắt mà câu hỏi bắt đầu ở một cảnh thì trang ghi «Bắt đầu ở Ngụ ý từ mệnh đề khác»; nay ghi Chương.
 - **Chỗ lệch bản sao:** ô vuông thay nút «Đổi đáp án cuối»; «+ Ai biết điều này?» chiếm cả hàng vì cột tên 170 px không đủ chữ; «Loại khác» là dropdown; chỗ bị chặn ở hàng 13c không mờ trong `Dropdown` mà có dòng lý do và khóa nút; A8 dòng 117 còn ghi lượt tự chuyển sang cảnh đầu.
 - **Ngoài Phạm vi sửa:** `workspace/studio-context.ts` (hàm mở cảnh), `tools/ci_scope.sh` một dòng cho tệp mẫu.
-- **Kiểm:** KIEM
+- **Kiểm:** `fmt`, `clippy`, `cargo test`, các bộ kiểm Python, svelte-check, eslint, prettier, Node đạt. 26 ca mới ở `proposition-edits.spec.js`: chạy 25 ca trên mã cũ thì 24 đỏ, 1 xanh (hàng 1e, viết trước chỗ bắt đầu: hồi quy), ca 26 thêm sau; lặp 10/10 không đỏ. 155 ca màn liên quan đạt. Cầu mẫu và lõi cùng chạy `p-f34/proposition-edit-steps.json`. Chưa chạy trọn bộ giao diện; Chromium 1243, không phải bản ghim.
 - **Đọc ngoài mục lục:** `m06_prop/start.rs`, `turn_types.rs`, `read.rs`, `commands/answers.rs` (chữ ký và luật trường), `scene-book.svelte.ts` (cách tô đoạn).
-- **Tiêu hao:** một phiên; không đọc được % hạn mức.
+- **Tiêu hao:** một phiên.
 
 **Câu hỏi cho TL:**
 

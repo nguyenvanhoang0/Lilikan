@@ -990,7 +990,7 @@ test.describe("undo", () => {
     await expect(turns(page)).toHaveCount(7);
     await expect(turnSwitch(page, 7)).not.toBeChecked();
     // Đáp án cuối: việc tắt lượt sau đó cũng ở lại.
-    await onlyFinal(page, "Dũng");
+    await finalChoice(page, "Dũng").check();
     await turnSwitch(page, 6).uncheck();
     await undo(page);
     await expect(page.locator("[data-truth] b")).toHaveText("Anh thợ");
