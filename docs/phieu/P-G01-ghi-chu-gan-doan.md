@@ -111,7 +111,7 @@ Bảng Tài liệu.
 
 **Đã làm:** sáu lệnh `ed_note_*`; điểm nối `NoteAnchorSave` thêm vào `anchor_hooks()`; luật neo đầu đoạn ở `scan/paragraph_start.rs`; bảng Ghi chú thật trên ray, dấu ở lề, số chưa xong, nút ở thanh nổi, lệnh «Ghi chú cho vùng chọn», mục trong Thư viện chức năng.
 
-**Ngoài Phạm vi sửa:** `command-palette/` và `settings-general/` (mỗi nơi một mục; bộ thử danh mục đòi mọi màn thật có mặt), `shell/registry.ts` (một mã).
+**Ngoài Phạm vi sửa:** `command-palette/` và `settings-general/` (mỗi nơi một mục; bộ thử danh mục đòi mọi màn thật có mặt), `shell/registry.ts` (một mã). Lượt lấy `main` sau P-C43: `scene-forms/` chỉ đổi chỗ để hàm đọc biên neo, vì bộ kiểm ranh giới không cho màn Ghi chú import tính năng khác; hàm dùng chung nay ở `lib/editor/paragraph-place.ts`. Không đổi hành vi.
 
 **Quyết định TL 2/1 (ca 6b):** đã làm ở `anchor/transfer.rs`, ca đỏ trước ở `tests/chapter_split/rows.rs`.
 
@@ -133,5 +133,6 @@ Bảng Tài liệu.
 
 1. Ca 9: khung xem mốc cũ không có dấu ở lề, vì khung đó dựng bằng `versions/VersionPane`, ngoài phạm vi. Bảng vẫn hiện đủ ghi chú khi focus ở khung đó. Đủ chưa?
 2. Ca 13, «đổi Chương»: chỉ hỏi khi bài rời hẳn Soạn thảo. Sang tab hay khung khác thì không hỏi, chữ gõ dở ở nguyên bài của nó. Đúng ý không?
+3. `tools/check_commands.py` đỏ LD-03: `ed_note_add` đã đăng ký mà còn ở `NOT_REGISTERED`. Chú thích ở đó bảo gỡ trong cùng PR, nhưng prompt ở `lam-tu-dong.md` mục 5 cấm người làm sửa `tools/`. Nhờ TL gỡ đúng dòng `'ed_note_add': 'P-G01',`, hoặc cho phép PR này gỡ.
 
 Tiêu hao: không đo được, 1 phiên.
