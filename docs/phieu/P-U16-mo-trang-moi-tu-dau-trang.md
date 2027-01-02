@@ -63,13 +63,13 @@ Trang Truyện đang cuộn tới «Quyển 2», bấm vào tên: trang Quyển 
 
 ## Bàn giao
 
-- **Đã đọc** 2/2. Đọc thêm `router.ts`, chỗ dựng vùng cuộn ở `App.svelte` (phiếu sửa chính mã đó), `toolset`, `archive`, `timeline` để biết trang nào tự cuộn tới mục cần xem.
-- **Đã xong** `page-scroll.ts` có `startAtTop()`; `App.svelte` gọi nó khi đổi trang, **trước** khi trang mới dựng, nên trang tự cuộn tới đúng mục không bị kéo về đầu, và Lùi, Tiến vẫn đặt lại chỗ cũ sau đó.
-- **Cùng một trang** không dùng thẳng `pageKey`: nó gồm cả `?tab=` của trang Truyện và nhóm của Cài đặt, trái ca 3. `scrollKey` bỏ hai phần này; màn `#/p/<id>` vốn không tính tham số.
-- **Kiểm** 15 ca mới ở `page-scroll.spec.js`. Trên mã cũ 9 ca đỏ đúng lỗi: bốn ca 1, và Thư viện, Wiki, Ý tưởng, Lưu trữ, Cài đặt ở ca 4. Hồi quy, xanh trên mã cũ: Tìm kiếm (trang không tràn), hồ sơ Wiki (tự về đầu), ca 2, 3, 5, 6. Ca 2, 3, 6 đỏ khi cố ý làm sai (đặt về 0 sau khi dựng; so cả địa chỉ; bỏ phần dừng khi tác giả cuộn). Ca mới lặp 10 lần: 10/10.
+- **Đã đọc** 2/2. Đọc thêm `router.ts`, chỗ dựng vùng cuộn ở `App.svelte` (phiếu sửa chính mã đó) và các màn tự cuộn (Thư viện, Wiki, Timeline, Ý tưởng, Bộ công cụ, Lưu trữ) để biết tham số nào chỉ mục đang mở.
+- **Đã xong** `page-scroll.ts` có `scrollKey()` và `startAtTop()`; `App.svelte` đặt về 0 khi khóa đổi, **trước** khi trang mới dựng. Trang tự cuộn tới đúng mục, hay về hàng cũ, không bị kéo về đầu; Lùi, Tiến vẫn đặt lại chỗ cũ sau đó.
+- **Khóa cuộn** tách khỏi `pageKey` theo Quyết định TL 2/1 19:35: trang Truyện bỏ `tab`, Cài đặt bỏ nhóm, màn theo thư mục lấy `id` của màn cùng `story`, `timeline`, `id` trong địa chỉ. Bộ lọc, hàng cần tô (`focus`), chỗ đang xem của Timeline không tính.
+- **Kiểm** 19 ca P-U16 ở `page-scroll.spec.js`. Đỏ trên mã cũ 10 ca: bốn ca 1; Thư viện, Wiki, Ý tưởng, Lưu trữ, Cài đặt ở ca 4; «cùng màn, mục khác» (cũng đỏ khi khóa chỉ có `id` của màn). Hồi quy, xanh trên mã cũ: Tìm kiếm (trang không tràn), hồ sơ Wiki (tự về đầu), ca 2, 3, 5, 5b, 6.
+- **Ca 5b** ba ca: Kệ, danh sách Wiki, Timeline. Cố ý đặt về 0 sau khi dựng thì Wiki đỏ ngay, Timeline đỏ khi đặt muộn 300 ms; Kệ không đỏ ở cả hai cách, vì nó chờ đọc xong mới tự cuộn. Ca mới lặp 10 lần: 10/10.
 - **Ca 5** đo «Xem trong Lưu trữ» và Bộ công cụ `&focus=`. Kết quả Tìm kiếm mở ở Soạn thảo, vùng trang không cuộn.
 - **Phần hình** không đổi, nên không có nợ hình.
-- **Ngoài phạm vi, giữ như cũ** hồ sơ Wiki sang hồ sơ khác: cùng màn, tự về đầu bằng mã sẵn có.
-- **Tiêu hao** một phiên; không đọc được % hạn mức.
+- **Tiêu hao** hai phiên; không đọc được % hạn mức.
 
 **Câu hỏi cho TL** không có.

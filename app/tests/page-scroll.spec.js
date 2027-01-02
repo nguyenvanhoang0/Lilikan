@@ -882,6 +882,94 @@ test("P-U16 a page opened at one of its rows shows that row", async ({
   }
 });
 
+// Cùng một màn theo thư mục nhưng của mục khác thì là trang khác. Trang Quyển mẫu dựng ngay, không qua lúc «Đang tải…»
+// nên vị trí không tự về 0.
+test("P-U16 the same screen of another item starts at the top", async ({
+  page,
+}) => {
+  const volume = (no) =>
+    `#/p/structure-volume?id=b7900000-0000-4000-8001-${String(no).padStart(12, "0")}`;
+  await page.setViewportSize({ width: 1100, height: 200 });
+  await openLibrary(page);
+  await follow(page, volume(1));
+  await expect(heading(page)).toHaveText("Mùa nước nổi");
+  await settle(page);
+  await scrollAndSettle(page, 100);
+  await follow(page, volume(2));
+  await expect(heading(page)).toHaveText("Gió chướng");
+  await expect.poll(() => pageOverflow(page)).toBeGreaterThan(100);
+  await settle(page);
+  expect(await pageTop(page)).toBe(0);
+});
+
+// Kệ, danh sách Wiki và Timeline tự về hàng vừa mở: đặt về 0 phải xong trước lượt tự cuộn đó. Trang vừa mở cũng cuộn
+// xa, để chỗ cũ không đúng sẵn.
+async function expectBackAtRow(page, row, opened, back) {
+  await row.evaluate((node) => node.scrollIntoView({ block: "center" }));
+  await settle(page);
+  const top = await pageTop(page);
+  expect(top).toBeGreaterThan(50);
+  const before = await row.boundingBox();
+  await row.press("Enter");
+  await expect(opened).toBeVisible();
+  await settle(page);
+  await scrollPageTo(page, 100_000);
+  await settle(page);
+  // Bấm từ mã, vì bấm chuột hay đặt focus sẽ cuộn trang về chỗ nút.
+  await back.evaluate((node) => node.click());
+  await expect(row).toBeFocused();
+  await settle(page);
+  const after = await row.boundingBox();
+  expect(Math.abs(after.y - before.y)).toBeLessThanOrEqual(1);
+  expect(Math.abs((await pageTop(page)) - top)).toBeLessThanOrEqual(1);
+}
+
+test("P-U16 going back to the shelf returns to the opened story", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1100, height: 400 });
+  await openLibrary(page);
+  const row = page.locator("main [data-story-id]").last();
+  const title = (await row.innerText()).split("\n")[0];
+  await expectBackAtRow(
+    page,
+    row,
+    heading(page).getByText(title, EXACT),
+    page.getByRole("link", { name: "← Thư viện" }),
+  );
+});
+
+test("P-U16 going back to the wiki list returns to the opened profile", async ({
+  page,
+}) => {
+  await openLongStory(page);
+  await follow(page, "#/p/wiki");
+  const row = page.locator("main [data-profile-id]").last();
+  await expect(row).toBeVisible();
+  const name = await row.locator("[data-profile-name]").innerText();
+  await expectBackAtRow(
+    page,
+    row,
+    heading(page).getByText(name, EXACT),
+    page.getByRole("button", { name: "Quay lại" }),
+  );
+});
+
+test("P-U16 going back to the timeline returns to the opened chapter", async ({
+  page,
+}) => {
+  await openLongStory(page);
+  await follow(page, `#/p/timeline?story=${LONG_STORY}`);
+  const row = page.locator("[data-chapter]").nth(40).locator("[data-open]");
+  await expect(row).toBeVisible();
+  await expectBackAtRow(
+    page,
+    row,
+    page.locator(".ProseMirror"),
+    page.getByRole("link", { name: "Về Timeline" }),
+  );
+});
+
 test("P-U16 the author scrolling first wins over the old place", async ({
   page,
 }) => {
