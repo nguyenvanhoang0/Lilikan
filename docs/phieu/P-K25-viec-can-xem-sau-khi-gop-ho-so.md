@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/contracts/profile_merge.rs` | dòng 1–120 | 1–120 | 672 |
 | 2 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 1–120 | 1–120 | 515 |
-| 3 | `app/src/lib/features/review-queue/live-row.ts` | dòng 1–93 | 1–93 | 328 |
+| 3 | `app/src/lib/features/review-queue/live-row.ts` | dòng 1–93 | 1–93 | 329 |
 | 4 | `docs/phieu/P-K12-loai-cua-muc-can-xem-khi-gop.md` | dòng 24–70 | 24–70 | 530 |
 | 5 | `crates/lilikan-core/src/contracts/profile_merge.rs` | dòng 121–183 | 121–183 | 334 |
 | 6 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 301–345 | 301–345 | 185 |

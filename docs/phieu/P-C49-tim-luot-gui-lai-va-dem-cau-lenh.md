@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n6_framework/configuration/tool_history.rs` | dòng 80–110 | 80–110 | 127 |
-| 2 | `crates/lilikan-core/src/foundation/n2_library/archive_commands.rs` | dòng 280–305 | 280–305 | 136 |
+| 2 | `crates/lilikan-core/src/foundation/n2_library/archive_commands.rs` | dòng 280–305 | 280–305 | 107 |
 | 3 | `docs/phat-trien/sqlite/README.md` | dòng 1–48 | 1–48 | 805 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/core_events.rs` | dòng 51–96 | 51–96 | 124 |
 | 5 | `crates/lilikan-core/src/foundation/n6_framework/configuration/setting.rs` | dòng 64–78 | 64–78 | 47 |

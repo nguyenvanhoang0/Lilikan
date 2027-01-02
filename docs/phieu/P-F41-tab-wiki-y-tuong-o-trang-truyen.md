@@ -25,7 +25,7 @@
 | 10 | `docs/thiet-ke/van-ban/B3-Chi-tiet-quyen.md` | dòng 1–37 | 1–37 | 169 |
 | 11 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 160–246 | 160–246 | 400 |
 | 12 | `app/src/lib/features/wiki-browse/live.ts` | dòng 55–155 | 55–155 | 450 |
-| 13 | `app/src/lib/shell/registry.ts` | dòng 10–129 | 10–129 | 599 |
+| 13 | `app/src/lib/shell/registry.ts` | dòng 10–129 | 10–129 | 600 |
 | 14 | `app/src/app/router.ts` | dòng 94–110 | 94–110 | 85 |
 | 15 | `app/src/app/App.svelte` | dòng 573–638 | 573–638 | 320 |
 | 16 | `app/src/lib/features/wiki-browse/new-profile.ts` | dòng 50–82 | 50–82 | 108 |

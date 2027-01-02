@@ -15,13 +15,13 @@
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-F13-ngoai-truyen-so-rieng.md` | dòng 44–100 | 44–100 | 1.261 |
 | 2 | `docs/phat-trien/sqlite/workspace/nen/0002_n2_cau_truc.sql` | dòng 33–60 | 33–60 | 176 |
-| 3 | `crates/lilikan-core/src/foundation/n2_library/volume.rs` | dòng 60–160 | 60–160 | 383 |
+| 3 | `crates/lilikan-core/src/foundation/n2_library/volume.rs` | dòng 60–160 | 60–160 | 406 |
 | 4 | `app/src/lib/features/structure/labels.ts` | dòng 15–99 | 15–99 | 356 |
 | 5 | `crates/lilikan-core/src/foundation/n2_library/archive_list.rs` | dòng 43–55 | 43–55 | 53 |
 | 6 | `crates/lilikan-core/src/foundation/n2_library/archive_list.rs` | dòng 172–190 | 172–190 | 131 |
 | 7 | `crates/lilikan-core/src/foundation/n2_library/volume_undo.rs` | dòng 25–40 | 25–40 | 37 |
 | 8 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot.rs` | dòng 525–536 | 525–536 | 115 |
-| 9 | `crates/lilikan-core/src/foundation/n2_library/volume.rs` | dòng 340–360 | 340–360 | 77 |
+| 9 | `crates/lilikan-core/src/foundation/n2_library/volume.rs` | dòng 340–360 | 340–360 | 73 |
 | 10 | `crates/lilikan-core/src/modules/m04_tl/view.rs` | dòng 157–177 | 157–177 | 74 |
 | 11 | `app/src/lib/features/timeline/live.ts` | dòng 145–163 | 145–163 | 89 |
 
