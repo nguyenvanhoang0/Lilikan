@@ -7,8 +7,9 @@
   } from "../../shell/toast";
   import { onMount, tick, untrack, type Snippet } from "svelte";
   import { appCommands } from "../../bridge/app-commands";
-  import { newOpId } from "../../bridge/commands";
   import { isAppError } from "../../bridge/gen/commands";
+  import { PendingOp } from "../../bridge/pending-op";
+  import type { OpId } from "../../types/gen/OpId";
   import type { StoryId } from "../../types/gen/StoryId";
   import { t } from "../../i18n/translate";
   import { answered } from "../../workspace/idea-writes";
@@ -16,6 +17,7 @@
   import DailyGoal from "./DailyGoal.svelte";
   import JourneyPage from "./JourneyPage.svelte";
   import {
+    applyMilestoneAction,
     DEFAULT_FILTER,
     localDay,
     type JourneyData,
@@ -28,6 +30,7 @@
   } from "./journey";
   import { openJournal } from "./journal";
   import { goalAnswered } from "./goal-request.svelte";
+  import { writeProblem, type WriteProblem } from "./write-problem";
   import { inStudioTab } from "../../shell/tab-host";
   // `onback` chỉ dùng trong tab của Soạn thảo; trang riêng về trang Truyện.
   let { story, onback }: { story: string | null; onback: () => void } =
@@ -39,11 +42,8 @@
   let missing = $state(false),
     failed = $state(false),
     off = $state(false),
-    writing = $state(false),
     loading = $state(false);
-  let message = $state("");
   let recordingOff = $state<"library" | "story" | null>(null);
-  let retry = $state<(() => void) | null>(null);
   let page = $state<{ focusHeading: () => void }>();
   let failure = $state<HTMLDivElement>();
   let goal = $state<{ refresh: () => Promise<void> }>();
@@ -83,11 +83,6 @@
   async function reread() {
     await load();
     await refocus();
-  }
-
-  function retryWrite() {
-    retry?.();
-    void refocus();
   }
 
   // Khoảng tắt ở Thư viện phủ mọi Truyện. Đọc lỗi thì không báo gì, phần khác của màn vẫn dùng được.
@@ -252,74 +247,66 @@
         });
     }
   }
-  async function write(action: MilestoneAction): Promise<boolean> {
-    if (
-      !alive ||
-      writing ||
-      retry ||
-      off ||
-      app.readOnly() ||
-      action.kind === "undo_create"
-    )
-      return false;
-    const op_id = newOpId();
-    message = "";
-    let committed = false;
-    // Giữ ý định của tác giả qua lượt chưa có phản hồi. Sau khi ghi thành công chỉ đọc lại.
-    while (alive) {
-      writing = true;
-      try {
-        if (!committed) {
-          if (action.kind === "create") {
-            const { scope, name } = action.milestone;
-            await answered(app.jourMilestoneCreate({ op_id, scope, name }));
-          } else {
-            const req = { op_id, milestone_id: action.milestone_id };
-            if (action.kind === "rename")
-              await answered(
-                app.jourMilestoneRename({ ...req, name: action.name }),
-              );
-            else if (action.kind === "hide")
-              await answered(
-                app.jourMilestoneHiddenSet({
-                  ...req,
-                  hidden: action.hidden,
-                }),
-              );
-            else if (action.pinned) await answered(app.jourPinAdd(req));
-            else await answered(app.jourPinRemove(req));
-          }
-          committed = true;
-        }
-        const milestones = await answered(journal.milestones());
-        if (data) data = { ...data, milestones };
-        return alive;
-      } catch (e) {
-        if (isAppError(e) && e.code === "module.off") {
-          app.features.invalidate(journal.target);
-          off = true;
-          return false;
-        }
-        message = isAppError(e) ? t("loi." + e.code) : t("loi.internal.bug");
-        // Cầu IPC cũng trả internal.bug khi mất phản hồi sau commit. Giữ op_id
-        // và nội dung cho tới khi biết kết quả, khác với lỗi xác thực dứt khoát.
-        if (
-          !committed &&
-          isAppError(e) &&
-          !e.retry &&
-          e.code !== "internal.bug"
-        )
-          return false;
-        await new Promise<void>((resolve) => {
-          retry = resolve;
-        });
-        retry = null;
-        message = "";
-      } finally {
-        writing = false;
-      }
+  const writes = new PendingOp();
+  function send(action: MilestoneAction, op_id: OpId): Promise<unknown> {
+    if (action.kind === "create") {
+      const { scope, name } = action.milestone;
+      return app.jourMilestoneCreate({ op_id, scope, name });
     }
-    return false;
+    const req = { op_id, milestone_id: action.milestone_id };
+    if (action.kind === "rename")
+      return app.jourMilestoneRename({ ...req, name: action.name });
+    if (action.kind === "hide")
+      return app.jourMilestoneHiddenSet({ ...req, hidden: action.hidden });
+    return action.kind === "pin" && action.pinned
+      ? app.jourPinAdd(req)
+      : app.jourPinRemove(req);
+  }
+  async function write(action: MilestoneAction): Promise<WriteProblem | null> {
+    if (off || app.readOnly())
+      return {
+        message: t(off ? "loi.module.off" : "loi.vault.read_only"),
+        pending: false,
+      };
+    // Gửi lại cùng tên và phạm vi sau khi mất phản hồi vẫn là lượt đó, dù form tạo lại mã và giờ.
+    const key = JSON.stringify(
+      action.kind === "create"
+        ? [action.kind, action.milestone.scope, action.milestone.name]
+        : action,
+    );
+    let done = action;
+    try {
+      await writes.run(key, (op_id) => {
+        if (action.kind === "create")
+          done = {
+            kind: "create",
+            milestone: { ...action.milestone, milestone_id: op_id },
+          };
+        return answered(send(action, op_id));
+      });
+    } catch (e) {
+      if (isAppError(e) && e.code === "module.off") {
+        app.features.invalidate(journal.target);
+        off = true;
+      }
+      return writeProblem(e);
+    }
+    // Đã ghi xong: hiện ngay, rồi mới đọc lại. Lượt đọc lại hỏng thì không báo như lượt ghi hỏng.
+    if (data)
+      data = {
+        ...data,
+        milestones: applyMilestoneAction(data.milestones, done),
+      };
+    await refreshMilestones();
+    return null;
+  }
+  async function refreshMilestones() {
+    try {
+      const milestones = await answered(journal.milestones());
+      if (data) data = { ...data, milestones };
+    } catch {
+      // Giữ danh sách đang có.
+    }
   }
 </script>
 
@@ -335,10 +322,6 @@
   <a href="#/library">{t("journey.library")}</a>
 {:else}
   <div hidden bind:this={host}></div>
-  {#if message}<p role="alert">{message}</p>{/if}{#if retry}<Button
-      label={t("journey.retry")}
-      onclick={retryWrite}
-    />{/if}
   <DailyGoal
     bind:this={goal}
     story={story as StoryId}
@@ -389,7 +372,7 @@
           openRecording: () =>
             app.navigate({ page: "settings", group: "data" }),
           loading,
-          busy: writing || !!retry,
+          refreshMilestones: () => void refreshMilestones(),
           failure: failed ? readFailure : undefined,
         }}
         now={Date.now}

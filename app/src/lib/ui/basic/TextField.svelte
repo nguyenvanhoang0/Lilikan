@@ -10,6 +10,8 @@
     error?: string;
     required?: boolean;
     disabled?: boolean;
+    // Đang gửi: không nhận thêm chữ mà con trỏ vẫn ở ô.
+    readonly?: boolean;
     oninput?: (value: string) => void;
     // Rời ô sau khi đã sửa.
     onchange?: () => void;
@@ -22,6 +24,7 @@
     error,
     required = false,
     disabled = false,
+    readonly = false,
     oninput,
     onchange,
   }: Props = $props();
@@ -51,6 +54,7 @@
     bind:value
     {required}
     {disabled}
+    {readonly}
     aria-required={required || undefined}
     aria-invalid={error ? true : undefined}
     aria-describedby={describedBy}

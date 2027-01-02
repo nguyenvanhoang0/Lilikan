@@ -11,6 +11,7 @@
   import Checkbox from "../../ui/basic/Checkbox.svelte";
   import TextField from "../../ui/basic/TextField.svelte";
   import { isComposing } from "../../ui/overlay/keyboard";
+  import { retyped } from "../../workspace/pending-form.svelte";
   import { errorText } from "./live";
   import NoticeBand from "./NoticeBand.svelte";
   import ProfileDialog from "./ProfileDialog.svelte";
@@ -147,6 +148,7 @@
   close={t("wiki_browse.dialog.cancel")}
   size={replaces ? "preview" : "medium"}
   disabled={textOnly ? chosen === 0 : next === "" || next === before}
+  dirty={!textOnly && retyped(name, before)}
   leftMessage={t("wiki_browse.rename.left_failed", { name: old })}
   onsubmit={submit}
   {onclosed}

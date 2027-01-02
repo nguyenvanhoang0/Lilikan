@@ -14,6 +14,7 @@
   import Dialog from "../../ui/overlay/Dialog.svelte";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
   import { isComposing } from "../../ui/overlay/keyboard";
+  import { askAboutForm, retyped } from "../../workspace/pending-form.svelte";
   import { filterRows } from "./browse";
   import { guardRoute } from "../../shell/leave-guard";
   import {
@@ -62,6 +63,8 @@
   let failure = $state.raw<{ error: unknown; again: () => void }>();
   let discardOpen = $state(false);
   let proceed: () => void = () => undefined;
+  // Tác giả đã chọn bỏ: lượt đi tiếp không hỏi lần nữa.
+  let dropped = $state(false);
 
   let page: HTMLDivElement;
   let back: HTMLButtonElement;
@@ -72,6 +75,15 @@
 
   const title = $derived(name.trim());
   const locked = $derived(phase !== "idle" || readOnly);
+  const typed = $derived(!readOnly && !wikiOff && !dropped && retyped(name));
+  // Đổi màn thì hộp của trang này hỏi trước (`guardRoute`); cổng chung lo phần còn lại: đóng cửa sổ, đổi kho, lượt tạo
+  // đang chờ hay chưa rõ kết quả (phiếu P-F95, ca 4b).
+  askAboutForm({
+    open: () => phase !== "created",
+    dirty: () => typed,
+    sending: () => phase === "sending",
+    discard: () => (dropped = true),
+  });
   const target = $derived(scopeOf(scope, scope === choices?.libraryId));
 
   $effect(() => {
@@ -185,6 +197,7 @@
         commands.wikiProfileCreate({ op_id, ...request }),
       );
       phase = "created";
+      await tick();
       open(profile_id, createdText(request));
     } catch (error) {
       if (isWikiOff(error)) commands.features.invalidate(target);
@@ -234,6 +247,7 @@
         commands.wikiProfileShare({ op_id, profile_id: found.id, story_id }),
       );
       phase = "created";
+      await tick();
       open(
         found.id,
         t("wiki_browse.toast.shared", { name: found.title, story: place }),
@@ -245,12 +259,20 @@
     }
   }
 
+  // Gọi sau một `tick`: cổng chờ lưu đã gỡ thì màn mới đổi được ngay trong lượt báo địa chỉ.
   function open(id: string, message: string): void {
     if (commands.vaultFolder() !== folder) return;
     void publishProfile(commands, id);
     showToast({ message });
     if (left) return;
     replaceWithProfile(id);
+  }
+
+  // Chọn hồ sơ đang có thay cho hồ sơ mới: tên vừa gõ không còn là chữ chưa lưu.
+  async function openSame(id: string): Promise<void> {
+    dropped = true;
+    await tick();
+    globalThis.location.hash = profileHref(id);
   }
 
   // Nơi vừa bấm chuột; bấm vào chữ của ô nhãn thì focus không cho biết đích.
@@ -278,9 +300,13 @@
     view.addEventListener("keydown", onKey, true);
     const unguard = guardRoute(
       view,
-      () => phase === "idle" && chosen.length > 0,
+      () => phase === "idle" && !dropped && (typed || chosen.length > 0),
       (go) => {
-        proceed = go;
+        proceed = () => {
+          dropped = true;
+          // Hàm chờ của cổng chung phải gỡ xong trước khi địa chỉ đổi.
+          void tick().then(go);
+        };
         discardOpen = true;
       },
     );
@@ -302,7 +328,7 @@
   {:else}
     <Button
       label={t("wiki_browse.new.same_open")}
-      onclick={() => same && (globalThis.location.hash = profileHref(same.id))}
+      onclick={() => same && void openSame(same.id)}
     />
   {/if}
   <Button

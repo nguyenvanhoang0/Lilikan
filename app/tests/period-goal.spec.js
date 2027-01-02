@@ -185,8 +185,13 @@ test("case 9: a refused archive during a switch says why and keeps only the old 
   await expect.poll(() => kept(p)).toEqual([["words", "week", "active"]]);
   await expect(p.getByText(WEEKLY)).toBeVisible();
   await expect(
-    p.getByText("Dữ liệu trong kho có chỗ không khớp.", { exact: false }),
+    box(p).getByText("Dữ liệu trong kho có chỗ không khớp.", { exact: false }),
   ).toBeVisible();
+  // Hộp ở lại với điều đã nhập; gửi lại là một mục tiêu mới (phiếu P-F95, ca 1).
+  const minutes = box(p).getByLabel("Số phút mỗi tuần");
+  await expect(minutes).toHaveValue("600");
+  await expect(minutes).toBeEnabled();
+  await button(box(p), "Hủy").click();
   await reopensNormally(p);
 });
 

@@ -4,6 +4,7 @@
   import { PendingOp } from "../../bridge/pending-op";
   import { t } from "../../i18n/translate";
   import TextField from "../../ui/basic/TextField.svelte";
+  import { retyped } from "../../workspace/pending-form.svelte";
   import FormDialog from "./FormDialog.svelte";
 
   interface Props {
@@ -33,6 +34,7 @@
   {title}
   {confirm}
   disabled={next === "" || next === initial}
+  dirty={retyped(name, initial)}
   conflict={t("wiki_edit.live.name_taken")}
   onsubmit={() => onsubmit(ops, next)}
   {onclosed}

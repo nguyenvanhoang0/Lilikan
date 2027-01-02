@@ -1580,6 +1580,9 @@
         snapshot,
       });
     },
+    focus(doc) {
+      editingPane(doc)?.editor()?.commands.focus();
+    },
   });
 
   // Đóng khung mốc hay So sánh thì về nút đã mở nó (A24 mục 9 «Đóng về hàng»).
@@ -1654,6 +1657,11 @@
       ? { frameId: frame.id, working, shown }
       : null;
   });
+
+  // Đang Tập trung đúng vào khung ấy.
+  const choosesVersion = $derived(
+    otherWorking !== null && solo === otherWorking.frameId,
+  );
 
   function openWorking(frameId: string) {
     leaveSearch(near);
@@ -2738,7 +2746,8 @@
               class="notices"
               class:tucked={focusing &&
                 copyError === null &&
-                versionBook.failure === null}
+                versionBook.failure === null &&
+                !choosesVersion}
               data-studio-notices
             >
               <div class="tuck" inert={focusing}>
@@ -2765,6 +2774,12 @@
                       : undefined}
                   />
                 {/if}
+              </div>
+              <!-- Khung đang Tập trung không nhận chữ thì hai lối chọn bản vẫn đứng đó (phiếu P-F95, ca 4d). -->
+              <div
+                class:tuck={!choosesVersion}
+                inert={focusing && !choosesVersion}
+              >
                 {#if otherWorking}
                   <div class="working" role="status" data-working-notice>
                     <p class="notice">
