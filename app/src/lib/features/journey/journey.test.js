@@ -31,9 +31,8 @@ before(async () => {
     optimizeDeps: { noDiscovery: true, include: [] },
     ssr: { optimizeDeps: { noDiscovery: true, include: [] } },
   });
-  ({ gapsIn, outputIn, sessionsIn, writtenAsDraft } = await server.ssrLoadModule(
-    "/src/lib/features/journey/sample-rules.ts",
-  ));
+  ({ gapsIn, outputIn, sessionsIn, writtenAsDraft } =
+    await server.ssrLoadModule("/src/lib/features/journey/sample-rules.ts"));
 });
 
 after(() => server.close());
