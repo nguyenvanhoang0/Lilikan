@@ -297,26 +297,9 @@
           aria-current={current || undefined}
           onkeydown={(event) => onrowkey(event, version)}
         >
-          <!-- Nút ⋯ nổi ở góc phải dòng tên, nên dòng nhãn bên dưới vẫn dùng trọn bề rộng; đang đổi tên thì nó theo nhãn
-               xuống dòng dưới, nhường trọn dòng cho ô (HD-530, HD-532). -->
+          <!-- Nút ⋯ đứng cuối trong cây để đọc và Tab gặp tên trước, nhưng nằm ở góc phải dòng tên, nên dòng nhãn bên dưới
+               vẫn dùng trọn bề rộng; đang đổi tên thì nó theo nhãn xuống dòng dưới, nhường trọn dòng cho ô (HD-530, HD-532). -->
           <div class="head" class:renaming={renaming === id}>
-            {#if menuOf(version).length > 0}
-              <span class="menu">
-                <MenuButton
-                  items={menuOf(version)}
-                  label={t("versions.panel.menu", {
-                    version: versionNumber(version),
-                  })}
-                  variant="quiet"
-                  onselect={(item) =>
-                    void (item === "rename"
-                      ? startRename(version)
-                      : followLast(id))}
-                >
-                  ⋯
-                </MenuButton>
-              </span>
-            {/if}
             {#if renaming === id}
               <input
                 data-rename
@@ -342,6 +325,23 @@
             {/if}
             {#if current}
               <span class="tag">{t("versions.panel.working")}</span>
+            {/if}
+            {#if menuOf(version).length > 0}
+              <span class="menu">
+                <MenuButton
+                  items={menuOf(version)}
+                  label={t("versions.panel.menu", {
+                    version: versionNumber(version),
+                  })}
+                  variant="quiet"
+                  onselect={(item) =>
+                    void (item === "rename"
+                      ? startRename(version)
+                      : followLast(id))}
+                >
+                  ⋯
+                </MenuButton>
+              </span>
             {/if}
           </div>
           <small>
@@ -557,14 +557,22 @@
   }
 
   .head {
+    position: relative;
     display: flow-root;
   }
 
-  /* Nút cao hơn dòng tên; phần thừa không được lấn vào dòng nhãn. */
-  .menu {
+  /* Chừa chỗ cho nút ⋯ ở dòng tên. Thấp hơn nút, để dòng nhãn bên dưới không bị hẹp theo. */
+  .head:not(.renaming):has(.menu)::before {
+    content: "";
     float: inline-end;
-    margin-block-end: calc(-1 * var(--space-2));
-    margin-inline-start: var(--space-2);
+    inline-size: calc(var(--control-height) + var(--space-2));
+    block-size: calc(var(--space-5) - var(--space-2));
+  }
+
+  .menu {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
   }
 
   .renaming {
@@ -575,14 +583,15 @@
   }
 
   .renaming .menu {
-    order: 1;
-    margin-block-end: 0;
+    position: static;
     margin-inline-start: auto;
   }
 
-  /* Nút ⋯ không làm hàng tên cao thêm. */
+  /* Nút ⋯ không làm hàng tên cao thêm, và rộng đúng chỗ đã chừa dù phông nào. */
   .head :global(.trigger) {
+    inline-size: var(--control-height);
     block-size: var(--space-5);
+    padding-inline: 0;
   }
 
   /* Cộng với dấu cách giữa các phần là khoảng `--space-2`. */

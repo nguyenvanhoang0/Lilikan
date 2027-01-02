@@ -87,6 +87,7 @@ Chức năng mới.
   - Chặn A: hộp «Dừng xuất và đóng?» chỉ dựng từ lần hỏi đầu, như `LeaveQuestion`. Ba ca cũ ở `vault.spec.js`, `progress.spec.js` đỏ trước khi sửa, nay xanh, không đổi ca nào; thêm ca «the question is not in the page until it is asked».
   - Chặn B: ca hàng 20 đến 23 chạy với hai phông. Phông thường (Segoe UI, Liberation Sans) thì một dòng như phiếu; phông rộng thì được xuống dòng, nhưng nhãn không gãy và không ra ngoài khung. Hai nhãn ở DejaVu Sans cần hơn 232 px trong hàng 221 px nên không thể chung dòng.
   - Nên sửa: lõi không trả lời thì cửa sổ vẫn đóng sau hạn chờ; gói thiếu phần không rõ tên có câu riêng của lượt xuất. Cả hai có ca đỏ trên mã cũ.
+  - CI của vòng 1 đỏ một ca P-F89 mới gộp (`draft-move-side.spec.js` ca 5): nút ⋯ đứng trước tên trong cây HTML. Nay ⋯ đứng sau tên và nhãn, chỗ hiện không đổi; ca hàng 21 giữ thêm thứ tự này.
 - **Ngoài Phạm vi sửa:** `n1_vault/rebuild/`, `session_recorder/` (hàng 16); `app/src/app/`, `lib/bridge/unsupported-parts.ts`, `features/settings/backup-text.ts` (hàng 5, 10: hai màn không được import nhau); mô tả hai lệnh ở `lenh_nen_v0.toml`.
 - **Chỗ lệch bản sao:** A24 chưa vẽ ô đổi tên và hàng lệnh của bản cũ; B4 chưa vẽ câu về bản hỏng và hộp «Dừng xuất và đóng?». Phần hình: `docs/phat-trien/no-hinh/P-C50.md`.
 - **Kiểm:** xem thân PR.

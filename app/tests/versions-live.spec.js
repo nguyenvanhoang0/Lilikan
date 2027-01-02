@@ -1487,6 +1487,8 @@ for (const wideFont of [false, true]) {
 
     const name = renamed.locator("b");
     await expect(name).toHaveText("v2 · Viết lại cảnh cầu");
+    // Đọc và Tab gặp tên trước nút ⋯.
+    await expect(renamed).toHaveText(/^\s*v2 · Viết lại cảnh cầu/);
     const [named, corner, whole] = await Promise.all(
       [name, menu, renamed.locator(".head")].map(boxOf),
     );
