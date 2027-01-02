@@ -19,10 +19,17 @@
     const check = () => {
       if (!open) long = node.scrollHeight > node.clientHeight + 1;
     };
-    const observer = new ResizeObserver(check);
+    // Nút «Xem đủ» làm đổi bố cục, nên đợi khung hình sau để không lặp ngay trong lượt đo.
+    let frame = 0;
+    const observer = new ResizeObserver(() => {
+      globalThis.cancelAnimationFrame(frame);
+      frame = globalThis.requestAnimationFrame(check);
+    });
     observer.observe(node);
-    check();
-    return () => observer.disconnect();
+    return () => {
+      globalThis.cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
   }
 </script>
 
