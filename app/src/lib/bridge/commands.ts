@@ -105,6 +105,7 @@ import {
   tlSceneCreateFromText,
   tlSceneUpdate,
   tlSceneMove,
+  tlScenesMove,
   tlSceneArchive,
   tlSceneRestore,
   tlArcSave,
@@ -294,6 +295,7 @@ export interface WritingCommands {
   readonly tlSceneCreateFromText: typeof tlSceneCreateFromText;
   readonly tlSceneUpdate: typeof tlSceneUpdate;
   readonly tlSceneMove: typeof tlSceneMove;
+  readonly tlScenesMove: typeof tlScenesMove;
   readonly tlSceneArchive: typeof tlSceneArchive;
   readonly tlSceneRestore: typeof tlSceneRestore;
   readonly tlArcSave: typeof tlArcSave;
@@ -478,6 +480,7 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   tlSceneCreateFromText,
   tlSceneUpdate,
   tlSceneMove,
+  tlScenesMove,
   tlSceneArchive,
   tlSceneRestore,
   tlArcSave,

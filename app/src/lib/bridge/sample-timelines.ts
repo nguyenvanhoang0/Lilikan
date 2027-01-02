@@ -9,9 +9,12 @@ import type { TlArcTarget } from "../types/gen/TlArcTarget";
 import type { TlChapter } from "../types/gen/TlChapter";
 import type { TlNarrativeListRes } from "../types/gen/TlNarrativeListRes";
 import type { TlPlannedScene } from "../types/gen/TlPlannedScene";
+import type { TlSceneMoveStep } from "../types/gen/TlSceneMoveStep";
+import type { TlScenesMoveReq } from "../types/gen/TlScenesMoveReq";
 import type { TlSceneType } from "../types/gen/TlSceneType";
 import type { TlTextBoundary } from "../types/gen/TlTextBoundary";
 import type { TlTimeline } from "../types/gen/TlTimeline";
+import { PARAMS } from "../types/gen/params";
 import type { VolumeId } from "../types/gen/VolumeId";
 import type { WritingCommands } from "./commands";
 
@@ -73,6 +76,8 @@ export interface TimelineBook {
   members: { arc_id: string; target_id: string; op_id: string }[];
   // Loại tác giả tự đặt, thêm vào các loại có sẵn.
   types?: TlSceneType[];
+  // Lượt dời nhiều cảnh đã ghi, để nhận ra lượt gửi lại như `core_events` ở lõi (phiếu P-F82).
+  moves?: Record<string, { request: string; old: TlSceneMoveStep[] }>;
 }
 
 interface TimelineSource {
@@ -115,6 +120,7 @@ type Commands = Pick<
   | "tlSceneCreateFromText"
   | "tlSceneUpdate"
   | "tlSceneMove"
+  | "tlScenesMove"
   | "tlSceneArchive"
   | "tlSceneRestore"
   | "tlArcSave"
@@ -196,6 +202,104 @@ export function sampleTimelines(source: TimelineSource): Commands & {
     return (
       book().arcs.find(({ arc_id }) => arc_id === id) ?? fail("notfound.object")
     );
+  }
+
+  const plannedAt = (
+    timelineId: string,
+    volumeId: VolumeId | null,
+  ): SampleScene[] =>
+    book().scenes.filter(
+      (item) =>
+        item.timeline_id === timelineId &&
+        item.volume_id === volumeId &&
+        !item.parts &&
+        !item.archived,
+    );
+
+  function placeScene({ scene_id, position }: TlSceneMoveStep): void {
+    const { scenes } = book();
+    const scene = sceneOf(scene_id);
+    if (scene.archived) fail("notfound.archived");
+    const before =
+      position.before_scene_id === null
+        ? null
+        : (plannedAt(scene.timeline_id, position.volume_id).find(
+            (item) =>
+              item !== scene && item.scene_id === position.before_scene_id,
+          ) ?? fail("input.invalid"));
+    scene.volume_id = position.volume_id;
+    scenes.splice(scenes.indexOf(scene), 1);
+    scenes.splice(before ? scenes.indexOf(before) : scenes.length, 0, scene);
+  }
+
+  // Một lượt hoặc dời hết, hoặc không dời cảnh nào. Cảnh đứng kế cũng đang đi thì lấy cảnh kế tiếp ngoài lượt.
+  function moveScenes({
+    op_id,
+    context_id,
+    moves,
+  }: TlScenesMoveReq): TlSceneMoveStep[] {
+    const batch = new Set(moves.map(({ scene_id }) => scene_id));
+    if (
+      batch.size === 0 ||
+      batch.size !== moves.length ||
+      batch.size > PARAMS.timeline.canh_doi_moi_luot
+    )
+      fail("input.invalid");
+    const state = book();
+    const request = JSON.stringify([context_id, moves]);
+    const known = state.moves?.[op_id];
+    if (known)
+      return known.request === request ? known.old : fail("conflict.state");
+
+    const outside = (group: readonly SampleScene[], from: number) =>
+      group.slice(from).find(({ scene_id }) => !batch.has(scene_id))
+        ?.scene_id ?? null;
+    const left = new Map<VolumeId | null, TlSceneMoveStep[]>();
+    const steps = moves.map(({ scene_id, position }) => {
+      const scene = sceneOf(scene_id);
+      const { timeline_id, volume_id } = scene;
+      if (!left.has(volume_id)) {
+        const group = plannedAt(timeline_id, volume_id);
+        left.set(
+          volume_id,
+          group.flatMap((item, index) =>
+            batch.has(item.scene_id)
+              ? [
+                  {
+                    scene_id: item.scene_id,
+                    position: {
+                      volume_id,
+                      before_scene_id: outside(group, index),
+                    },
+                  },
+                ]
+              : [],
+          ),
+        );
+      }
+      const target = plannedAt(timeline_id, position.volume_id);
+      const at = target.findIndex(
+        (item) => item.scene_id === position.before_scene_id,
+      );
+      if (position.before_scene_id !== null && at < 0) fail("input.invalid");
+      return {
+        scene_id,
+        position: {
+          ...position,
+          before_scene_id: at < 0 ? null : outside(target, at),
+        },
+      };
+    });
+    const backup = state.scenes.map((scene) => ({ ...scene }));
+    try {
+      steps.forEach(placeScene);
+    } catch (cause) {
+      state.scenes = backup;
+      throw cause;
+    }
+    const old = [...left.values()].flat();
+    state.moves = { ...state.moves, [op_id]: { request, old } };
+    return old;
   }
 
   // Lõi từ chối khi mục đã ở đúng trạng thái đích, ví dụ nơi khác đã khôi phục trước.
@@ -488,27 +592,17 @@ export function sampleTimelines(source: TimelineSource): Commands & {
     // eslint-disable-next-line @typescript-eslint/require-await
     tlSceneMove: async ({ scene_id, position }) => {
       writable();
-      const { scenes } = book();
-      const scene = sceneOf(scene_id);
-      if (scene.archived) fail("notfound.archived");
-      const group = scenes.filter(
-        (item) =>
-          item !== scene &&
-          item.timeline_id === scene.timeline_id &&
-          item.volume_id === position.volume_id &&
-          !item.parts &&
-          !item.archived,
-      );
-      const before =
-        position.before_scene_id === null
-          ? null
-          : (group.find((item) => item.scene_id === position.before_scene_id) ??
-            fail("input.invalid"));
-      scene.volume_id = position.volume_id;
-      scenes.splice(scenes.indexOf(scene), 1);
-      scenes.splice(before ? scenes.indexOf(before) : scenes.length, 0, scene);
+      placeScene({ scene_id, position });
       source.persist();
       return {};
+    },
+    // Không qua `once`: cùng `op_id` mà khác nội dung phải trả `conflict.state`, như lõi.
+    // eslint-disable-next-line @typescript-eslint/require-await
+    tlScenesMove: async (req) => {
+      writable();
+      const old = moveScenes(req);
+      source.persist();
+      return { moves: old };
     },
     tlSceneArchive: async ({ op_id, scene_id }) =>
       once(op_id, () => setArchived(sceneOf(scene_id), true)),

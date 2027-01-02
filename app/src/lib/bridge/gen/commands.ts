@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 3d8374b68174b7307edd3ff0a10f5b87092c2c20e2273749bcc0b09cf129e41f
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 01c764dee0484a30a947a2122beca675334bb818776ffe7490799c957cabb68a
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 71d0c748e9677299fff7e46f729b35aac3018015f607a26d8d337e790d6f014f
 
 import { invoke } from "@tauri-apps/api/core";
@@ -499,6 +499,8 @@ import type { TlSceneRestoreReq } from "../../types/gen/TlSceneRestoreReq";
 import type { TlSceneRestoreRes } from "../../types/gen/TlSceneRestoreRes";
 import type { TlSceneUpdateReq } from "../../types/gen/TlSceneUpdateReq";
 import type { TlSceneUpdateRes } from "../../types/gen/TlSceneUpdateRes";
+import type { TlScenesMoveReq } from "../../types/gen/TlScenesMoveReq";
+import type { TlScenesMoveRes } from "../../types/gen/TlScenesMoveRes";
 import type { TlTimelineAllListReq } from "../../types/gen/TlTimelineAllListReq";
 import type { TlTimelineAllListRes } from "../../types/gen/TlTimelineAllListRes";
 import type { TlTimelineCreateReq } from "../../types/gen/TlTimelineCreateReq";
@@ -1755,6 +1757,10 @@ export function tlSceneRestore(req: TlSceneRestoreReq): Promise<TlSceneRestoreRe
 
 export function tlSceneUpdate(req: TlSceneUpdateReq): Promise<TlSceneUpdateRes> {
   return invoke<TlSceneUpdateRes>("tl_scene_update", { req }).catch(throwAppError);
+}
+
+export function tlScenesMove(req: TlScenesMoveReq): Promise<TlScenesMoveRes> {
+  return invoke<TlScenesMoveRes>("tl_scenes_move", { req }).catch(throwAppError);
 }
 
 export function tlTimelineAllList(req: TlTimelineAllListReq): Promise<TlTimelineAllListRes> {

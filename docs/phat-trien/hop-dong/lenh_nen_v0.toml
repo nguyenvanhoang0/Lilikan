@@ -183,6 +183,7 @@ tl_scene_create = { loai = "mutation", buoc = 7, mo_ta = "Tạo cảnh dự ki�
 tl_scene_create_from_text = { loai = "mutation", buoc = 7, mo_ta = "Tạo cảnh kèm phần và neo từ vùng đang chọn của Chương qua create_scene_from_text, chưa có Timeline thì tạo luôn; op_id là ID cảnh; revision_id cũ trả conflict.stale (dùng: B48, lõi P-M72, TL 24/12)" }
 tl_scene_update = { loai = "mutation", buoc = 7, mo_ta = "Sửa tiêu đề, tóm tắt, loại của cảnh qua update_scene (SceneFields); trạng thái và làn để phiếu lệnh sau (dùng: B43, TL 20/12, sửa 21/12)" }
 tl_scene_move = { loai = "mutation", buoc = 7, mo_ta = "Dời cảnh giữa Chưa phân bổ, Quyển và thứ tự dự kiến qua move_scene (dùng: B43, TL 20/12)" }
+tl_scenes_move = { loai = "mutation", buoc = 7, mo_ta = "Dời tối đa [timeline].canh_doi_moi_luot cảnh theo thứ tự trong một giao dịch qua move_scenes_with_hooks; cảnh đứng kế cũng nằm trong lượt thì lấy cảnh kế tiếp ngoài lượt; trả nơi đứng cũ cùng dạng, gửi lại danh sách đó là Hoàn tác; gửi lại cùng op_id trả kết quả cũ, khác yêu cầu trả conflict.state (dùng: F82)" }
 tl_scene_archive = { loai = "mutation", buoc = 7, mo_ta = "Lưu trữ cảnh qua archive_scene (dùng: B43, TL 20/12)" }
 tl_scene_restore = { loai = "mutation", buoc = 7, mo_ta = "Khôi phục cảnh qua restore_scene; Chương chứa cảnh còn ở Lưu trữ thì vẫn khôi phục và trả archived_chapter (dùng: B43, TL 20/12; P-G31)" }
 tl_arc_create = { loai = "mutation", buoc = 7, mo_ta = "Tạo Arc qua create_arc (dùng: B43, TL 20/12)" }

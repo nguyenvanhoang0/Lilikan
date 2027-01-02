@@ -1,9 +1,12 @@
 {
-  "mo_ta": "Chuỗi lệnh ghi trên Timeline của một Truyện mới (phiếu P-F27): lõi và cầu mẫu phải trả cùng kết quả hoặc cùng mã lỗi. Chuỗi bắt đầu bằng @ là ID, mỗi bên tự thay bằng UUID.",
+  "mo_ta": "Chuỗi lệnh ghi trên Timeline của một Truyện mới (phiếu P-F27, P-F82): lõi và cầu mẫu phải trả cùng kết quả hoặc cùng mã lỗi. Chuỗi bắt đầu bằng @ là ID, mỗi bên tự thay bằng UUID.",
   "steps": [
     {
       "command": "tl_timeline_create",
-      "req": { "op_id": "@line", "name": "Bờ xa" },
+      "req": {
+        "op_id": "@line",
+        "name": "Bờ xa"
+      },
       "result": {
         "timeline": {
           "context_id": "@context",
@@ -15,7 +18,10 @@
     },
     {
       "command": "tl_timeline_create",
-      "req": { "op_id": "@line", "name": "Bờ xa" },
+      "req": {
+        "op_id": "@line",
+        "name": "Bờ xa"
+      },
       "result": {
         "timeline": {
           "context_id": "@context",
@@ -27,12 +33,20 @@
     },
     {
       "command": "tl_timeline_rename",
-      "req": { "op_id": "@rename", "timeline_id": "@line", "name": "Bờ gần" },
+      "req": {
+        "op_id": "@rename",
+        "timeline_id": "@line",
+        "name": "Bờ gần"
+      },
       "result": {}
     },
     {
       "command": "tl_timeline_rename",
-      "req": { "op_id": "@rename", "timeline_id": "@line", "name": "Bờ gần" },
+      "req": {
+        "op_id": "@rename",
+        "timeline_id": "@line",
+        "name": "Bờ gần"
+      },
       "result": {}
     },
     {
@@ -53,43 +67,66 @@
       },
       "error": "notfound.object"
     },
-
     {
       "command": "tl_scene_create",
       "req": {
         "op_id": "@a",
         "timeline_id": "@line",
-        "fields": { "title": "A" },
-        "position": { "volume_id": null, "before_scene_id": null }
+        "fields": {
+          "title": "A"
+        },
+        "position": {
+          "volume_id": null,
+          "before_scene_id": null
+        }
       },
-      "result": { "scene_id": "@a" }
+      "result": {
+        "scene_id": "@a"
+      }
     },
     {
       "command": "tl_scene_create",
       "req": {
         "op_id": "@b",
         "timeline_id": "@line",
-        "fields": { "title": "B" },
-        "position": { "volume_id": null, "before_scene_id": null }
+        "fields": {
+          "title": "B"
+        },
+        "position": {
+          "volume_id": null,
+          "before_scene_id": null
+        }
       },
-      "result": { "scene_id": "@b" }
+      "result": {
+        "scene_id": "@b"
+      }
     },
     {
       "command": "tl_scene_create",
       "req": {
         "op_id": "@c",
         "timeline_id": "@line",
-        "fields": { "title": "C" },
-        "position": { "volume_id": null, "before_scene_id": null }
+        "fields": {
+          "title": "C"
+        },
+        "position": {
+          "volume_id": null,
+          "before_scene_id": null
+        }
       },
-      "result": { "scene_id": "@c" }
+      "result": {
+        "scene_id": "@c"
+      }
     },
     {
       "command": "tl_scene_move",
       "req": {
         "op_id": "@move-first",
         "scene_id": "@c",
-        "position": { "volume_id": null, "before_scene_id": "@a" }
+        "position": {
+          "volume_id": null,
+          "before_scene_id": "@a"
+        }
       },
       "result": {}
     },
@@ -98,7 +135,10 @@
       "req": {
         "op_id": "@move-last",
         "scene_id": "@a",
-        "position": { "volume_id": null, "before_scene_id": null }
+        "position": {
+          "volume_id": null,
+          "before_scene_id": null
+        }
       },
       "result": {}
     },
@@ -107,7 +147,10 @@
       "req": {
         "op_id": "@move-before-none",
         "scene_id": "@a",
-        "position": { "volume_id": null, "before_scene_id": "@none" }
+        "position": {
+          "volume_id": null,
+          "before_scene_id": "@none"
+        }
       },
       "error": "input.invalid"
     },
@@ -116,11 +159,306 @@
       "req": {
         "op_id": "@move-none",
         "scene_id": "@none",
-        "position": { "volume_id": null, "before_scene_id": null }
+        "position": {
+          "volume_id": null,
+          "before_scene_id": null
+        }
       },
       "error": "notfound.object"
     },
-
+    {
+      "command": "tl_scenes_move",
+      "req": {
+        "op_id": "@batch",
+        "moves": [
+          {
+            "scene_id": "@b",
+            "position": {
+              "volume_id": null,
+              "before_scene_id": null
+            }
+          },
+          {
+            "scene_id": "@c",
+            "position": {
+              "volume_id": null,
+              "before_scene_id": null
+            }
+          }
+        ]
+      },
+      "result": {
+        "moves": [
+          {
+            "scene_id": "@c",
+            "position": {
+              "volume_id": null,
+              "before_scene_id": "@a"
+            }
+          },
+          {
+            "scene_id": "@b",
+            "position": {
+              "volume_id": null,
+              "before_scene_id": "@a"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "command": "tl_scenes_move",
+      "req": {
+        "op_id": "@batch",
+        "moves": [
+          {
+            "scene_id": "@b",
+            "position": {
+              "volume_id": null,
+              "before_scene_id": null
+            }
+          },
+          {
+            "scene_id": "@c",
+            "position": {
+              "volume_id": null,
+              "before_scene_id": null
+            }
+          }
+        ]
+      },
+      "result": {
+        "moves": [
+          {
+            "scene_id": "@c",
+            "position": {
+              "volume_id": null,
+              "before_scene_id": "@a"
+            }
+          },
+          {
+            "scene_id": "@b",
+            "position": {
+              "volume_id": null,
+              "before_scene_id": "@a"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "command": "tl_scenes_move",
+      "req": {
+        "op_id": "@batch",
+        "moves": [
+          {
+            "scene_id": "@a",
+            "position": {
+              "volume_id": null,
+              "before_scene_id": "@c"
+            }
+          },
+          {
+            "scene_id": "@c",
+            "position": {
+              "volume_id": null,
+              "before_scene_id": null
+            }
+          }
+        ]
+      },
+      "error": "conflict.state"
+    },
+    {
+      "command": "tl_scenes_move",
+      "req": {
+        "op_id": "@batch-undo",
+        "moves": [
+          {
+            "scene_id": "@c",
+            "position": {
+              "volume_id": null,
+              "before_scene_id": "@a"
+            }
+          },
+          {
+            "scene_id": "@b",
+            "position": {
+              "volume_id": null,
+              "before_scene_id": "@a"
+            }
+          }
+        ]
+      },
+      "result": {
+        "moves": [
+          {
+            "scene_id": "@b",
+            "position": {
+              "volume_id": null,
+              "before_scene_id": null
+            }
+          },
+          {
+            "scene_id": "@c",
+            "position": {
+              "volume_id": null,
+              "before_scene_id": null
+            }
+          }
+        ]
+      }
+    },
+    {
+      "command": "tl_scenes_move",
+      "req": {
+        "op_id": "@batch-next",
+        "moves": [
+          {
+            "scene_id": "@a",
+            "position": {
+              "volume_id": null,
+              "before_scene_id": "@c"
+            }
+          },
+          {
+            "scene_id": "@c",
+            "position": {
+              "volume_id": null,
+              "before_scene_id": null
+            }
+          }
+        ]
+      },
+      "result": {
+        "moves": [
+          {
+            "scene_id": "@c",
+            "position": {
+              "volume_id": null,
+              "before_scene_id": "@b"
+            }
+          },
+          {
+            "scene_id": "@a",
+            "position": {
+              "volume_id": null,
+              "before_scene_id": null
+            }
+          }
+        ]
+      }
+    },
+    {
+      "command": "tl_scenes_move",
+      "req": {
+        "op_id": "@batch-next-undo",
+        "moves": [
+          {
+            "scene_id": "@c",
+            "position": {
+              "volume_id": null,
+              "before_scene_id": "@b"
+            }
+          },
+          {
+            "scene_id": "@a",
+            "position": {
+              "volume_id": null,
+              "before_scene_id": null
+            }
+          }
+        ]
+      },
+      "result": {
+        "moves": [
+          {
+            "scene_id": "@a",
+            "position": {
+              "volume_id": null,
+              "before_scene_id": "@b"
+            }
+          },
+          {
+            "scene_id": "@c",
+            "position": {
+              "volume_id": null,
+              "before_scene_id": null
+            }
+          }
+        ]
+      }
+    },
+    {
+      "command": "tl_scenes_move",
+      "req": {
+        "op_id": "@batch-empty",
+        "moves": []
+      },
+      "error": "input.invalid"
+    },
+    {
+      "command": "tl_scenes_move",
+      "req": {
+        "op_id": "@batch-twice",
+        "moves": [
+          {
+            "scene_id": "@a",
+            "position": {
+              "volume_id": null,
+              "before_scene_id": null
+            }
+          },
+          {
+            "scene_id": "@a",
+            "position": {
+              "volume_id": null,
+              "before_scene_id": null
+            }
+          }
+        ]
+      },
+      "error": "input.invalid"
+    },
+    {
+      "command": "tl_scenes_move",
+      "req": {
+        "op_id": "@batch-none",
+        "moves": [
+          {
+            "scene_id": "@a",
+            "position": {
+              "volume_id": null,
+              "before_scene_id": null
+            }
+          },
+          {
+            "scene_id": "@none",
+            "position": {
+              "volume_id": null,
+              "before_scene_id": null
+            }
+          }
+        ]
+      },
+      "error": "notfound.object"
+    },
+    {
+      "command": "tl_scenes_move",
+      "req": {
+        "op_id": "@batch-before-none",
+        "moves": [
+          {
+            "scene_id": "@a",
+            "position": {
+              "volume_id": null,
+              "before_scene_id": "@none"
+            }
+          }
+        ]
+      },
+      "error": "input.invalid"
+    },
     {
       "command": "tl_arc_save",
       "req": {
@@ -128,12 +466,20 @@
         "arc_id": null,
         "title": "Lá thư",
         "color": null,
-        "add": [{ "scene": "@a" }],
+        "add": [
+          {
+            "scene": "@a"
+          }
+        ],
         "remove": []
       },
       "result": {
         "arc_id": "@arc",
-        "added": [{ "scene": "@a" }],
+        "added": [
+          {
+            "scene": "@a"
+          }
+        ],
         "removed": []
       }
     },
@@ -144,12 +490,20 @@
         "arc_id": null,
         "title": "Lá thư",
         "color": null,
-        "add": [{ "scene": "@a" }],
+        "add": [
+          {
+            "scene": "@a"
+          }
+        ],
         "remove": []
       },
       "result": {
         "arc_id": "@arc",
-        "added": [{ "scene": "@a" }],
+        "added": [
+          {
+            "scene": "@a"
+          }
+        ],
         "removed": []
       }
     },
@@ -172,14 +526,28 @@
         "arc_id": "@arc",
         "title": "Mùa lũ",
         "color": null,
-        "add": [{ "scene": "@a" }],
+        "add": [
+          {
+            "scene": "@a"
+          }
+        ],
         "remove": []
       },
-      "result": { "arc_id": "@arc", "added": [], "removed": [] }
+      "result": {
+        "arc_id": "@arc",
+        "added": [],
+        "removed": []
+      }
     },
     {
       "command": "tl_arc_member_add",
-      "req": { "op_id": "@add", "arc_id": "@arc", "target": { "scene": "@b" } },
+      "req": {
+        "op_id": "@add",
+        "arc_id": "@arc",
+        "target": {
+          "scene": "@b"
+        }
+      },
       "result": {}
     },
     {
@@ -187,7 +555,9 @@
       "req": {
         "op_id": "@add-again",
         "arc_id": "@arc",
-        "target": { "scene": "@b" }
+        "target": {
+          "scene": "@b"
+        }
       },
       "result": {}
     },
@@ -196,7 +566,9 @@
       "req": {
         "op_id": "@add-none",
         "arc_id": "@none",
-        "target": { "scene": "@b" }
+        "target": {
+          "scene": "@b"
+        }
       },
       "error": "notfound.object"
     },
@@ -205,7 +577,9 @@
       "req": {
         "op_id": "@remove",
         "arc_id": "@arc",
-        "target": { "scene": "@a" }
+        "target": {
+          "scene": "@a"
+        }
       },
       "result": {}
     },
@@ -214,7 +588,9 @@
       "req": {
         "op_id": "@remove-again",
         "arc_id": "@arc",
-        "target": { "scene": "@a" }
+        "target": {
+          "scene": "@a"
+        }
       },
       "result": {}
     },
@@ -223,24 +599,34 @@
       "req": {
         "op_id": "@remove-none",
         "arc_id": "@none",
-        "target": { "scene": "@a" }
+        "target": {
+          "scene": "@a"
+        }
       },
       "error": "notfound.object"
     },
-
     {
       "command": "tl_arc_archive",
-      "req": { "op_id": "@archive", "arc_id": "@arc" },
+      "req": {
+        "op_id": "@archive",
+        "arc_id": "@arc"
+      },
       "result": {}
     },
     {
       "command": "tl_arc_archive",
-      "req": { "op_id": "@archive", "arc_id": "@arc" },
+      "req": {
+        "op_id": "@archive",
+        "arc_id": "@arc"
+      },
       "result": {}
     },
     {
       "command": "tl_arc_archive",
-      "req": { "op_id": "@archive-again", "arc_id": "@arc" },
+      "req": {
+        "op_id": "@archive-again",
+        "arc_id": "@arc"
+      },
       "error": "notfound.archived"
     },
     {
@@ -248,7 +634,9 @@
       "req": {
         "op_id": "@add-archived",
         "arc_id": "@arc",
-        "target": { "scene": "@a" }
+        "target": {
+          "scene": "@a"
+        }
       },
       "error": "notfound.archived"
     },
@@ -266,17 +654,26 @@
     },
     {
       "command": "tl_arc_restore",
-      "req": { "op_id": "@restore", "arc_id": "@arc" },
+      "req": {
+        "op_id": "@restore",
+        "arc_id": "@arc"
+      },
       "result": {}
     },
     {
       "command": "tl_arc_restore",
-      "req": { "op_id": "@restore", "arc_id": "@arc" },
+      "req": {
+        "op_id": "@restore",
+        "arc_id": "@arc"
+      },
       "result": {}
     },
     {
       "command": "tl_arc_restore",
-      "req": { "op_id": "@restore-again", "arc_id": "@arc" },
+      "req": {
+        "op_id": "@restore-again",
+        "arc_id": "@arc"
+      },
       "error": "conflict.state"
     }
   ],
@@ -312,6 +709,12 @@
         "arc_ids": []
       }
     ],
-    "arcs": [{ "arc_id": "@arc", "title": "Mùa lũ", "color": null }]
+    "arcs": [
+      {
+        "arc_id": "@arc",
+        "title": "Mùa lũ",
+        "color": null
+      }
+    ]
   }
 }
