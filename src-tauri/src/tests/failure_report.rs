@@ -35,6 +35,18 @@ fn codes(app: &Harness) -> Vec<String> {
         .collect()
 }
 
+/// Chờ dòng đầu tiên xuống đĩa.
+fn wait_for_codes(app: &Harness) -> Vec<String> {
+    let deadline = Instant::now() + Duration::from_secs(60);
+    loop {
+        let found = codes(app);
+        if !found.is_empty() || Instant::now() >= deadline {
+            return found;
+        }
+        std::thread::sleep(Duration::from_millis(10));
+    }
+}
+
 fn crash(app: &Harness, browser_exited: bool) -> Option<Action> {
     let mut performed = None;
     window_recovery::recover_webview(app._app.handle(), browser_exited, |_, action| {
@@ -103,8 +115,28 @@ fn a_hung_page_leaves_its_own_line() {
             });
             let action = actions.recv_timeout(Duration::from_secs(60)).unwrap();
             assert_eq!(action, Action::Recreate(1));
+            // Dòng được ghi sau khi đã gọi mở lại, trên luồng khác: đóng bộ ghi ngay có thể chặn mất nó.
+            assert_eq!(wait_for_codes(&app), ["unresponsive_reload"]);
+        },
+    );
+}
+
+// Ca 1: tác giả tự bấm «Mở lại giao diện» ở hộp «không phản hồi» cũng là một lần treo, dù trang kịp trả lời hay không.
+#[test]
+fn a_reload_from_the_unresponsive_dialog_leaves_its_own_line() {
+    with_recorder(
+        "tests::failure_report::a_reload_from_the_unresponsive_dialog_leaves_its_own_line",
+        |root, recorder| {
+            let app = start(&root.join("machine"), Some(recorder));
+            let handle = app._app.handle();
+            window_recovery::reload_from_dialog(handle, true, |_, action| {
+                assert_eq!(action, Action::Reload(0));
+            });
+            window_recovery::reload_from_dialog(handle, false, |_, action| {
+                assert_eq!(action, Action::Recreate(0));
+            });
             app.webview.state::<AppState>().finish_recorder();
-            assert_eq!(codes(&app), ["unresponsive_reload"]);
+            assert_eq!(codes(&app), ["unresponsive_reload", "unresponsive_reload"]);
         },
     );
 }
@@ -200,6 +232,22 @@ fn windows_shutting_down_is_recorded_before_the_vault_closes() {
     );
 }
 
+// Ca 3b: Windows có thể tắt tiến trình của trang trước app; trang mất lúc đó không phải lần sập.
+#[test]
+fn a_page_lost_while_windows_shuts_down_is_not_a_crash() {
+    with_recorder(
+        "tests::failure_report::a_page_lost_while_windows_shuts_down_is_not_a_crash",
+        |root, recorder| {
+            let app = start(&root.join("machine"), Some(recorder));
+            let handle = app._app.handle();
+            window_recovery::session_message(handle, window_recovery::SESSION_QUERIED, 0);
+            assert_eq!(crash(&app, false), Some(Action::Reload(1)));
+            app.webview.state::<AppState>().finish_recorder();
+            assert!(codes(&app).is_empty());
+        },
+    );
+}
+
 // Ca 3b: tin «sẽ tắt» ghi ngay; app khác hủy lượt tắt máy thì lượt chạy này chưa có kết cục.
 #[test]
 fn a_cancelled_shutdown_leaves_the_run_open() {
@@ -215,11 +263,7 @@ fn a_cancelled_shutdown_leaves_the_run_open() {
             assert!(!window_recovery::session_is_ending(handle));
             // Một mẫu đi qua luồng ghi chứng tỏ hàng đợi không còn kết cục nào đứng trước.
             crash(&app, false);
-            let deadline = Instant::now() + Duration::from_secs(60);
-            while codes(&app).is_empty() && Instant::now() < deadline {
-                std::thread::sleep(Duration::from_millis(10));
-            }
-            assert_eq!(codes(&app), ["crash_reload"]);
+            assert_eq!(wait_for_codes(&app), ["crash_reload"]);
             assert_eq!(outcome(&machine), None);
 
             send(window_recovery::SESSION_QUERIED, 0);

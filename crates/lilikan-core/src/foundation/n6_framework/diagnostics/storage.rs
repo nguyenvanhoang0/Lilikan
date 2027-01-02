@@ -82,7 +82,8 @@ pub(super) fn failure_lines(directory: &Path, now: i64) -> Result<Vec<DiagFailur
     let since = now - limits()?.retention_ms;
     let mut statement = connection.prepare(
         "SELECT result_code, value_ms, recorded_utc_ms FROM diag_samples
-         WHERE sample_kind = ?1 AND recorded_utc_ms >= ?2 AND result_code IS NOT NULL",
+         WHERE sample_kind = ?1 AND recorded_utc_ms >= ?2 AND result_code IS NOT NULL
+         ORDER BY rowid",
     )?;
     let mut lines = Vec::new();
     for kind in KINDS {
@@ -119,14 +120,18 @@ pub(super) fn abnormal_runs(directory: &Path, now: i64) -> Result<Vec<DiagRunLin
     let rows = statement.query_map(params![since, RunOutcome::Clean.code()], |row| {
         Ok((row.get::<_, String>(0)?, row.get(1)?))
     })?;
-    rows.map(|row| {
+    let mut lines = Vec::new();
+    for row in rows {
         let (outcome, started_utc_ms) = row?;
-        Ok(DiagRunLine {
-            outcome: known(outcome)?,
-            started_utc_ms,
-        })
-    })
-    .collect()
+        // Mã lạ thì bỏ dòng đó, như `failure_lines`.
+        if let Ok(outcome) = known(outcome) {
+            lines.push(DiagRunLine {
+                outcome,
+                started_utc_ms,
+            });
+        }
+    }
+    Ok(lines)
 }
 
 // Mở để đọc báo lỗi; `None` khi máy chưa ghi gì. Gọi khi đang giữ `file_access`.

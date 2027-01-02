@@ -337,6 +337,22 @@ pub(crate) fn fail_replacement<R: Runtime>(app: &AppHandle<R>) {
     state.webview.replacement_finished(false);
 }
 
+/// Tác giả bấm «Mở lại giao diện» ở hộp «không phản hồi», cho bộ thử không dựng hộp.
+#[cfg(test)]
+pub(crate) fn reload_from_dialog<R: Runtime>(
+    app: &AppHandle<R>,
+    answered: bool,
+    perform: impl FnOnce(&AppHandle<R>, webview::Action),
+) {
+    let recovery = app.state::<WindowRecovery>();
+    let action = recovery
+        .lifecycle
+        .lock()
+        .unwrap()
+        .choose_reload_for_test(answered);
+    perform_webview_action(app, action.unwrap(), perform);
+}
+
 #[cfg(any(test, windows))]
 pub(crate) fn retry_webview<R: Runtime>(
     app: &AppHandle<R>,
@@ -368,7 +384,11 @@ fn perform_webview_action<R: Runtime>(
         }
         if let webview::Action::Reload(count) | webview::Action::Recreate(count) = action {
             state.reloaded = count;
-            recovered = state.webview.take_unreported();
+            // Windows đang tắt thì trang mất theo, không phải lần sập hay treo.
+            recovered = state
+                .webview
+                .take_unreported()
+                .filter(|_| !state.session_ending);
         }
         true
     }) {

@@ -45,9 +45,14 @@ impl WebviewRecovery {
     pub(super) fn hung(&mut self, automatic_reloads: u32) -> Option<Action> {
         self.stuck = true;
         if !self.keep_alive() {
-            self.unreported = Some(UiRecovery::UnresponsiveReload);
+            self.note_hang();
         }
         self.recover(automatic_reloads)
+    }
+
+    /// Lượt mở lại sắp chạy là do trang treo, kể cả khi tác giả tự bấm ở hộp «không phản hồi».
+    pub(super) fn note_hang(&mut self) {
+        self.unreported = Some(UiRecovery::UnresponsiveReload);
     }
 
     /// Dòng báo lỗi của lượt mở lại sắp chạy, mỗi lần sập hay treo đúng một lần.

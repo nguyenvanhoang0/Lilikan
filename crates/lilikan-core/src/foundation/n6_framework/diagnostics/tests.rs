@@ -1086,6 +1086,27 @@ fn ui_recovery_lines_skip_the_crash_report_option() {
     assert_eq!(found, expected);
 }
 
+// Nghiệm thu P-U02 ca 6: các dòng cùng mili giây giữ đúng thứ tự ghi, dù mã mẫu là ngẫu nhiên.
+#[test]
+fn failure_lines_of_one_millisecond_keep_their_order() {
+    let dir = TempDir::new();
+    recorder(&dir.0).shutdown();
+    let conn = database(&dir);
+    let now = utc_now_ms();
+    for index in 0..20 {
+        conn.execute(
+            "INSERT INTO diag_samples (sample_kind, sample_id, event_schema_version, metric_rule_version,
+                                       value_ms, result_code, recorded_utc_ms)
+             VALUES ('ui_recovery', randomblob(16), 1, 1, ?1, 'crash_reload', ?2)",
+            rusqlite::params![index, now],
+        )
+        .unwrap();
+    }
+    let lines = failure_lines(&dir.0).unwrap();
+    let found: Vec<_> = lines.iter().map(|line| line.duration_ms).collect();
+    assert_eq!(found, (0..20).collect::<Vec<_>>());
+}
+
 // Nghiệm thu P-U02 ca 3, 3b, 4: lượt trước bị tắt ngang có một dòng mang giờ bắt đầu, kể cả khi lượt sau đã là bản mới;
 // đóng êm và lượt đang chạy thì không.
 #[test]
@@ -1103,6 +1124,14 @@ fn abnormal_runs_skip_clean_and_current_ones() {
     finish(open("1"), RunOutcome::Crash);
     open("1").shutdown(); // tắt ngang, rồi tác giả cài bản 2
     open("2").shutdown(); // lượt đang chạy, chưa có kết cục
+    // Kết cục lạ, ví dụ do bản app mới hơn ghi, chỉ mất dòng của nó chứ không làm hỏng cả báo lỗi.
+    database(&dir)
+        .execute(
+            "INSERT INTO diag_runs (run_id, run_kind, app_version, platform, started_utc_ms, outcome)
+             VALUES (randomblob(16), 'cold', '3', 'test', ?1, 'later_outcome')",
+            [utc_now_ms()],
+        )
+        .unwrap();
 
     let runs = abnormal_runs(&dir.0).unwrap();
     let found: Vec<_> = runs.iter().map(|run| run.outcome).collect();

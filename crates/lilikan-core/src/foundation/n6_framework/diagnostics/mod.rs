@@ -580,7 +580,7 @@ impl Recorder {
     }
 
     /// Ghi kết cục trong một hạn chung cho cả hàng đợi và xác nhận sau commit (P-B16).
-    /// Chỉ gọi khi thoát dự phòng hoặc sau sập. Trả `false` khi hết hạn hoặc không có bộ ghi.
+    /// Chỉ gọi khi thoát dự phòng, sau sập hoặc khi Windows sắp tắt (P-U02). Trả `false` khi hết hạn hoặc không có bộ ghi.
     pub fn finish_before(&self, outcome: RunOutcome, deadline: Instant) -> bool {
         let Some(sender) = self.sender.as_ref() else {
             return false;
