@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-02 09:56 (UTC+07:00)
 - **Ảnh hưởng đến** Hồ sơ Wiki, Ý tưởng.
-- **Bản sửa của** Không có. TL sửa 2/1 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0830.md). Mục 6.
+- **Bản sửa của** Không có. TL sửa 2/1 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0830.md). Mục 6. TL sửa 2/1 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/1030.md).
 
 - **Làn** A · **Bước** Đợt 5 (10) · **Cỡ** S · **Hạng** Thường · **Dấu** Hợp đồng · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** [P-E46](P-E46-dua-y-vao-wiki-tren-man.md)
@@ -24,7 +24,7 @@
 
 | # | Tình huống | Được |
 |---|---|---|
-| 1 | Ca ở Mục tiêu; Hoàn tác | bản ghi đưa ý và neo của nó hết hiệu lực; Hoàn tác trả đủ, kể cả chỗ trích |
+| 1 | Ca ở Mục tiêu; Hoàn tác | dòng biến mất ở cả danh sách nguồn của hồ sơ và ở Ý tưởng; bản ghi đưa ý và neo của nó hết hiệu lực; Hoàn tác trả đủ, kể cả chỗ trích |
 | 2 | Chữ của trường đã đưa vào; ý nguồn; bí danh đã thêm | không đổi |
 | 3 | Một ý đưa vào hai hồ sơ, gỡ một | hồ sơ kia còn |
 | 4 | Gỡ rồi đưa lại đúng ý đó vào đúng trường đó | được, như lần đầu |
@@ -40,7 +40,7 @@
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
 - Lệnh `wiki_idea_adoption_remove` { `op_id`, `context_id`, `adoption_id` } và `wiki_idea_adoption_restore`, theo khuôn gỡ và lấy lại nguồn sẵn có (`wiki_citation_remove`). Không thêm đường ghi ở M1: Ý tưởng chỉ đọc trạng thái (09, M2 §2).
-- `wiki_idea_adoption_list` bỏ các lượt đã gỡ.
+- `wiki_idea_adoption_list` **và** `wiki_citation_list` (danh sách nguồn của hồ sơ, `citations/reader.rs`) bỏ các lượt đã gỡ.
 
 ## Miền hỗ trợ
 

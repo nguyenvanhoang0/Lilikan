@@ -2,9 +2,9 @@
 
 - **Tạo lúc** 2027-01-01 20:10 (UTC+07:00)
 - **Ảnh hưởng đến** Hành trình viết: số phút viết, mục tiêu theo phút.
-- **Bản sửa của** Không có. Chủ dự án chốt 1/1 20:08, câu 55 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). [đối chiếu mục đích 1/1 9:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0914-muc-tieu-hanh-trinh.md), MD-346. TL sửa 1/1 theo mô phỏng [#1893](https://github.com/nguyenvanhoang0/Lilikan/pull/1893). TL sửa 1/1 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/2030.md). TL sửa 2/1 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0930.md). [kiểm định mã nguồn 2/1 9:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-02/0948.md), mục 1.
+- **Bản sửa của** Không có. Chủ dự án chốt 1/1 20:08, câu 55 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). [đối chiếu mục đích 1/1 9:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0914-muc-tieu-hanh-trinh.md), MD-346. TL sửa 1/1 theo mô phỏng [#1893](https://github.com/nguyenvanhoang0/Lilikan/pull/1893). TL sửa 1/1 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/2030.md). TL sửa 2/1 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0930.md). [kiểm định mã nguồn 2/1 9:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-02/0948.md), mục 1. [đối chiếu mục đích 2/1 11:17](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-02/1117-muc-tieu-hanh-trinh.md), MD-424; câu cho TL ở báo cáo duyệt [#1923](https://github.com/nguyenvanhoang0/Lilikan/pull/1923).
 
-- **Làn** D · **Bước** Đợt 5 (trước beta) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N6), Hợp đồng, UI/UX · **Mô phỏng** #1893 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 5 (trước beta) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N6), Hợp đồng, UI/UX · **Mô phỏng** #1893 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-F51](P-F51-muc-tieu-theo-ky.md) đã gộp #1714); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
@@ -46,6 +46,8 @@ Sửa bài kiểu đọc hai phút, sửa mười giây, ngồi hai giờ: Hành
 | 7 | Kho đã dùng từ trước, chưa từng đặt số này | — | dùng 3 phút từ lần mở app sau khi cập nhật, không tính lại dữ liệu cũ |
 | 8 | Sao lưu, phục hồi sang máy khác | — | thay kho hỏng trên cùng máy thì giữ số đã đặt; máy khác hay kho mới thì dùng 3 phút. Số phút đã ghi vẫn về đủ |
 | 9 | Mục tiêu theo phút, số phút hôm nay ở thanh trạng thái | — | tăng đúng theo cách tính mới, không lùi |
+| 9b | Viết liền 55 phút, phiên chưa khép: mục tiêu theo phút ở thanh trạng thái vẫn «0 / 60», trong khi Sản lượng ghi 55 (MD-424) | — | mục tiêu theo phút cộng cả phiên đang mở, cùng hàm với Sản lượng; hai nơi cùng số, khép phiên không nhảy, không lùi. Bỏ câu «Buổi đang viết được cộng sau khi kết thúc.» ở hộp. Mục tiêu theo **phiên** vẫn đợi khép. Ca `an_open_session_reads_the_same_once_it_is_closed` đổi kỳ vọng |
+| 9c | Phút của bản thảo độc lập sau khi hết hạn giữ chi tiết ([P-C44](P-C44-bon-cho-quy-tac-chep-doi-o-loi.md) ca 8b, 8d) | — | vẫn tách được theo bài, vì `act_session_day_scope_totals` còn: hiện số, không để trống; trừ phiên cũ chưa tách phạm vi |
 
 ## Phạm vi sửa
 

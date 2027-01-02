@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/quy-trinh/thuat-ngu-tieng-anh.md` | dòng 1–49 | 1–49 | 604 |
+| 1 | `docs/quy-trinh/thuat-ngu-tieng-anh.md` | dòng 1–49 | 1–49 | 614 |
 | 2 | `app/src/lib/i18n/translate.ts` | dòng 1–57 | 1–57 | 319 |
 
 ## Mục tiêu
@@ -32,7 +32,7 @@ Người viết chỉ biết tiếng Anh cài app, viết, sao lưu, phục hồ
 | 6 | Trình đọc màn hình | `lang` của trang và tên điều khiển đúng ngôn ngữ |
 | 7 | Bộ Playwright chính | chạy một phần ở tiếng Anh: luồng viết, lưu lỗi, sao lưu, phục hồi, nhập gói |
 | 8 | Thiếu câu Anh ở PR sau này | CI đỏ: đổi cảnh báo của `tools/check_i18n.py` thành lỗi |
-| 9 | Bản phát hành | chọn được English (gỡ chốt của P-U05) |
+| 9 | Bản phát hành | chọn được English; «Theo hệ thống» và lối ở màn đầu chạy thật (gỡ cả ba chốt của P-U05) |
 
 ## Phạm vi sửa
 

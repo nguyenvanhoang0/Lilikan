@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-02 10:12 (UTC+07:00)
 - **Ảnh hưởng đến** Mọi màn của app.
-- **Bản sửa của** Không có. Chủ dự án chốt 2/1 10:07: giao diện tiếng Anh có trước beta. Thiết kế: L3 mục 9.
+- **Bản sửa của** Không có. Chủ dự án chốt 2/1 10:07: giao diện tiếng Anh có trước beta. Thiết kế: L3 mục 9. TL sửa 2/1 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/1030.md).
 
 - **Làn** C · **Bước** Đợt 5 (trước beta) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** [P-U10](P-U10-soat-giao-dien-tieng-anh.md)
@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `app/src/lib/i18n/translate.ts` | dòng 1–57 | 1–57 | 319 |
 | 2 | `docs/thiet-ke/van-ban/L3-Quy-tac-bo-cuc.md` | dòng 108–118 | 108–118 | 151 |
-| 3 | `docs/quy-trinh/thuat-ngu-tieng-anh.md` | dòng 1–49 | 1–49 | 604 |
+| 3 | `docs/quy-trinh/thuat-ngu-tieng-anh.md` | dòng 1–49 | 1–49 | 614 |
 
 - **Gấp** (TL 2/1): mọi phiếu có chữ sau này phụ thuộc cách viết ở đây.
 
@@ -38,7 +38,8 @@ Cài đặt › Giao diện › «Ngôn ngữ giao diện»: Theo hệ thống, 
 | 9 | Chữ viết cứng trong màn, ngoài `t()` | không còn; phép kiểm đỏ khi có chỗ mới |
 | 10 | Chữ tính sẵn một lần lúc nạp tệp (hằng ngoài thành phần) | đổi theo khi đổi ngôn ngữ; phép kiểm đỏ khi gọi `t()` ở cấp tệp |
 | 11 | Bảng lệnh, Mở nhanh khi giao diện là tiếng Anh | tìm được bằng cả tên Anh lẫn tên Việt không dấu |
-| 12 | Hai cửa sổ; kho chỉ đọc | đổi cùng lúc; vẫn đổi được vì là thiết lập của máy |
+| 12 | Hai cửa sổ; kho chỉ đọc | đổi cùng lúc; kho chỉ đọc thì đổi được trong lần mở app này, không ghi, có dòng nói rõ (thiết lập «của máy» nằm trong tệp của kho); ô này không khóa cùng các ô khác |
+| 12b | Màn mở kho, màn lỗi, lúc chưa có kho nào mở | theo bản chép trên máy, như chủ đề |
 
 ## Phạm vi sửa
 
@@ -49,7 +50,7 @@ Cài đặt › Giao diện › «Ngôn ngữ giao diện»: Theo hệ thống, 
 - Câu Anh ở `en.json` cạnh từng `vi.json`; đường nạp phải nhận `../features/*/en.json`.
 - `t()` giữ chữ ký; ngôn ngữ là trạng thái `$state` ở `i18n/`, để màn tự vẽ lại. Đừng đổi từng nơi gọi.
 - `tools/check_i18n.py`: khóa lệch giữa hai tệp, tham số lệch, `t()` ở cấp tệp, chữ Việt ngoài `vi.json`. Thiếu câu Anh chỉ **cảnh báo** tới khi [P-U10](P-U10-soat-giao-dien-tieng-anh.md) chuyển thành lỗi.
-- **Bản phát hành** chưa cho chọn English tới khi P-U10 gộp; bản dev và bộ thử thì có.
+- **Bản phát hành** chưa có tiếng Anh tới khi P-U10 gộp, ở cả ba chỗ: ô chọn không có English, «Theo hệ thống» luôn ra tiếng Việt, lối đổi ở màn đầu ẩn. Bản dev và bộ thử thì có. Một ca thử trên bản phát hành.
 - Không dịch ở phiếu này, trừ màn Cài đặt ngôn ngữ và lối ở màn đầu.
 
 ## Miền hỗ trợ
