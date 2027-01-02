@@ -9,10 +9,11 @@ use super::{
 use crate::{
     common::breakpoint::{is_breakpoint, with_breakpoints},
     foundation::n2_library::{
-        DraftMove, DraftReferenceHook, LibChapterMoveReq, LibChapterUpdateReq,
-        LibDraftToChapterUndoReq, LibDraftToChapterUndoRes, LibDraftsMoveReq, LibDraftsMoveUndoReq,
-        NarrativeKind, VolumeDeleteMode, lib_chapter_move, lib_chapter_update,
-        lib_draft_to_chapter_undo, lib_drafts_move, lib_drafts_move_undo,
+        ChapterSplitPoint, DraftMove, DraftReferenceHook, LibChapterMoveReq, LibChapterSplitReq,
+        LibChapterSplitUndoReq, LibChapterUpdateReq, LibDraftToChapterUndoReq,
+        LibDraftToChapterUndoRes, LibDraftsMoveReq, LibDraftsMoveUndoReq, NarrativeKind,
+        VolumeDeleteMode, lib_chapter_move, lib_chapter_split, lib_chapter_split_undo,
+        lib_chapter_update, lib_draft_to_chapter_undo, lib_drafts_move, lib_drafts_move_undo,
     },
 };
 
@@ -289,6 +290,32 @@ fn set_main(d: &Desk, doc: DocId, auto: bool) {
     );
 }
 
+/// Chia Chương của `doc` giữa «Nước» và « lên».
+fn split(d: &Desk, doc: DocId) -> OpId {
+    let expected_rev = d
+        .v()
+        .read(DbFile::Workspace, |db| {
+            Ok(db.query_row(
+                "SELECT working_revision_id FROM doc_heads WHERE context_id = ?1 AND doc_id = ?2",
+                params![d.context.to_bytes(), doc.to_bytes()],
+                |row| row.get(0).map(Uuid::from_bytes),
+            )?)
+        })
+        .unwrap();
+    let req = LibChapterSplitReq {
+        op_id: OpId::new(),
+        point: ChapterSplitPoint {
+            context_id: d.context,
+            doc_id: doc,
+            expected_rev,
+            paragraph_id: "p1".into(),
+            offset: 4,
+        },
+    };
+    lib_chapter_split(&d.editor(), &req, 22, &[], &[]).unwrap();
+    req.op_id
+}
+
 type Change = fn(&Desk, OpId, DocId);
 
 // Ca 11, 11b, 12: mỗi điều tác giả đã làm với Chương giữ nó lại, nêu đúng lý do, không đổi hàng nào.
@@ -329,17 +356,8 @@ fn case_11_12_keeps_a_chapter_that_was_used() {
                 [op.to_bytes()],
             );
         }),
-        ("chia", &["split"], |d, op, _| {
-            d.execute(
-                "INSERT INTO structure_ops (op_id, operation_id, context_id, op_kind, recorded_utc_ms)
-                 VALUES (?1, ?1, ?2, 'chapter_split', 22)",
-                params![[9_u8; 16], d.context.to_bytes()],
-            );
-            d.execute(
-                "INSERT INTO structure_op_items (op_id, item_no, object_id, object_kind)
-                 VALUES (?1, 0, ?2, 'chapter')",
-                params![[9_u8; 16], op.to_bytes()],
-            );
+        ("chia", &["split"], |d, _, doc| {
+            split(d, doc);
         }),
         ("xong nháp", &["stage_set"], |d, op, _| {
             label(d, op, "draft_done", None)
@@ -480,6 +498,32 @@ fn case_11_allows_a_chapter_that_is_back_as_created() {
     save(d.v(), op.0).unwrap();
     back(d.v(), op.0).unwrap();
     d.demote(op).unwrap();
+}
+
+// Ca 11, kề bên: Chương vừa chia thì từ chối, kể cả Chương sau do lượt chia tạo; đã hoàn tác lượt chia thì về được,
+// đủ chữ của cả hai nửa.
+#[test]
+fn case_11_allows_a_chapter_whose_split_was_undone() {
+    let d = Desk::new();
+    let doc = create_draft(d.v(), d.context, None, "Bài");
+    save_draft_with_resume(d.v(), d.context, doc, "Nước lên");
+    let before = chapters(d.v(), d.story, None);
+    let text = read_doc_text(d.v(), d.context, doc);
+    let op = d.promote(doc, None, None);
+    let split_op_id = split(&d, doc);
+    assert_ne!(read_doc_text(d.v(), d.context, doc), text);
+    assert_eq!(d.refused(|| d.demote(op)), state(&["split"]));
+    assert_eq!(d.refused(|| d.demote(split_op_id)), state(&[]));
+
+    let req = LibChapterSplitUndoReq {
+        op_id: OpId::new(),
+        split_op_id,
+    };
+    lib_chapter_split_undo(&d.editor(), req, 23, &[], &[]).unwrap();
+    d.demote(op).unwrap();
+    assert_eq!(read_doc_text(d.v(), d.context, doc), text);
+    assert_eq!(d.order(None), [doc]);
+    assert_eq!(chapters(d.v(), d.story, None), before);
 }
 
 struct Holds(&'static str);

@@ -101,7 +101,14 @@ Viết một ngoại truyện trong «Mùa gió chướng», nay muốn tách th
 
 ## Bàn giao
 
-**Trạng thái:** xong phần lõi và bốn lệnh, xin duyệt vòng 1. Màn ở [P-F08](P-F08-xep-va-doi-nhieu-ban-thao.md). Đã đọc 8/8, hai báo cáo mô phỏng.
+**Trạng thái:** vòng 1 Đạt; đã lấy `main` và làm bốn điều của Quyết định TL 1/1 22:37, xin duyệt vòng 2. Màn ở [P-F08](P-F08-xep-va-doi-nhieu-ban-thao.md). Đã đọc 8/8, hai báo cáo mô phỏng.
+
+**Vòng 2**
+
+1. Migration `0023` chỉ còn bảng `doc_origins`; `CHECK` của `structure_ops` do `0021` của P-A99 bỏ.
+2. `lib_doc_origin_get`: bài gốc là tài liệu của Chương ở Lưu trữ thì không có chỗ mở. Ca `case_05_an_archived_source_cannot_be_opened` đỏ trên mã cũ ở đúng bước cất Chương; kèm ca kề bên: tự cất, cất theo Quyển, theo Truyện, lấy lại.
+3. Lý do `split` nay thử qua `lib_chapter_split` thật (`case_11_12_*`); thêm `case_11_allows_a_chapter_whose_split_was_undone`: hoàn tác lượt chia rồi thì Chương về bản thảo được, đủ chữ.
+4. TL đã nhận mã `doc_copy` và cách hiểu `other_main`, không đổi mã.
 
 **Đã có**
 
@@ -122,12 +129,8 @@ Viết một ngoại truyện trong «Mùa gió chướng», nay muốn tách th
 - Hoàn tác sao: ý đã gỡ, điều đã bỏ qua ở cột Kiểm tra, bản dịch lấy bản sao làm nguồn đều tính là `referenced`.
 - Truyện đang ở Lưu trữ: hoàn tác «Tạo Chương» trả `notfound.archived` như các lệnh khác.
 
-**Chờ bên gộp sau**
+**Chờ bên gộp sau:** #1931 (P-G90) cũng chạm chỗ của bản dịch khi tạo Chương.
 
-- Migration `0023` dựng lại `structure_ops` như `0021` của P-A99 (#1823): bên gộp sau bỏ phần đó.
-- Lý do `split` nhận mã `chapter_split` của P-A99, mới thử bằng hàng gieo tay.
-- #1931 (P-G90) cũng chạm chỗ của bản dịch khi tạo Chương.
+**Câu hỏi cho TL:** không còn.
 
-**Câu hỏi cho TL:** (1) Mã lượt `doc_copy` ở `structure_ops.op_kind`: tập này không nằm trong danh mục, tên như vậy được không? (2) Cách hiểu `other_main` ở trên có đúng ý không?
-
-**Tiêu hao:** một phiên.
+**Tiêu hao:** hai phiên.

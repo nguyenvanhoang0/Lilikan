@@ -502,6 +502,61 @@ fn case_05_copies_the_manuscript_of_a_chapter() {
     assert_eq!(everything_of(d.v(), doc), rows);
 }
 
+// Ca 5, kề bên: bài gốc ở Lưu trữ, tự nó hay theo Chương, Quyển, Truyện, thì dấu nguồn còn tên mà không có chỗ
+// mở; lấy lại thì mở được. Chương ở Lưu trữ để nguyên trạng thái của tài liệu, nên phải xét cả Chương.
+#[test]
+fn case_05_an_archived_source_cannot_be_opened() {
+    let d = Desk::new();
+    let origin = |copied| {
+        lib_doc_origin_get(d.v(), LibDocOriginGetReq { doc_id: copied })
+            .unwrap()
+            .origin
+            .unwrap()
+    };
+    let shelf = volume(d.v(), d.story);
+    let draft = create_draft(d.v(), d.context, None, "Bản thảo");
+    let on_shelf = create_draft(d.v(), d.context, Some(shelf), "Trong Quyển");
+    let chapter_id = chapter(d.v(), d.story, None);
+    let in_shelf = chapter(d.v(), d.story, Some(shelf));
+    let listed = chapters(d.v(), d.story, None);
+    let manuscript = |id| {
+        let found = listed.iter().find(|chapter| chapter.chapter_id == id);
+        found.unwrap().doc_id.unwrap()
+    };
+    let (body, body_in_shelf) = (manuscript(chapter_id), manuscript(in_shelf));
+    let copies: Vec<_> = [draft, body, on_shelf, body_in_shelf]
+        .map(|source| {
+            let copied = d.copy(source, DraftDestination::default()).unwrap();
+            (source, copied.doc_id)
+        })
+        .into();
+    let opens = || -> Vec<bool> {
+        copies
+            .iter()
+            .map(|&(source, copied)| {
+                let found = origin(copied);
+                assert!(found.revision_id.is_some());
+                found
+                    .target
+                    .inspect(|target| assert_eq!(target.doc_id, source))
+                    .is_some()
+            })
+            .collect()
+    };
+    assert_eq!(opens(), [true; 4]);
+    save(d.v(), draft.0).unwrap();
+    assert_eq!(opens(), [false, true, true, true]);
+    save(d.v(), chapter_id.0).unwrap();
+    assert_eq!(opens(), [false, false, true, true]);
+    super::archive_commands::group(d.v(), d.story, shelf);
+    assert_eq!(opens(), [false; 4]);
+    back(d.v(), draft.0).unwrap();
+    back(d.v(), chapter_id.0).unwrap();
+    assert_eq!(opens(), [true, true, false, false]);
+    save(d.v(), d.story.0).unwrap();
+    assert_eq!(opens(), [false; 4]);
+}
+
 struct IsTranslation(DocId);
 
 impl DraftChapterHook for IsTranslation {
