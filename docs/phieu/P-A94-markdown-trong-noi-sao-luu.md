@@ -137,7 +137,7 @@ Màn hình.
 
 ## Bàn giao
 
-**Trạng thái: chờ duyệt.** Đã đọc 8/8, hai mô phỏng #1749, #1755. Đọc thêm phần còn lại của `backup/`, `export/`, `package/snapshot*`: phiếu sửa và đọc chính dữ liệu đó.
+**Trạng thái: chờ duyệt vòng 2.** Đã đọc 8/8, hai mô phỏng #1749, #1755. Đọc thêm phần còn lại của `backup/`, `export/`, `package/snapshot*`: phiếu sửa và đọc chính dữ liệu đó.
 
 **Đã làm** (`n1_vault/backup/readable/`, gọi từ `runner.rs`)
 
@@ -158,6 +158,14 @@ Màn hình.
 - Bị chương trình khác giữ: bỏ riêng tệp đó, lượt sau làm nốt.
 
 **Chưa kiểm:** Windows thật (đổi tên thư mục khi có tệp đang mở, Notepad); để hai ô Người kiểm.
+
+**Sửa theo góp ý vòng 1**
+
+- Hai ca đỏ trên Windows: lỗi ở ca thử, nay so đường dẫn đã phân giải và bỏ `\\?\` khi đo độ dài.
+- Hai kho có tên chỉ khác chữ hoa, chữ thường là trùng tên: kho sau thêm bốn ký tự đầu của mã. Ca thử đỏ trên mã cũ cả ở Linux.
+- «Đọc trước» vẫn được nhận là của mình khi tên kho chỉ đổi chữ hoa, chữ thường.
+- Không còn chỗ cho thư mục Truyện: mọi tệp tính là bị bỏ, «Đọc trước» có dòng nói rõ. Nơi lưu dài từ 212 ký tự thì không đặt được bộ Markdown, nên cũng không có tệp kê và «Đọc trước».
+- Ca «đóng app»: thử mọi điểm ngắt, từ đó về sau không ghi được gì.
 
 **Câu hỏi cho TL**
 

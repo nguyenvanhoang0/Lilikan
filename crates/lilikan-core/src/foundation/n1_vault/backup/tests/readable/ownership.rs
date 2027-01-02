@@ -199,4 +199,17 @@ fn a94_07e_a_copy_made_by_the_author_is_left_alone() {
     assert_eq!(book.tree()["Truyện/001-Một.md"], "# Một\n\nb\n");
     assert_eq!(tree(&copy)["Truyện/001-Một.md"], "# Một\n\na\n");
     assert_eq!(fs::read_dir(backups(&book.f)).unwrap().count(), 4);
+
+    // Kho đổi tên: bộ đổi theo là bộ của Lilikan, không phải bản chép.
+    name_vault(&book.f, "Tên mới");
+    book.back_up();
+    assert_eq!(
+        listed(&backups(&book.f)),
+        [
+            "A bản chép",
+            "Đọc bằng Markdown - Tên mới",
+            "Đọc trước - Tên mới.txt"
+        ]
+    );
+    assert_eq!(tree(&copy)["Truyện/001-Một.md"], "# Một\n\na\n");
 }

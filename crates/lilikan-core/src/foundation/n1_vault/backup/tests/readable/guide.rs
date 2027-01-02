@@ -45,7 +45,11 @@ fn a94_p2_01_one_line_for_each_backed_up_item() {
     let path = relative
         .split('\\')
         .fold(backups(&book.f), |path, part| path.join(part));
-    assert_eq!(path, story.directory.canonicalize().unwrap());
+    // Windows viết cùng một chỗ theo nhiều cách, nên so sau khi phân giải cả hai.
+    assert_eq!(
+        path.canonicalize().unwrap(),
+        story.directory.canonicalize().unwrap()
+    );
     assert!(text.contains("«Phục hồi từ bản sao lưu…»"));
     // Bất biến 4: không có chữ của bản thảo.
     assert!(!text.contains("bí mật"));
@@ -110,6 +114,72 @@ fn a94_p2_04_two_vaults_with_one_name_stay_apart() {
     );
     // Hai bộ, hai tệp, hai thư mục gói.
     assert_eq!(fs::read_dir(&backup).unwrap().count(), 6);
+}
+
+// Phần 2 ca 4, MHT-07: Windows coi hai tên chỉ khác chữ hoa, chữ thường là một, nên đó cũng là trùng tên.
+#[test]
+fn a94_p2_04_vault_names_that_differ_only_by_case_stay_apart() {
+    // Kho hai mang tên đó từ đầu, hoặc đổi sang sau khi đã có bộ riêng.
+    for before in [None, Some("Kho hai")] {
+        let one = Book::new("Của kho một");
+        one.chapter("Một", None, "1");
+        let two = Book::new("Của kho hai");
+        two.chapter("Hai", None, "2");
+        let shared = one.f._directory.0.join("Nơi lưu");
+        fs::create_dir(&shared).unwrap();
+        if let Some(name) = before {
+            name_vault(&two.f, name);
+            publish(&two.f, &manual(&shared, two.scope()));
+        }
+        name_vault(&two.f, "Bộ Tệp");
+
+        let id = support::source(&two.f.vault, PackageScope::Library)
+            .unwrap()
+            .vault_id
+            .to_string();
+        let backup = shared.join("backup");
+        let others = format!("Đọc bằng Markdown - Bộ Tệp ({})", &id[..4]);
+        for _ in 0..3 {
+            for book in [&one, &two] {
+                publish(&book.f, &manual(&shared, book.scope()));
+            }
+            let names = listed(&backup);
+            let (shelves, guides): (Vec<_>, Vec<_>) = names
+                .iter()
+                .partition(|name| name.starts_with("Đọc bằng Markdown - "));
+            assert_eq!(shelves, [others.as_str(), SHELF], "{before:?}");
+            assert_eq!(guides.len(), 2, "{guides:?}");
+            assert_eq!(
+                tree(&backup.join(SHELF)).into_keys().collect::<Vec<_>>(),
+                ["Của kho một/001-Một.md"]
+            );
+            assert_eq!(
+                tree(&backup.join(&others)).into_keys().collect::<Vec<_>>(),
+                ["Của kho hai/001-Hai.md"]
+            );
+            let mine = fs::read_to_string(backup.join(GUIDE)).unwrap();
+            assert!(mine.contains("Của kho một ·") && !mine.contains("Của kho hai ·"));
+        }
+    }
+}
+
+// Ca 7e kề bên: tên kho chỉ đổi chữ hoa, chữ thường thì «Đọc trước» cũ vẫn là của Lilikan.
+#[test]
+fn a94_07e_a_respelled_vault_name_keeps_one_guide() {
+    let book = Book::new("Truyện");
+    book.chapter("Một", None, "a");
+    book.back_up();
+    name_vault(&book.f, "Bộ Tệp");
+    let respelled = backups(&book.f).join("Đọc trước - Bộ Tệp.txt");
+    // Trên Windows tên mới đã trỏ tới tệp cũ; hệ tệp phân biệt hoa thường thì chép sang để giống vậy.
+    if !respelled.exists() {
+        fs::copy(backups(&book.f).join(GUIDE), &respelled).unwrap();
+    }
+    book.back_up();
+    assert_eq!(
+        listed(&backups(&book.f)),
+        ["Đọc bằng Markdown - Bộ Tệp", "Đọc trước - Bộ Tệp.txt"]
+    );
 }
 
 // Phần 2 ca 5: tệp trùng tên của tác giả được giữ, kể cả khi đó là tệp của Lilikan đã bị sửa.
@@ -178,9 +248,25 @@ fn a94_p2_06_close_backups_never_leave_half_a_file() {
 fn a94_p2_a_guide_that_cannot_be_written_never_fails_the_backup() {
     let book = Book::new("Truyện");
     book.chapter("Một", None, "a");
+    let id = support::source(&book.f.vault, PackageScope::Library)
+        .unwrap()
+        .vault_id
+        .to_string();
     // Tên của mọi lần thử đều là thư mục thì không có chỗ nào để ghi.
-    fs::create_dir_all(backups(&book.f).join(GUIDE)).unwrap();
+    let marks = [
+        String::new(),
+        format!(" ({})", &id[..4]),
+        format!(" ({id})"),
+    ];
+    let numbered = (2..100).map(|copy| format!(" ({id} {copy})"));
+    for mark in marks.into_iter().chain(numbered) {
+        let taken = backups(&book.f).join(format!("Đọc trước - Bộ tệp{mark}.txt"));
+        fs::create_dir_all(taken).unwrap();
+    }
     let generation = book.back_up();
     assert!(generation.directory.is_dir());
     assert_eq!(book.names(), ["Truyện/001-Một.md"]);
+    for name in listed(&backups(&book.f)) {
+        assert!(backups(&book.f).join(&name).is_dir(), "{name}");
+    }
 }

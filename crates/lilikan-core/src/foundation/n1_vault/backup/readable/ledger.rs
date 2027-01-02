@@ -12,7 +12,7 @@ use uuid::Uuid;
 
 use super::{
     Files,
-    files::{Found, Store, Target, find, intend, replace_file},
+    files::{Found, Store, Target, by_folded_name, find, intend, replace_file},
     guide, short_title,
 };
 use crate::{
@@ -100,7 +100,7 @@ impl<'a> Shelf<'a> {
             match owner(io, &root.join(&name))? {
                 Some(id) if id == vault_id => own.push(name),
                 Some(_) => {
-                    others.insert(name);
+                    others.insert(folded(&name));
                 }
                 None => {}
             }
@@ -115,10 +115,14 @@ impl<'a> Shelf<'a> {
                 wanted = Some(name);
                 break;
             }
+            // Hai kho có tên chỉ khác chữ hoa, chữ thường vẫn là trùng tên (MHT-07).
+            if others.contains(&folded(&name)) {
+                continue;
+            }
             let usable = match find(io, &root.join(&name))? {
                 Found::Missing => true,
                 // Thư mục không có tệp kê đọc được: dùng chung được, tệp có sẵn trong đó không bị đè.
-                Found::Directory => own.is_empty() && !others.contains(&name),
+                Found::Directory => own.is_empty(),
                 _ => false,
             };
             if usable {
@@ -229,6 +233,7 @@ impl<'a> Shelf<'a> {
         let text = guide::text(vault_name, &folder.to_string_lossy(), &self.ledger.entries);
         let mut target = Target::new(String::new(), guide::encode(&text));
         let mut guide = self.ledger.guide.clone();
+        let known = by_folded_name(&self.ledger.guide);
         for name in names(
             &self.root,
             GUIDE_PREFIX,
@@ -237,11 +242,11 @@ impl<'a> Shelf<'a> {
             ".txt",
         ) {
             target.path = name?;
-            let known = guide.get(&target.path);
+            let known = known.get(&folded(&target.path));
             if match find(self.io, &self.root.join(&target.path))? {
                 Found::Missing => true,
                 Found::File(hash) => {
-                    hash == target.hash || known.is_some_and(|known| known.contains(&hash))
+                    hash == target.hash || known.is_some_and(|known| known.contains(&hash.as_str()))
                 }
                 _ => false,
             } {

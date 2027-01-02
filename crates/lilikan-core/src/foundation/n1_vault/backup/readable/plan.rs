@@ -64,19 +64,26 @@ impl Plan {
             copies: HashMap::new(),
             blocked: false,
         };
-        let home = if matches!(entry.scope, PackageScope::Story(_)) {
+        let is_story = matches!(entry.scope, PackageScope::Story(_));
+        let home = if is_story {
             let mut used: HashSet<_> = others
                 .iter()
                 .filter_map(|other| other.folder.as_deref())
                 .map(folded)
                 .collect();
             used.insert(folded(STANDALONE_DRAFTS));
-            names.folder("", "", &text.title, "Truyện chưa đặt tên", &mut used)?
+            names.folder("", "", &text.title, "Truyện chưa đặt tên", &mut used)
         } else {
-            names.folder("", "", STANDALONE_DRAFTS, "", &mut HashSet::new())?
+            names.folder("", "", STANDALONE_DRAFTS, "", &mut HashSet::new())
+        };
+        let home = match home {
+            Ok(home) => Some(home),
+            // Không còn chỗ cho cả thư mục này: mọi tệp đều bị bỏ, và được đếm như từng tệp quá dài.
+            Err(error) if error.code == "input.too_large" => None,
+            Err(error) => return Err(error),
         };
         let mut plan = Self {
-            folder: matches!(entry.scope, PackageScope::Story(_)).then(|| home.clone()),
+            folder: home.clone().filter(|_| is_story),
             targets: Vec::new(),
             skipped: 0,
             has_working: false,
@@ -93,15 +100,19 @@ impl Plan {
             if page.skip_blank && !has_text(content) {
                 continue;
             }
+            let Some(home) = &home else {
+                plan.skipped += 1;
+                continue;
+            };
             let folder = match folders.get(&page.place) {
                 Some(folder) => Ok(Clone::clone(folder)),
                 None => match page.place {
-                    _ if plan.folder.is_none() => Ok(home.clone()),
+                    _ if !is_story => Ok(home.clone()),
                     Place::Story => Ok(home.clone()),
-                    Place::Drafts => names.folder(&home, "", DRAFTS, "", &mut used),
+                    Place::Drafts => names.folder(home, "", DRAFTS, "", &mut used),
                     Place::Volume(id) => match text.volumes.get(&id) {
                         Some(volume) => names.folder(
-                            &home,
+                            home,
                             &volume.prefix,
                             &volume.title,
                             &volume.untitled,

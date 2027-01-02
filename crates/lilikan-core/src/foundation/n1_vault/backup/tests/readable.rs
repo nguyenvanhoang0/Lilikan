@@ -289,6 +289,32 @@ fn standalone(f: &Fixture, title: &str, text: &str) -> DocTarget {
     target
 }
 
+/// Đổi tên kho như tác giả thấy, giữ nguyên nơi lưu: tên bộ đọc được theo thư mục kho.
+fn name_vault(f: &Fixture, name: &str) {
+    let folder = f._directory.0.join(name);
+    f.vault
+        .write(DbFile::Workspace, |tx| {
+            let updated = tx.execute(
+                "UPDATE vault_info SET vault_folder = ?1 WHERE singleton = 1",
+                [folder.to_str().unwrap()],
+            )?;
+            assert_eq!(updated, 1);
+            Ok(())
+        })
+        .unwrap();
+}
+
+/// Tên các mục của Lilikan hay tác giả trong `backup`, trừ thư mục gói.
+fn listed(backup: &Path) -> Vec<String> {
+    let mut names: Vec<_> = fs::read_dir(backup)
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name().into_string().unwrap())
+        .filter(|name| Uuid::parse_str(name).is_err())
+        .collect();
+    names.sort();
+    names
+}
+
 fn backups(f: &Fixture) -> PathBuf {
     f.destination.join("backup")
 }
@@ -438,6 +464,53 @@ fn a94_06_an_interrupted_rewrite_is_finished_by_the_next_backup() {
         ]
         .map(|(path, body)| (path.to_owned(), body.to_owned()));
         assert_eq!(book.tree(), BTreeMap::from(expected), "visit {visit}");
+    }
+}
+
+// Ca 6, đóng app: từ một lần đổi tên trở đi không ghi được gì nữa, kể cả tệp kê ghi lại kết quả. Lượt sau
+// vẫn nhận ra tệp đã ghi là của mình.
+#[test]
+fn a94_06_nothing_written_after_the_app_closes() {
+    let edited = || {
+        let book = Book::new("Truyện");
+        let one = book.chapter("Một", None, "cũ 1");
+        let two = book.chapter("Hai", None, "cũ 2");
+        book.back_up();
+        book.write(one.doc, "giữa 1");
+        book.write(two.doc, "giữa 2");
+        (book, one, two)
+    };
+    let (book, ..) = edited();
+    let (_, visits) = with_faults(&[], || book.back_up()).unwrap();
+    let renames = visits["readable.rename"];
+    assert!(renames >= 4, "{renames}");
+    for closed_at in 1..=renames {
+        let (book, one, two) = edited();
+        let faults: Vec<_> = (closed_at..closed_at + 50)
+            .map(|visit| {
+                (
+                    "readable.rename",
+                    NonZeroUsize::new(visit).unwrap(),
+                    Fault::DiskFull { bytes_written: 0 },
+                )
+            })
+            .collect();
+        // Lịch dài hơn số lần ghi thật nên luôn còn lượt chưa chạm.
+        assert!(with_faults(&faults, || book.back_up()).is_err());
+
+        book.write(one.doc, "mới 1");
+        book.write(two.doc, "mới 2");
+        book.back_up();
+        let expected = [
+            ("Truyện/001-Một.md", "# Một\n\nmới 1\n"),
+            ("Truyện/002-Hai.md", "# Hai\n\nmới 2\n"),
+        ]
+        .map(|(path, body)| (path.to_owned(), body.to_owned()));
+        assert_eq!(
+            book.tree(),
+            BTreeMap::from(expected),
+            "closed at {closed_at}"
+        );
     }
 }
 

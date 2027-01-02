@@ -169,32 +169,31 @@ fn a94_04_folders_stay_apart_and_short() {
     assert_eq!(again, expected);
 }
 
+/// Dời nơi lưu xuống sâu tới khi đường dẫn đã phân giải dài đúng `length` đơn vị UTF-16.
+fn deepen(f: &mut Fixture, length: usize) {
+    let mut deep = f.destination.canonicalize().unwrap();
+    loop {
+        let path = deep.to_str().unwrap();
+        // Dấu hiệu đường dẫn dài của Windows không tính vào trần, như `path_units`.
+        let path = path.strip_prefix(r"\\?\").unwrap_or(path);
+        let left = length - path.encode_utf16().count();
+        if left == 0 {
+            break;
+        }
+        // Mỗi cấp cần dấu ngăn và ít nhất một chữ, nên không để sót đúng một đơn vị.
+        let part = if left == 52 { 49 } else { (left - 1).min(50) };
+        deep.push("d".repeat(part));
+    }
+    fs::create_dir_all(&deep).unwrap();
+    f.destination = deep;
+}
+
 // Hợp đồng «Nơi lưu quá dài»: bỏ riêng tệp không còn chỗ cho tên, «Đọc trước» nói rõ, sao lưu vẫn xong.
 #[test]
 fn a94_04_a_path_that_is_too_long_skips_only_those_files() {
     let mut f = Fixture::new();
     // Chừa chỗ cho Chương nằm thẳng trong Truyện, không đủ cho Chương trong Quyển tên dài.
-    let free = 240
-        - 92
-        - f.destination
-            .canonicalize()
-            .unwrap()
-            .to_str()
-            .unwrap()
-            .encode_utf16()
-            .count();
-    let mut deep = f.destination.clone();
-    let mut left = free;
-    while left > 0 {
-        let part = (left - 1).min(50);
-        deep.push("d".repeat(part));
-        left = left.saturating_sub(part + 1);
-        if left == 1 {
-            break;
-        }
-    }
-    fs::create_dir_all(&deep).unwrap();
-    f.destination = deep;
+    deepen(&mut f, 148);
     let book = Book::in_vault(f, "Truyện");
     let volume = book.volume(&"Quyển dài ".repeat(6));
     book.chapter("Trong", Some(volume), "a");
@@ -202,6 +201,35 @@ fn a94_04_a_path_that_is_too_long_skips_only_those_files() {
     book.back_up();
     assert_eq!(book.names(), ["Truyện/002-Ngoài.md"]);
     assert!(guide(&book.f).contains("1 tệp .md không ghi được vì đường dẫn quá dài"));
+}
+
+// Kề bên: sâu tới mức không còn chỗ cho cả thư mục Truyện thì «Đọc trước» vẫn có dòng nói rõ. 204 còn đúng
+// một chữ cho thư mục Truyện, 205 thì hết, 211 là chỗ sâu nhất còn đặt được bộ Markdown.
+#[test]
+fn a94_04_no_room_for_the_story_folder_is_still_reported() {
+    for length in [204, 205, 211] {
+        let mut f = Fixture::new();
+        deepen(&mut f, length);
+        let book = Book::in_vault(f, "Truyện");
+        book.chapter("Một", None, "a");
+        book.chapter("Hai", None, "b");
+        for _ in 0..2 {
+            book.back_up();
+            let names = listed(&backups(&book.f));
+            // Tên kho trong hai tên này cũng bị cắt cho vừa.
+            let [shelf, guide] = names.as_slice() else {
+                panic!("{length}: {names:?}");
+            };
+            assert!(shelf.starts_with("Đọc bằng Markdown - "));
+            assert!(tree(&backups(&book.f).join(shelf)).is_empty());
+            let text = fs::read_to_string(backups(&book.f).join(guide)).unwrap();
+            assert!(text.contains("Truyện · bản lúc"), "{length}: {text}");
+            assert!(
+                text.contains("2 tệp .md không ghi được vì đường dẫn quá dài"),
+                "{length}: {text}"
+            );
+        }
+    }
 }
 
 // Ca 7c, 7d: bản đang viết nằm cạnh bản chính; đổi bản chính thì tệp «đang viết» mất.
