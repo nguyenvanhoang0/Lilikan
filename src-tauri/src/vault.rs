@@ -584,6 +584,20 @@ struct RegistryEntry {
 }
 
 impl RegistryEntry {
+    /// Mục của kho chưa có trong sổ, với bản làm việc ở chỗ theo mã kho.
+    fn unlisted(vault_id: Uuid, folder: String) -> Self {
+        Self {
+            folder,
+            vault_id,
+            workspace: vault_id.to_string(),
+            open_seq: 0,
+            last_opened_utc_ms: None,
+            copy_of: None,
+            replaced_by: None,
+            last_written_utc_ms: None,
+        }
+    }
+
     fn workspace_directory(&self, data: &Path) -> PathBuf {
         data.join(VAULTS_DIRECTORY).join(&self.workspace)
     }

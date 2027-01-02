@@ -625,16 +625,9 @@ impl Registry {
             .iter()
             .any(|entry| entry.vault_id == vault_id)
         {
-            self.file.vaults.push(RegistryEntry {
-                folder,
-                vault_id,
-                workspace: vault_id.to_string(),
-                open_seq: 0,
-                last_opened_utc_ms: None,
-                copy_of: None,
-                replaced_by: None,
-                last_written_utc_ms: None,
-            });
+            self.file
+                .vaults
+                .push(RegistryEntry::unlisted(vault_id, folder));
         }
         self.save()?;
         Ok(vault_id)
@@ -739,17 +732,20 @@ impl RestoreRegistry for RegistryRestore<'_> {
         identity: &RestoreIdentity,
         vault_id: Uuid,
     ) -> Result<EarlierTraces, AppError> {
+        let registry = Registry::peek(self.0)?;
+        let replaces = identity.replaces_damaged
+            || (registry.file.restores.0.get(&identity.job_id))
+                .is_some_and(|entry| entry.replaces.is_some());
         // Máy này chưa có kho đó: chỉ nơi chứa gói được chọn còn dấu vết, lõi tự đọc.
-        if !identity.replaces_damaged {
+        if !replaces {
             return Ok(EarlierTraces::default());
         }
-        let entry = Registry::peek(self.0)?
-            .file
-            .vaults
-            .iter()
-            .find(|entry| entry.vault_id == vault_id)
-            .cloned()
-            .ok_or_else(conflict)?;
+        let listed = (registry.file.vaults.iter()).find(|entry| entry.vault_id == vault_id);
+        // Sổ kho từng bị mất thì kho hỏng không có mục (P-C47): bản làm việc ở chỗ theo mã kho.
+        let entry = match listed {
+            Some(entry) => entry.clone(),
+            None => RegistryEntry::unlisted(vault_id, utf8(&identity.vault_folder)?),
+        };
         let workspace = entry.workspace_directory(self.0);
         wait_closed(&workspace, &SystemClock::default())?;
         Ok(EarlierTraces {
