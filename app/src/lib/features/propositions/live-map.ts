@@ -1,6 +1,7 @@
 // Đổi dữ liệu của lõi sang hình mà màn Mệnh đề vẽ (phiếu P-E42). Hàm thuần, không gọi lệnh, không suy luật: nhãn, người sai,
 // gợi ý đều chép từ kết quả của lõi.
 import type { PropCell } from "../../types/gen/PropCell";
+import type { PropClosing } from "../../types/gen/PropClosing";
 import type { PropClosingState } from "../../types/gen/PropClosingState";
 import type { PropClosingSuggestion } from "../../types/gen/PropClosingSuggestion";
 import type { PropHeld } from "../../types/gen/PropHeld";
@@ -20,6 +21,7 @@ import type {
   ClosingSuggestion,
   Held,
   LostTurn,
+  PlacedChapter,
   PropositionView,
   Scene,
   Turn,
@@ -236,23 +238,30 @@ export const contentOf = (
   quote: "",
 });
 
+// Tra trong danh sách Chương, không phải danh sách cảnh: Chương đã chia cảnh có khi không còn dòng «cả Chương».
+export function placedAt(
+  { chapter_id, scene_id }: Pick<PropClosing, "chapter_id" | "scene_id">,
+  chapters: readonly TlNarrativeChapter[],
+): ClosingPlace {
+  const holding = chapters.findIndex(({ scenes }) =>
+    scenes.some((scene) => scene.scene_id === scene_id),
+  );
+  const index =
+    holding < 0
+      ? chapters.findIndex((chapter) => chapter.chapter_id === chapter_id)
+      : holding;
+  return { chapter_no: index + 1, scene_id };
+}
+
 export function closingOf(
   state: PropClosingState,
-  scenes: readonly Scene[],
+  chapters: readonly TlNarrativeChapter[],
 ): ClosingState {
   const { placed } = state.record;
   return {
     record: placed
       ? {
-          place: {
-            chapter_no:
-              scenes.find(
-                ({ scene_id }) =>
-                  scene_id === placed.scene_id ||
-                  scene_id === CHAPTER + (placed.chapter_id ?? ""),
-              )?.chapter_no ?? 0,
-            scene_id: placed.scene_id,
-          },
+          place: placedAt(placed, chapters),
           kind: placed.kind,
           final_answers: placed.final_answer_ids,
           closed_utc_ms: placed.closed_utc_ms,
@@ -300,12 +309,10 @@ export function suggestionOf(
 export function listView(
   item: PropListItem,
   order: number,
-  chapters: ReadonlyMap<
-    string,
-    { readonly no: number; readonly label: string }
-  >,
+  chapters: ReadonlyMap<string, PlacedChapter>,
+  narrative: readonly TlNarrativeChapter[],
 ): PropositionView {
-  const { proposition, latest_turn } = item;
+  const { proposition, latest_turn, closing } = item;
   const participants = [
     ...new Set(
       proposition.participants
@@ -319,6 +326,7 @@ export function listView(
     status: proposition.closed ? "closed" : "open",
     created_utc_ms: order,
     start_scene_id: placeKey(proposition.start),
+    start_chapter: chapters.get(proposition.start.chapter_id ?? ""),
     participants,
     subjects: proposition.participants
       .filter(({ role }) => role === "subject")
@@ -330,6 +338,7 @@ export function listView(
     record: null,
     summary: {
       turn_count: item.turn_count,
+      lost_count: item.lost_turn_count,
       places: [],
       chapters: item.chapter_ids.flatMap((id) => chapters.get(id) ?? []),
       latest: latest_turn && placeKey(latest_turn.place),
@@ -348,6 +357,8 @@ export function listView(
     removable: [],
     draft: null,
     closing: null,
+    reopen: closing?.reopen,
+    closing_place: closing && placedAt(closing, narrative),
     closable: false,
   };
 }

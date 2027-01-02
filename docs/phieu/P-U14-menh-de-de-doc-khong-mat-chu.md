@@ -4,21 +4,21 @@
 - **Ảnh hưởng đến** Mệnh đề.
 - **Bản sửa của** Không có. [đối chiếu giao diện 2/1 14:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-02/1413-menh-de.md), HD-560 đến HD-567; [kiểm định mã nguồn 2/1 13:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-02/1348.md), mục 1, 2. TL sửa 2/1 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/1530.md), mục 6, 7. TL sửa 2/1 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/1730.md), mục 8.
 
-- **Làn** B · **Bước** Đợt 5 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 5 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
 
-**6 mục · khoảng 1.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-U14`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**6 mục · khoảng 1.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-U14`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/propositions/AnswerBoard.svelte` | dòng 400–470 | 400–470 | 129 |
-| 2 | `app/src/lib/features/propositions/labels.ts` | dòng 30–60 | 30–60 | 144 |
-| 3 | `app/src/lib/features/propositions/live-map.ts` | dòng 225–270 | 225–270 | 126 |
-| 4 | `app/src/lib/features/propositions/NewPropositionDialog.svelte` | dòng 130–190 | 130–190 | 235 |
-| 5 | `app/src/lib/features/propositions/PropositionsTab.svelte` | dòng 125–240 | 125–240 | 411 |
-| 6 | `app/src/lib/features/propositions/propositions.ts` | dòng 240–275 | 240–275 | 210 |
+| 1 | `app/src/lib/features/propositions/AnswerBoard.svelte` | dòng 400–470 | 400–470 | 155 |
+| 2 | `app/src/lib/features/propositions/labels.ts` | dòng 30–60 | 30–60 | 155 |
+| 3 | `app/src/lib/features/propositions/live-map.ts` | dòng 225–270 | 225–270 | 153 |
+| 4 | `app/src/lib/features/propositions/NewPropositionDialog.svelte` | dòng 130–190 | 130–190 | 224 |
+| 5 | `app/src/lib/features/propositions/PropositionsTab.svelte` | dòng 125–240 | 125–240 | 445 |
+| 6 | `app/src/lib/features/propositions/propositions.ts` | dòng 240–275 | 240–275 | 230 |
 
 ## Mục tiêu
 
@@ -59,13 +59,13 @@ Gõ xong câu hỏi và hai đáp án, lỡ bấm Esc: mở lại hộp, chữ c
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi hàng của Bảng ca; hàng 1 đo ở bốn cách mở.
+- [x] Mọi hàng của Bảng ca; hàng 1 đo ở bốn cách mở.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 - [ ] **Người kiểm:** xem hàng 1, 2 trên Windows.
 
@@ -75,4 +75,25 @@ Thêm việc, thêm người, sửa câu hỏi ([P-F34](P-F34-menh-de-sua-sau-kh
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 6/6, hai báo cáo nguồn, và mã còn lại của màn Mệnh đề (phiếu sửa chính mã đó). Đọc thêm `take_over.rs` (M2), `places.rs` (M6) để cầu mẫu đếm như lõi.
+- **Đã xong** mười một hàng (2, 2b, 2c, 5 làm theo Quyết định TL 2/1 16:40):
+  1. Ngưỡng theo bề rộng trang mệnh đề: dưới 900 px khung Lượt xuống dưới bảng; khung bảng dưới 560 px (chế độ Gọn 400 px) thì cột «Tại …» thôi ghim. Đổi bề rộng thì bảng cuộn lại tới cột đang xem.
+  2. Ba hộp (Thêm mệnh đề, Thêm lượt, Chọn lại chỗ) dùng chung `drafts.svelte.ts`: Esc, × giữ nháp, «Hủy» bỏ nháp kèm Hoàn tác, mở lại có dòng «Nháp còn dở · Bắt đầu lại». Mở hộp kế thì thôi cho Hoàn tác, để nháp cũ không đè nháp mới.
+  2b. Còn nháp ở hộp đã đóng thì rời Soạn thảo, đổi kho, đóng app đều hỏi. Sang tab khác của Soạn thảo thì màn còn sống, nháp còn, nên không hỏi.
+  2c. Nháp giữ ở tab nên về danh sách, sang mệnh đề khác vẫn còn; chọn bỏ ở hộp hỏi thì xóa mọi nháp của tab.
+  3. 4. 6. Như Bảng ca. `prop_list` có `lost_turn_count`.
+  5. `prop_list` trả `closing`: chỗ đóng **và** lý do cần mở lại, vì nhãn «Cần mở lại» cũng đổi dần. Bỏ hẳn lượt đọc điểm đóng từng mệnh đề (`readClosings`).
+  7. `returnFocus` có thêm hàng đáp án, dải lượt mất cảnh, danh sách.
+  8. Như Bảng ca.
+  9. `workspace/moved-uses.ts` cộng đủ ba số, cầu mẫu dùng chung hàm này.
+- **Kiểm** trên mã cũ 16 ca giao diện đỏ đúng lỗi; ba ca hồi quy xanh (cột bên đóng ở hai cỡ, «leaves another one open»). Ca mới 190/190 khi lặp 10 lần. Lượt sửa: năm ca mới và một ca viết lại đỏ trên mã cũ, một ca hồi quy; lõi đối chiếu danh sách với `closing_state` ở mọi ca đóng của `answers/closings.rs`. Kết quả bộ kiểm đầy đủ ở thân PR.
+- **Ca đổi kỳ vọng** `propositions.spec.js` «a new one shows everyone…»: Hoàn tác tạo về danh sách, không còn đứng ở «Không có mệnh đề này» (hàng 7). «geometry» bấm «Hủy» thay Esc, vì còn nháp thì màn hỏi. `live-propositions` «places already linked…» đóng hộp bằng Esc (câu hỏi 2).
+- **Chỗ lệch bản sao** A8 đặt khung Lượt cạnh bảng; trang hẹp thì đặt dưới. Cột «Tại …» thôi ghim khi hẹp (ghim là đề xuất HD-197). Phần hình: [nợ hình](../phat-trien/no-hinh/P-U14.md).
+- **Chạm** #2005 cùng sửa `LivePropositions.svelte`: bên gộp sau lấy `main`.
+- **Tiêu hao** hai phiên; không đọc được % hạn mức.
+
+**Câu hỏi cho TL** (đã chọn cách hẹp nhất):
+
+1. Bấm × **đóng hẳn tab** Mệnh đề trong Soạn thảo thì nháp vẫn mất mà không hỏi: đóng tab không đi qua cổng lưu chung, với mọi ô nhập của mọi màn (ví dụ ô ghi chú của mệnh đề). Sửa phải chạm `StudioPage.svelte`, `StudioTabs.svelte`, `App.svelte` và cần biết ô nào thuộc tab nào. Đề xuất một phiếu riêng cho mọi màn.
+2. Trong hộp vừa «Sao chép để chỉnh riêng» rồi bấm «Hủy» ngay: thông báo «Đã bỏ nháp» thay thông báo Hoàn tác của lượt sao chép, theo luật «thông báo sau thay thông báo trước». Giữ vậy được không?
+3. «… lượt mất cảnh» ở danh sách không đếm lượt tác giả đã bấm «Ẩn», bằng số nổi ở trang mệnh đề. Mệnh đề chỉ còn lượt đã ẩn vẫn ghi «Chưa có lượt».

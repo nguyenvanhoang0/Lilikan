@@ -490,7 +490,11 @@ test.describe("adding a proposition", () => {
     );
     await expect(page.locator("[data-turns]")).toContainText("Chưa có lượt");
     await button(toast(page), "Hoàn tác").click();
-    await expect(screen(page)).toContainText("Không có mệnh đề này");
+    // Mệnh đề vừa hoàn tác không còn nên về danh sách (phiếu P-U14, ca 7).
+    await expect(rows(page)).toHaveCount(8);
+    await expect(
+      screen(page).getByRole("heading", { name: "Mệnh đề", exact: true }),
+    ).toBeFocused();
   });
 
   test("a repeated question is blocked and opens the first one", async ({
@@ -1361,7 +1365,8 @@ test.describe("geometry", () => {
       await questionBox(page).fill("Ai?");
       await choose(page, dialog(page), "Mẫu câu hỏi", "thật ra là ai");
       await measure();
-      await page.keyboard.press("Escape");
+      // Bỏ nháp, không thì màn hỏi trước khi sang địa chỉ khác.
+      await button(dialog(page), "Hủy").click();
       for (const id of ["watering", "football", "sapling"]) {
         await openClosing(page, id);
         await measure();

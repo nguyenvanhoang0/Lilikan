@@ -60,6 +60,8 @@
   const DRAG_START = 4;
 
   let frame = $state<HTMLElement>();
+  // Mở hay đóng cột công cụ làm khung đổi bề rộng.
+  let frameWidth = $state(0);
   let drag: { x: number; y: number; left: number; top: number } | null = null;
   let dragged = false;
 
@@ -77,9 +79,12 @@
     shown: "unknown",
   };
 
-  // Mở mệnh đề, thêm hay tắt lượt xong thì cột đang xem phải nằm giữa hai cột đứng yên (HD-197).
+  // Mở mệnh đề, thêm hay tắt lượt, đổi bề rộng khung xong thì cột đang xem phải nằm trọn bên phải cột tên, không bị cột
+  // «Tại …» che (HD-197, HD-560). Khung hẹp không ghim cột «Tại …»: đủ chỗ cho cả hai thì cuộn tới khi thấy cả nó.
   $effect(() => {
     void columns.length;
+    void compact;
+    void frameWidth;
     const key = currentKey;
     const box = frame;
     if (!box || key === null) return;
@@ -91,9 +96,16 @@
     if (!head || !name || !now) return;
     const at = head.getBoundingClientRect();
     const left = name.getBoundingClientRect().right;
-    const right = now.getBoundingClientRect().left;
+    const end = now.getBoundingClientRect();
+    const view = box.ownerDocument.defaultView;
+    const pinned = view?.getComputedStyle(now).position === "sticky";
+    const edge =
+      box.getBoundingClientRect().left + box.clientLeft + box.clientWidth;
+    const both = !pinned && end.right - at.left <= edge - left;
+    const right = pinned ? end.left : edge;
+    const wanted = both ? end.right : at.right;
     if (at.left < left) box.scrollLeft -= left - at.left;
-    else if (at.right > right) box.scrollLeft += at.right - right;
+    else if (wanted > right) box.scrollLeft += wanted - right;
   });
 
   function nowCell(index: number): Cell | undefined {
@@ -197,6 +209,7 @@
   class="frame"
   data-answer-board
   bind:this={frame}
+  bind:clientWidth={frameWidth}
   onpointerdown={startDrag}
   onpointermove={moveDrag}
   onpointerup={() => (drag = null)}
@@ -361,6 +374,7 @@
 
 <style>
   .frame {
+    container-type: inline-size;
     max-block-size: 65vh;
     overflow: auto;
     border: var(--border-width) solid var(--color-line);
@@ -429,6 +443,20 @@
     position: sticky;
     inset-inline-end: 0;
     border-inline-start: var(--border-width) solid var(--color-line);
+  }
+
+  /* Hai cột ghim không chừa nổi một cột lượt thì thôi ghim cột «Tại …», để nó cuộn theo các lượt (HD-560). */
+  @container (width < 560px) {
+    table:not(.compact) .now {
+      position: static;
+      min-inline-size: calc(var(--space-7) * 3);
+    }
+  }
+
+  @container (width < 400px) {
+    .compact .now {
+      position: static;
+    }
   }
 
   .turn .place {

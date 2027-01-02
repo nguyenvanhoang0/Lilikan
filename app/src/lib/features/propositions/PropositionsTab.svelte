@@ -1,12 +1,14 @@
 <!-- Tab Mệnh đề (phiếu P-E21; A8 mục 1, 2, 4): danh sách có câu lọc, mở một mệnh đề ra bảng người × lượt. -->
 <script lang="ts">
-  import { tick, untrack } from "svelte";
+  import { onDestroy, tick, untrack } from "svelte";
   import { t } from "../../i18n/translate";
   import type { ViewState } from "../../shell/view-state";
   import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
   import Button from "../../ui/basic/Button.svelte";
   import EmptyState from "../../ui/basic/EmptyState.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
+  import { askAboutForm } from "../../workspace/pending-form.svelte";
+  import { Drafts } from "./drafts.svelte";
   import NewPropositionDialog from "./NewPropositionDialog.svelte";
   import PropositionDetail from "./PropositionDetail.svelte";
   import PropositionList from "./PropositionList.svelte";
@@ -19,9 +21,11 @@
     type ClosingPlace,
     type ClosingSuggestion,
     type Filters,
+    type FocusPart,
     type GroupKey,
     type ListView,
     type LiveActions,
+    type PropositionDraft,
     type PropositionFields,
     type SortKey,
     type TurnFields,
@@ -114,6 +118,9 @@
   // Mỗi lần mở là một hộp mới; hộp nằm lại sau khi đóng vì nó trả focus ở sự kiện `close`.
   let dialogKey = $state(0);
   let dialogOpen = $state(false);
+  const drafts = new Drafts(() => void returnFocus("heading"));
+  let keptQuestion = $state.raw<PropositionDraft | null>(null);
+  onDestroy(() => drafts.forgetDropped());
 
   $effect(() => {
     const id = openId;
@@ -138,22 +145,37 @@
     if (restored) untrack(() => onview?.(now));
   });
 
-  // Nút vừa bấm mất theo lượt Hoàn tác: đưa focus về khung Điểm kết thúc, không có thì tiêu đề trang.
-  export async function returnFocus(
-    part: "closing" | "heading",
-  ): Promise<void> {
+  const FOCUS_PARTS: Partial<Record<FocusPart, string>> = {
+    answers: "[data-answer-row]",
+    closing: "[data-closing]",
+    lost: "[data-lost]",
+  };
+
+  // Nút vừa bấm đã mất: đưa focus về phần của việc đó, không có thì tiêu đề trang.
+  export async function returnFocus(part: FocusPart): Promise<void> {
     await tick();
+    if (part === "list" && openId !== null && !opened) {
+      leave();
+      await tick();
+    }
     const doc = root?.ownerDocument;
     if (!doc || (doc.activeElement && doc.activeElement !== doc.body)) return;
-    const closing =
-      part === "closing"
-        ? root?.querySelector<HTMLElement>("[data-closing]")
-        : null;
-    if (closing) closing.focus({ preventScroll: true });
+    const selector = FOCUS_PARTS[part];
+    const target = selector && root?.querySelector<HTMLElement>(selector);
+    if (target) target.focus({ preventScroll: true });
     else focusHeading();
   }
 
   const writable = $derived(canWrite(situation));
+  // Hộp đã đóng mà còn nháp thì đổi màn hay đóng app vẫn phải hỏi; hộp đang mở tự hỏi.
+  askAboutForm({
+    open: () => writable,
+    dirty: () =>
+      drafts.isLeft(
+        board.propositions.map(({ proposition_id }) => proposition_id),
+      ),
+    discard: () => drafts.clear(),
+  });
   const loading = $derived(situation === "loading");
   const opened = $derived(
     board.propositions.find(({ proposition_id }) => proposition_id === openId),
@@ -190,11 +212,15 @@
     root?.querySelector<HTMLElement>("h1")?.focus({ preventScroll: true });
   }
 
-  async function close(): Promise<void> {
-    const target = returnTo;
+  function leave(): void {
     openId = null;
     markedTurn = null;
     returnTo = null;
+  }
+
+  async function close(): Promise<void> {
+    const target = returnTo;
+    leave();
     await tick();
     const opener =
       target &&
@@ -207,6 +233,7 @@
   }
 
   function openDialog(): void {
+    keptQuestion = drafts.question.take();
     dialogKey += 1;
     dialogOpen = true;
   }
@@ -279,6 +306,7 @@
             onclose(opened.proposition_id, place, kind)}
           onreopen={() => onreopen(opened.proposition_id)}
           onkeepclosed={() => onkeepclosed(opened.proposition_id)}
+          {drafts}
           {actions}
         />
       {/key}
@@ -343,8 +371,12 @@
       {board}
       {byChapter}
       {currentSceneId}
-      oncreate={async (fields: PropositionFields) =>
-        openFromDialog(await oncreate(fields))}
+      draft={keptQuestion}
+      onkeep={drafts.question.keep}
+      ondrop={drafts.question.drop}
+      oncreate={async (fields: PropositionFields) => {
+        await openFromDialog(await oncreate(fields));
+      }}
       onopenexisting={(id: string) => void openFromDialog(id)}
       oncopyprofile={actions?.copyProfile}
     />

@@ -24,6 +24,16 @@ pub struct LatestTurn {
     pub before_story: bool,
 }
 
+/// Chỗ đóng của một dòng trong danh sách, cùng kết quả với [`closing_state`].
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ListedClosing {
+    /// Chương hiện hành.
+    pub chapter: Option<ChapterId>,
+    /// Trống là đóng ở cả Chương.
+    pub scene: Option<Uuid>,
+    pub reopen: Vec<ReopenReason>,
+}
+
 /// Một dòng của danh sách. Phần lượt chỉ tính lượt đang bật và không mất cảnh, trong cả truyện.
 #[derive(Debug, PartialEq, Eq)]
 pub struct PropositionSummary {
@@ -33,9 +43,13 @@ pub struct PropositionSummary {
     /// Riêng người nói, giả vờ hay để lộ.
     pub speakers: Vec<TurnSubject>,
     pub turn_count: usize,
+    /// Số lượt mất cảnh mà tác giả chưa ẩn, kể cả lượt đang tắt: bằng số nổi ở dải của trang mệnh đề.
+    pub lost_turn_count: usize,
     /// Các Chương có lượt, theo thứ tự kể, mỗi Chương một lần.
     pub chapters: Vec<ChapterId>,
     pub latest: Option<LatestTurn>,
+    /// Trống khi đang mở hoặc đóng mà không ghi chỗ. Không phụ thuộc chỗ tính.
+    pub closing: Option<ListedClosing>,
     /// Nhãn từng người tại chỗ tính, theo thứ tự cột của bảng. Bỏ người chưa biết có câu hỏi.
     /// Trống khi mệnh đề bắt đầu sau chỗ tính.
     pub marks: Vec<(TurnSubject, Verdict)>,
@@ -57,6 +71,7 @@ pub fn list_summaries<'a>(
     let story = story_of(tx, ctx)?;
     let asked = asked_limit(tx, &map, story, (at.chapter_id, at.scene_id))?.map(|(limit, _)| limit);
     let mut limits = map.limits(tx, ctx)?;
+    let mut closings = map.closings(tx, ctx)?;
     let mut found = filtered(tx, ctx, f)?;
     set_current_chapters(&map.order, &mut found);
     if f.chapter.is_some() {
@@ -100,11 +115,26 @@ pub fn list_summaries<'a>(
             continue;
         }
         let told = told.remove(&id).unwrap_or_default();
+        let closing = closings.remove(&id).map(|closing| {
+            let finals = proposition
+                .answers
+                .iter()
+                .filter(|a| a.is_final)
+                .map(|a| a.id)
+                .collect();
+            ListedClosing {
+                reopen: closing.reopen(&finals, limits.contains_key(&id)),
+                chapter: closing.chapter,
+                scene: closing.scene,
+            }
+        });
         list.push(PropositionSummary {
+            closing,
             proposition,
             people: told.people.into_iter().collect(),
             speakers: told.speakers.into_iter().collect(),
             turn_count: told.turns,
+            lost_turn_count: told.lost,
             chapters: told.chapters,
             latest: told.latest,
             marks,
@@ -118,11 +148,12 @@ struct Told {
     people: BTreeSet<TurnSubject>,
     speakers: BTreeSet<TurnSubject>,
     turns: usize,
+    lost: usize,
     chapters: Vec<ChapterId>,
     latest: Option<LatestTurn>,
 }
 
-/// Phần lượt của mọi mệnh đề trong ngữ cảnh bằng hai câu đọc, không đọc riêng từng mệnh đề.
+/// Phần lượt của mọi mệnh đề trong ngữ cảnh bằng ba câu đọc, không đọc riêng từng mệnh đề.
 fn told(
     tx: &Transaction,
     map: &ClosingMap,
@@ -183,6 +214,17 @@ fn told(
         if r.get(2)? {
             told.speakers.insert(who);
         }
+    }
+    let mut stmt = tx.prepare_cached(
+        "SELECT proposition_id
+             FROM prop_turns
+             WHERE context_id=?1
+             AND orphan_code<>'none'
+             AND orphan_hidden=0",
+    )?;
+    let mut rows = stmt.query([ctx.to_bytes()])?;
+    while let Some(r) = rows.next()? {
+        told.entry(uuid(r, 0)?).or_default().lost += 1;
     }
     Ok(told)
 }

@@ -16,14 +16,18 @@
     placeOption,
     turnPlaces,
   } from "./labels";
+  import DraftNotice from "./DraftNotice.svelte";
   import SharedProfiles from "./SharedProfiles.svelte";
   import { message } from "../../workspace/idea-writes";
+  import { askAboutForm } from "../../workspace/pending-form.svelte";
   import {
     isBeforeStart,
+    READER,
     type Board,
     type CopyProfile,
     type PropositionView,
     type Reaction,
+    type TurnDraft,
     type TurnFields,
   } from "./propositions";
 
@@ -32,6 +36,11 @@
     board: Board;
     proposition: PropositionView;
     byChapter: boolean;
+    // Nháp của lần mở trước.
+    kept: TurnDraft | null;
+    // Đóng mà chưa thêm: Esc, × giữ nháp; «Hủy» bỏ. `null` là hộp còn như lúc mới mở.
+    onkeep: (draft: TurnDraft | null) => void;
+    ondrop: (draft: TurnDraft | null) => void;
     // Chờ lõi trả lời; lỗi thì hộp ở lại với đủ điều đã nhập.
     onsave: (fields: TurnFields) => Promise<void>;
     oncopyprofile?: CopyProfile;
@@ -42,11 +51,14 @@
     board,
     proposition,
     byChapter,
+    kept,
+    onkeep,
+    ondrop,
     onsave,
     oncopyprofile,
   }: Props = $props();
 
-  type Kind = "witness" | "say" | "pretend";
+  type Kind = TurnDraft["kind"];
 
   const NEGATED = "not:";
   const REACTIONS: readonly Reaction[] = ["believe", "doubt", "disbelieve"];
@@ -54,39 +66,51 @@
   const draft = untrack(() => proposition.draft);
   const places = untrack(() => turnPlaces(board, proposition, byChapter));
 
-  let kind = $state<Kind>(
-    draft?.kind === "witness" || draft?.kind === "pretend" ? draft.kind : "say",
-  );
-  let sceneId = $state(
-    untrack(() =>
-      placeOption(
-        board.scenes,
-        draft?.scene_id ??
-          proposition.turns.at(-1)?.scene_id ??
-          proposition.start_scene_id,
-        places,
-      ),
-    ),
-  );
-  let from = $state<string[]>([...(draft?.from ?? [])]);
-  let to = $state<string[]>(draft?.to.map(({ subject }) => subject) ?? []);
-  let reactions = $state<Record<string, Reaction>>(
-    Object.fromEntries(
+  // Hộp lúc mới mở.
+  const preset: TurnDraft = {
+    kind:
+      draft?.kind === "witness" || draft?.kind === "pretend"
+        ? draft.kind
+        : "say",
+    from: draft?.from ?? [],
+    to: draft?.to.map(({ subject }) => subject) ?? [],
+    reactions: Object.fromEntries(
       draft?.to.flatMap(({ subject, reaction }) =>
         reaction ? [[subject, reaction]] : [],
       ) ?? [],
     ),
-  );
-  let answer = $state(
-    draft?.answer
+    answer: draft?.answer
       ? `${draft.answer.negated ? NEGATED : ""}${draft.answer.answer_id}`
       : "",
+    implies_open: false,
+    implied_id: "",
+    implied_answer: "",
+  };
+  // Người, chỗ, đáp án không còn sau khi hộp đóng thì bỏ khỏi nháp.
+  const first = untrack(() => (kept ? stillThere(kept) : preset));
+  const presetScene = untrack(() =>
+    placeOption(
+      board.scenes,
+      draft?.scene_id ??
+        proposition.turns.at(-1)?.scene_id ??
+        proposition.start_scene_id,
+      places,
+    ),
   );
-  let impliesOpen = $state(false);
+
+  let kind = $state<Kind>(first.kind);
+  // Chưa chọn thì theo chỗ đoán của lần mở này.
+  let pickedScene = $state(first.scene_id);
+  const sceneId = $derived(pickedScene ?? presetScene);
+  let from = $state<string[]>([...first.from]);
+  let to = $state<string[]>([...first.to]);
+  let reactions = $state<Record<string, Reaction>>({ ...first.reactions });
+  let answer = $state(first.answer);
+  let impliesOpen = $state(first.implies_open);
   let saving = $state(false);
   let failure = $state("");
-  let impliedId = $state("");
-  let impliedAnswer = $state("");
+  let impliedId = $state(first.implied_id);
+  let impliedAnswer = $state(first.implied_answer);
 
   const scene = $derived(
     board.scenes.find(({ scene_id }) => scene_id === sceneId),
@@ -149,6 +173,72 @@
     ].filter((field) => typeof field === "string" && field !== ""),
   );
 
+  function stillThere(draft: TurnDraft): TurnDraft {
+    const person = (id: string) =>
+      id === READER || board.people.some((item) => item.id === id);
+    const has = (
+      { answers }: Pick<PropositionView, "answers">,
+      value: string,
+    ) =>
+      answers.some(
+        ({ answer_id }) => answer_id === value || NEGATED + answer_id === value,
+      );
+    const implied = board.propositions.find(
+      ({ proposition_id }) => proposition_id === draft.implied_id,
+    );
+    return {
+      ...draft,
+      scene_id: places.find(({ value }) => value === draft.scene_id)?.value,
+      from: draft.from.filter(person),
+      to: draft.to.filter(person),
+      answer: has(proposition, draft.answer) ? draft.answer : "",
+      implied_id: implied ? draft.implied_id : "",
+      implied_answer:
+        implied && has(implied, draft.implied_answer)
+          ? draft.implied_answer
+          : "",
+    };
+  }
+
+  const now = $derived.by<TurnDraft | null>(() => {
+    const draft: TurnDraft = {
+      kind,
+      from: $state.snapshot(from),
+      to: $state.snapshot(to),
+      reactions: $state.snapshot(reactions),
+      answer,
+      implies_open: impliesOpen,
+      implied_id: impliedId,
+      implied_answer: impliedAnswer,
+      scene_id: pickedScene,
+    };
+    return JSON.stringify(draft) === JSON.stringify(preset) ? null : draft;
+  });
+  // Mở lại với nháp cũ thì báo, tới khi tác giả bắt đầu lại.
+  let resumed = $state(untrack(() => now !== null));
+
+  // Còn điều chưa thêm thì đổi màn hay đóng app phải hỏi.
+  askAboutForm({
+    open: () => open,
+    dirty: () => now !== null,
+    sending: () => saving,
+    discard: () => (open = false),
+  });
+
+  function restart(): void {
+    resumed = false;
+    kind = preset.kind;
+    pickedScene = undefined;
+    from = [...preset.from];
+    to = [...preset.to];
+    reactions = { ...preset.reactions };
+    answer = preset.answer;
+    impliesOpen = preset.implies_open;
+    impliedId = preset.implied_id;
+    impliedAnswer = preset.implied_answer;
+    form?.querySelector<HTMLElement>('[role="radio"]')?.focus();
+  }
+
   async function submit(): Promise<void> {
     if (missing.length > 0 || early || saving) return;
     const negated = answer.startsWith(NEGATED);
@@ -189,8 +279,10 @@
   title={t("propositions.new_turn.title")}
   size="preview"
   busy={saving}
+  oncancel={() => onkeep(now)}
 >
   <div class="form" bind:this={form}>
+    {#if resumed}<DraftNotice onrestart={restart} />{/if}
     <div class="line">
       <span class="label">{t("propositions.new_turn.kind")}</span>
       <SegmentedControl
@@ -210,7 +302,8 @@
           : "propositions.new_turn.place",
       )}
       options={places}
-      bind:value={sceneId}
+      value={sceneId}
+      onchange={(value: string) => (pickedScene = value)}
     />
     {#if early && start}
       <p role="status" data-before-start>
@@ -328,7 +421,11 @@
   {#snippet footer()}
     <Button
       label={t("propositions.new_turn.cancel")}
-      onclick={() => (open = false)}
+      disabled={saving}
+      onclick={() => {
+        open = false;
+        ondrop(now);
+      }}
     />
     <Button
       label={t("propositions.new_turn.save")}

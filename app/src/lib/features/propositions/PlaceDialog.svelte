@@ -7,6 +7,8 @@
   import Dialog from "../../ui/overlay/Dialog.svelte";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
   import { message } from "../../workspace/idea-writes";
+  import { askAboutForm } from "../../workspace/pending-form.svelte";
+  import DraftNotice from "./DraftNotice.svelte";
   import { chapterLabel, placeOption, turnPlaces, turnText } from "./labels";
   import {
     isBeforeStart,
@@ -21,6 +23,11 @@
     proposition: PropositionView;
     turn: Turn;
     byChapter: boolean;
+    // Nháp của lần mở trước: chỗ đã chọn.
+    kept: string | null;
+    // Đóng mà chưa lưu: Esc, × giữ nháp; «Hủy» bỏ. `null` là hộp còn như lúc mới mở.
+    onkeep: (sceneId: string | null) => void;
+    ondrop: (sceneId: string | null) => void;
     onsave: (sceneId: string) => Promise<void>;
   }
 
@@ -30,6 +37,9 @@
     proposition,
     turn,
     byChapter,
+    kept,
+    onkeep,
+    ondrop,
     onsave,
   }: Props = $props();
 
@@ -45,8 +55,11 @@
         )
       : at,
   );
+  const preset = untrack(() =>
+    placeOption(board.scenes, first?.scene_id ?? "", places),
+  );
   let sceneId = $state(
-    untrack(() => placeOption(board.scenes, first?.scene_id ?? "", places)),
+    untrack(() => places.find(({ value }) => value === kept)?.value ?? preset),
   );
   let saving = $state(false);
   let failure = $state("");
@@ -68,6 +81,25 @@
   );
   const ready = $derived(sceneId !== "" && !early && sceneId !== turn.scene_id);
 
+  const now = $derived(sceneId === preset ? null : sceneId);
+  // Mở lại với nháp cũ thì báo, tới khi tác giả bắt đầu lại.
+  let resumed = $state(untrack(() => now !== null));
+  let form = $state<HTMLElement>();
+
+  // Còn điều chưa lưu thì đổi màn hay đóng app phải hỏi.
+  askAboutForm({
+    open: () => open,
+    dirty: () => now !== null,
+    sending: () => saving,
+    discard: () => (open = false),
+  });
+
+  function restart(): void {
+    resumed = false;
+    sceneId = preset;
+    form?.querySelector<HTMLElement>('[role="combobox"]')?.focus();
+  }
+
   async function submit(): Promise<void> {
     if (!ready || saving) return;
     saving = true;
@@ -82,8 +114,14 @@
   }
 </script>
 
-<Dialog bind:open title={t("propositions.place.title")} busy={saving}>
-  <div class="form" data-place-dialog>
+<Dialog
+  bind:open
+  title={t("propositions.place.title")}
+  busy={saving}
+  oncancel={() => onkeep(now)}
+>
+  <div class="form" data-place-dialog bind:this={form}>
+    {#if resumed}<DraftNotice onrestart={restart} />{/if}
     <p>{turnText(board, proposition, turn)}</p>
     <Dropdown
       label={t(
@@ -111,7 +149,11 @@
   {#snippet footer()}
     <Button
       label={t("propositions.new_turn.cancel")}
-      onclick={() => (open = false)}
+      disabled={saving}
+      onclick={() => {
+        open = false;
+        ondrop(now);
+      }}
     />
     <Button
       label={t("propositions.place.save")}

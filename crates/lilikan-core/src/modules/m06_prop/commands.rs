@@ -69,6 +69,18 @@ pub struct PropLatestTurn {
     pub place: PropPlace,
 }
 
+/// Chỗ đóng của một mệnh đề trong danh sách.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct PropListClosing {
+    /// Chương hiện hành của chỗ đóng.
+    pub chapter_id: Option<ChapterId>,
+    /// Cảnh đóng, trống là hết Chương.
+    pub scene_id: Option<Uuid>,
+    /// Lý do cần mở lại, rỗng khi không cần.
+    pub reopen: Vec<PropReopenReason>,
+}
+
 /// Một dòng của danh sách. Phần lượt chỉ tính lượt đang bật và không mất cảnh, trong cả truyện.
 #[derive(Serialize, Deserialize, TS)]
 #[ts(export)]
@@ -81,10 +93,14 @@ pub struct PropListItem {
     pub speakers: Vec<PropSubject>,
     /// Số lượt.
     pub turn_count: usize,
+    /// Số lượt mất cảnh mà tác giả chưa ẩn, không nằm trong `turn_count`.
+    pub lost_turn_count: usize,
     /// Các Chương có lượt, theo thứ tự kể.
     pub chapter_ids: Vec<ChapterId>,
     /// Lượt gần nhất.
     pub latest_turn: Option<PropLatestTurn>,
+    /// Chỗ đóng, trống khi đang mở hoặc đóng mà không ghi chỗ.
+    pub closing: Option<PropListClosing>,
     /// Nhãn từng người tại chỗ tính, bỏ người chưa biết có câu hỏi. Rỗng khi mệnh đề bắt đầu sau chỗ tính.
     pub marks: Vec<PropMark>,
 }
@@ -152,6 +168,7 @@ fn list_item(s: prop::PropositionSummary) -> Result<PropListItem, AppError> {
         people: s.people.into_iter().map(Into::into).collect(),
         speakers: s.speakers.into_iter().map(Into::into).collect(),
         turn_count: s.turn_count,
+        lost_turn_count: s.lost_turn_count,
         chapter_ids: s.chapters,
         latest_turn: s.latest.map(|t| PropLatestTurn {
             turn_id: t.id,
@@ -161,6 +178,11 @@ fn list_item(s: prop::PropositionSummary) -> Result<PropListItem, AppError> {
                 chapter_id: t.chapter,
                 scene_id: t.scene,
             },
+        }),
+        closing: s.closing.map(|c| PropListClosing {
+            chapter_id: c.chapter,
+            scene_id: c.scene,
+            reopen: c.reopen.into_iter().map(Into::into).collect(),
         }),
         marks: s
             .marks

@@ -4,6 +4,8 @@
   import {
     personName,
     placeLabel,
+    startText,
+    statusText,
     verdictLabel,
     verdictSign,
     verdictTone,
@@ -44,9 +46,11 @@
         summary.places.map(label),
     ),
   ]);
+  const lost = $derived(summary.lost_count ?? 0);
   const track = $derived.by(() => {
     const count = summary.turn_count;
-    if (count === 0) return t("propositions.row.no_turns");
+    // Mọi lượt đều mất cảnh thì dòng dưới nói, không ghi «Chưa có lượt» như mệnh đề mới tạo (HD-565).
+    if (count === 0) return lost > 0 ? "" : t("propositions.row.no_turns");
     const [first] = places;
     const last = places[places.length - 1];
     return places.length === 1
@@ -68,7 +72,7 @@
   const key = (part: string) => `${groupKey}/${id}/${part}`;
 </script>
 
-<li data-proposition={id} data-status={proposition.status}>
+<li data-proposition={id} data-status={status}>
   <div class="main">
     <svelte:element this={`h${level}`} class="name">
       <button
@@ -81,9 +85,7 @@
       </button>
     </svelte:element>
     <small>
-      {t("propositions.row.start", {
-        place: label(proposition.start_scene_id),
-      })}
+      {startText(board, proposition, byChapter)}
     </small>
     <ul class="people">
       {#each people.slice(0, MAX_PEOPLE) as person (person)}
@@ -128,14 +130,19 @@
   </div>
   <div class="status">
     <span class="badge" data-badge={status}>
-      {t(`propositions.status.${status}`)}
+      {statusText(board, proposition, byChapter)}
     </span>
     {#if wrong > 0}
       <small>{t("propositions.row.wrong", { count: wrong })}</small>
     {/if}
   </div>
   <div class="track">
-    <small>{track}</small>
+    {#if track}<small>{track}</small>{/if}
+    {#if lost > 0}
+      <small data-lost-count>
+        {t("propositions.row.lost", { count: lost })}
+      </small>
+    {/if}
   </div>
   <button
     type="button"
@@ -162,7 +169,7 @@
     background: var(--color-paper);
   }
 
-  [data-proposition][data-status="closed"] {
+  [data-proposition]:is([data-status="closed"], [data-status="reopen"]) {
     background: var(--color-chrome);
   }
 

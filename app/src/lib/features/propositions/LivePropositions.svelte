@@ -1,7 +1,7 @@
 <!-- Nối tab Mệnh đề với lõi (phiếu P-E42): đọc lại sau mỗi lượt ghi, gửi lại cùng `op_id`, Hoàn tác đúng một thao tác bằng
      lệnh ngược. Bảng, nhãn và gợi ý đều của lõi. -->
 <script lang="ts">
-  import { onMount, untrack } from "svelte";
+  import { onMount, tick, untrack } from "svelte";
   import { appCommands } from "../../bridge/app-commands";
   import { newOpId } from "../../bridge/commands";
   import { isAppError } from "../../bridge/gen/commands";
@@ -19,15 +19,14 @@
   import Button from "../../ui/basic/Button.svelte";
   import EmptyState from "../../ui/basic/EmptyState.svelte";
   import { answered, mayBeWritten, message } from "../../workspace/idea-writes";
+  import { movedUsesTotal } from "../../workspace/moved-uses";
   import { studioIfOpen } from "../../workspace/studio-context";
   import {
     caretParagraph,
     readBoard,
     readDetail,
-    readReopens,
     readStanding,
     sceneAtCaret,
-    type KnownReopens,
     type Opened,
   } from "./live";
   import {
@@ -51,12 +50,12 @@
     type ClosingPlace,
     type ClosingSuggestion,
     type Filters,
+    type FocusPart,
     type FocusReturn,
     type ListView,
     type LiveActions,
     type PropositionFields,
     type PropositionView,
-    type ReopenReason,
     type TurnFields,
   } from "./propositions";
 
@@ -75,9 +74,6 @@
   let opened = $state.raw<Opened>();
   let detail = $state.raw<PropositionView | null>(null);
   let standing = $state.raw<ReadonlySet<string>>(new Set());
-  let reopens = $state.raw<ReadonlyMap<string, readonly ReopenReason[]>>(
-    new Map(),
-  );
   let savedView = $state.raw<ListView | null>(null);
   let tab = $state<FocusReturn>();
   let error = $state("");
@@ -102,14 +98,19 @@
     if (!opened)
       return { people: [], scenes: [], profiles: [], propositions: [] };
     const now = detail;
+    const upTo = reading === "" ? Infinity : Number(reading);
     return {
       ...opened.board,
       standing,
-      propositions: opened.board.propositions.map((row) =>
-        row.proposition_id === now?.proposition_id
-          ? now
-          : { ...row, reopen: reopens.get(row.proposition_id) },
-      ),
+      propositions: opened.board.propositions.map((row) => {
+        if (row.proposition_id === now?.proposition_id) return now;
+        const place = row.closing_place;
+        return {
+          ...row,
+          starts_later: (row.start_chapter?.no ?? 0) > upTo,
+          closes_later: place && place.chapter_no > upTo ? place : null,
+        };
+      }),
     };
   });
 
@@ -196,7 +197,6 @@
   async function load(): Promise<void> {
     if (story === null) return;
     const read = ++reads;
-    for (const id of touched.splice(0)) knownReopens.read.delete(id);
     try {
       const next = await readBoard(app, story as StoryId, openId, at);
       if (!savedView) {
@@ -214,7 +214,6 @@
       standing = matched;
       off = !next.enabled;
       error = "";
-      void markReopens(next, read);
     } catch (cause) {
       if (read !== reads) return;
       noticeOff(cause);
@@ -234,25 +233,7 @@
       : { ...saved, filters: { ...saved.filters, person: "", role: "any" } };
   }
 
-  // Điểm đóng đã đọc từ lúc tab hiện ra, và mệnh đề vừa có lượt ghi điểm đóng nên phải đọc lại.
-  const knownReopens: KnownReopens = { places: "", read: new Map() };
-  const touched: string[] = [];
-
-  // Dấu «Cần mở lại» tới sau danh sách; đọc lỗi thì giữ dấu cũ, lượt đọc sau thử lại.
-  async function markReopens(next: Opened, read: number): Promise<void> {
-    const found = await readReopens(
-      app,
-      next,
-      knownReopens,
-      () => read !== reads,
-    ).catch(() => null);
-    if (found && read === reads) reopens = found;
-  }
-
   // Đọc mỗi lần tab hiện ra, và mỗi khi đổi chỗ đang tính tới.
-  $effect(() => {
-    if (shown) untrack(() => knownReopens.read.clear());
-  });
   $effect(() => {
     void readingChapter;
     if (shown) untrack(() => void load());
@@ -308,6 +289,18 @@
     undoToast = showToast(request);
   }
 
+  // Nút vừa bấm mất theo lượt ghi hay lượt đọc thì con trỏ về chỗ của việc đó (HD-566).
+  async function refocus(part: FocusPart): Promise<void> {
+    // Màn có khi vừa hiện lại sau lượt đọc này.
+    await tick();
+    if (alive) await tab?.returnFocus(part);
+  }
+
+  async function retryRead(): Promise<void> {
+    await load();
+    await refocus("heading");
+  }
+
   // Hoàn tác đúng một thao tác; thông báo sau thay thông báo trước. Lỗi thử lại được thì giữ nút, gửi lại cùng `op_id`.
   // `focus` là chỗ nhận focus khi nút của nó đã mất theo lượt Hoàn tác.
   function undoable(
@@ -316,7 +309,7 @@
     {
       focus = "heading",
       undone = t("propositions.toast.undone"),
-    }: { focus?: "closing" | "heading"; undone?: string } = {},
+    }: { focus?: FocusPart; undone?: string } = {},
   ): void {
     const op = newOpId();
     const onundo = (): void => {
@@ -332,7 +325,7 @@
           },
         )
         .then(() => (alive ? load() : undefined))
-        .then(() => (alive ? tab?.returnFocus(focus) : undefined));
+        .then(() => refocus(focus));
     };
     notify({ message: text, onundo });
   }
@@ -432,6 +425,7 @@
     undoable(
       t("propositions.toast.created", { question: fields.question }),
       (op_id) => app.propArchive({ op_id, context_id, proposition_id }),
+      { focus: "list" },
     );
     openId = proposition_id;
     await load();
@@ -593,7 +587,7 @@
           t(`propositions.toast.lost_${hidden ? "hidden" : "shown"}`),
           (op_id) => set(op_id, !hidden),
         ),
-    );
+    ).then(() => refocus("lost"));
   }
 
   async function addAnswer(id: string, text: string): Promise<void> {
@@ -644,7 +638,7 @@
           },
         );
       },
-    );
+    ).then(() => refocus("answers"));
   }
 
   // Bản riêng nhận luôn các chỗ của Truyện đang nối với hồ sơ Dùng chung (P-G82).
@@ -654,9 +648,7 @@
   ): Promise<string | null> {
     const source = { profile_id, story_id: story ?? "" };
     const name = board.shared?.find(({ id }) => id === profile_id)?.name ?? "";
-    const { text_links, attribute_refs } =
-      await app.wikiProfileTakeOverPreview(source);
-    const uses = text_links + attribute_refs;
+    const uses = movedUsesTotal(await app.wikiProfileTakeOverPreview(source));
     if (uses > 0 && !(await confirm(uses))) return null;
     let copy_op_id: OpId | undefined;
     const copy = await send(["copy", profile_id], (op_id) => {
@@ -720,20 +712,17 @@
   ): Promise<void> {
     const target = keyOf(id);
     const previous = current().closings.get(id) ?? null;
-    // Ghi xong mới đánh dấu: lượt đọc chen giữa chừng còn thấy điểm đóng cũ.
-    const touch = () => touched.push(id);
     await act(
-      (op) => run(op, target).finally(touch),
+      (op) => run(op, target),
       ({ current: seen }) =>
         undoable(
           text,
           (op_id) =>
-            app
-              .propClosingRestore({ op_id, ...target, previous, seen })
-              .finally(touch),
+            app.propClosingRestore({ op_id, ...target, previous, seen }),
           { focus: "closing" },
         ),
     );
+    await refocus("closing");
   }
 
   function close(id: string, closingAt: ClosingPlace, kind: ClosingKind): void {
@@ -762,7 +751,7 @@
       <p>{error}</p>
       <Button
         label={t("ui.basic.error_state.retry")}
-        onclick={() => void load()}
+        onclick={() => void retryRead()}
       />
     </div>
   {/if}

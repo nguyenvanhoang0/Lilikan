@@ -7,6 +7,7 @@ import type { PropCell } from "../types/gen/PropCell";
 import type { PropClosingRecord } from "../types/gen/PropClosingRecord";
 import type { PropListItem } from "../types/gen/PropListItem";
 import type { PropPlace } from "../types/gen/PropPlace";
+import type { PropReopenReason } from "../types/gen/PropReopenReason";
 import type { PropSubject } from "../types/gen/PropSubject";
 import type { PropTableGetRes } from "../types/gen/PropTableGetRes";
 import type { PropTurn } from "../types/gen/PropTurn";
@@ -240,6 +241,27 @@ export function samplePropositions(source: PropositionSource): {
         };
       }),
     };
+  }
+
+  // Như lõi: đáp án cuối khác lúc đóng, hoặc Chương của chỗ đóng không còn trong mạch kể.
+  function reopenReasons({
+    context_id,
+    closing,
+    answers,
+  }: SampleProposition): PropReopenReason[] {
+    if (!closing?.placed) return [];
+    const { chapter_id, final_answer_ids } = closing.placed;
+    const finals = answers.filter(({ is_final }) => is_final);
+    const changed =
+      final_answer_ids.join() !==
+      finals.map(({ answer_id }) => answer_id).join();
+    const lost = !(source.narrative(context_id) ?? []).some(
+      (chapter) => chapter.chapter_id === chapter_id,
+    );
+    return [
+      ...(changed ? (["final_changed"] as const) : []),
+      ...(lost ? (["place_lost"] as const) : []),
+    ];
   }
 
   const shown = (item: SampleProposition) => ({
@@ -491,7 +513,8 @@ export function samplePropositions(source: PropositionSource): {
                 (closed === undefined || closed === (item.closing !== null)),
             )
             .map((item): PropListItem => {
-              const counted = ordered(item).filter(
+              const turns = ordered(item);
+              const counted = turns.filter(
                 ({ hidden, orphan_code }) => !hidden && orphan_code === "none",
               );
               const latest = counted.at(-1);
@@ -501,6 +524,10 @@ export function samplePropositions(source: PropositionSource): {
                 people,
                 speakers: counted.flatMap(({ from }) => from),
                 turn_count: counted.length,
+                lost_turn_count: turns.filter(
+                  ({ orphan_code, orphan_hidden }) =>
+                    orphan_code !== "none" && !orphan_hidden,
+                ).length,
                 chapter_ids: [
                   ...new Set(
                     counted.flatMap(({ place }) => place.chapter_id ?? []),
@@ -511,6 +538,13 @@ export function samplePropositions(source: PropositionSource): {
                       turn_id: latest.turn_id,
                       kind: latest.kind,
                       place: latest.place,
+                    }
+                  : null,
+                closing: item.closing?.placed
+                  ? {
+                      chapter_id: item.closing.placed.chapter_id,
+                      scene_id: item.closing.placed.scene_id,
+                      reopen: reopenReasons(item),
                     }
                   : null,
                 marks:
@@ -625,26 +659,12 @@ export function samplePropositions(source: PropositionSource): {
         const item = find(context_id, proposition_id);
         const { closing } = item;
         if (!closing) return { closing: null };
-        const finals = item.answers.filter(({ is_final }) => is_final);
-        const before = closing.placed?.final_answer_ids;
-        // Như lõi: Chương của chỗ đóng không còn trong mạch kể.
-        const lost =
-          closing.placed !== null &&
-          !(source.narrative(context_id) ?? []).some(
-            ({ chapter_id }) => chapter_id === closing.placed?.chapter_id,
-          );
         return {
           closing: {
             record: closing,
             ignored_turn_ids: [],
             still_wrong: [],
-            reopen: [
-              ...(before &&
-              before.join() !== finals.map((item) => item.answer_id).join()
-                ? (["final_changed"] as const)
-                : []),
-              ...(lost ? (["place_lost"] as const) : []),
-            ],
+            reopen: reopenReasons(item),
           },
         };
       }),

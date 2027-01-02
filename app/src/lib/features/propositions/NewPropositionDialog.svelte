@@ -19,6 +19,7 @@
     placeOptions,
     placeTitle,
   } from "./labels";
+  import DraftNotice from "./DraftNotice.svelte";
   import SharedProfiles from "./SharedProfiles.svelte";
   import {
     answerKey,
@@ -26,6 +27,7 @@
     findDuplicate,
     type Board,
     type CopyProfile,
+    type PropositionDraft,
     type PropositionFields,
   } from "./propositions";
 
@@ -34,6 +36,11 @@
     board: Board;
     byChapter: boolean;
     currentSceneId: string;
+    // Nháp của lần mở trước.
+    draft: PropositionDraft | null;
+    // Đóng mà chưa tạo: Esc, × giữ nháp; «Hủy» bỏ. `null` là hộp chưa có gì.
+    onkeep: (draft: PropositionDraft | null) => void;
+    ondrop: (draft: PropositionDraft | null) => void;
     // Chờ lõi trả lời; lỗi thì hộp ở lại với đủ điều đã nhập.
     oncreate: (fields: PropositionFields) => Promise<void>;
     onopenexisting: (id: string) => void;
@@ -45,6 +52,9 @@
     board,
     byChapter,
     currentSceneId,
+    draft,
+    onkeep,
+    ondrop,
     oncreate,
     onopenexisting,
     oncopyprofile,
@@ -54,32 +64,43 @@
   const STRIP = 6;
   // Bốn mẫu đủ dữ liệu trong bảy mẫu của A8 mục 5.
   const TEMPLATES = ["who", "ident", "happen", "free"] as const;
-  type Template = (typeof TEMPLATES)[number];
+  type Template = Exclude<PropositionDraft["template"], "">;
 
   const id = $props.id();
   const places = untrack(() => placeOptions(board.scenes, byChapter, "first"));
+  // Hồ sơ, chỗ kể đã cất trong lúc hộp đóng thì bỏ khỏi nháp.
+  const kept = untrack(() => draft);
+  const known = (ids: readonly string[]) =>
+    untrack(() =>
+      ids.filter((id) => board.profiles.some((profile) => profile.id === id)),
+    );
 
   let form = $state<HTMLElement>();
-  let question = $state("");
-  let answers = $state<{ text: string; is_final: boolean }[]>([]);
-  let typed = $state("");
+  let question = $state(kept?.question ?? "");
+  let answers = $state<{ text: string; is_final: boolean }[]>(
+    kept?.answers.map((answer) => ({ ...answer })) ?? [],
+  );
+  let typed = $state(kept?.typed ?? "");
   // Chưa chọn thì theo chỗ đoán, vì cảnh có con trỏ có thể tới sau khi hộp đã mở.
-  let pickedScene = $state<string>();
+  let pickedScene = $state(
+    places.find(({ value }) => value === kept?.scene_id)?.value,
+  );
   const sceneId = $derived(
     pickedScene ?? placeOption(board.scenes, currentSceneId, places),
   );
   // null: chưa sửa, theo người có mặt ở chỗ bắt đầu.
-  let chosen = $state<string[] | null>(null);
-  let subjects = $state<string[]>([]);
-  let noteOpen = $state(false);
-  let note = $state("");
-  let template = $state<Template | "">("");
+  let chosen = $state<string[] | null>(
+    kept?.participants ? known(kept.participants) : null,
+  );
+  let subjects = $state<string[]>(known(kept?.subjects ?? []));
+  let noteOpen = $state(kept?.note_open ?? false);
+  let note = $state(kept?.note ?? "");
+  let template = $state<Template | "">(kept?.template ?? "");
   // Nội dung mẫu đã điền, để biết ô nào tác giả đã sửa.
-  let filled = $state<{ question: string; answers: readonly string[] }>({
-    question: "",
-    answers: [],
-  });
-  let asking = $state(false);
+  let filled = $state.raw<PropositionDraft["filled"]>(
+    kept?.filled ?? { question: "", answers: [] },
+  );
+  let asking = $state(kept?.asking ?? false);
   let saving = $state(false);
   let failure = $state("");
 
@@ -154,15 +175,55 @@
         : "",
   );
 
-  // Còn chữ chưa lưu thì đổi màn hay đóng app phải hỏi.
+  const now = $derived.by<PropositionDraft | null>(() => {
+    const empty =
+      [question, typed, note].every((text) => text.trim() === "") &&
+      answers.length === 0 &&
+      subjects.length === 0 &&
+      chosen === null &&
+      pickedScene === undefined;
+    return empty
+      ? null
+      : {
+          question,
+          answers: $state.snapshot(answers),
+          typed,
+          scene_id: pickedScene,
+          participants: $state.snapshot(chosen),
+          subjects: $state.snapshot(subjects),
+          note,
+          note_open: noteOpen,
+          template,
+          filled,
+          asking,
+        };
+  });
+  // Mở lại với nháp cũ thì báo, tới khi tác giả bắt đầu lại.
+  let resumed = $state(untrack(() => now !== null));
+
+  // Còn điều chưa lưu thì đổi màn hay đóng app phải hỏi.
   askAboutForm({
     open: () => open,
-    dirty: () =>
-      [question, typed, note].some((text) => text.trim() !== "") ||
-      answers.length > 0,
+    dirty: () => now !== null,
     sending: () => saving,
     discard: () => (open = false),
   });
+
+  function restart(): void {
+    resumed = false;
+    question = "";
+    answers = [];
+    typed = "";
+    pickedScene = undefined;
+    chosen = null;
+    subjects = [];
+    note = "";
+    noteOpen = false;
+    template = "";
+    filled = { question: "", answers: [] };
+    asking = false;
+    form?.querySelector("input")?.focus();
+  }
 
   // Con trỏ đặt sẵn ở câu hỏi; hộp vừa mở đưa focus vào nút × trước.
   $effect(() => {
@@ -325,7 +386,12 @@
   title={t("propositions.add.title")}
   size="impact"
   busy={saving}
+  oncancel={() => onkeep(now)}
 >
+  {#if resumed}
+    <!-- Ngoài lưới hai cột của hộp. -->
+    <div class="notice"><DraftNotice onrestart={restart} /></div>
+  {/if}
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div class="form" bind:this={form} {onkeydown}>
     <div class="strip" role="group" aria-label={t("propositions.add.strip")}>
@@ -369,7 +435,10 @@
         {#if duplicate}
           <Button
             label={t("propositions.add.open_duplicate")}
-            onclick={() => onopenexisting(duplicate.proposition_id)}
+            onclick={() => {
+              onkeep(now);
+              onopenexisting(duplicate.proposition_id);
+            }}
           />
         {/if}
         <div class="answers">
@@ -562,7 +631,11 @@
   {#snippet footer()}
     <Button
       label={t("propositions.add.cancel")}
-      onclick={() => (open = false)}
+      disabled={saving}
+      onclick={() => {
+        open = false;
+        ondrop(now);
+      }}
     />
     <Button
       label={t("propositions.add.create")}
@@ -575,6 +648,10 @@
 </Dialog>
 
 <style>
+  .notice {
+    margin-block-end: var(--space-3);
+  }
+
   .form {
     display: grid;
     grid-template-columns: calc(var(--space-7) * 2.5) minmax(0, 1fr);

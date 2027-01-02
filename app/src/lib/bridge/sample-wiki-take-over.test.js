@@ -164,3 +164,21 @@ test("a_copied_field_points_to_the_only_copy_in_the_story", async () => {
   const two = await copy(send, hanh);
   assert.deepEqual(two.omitted_refs, [{ id: sau, title: "Ông Sáu" }]);
 });
+
+// Như lõi: kỹ năng cũng là chỗ nối, kể cả khi bài và trường không nhắc tới hồ sơ (phiếu P-U14).
+test("skills_move_with_the_copy_and_come_back", async () => {
+  const { state, send, create } = await start();
+  const shared = await create(library, "Ông Sáu");
+  state.wikiUses = { counts: {}, skill_nodes: { [shared]: 3 } };
+  const uses = { text_links: 0, attribute_refs: 0, skill_nodes: 3 };
+  const ask = { profile_id: shared, story_id: "story" };
+  assert.deepEqual(await send("wikiProfileTakeOverPreview", ask), uses);
+  const { profile_id, moved } = await copy(send, shared, { take_over: true });
+  assert.deepEqual(moved, uses);
+  assert.deepEqual(state.wikiUses.skill_nodes, {
+    [shared]: 0,
+    [profile_id]: 3,
+  });
+  await send("wikiProfileTakeOverUndo", { copy_op_id: profile_id });
+  assert.deepEqual(await send("wikiProfileTakeOverPreview", ask), uses);
+});

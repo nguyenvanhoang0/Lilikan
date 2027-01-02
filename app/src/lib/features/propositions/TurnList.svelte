@@ -164,6 +164,14 @@
     border-inline-start: var(--border-width) solid var(--color-line);
   }
 
+  /* Cùng ngưỡng với `.columns` của trang mệnh đề: khung này nằm dưới bảng nên bỏ đường kẻ bên trái. */
+  @container (width < 900px) {
+    section {
+      padding-inline-start: 0;
+      border-inline-start: 0;
+    }
+  }
+
   header {
     display: flex;
     align-items: center;

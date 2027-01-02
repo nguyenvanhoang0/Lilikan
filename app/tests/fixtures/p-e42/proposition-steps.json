@@ -48,9 +48,7 @@
         "op_id": "@op5",
         "scope_id": "@story",
         "title": "Lan",
-        "type_codes": [
-          "character"
-        ]
+        "type_codes": ["character"]
       },
       "save": {
         "@lan": "profile_id"
@@ -62,9 +60,7 @@
         "op_id": "@op6",
         "scope_id": "@story",
         "title": "Mẹ",
-        "type_codes": [
-          "character"
-        ]
+        "type_codes": ["character"]
       },
       "save": {
         "@me": "profile_id"
@@ -146,9 +142,7 @@
         "op_id": "@op10",
         "context_id": "@context",
         "proposition_id": "@p",
-        "answer_ids": [
-          "@a"
-        ]
+        "answer_ids": ["@a"]
       }
     },
     {
@@ -204,9 +198,7 @@
               "closed": false
             },
             "turn_count": 1,
-            "chapter_ids": [
-              "@c1"
-            ],
+            "chapter_ids": ["@c1"],
             "speakers": [
               {
                 "profile_id": "@lan"
@@ -215,7 +207,8 @@
             "latest_turn": {
               "turn_id": "@t",
               "kind": "say"
-            }
+            },
+            "lost_turn_count": 0
           }
         ]
       }
@@ -484,7 +477,8 @@
             },
             "turn_count": 0,
             "chapter_ids": [],
-            "latest_turn": null
+            "latest_turn": null,
+            "lost_turn_count": 0
           }
         ]
       }
@@ -499,6 +493,24 @@
       },
       "expect": {
         "turn_id": "@t"
+      }
+    },
+    {
+      "command": "prop_list",
+      "req": {
+        "context_id": "@context"
+      },
+      "expect": {
+        "propositions": [
+          {
+            "proposition": {
+              "proposition_id": "@p"
+            },
+            "turn_count": 0,
+            "lost_turn_count": 1,
+            "closing": null
+          }
+        ]
       }
     },
     {
@@ -659,9 +671,7 @@
             "chapter_id": "@c2",
             "scene_id": null,
             "kind": "left_open",
-            "final_answer_ids": [
-              "@a"
-            ]
+            "final_answer_ids": ["@a"]
           }
         }
       },
@@ -683,6 +693,27 @@
       }
     },
     {
+      "command": "prop_list",
+      "req": {
+        "context_id": "@context"
+      },
+      "expect": {
+        "propositions": [
+          {
+            "proposition": {
+              "proposition_id": "@p",
+              "closed": true
+            },
+            "closing": {
+              "chapter_id": "@c2",
+              "scene_id": null,
+              "reopen": []
+            }
+          }
+        ]
+      }
+    },
+    {
       "command": "prop_answer_final_set",
       "req": {
         "op_id": "@op24",
@@ -699,10 +730,29 @@
       },
       "expect": {
         "closing": {
-          "reopen": [
-            "final_changed"
-          ]
+          "reopen": ["final_changed"]
         }
+      }
+    },
+    {
+      "command": "prop_list",
+      "req": {
+        "context_id": "@context"
+      },
+      "expect": {
+        "propositions": [
+          {
+            "proposition": {
+              "proposition_id": "@p",
+              "closed": true
+            },
+            "closing": {
+              "chapter_id": "@c2",
+              "scene_id": null,
+              "reopen": ["final_changed"]
+            }
+          }
+        ]
       }
     },
     {
