@@ -96,9 +96,9 @@ Tác giả viết mười Chương, chưa lập hồ sơ nào, bật Wiki rồi 
 - Mốc đã duyệt bị dọn khỏi lịch sử thì Chương về «chưa duyệt»: chấp nhận.
 - Luật cố định, không AI, chỉ đọc. Tham số `ten_moi_so_lan = 3`, `ten_moi_toi_da = 10`, nhóm `[wiki]` (chưa có nhóm thì tạo; `thu`).
 - Trả qua `wiki_candidate_list`, phần riêng `new_names`: cụm chữ, số chỗ, các vùng. Tạo hồ sơ và gắn chỗ đi qua `wiki_candidate_decide` như bước Hồ sơ mới.
-- **Từ thường ở đầu câu:** ca 11 chỉ dùng danh sách ngắn cố định trong mã; ca 2 thêm «cùng Chương có chỗ viết thường của nó». Bài có «viên ngọc» thì «Ngọc Lan bước ra.» vẫn phải hỏi (một ca). Danh sách (rồi, nhưng, khi, còn, và, nếu, vì, thế, sau, trước, nay, một, hôm). Từ xưng hô xét trước.
+- **Từ thường ở đầu câu:** ca 11 chỉ dùng danh sách ở tệp của [P-E47](P-E47-ten-wiki-trong-vung-viet.md); ca 2 thêm «cùng Chương có chỗ viết thường của nó». Bài có «viên ngọc» thì «Ngọc Lan bước ra.» vẫn phải hỏi (một ca). Danh sách (rồi, nhưng, khi, còn, và, nếu, vì, thế, sau, trước, nay, một, hôm). Từ xưng hô xét trước.
 - `lowercase_long` thay Bất biến 9 của P-K05 cho tên từ hai tiếng; phần `lowercase` chỉ còn tên một tiếng. Ghi câu mới ở phiếu đó, kể ca đổi kỳ vọng ở Bàn giao.
-- **Từ xưng hô:** danh sách ngắn cố định trong mã (ông, bà, chị, anh, em, cô, chú, bác, dì, cậu, mợ, thím, thầy, cụ, lão). Từ viết thường đứng ngay trước một tiếng viết hoa thì ghép thành một cụm. «Đầu câu» theo cùng luật với [P-K05](P-K05-ung-vien-ten-wiki-trong-chuong.md) Bất biến 4.
+- **Từ xưng hô:** đọc cùng tệp đó (ông, bà, chị, anh, em, cô, chú, bác, dì, cậu, mợ, thím, thầy, cụ, lão). Từ viết thường đứng ngay trước một tiếng viết hoa thì ghép thành một cụm. «Đầu câu» theo cùng luật với [P-K05](P-K05-ung-vien-ten-wiki-trong-chuong.md) Bất biến 4.
 - **Bỏ qua, lấy lại cụm, và «lấy lại hồ sơ rồi xác nhận các chỗ»** cùng «là tên khác của hồ sơ» là bốn loại quyết định mới của `wiki_candidate_decide`, cùng giao dịch với các mục khác. Kết quả trả thêm dấu bỏ qua, trạng thái hồ sơ **trước** lượt đó, mã tên khác và cờ «mới thêm», để Hoàn tác đặt lại (ca 4d). Dấu ghi ở Chương đang duyệt (`wiki_suggestion_marks` bắt buộc có `doc_id`), khóa là chữ đã chuẩn hóa, tiền tố khác `cand:`; lúc đọc thì xét mọi Chương của Truyện. Phần `new_names` trả kèm các cụm đã bỏ qua.
 
 ### Miền hỗ trợ

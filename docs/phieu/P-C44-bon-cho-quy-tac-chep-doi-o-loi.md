@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m08_journey/goal_progress.rs` | dòng 250–310 | 250–310 | 285 |
+| 1 | `crates/lilikan-core/src/modules/m08_journey/goal_progress.rs` | dòng 250–310 | 250–310 | 293 |
 | 2 | `crates/lilikan-core/src/common/language.rs` | dòng 1–60 | 1–60 | 299 |
 | 3 | `app/src/lib/features/scene-forms/Timelines.svelte` | dòng 20–60 | 20–60 | 164 |
 | 4 | `crates/lilikan-core/src/foundation/n2_library/progress.rs` | dòng 40–75 | 40–75 | 243 |

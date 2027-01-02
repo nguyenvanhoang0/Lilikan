@@ -14,7 +14,7 @@
   import { answered, message } from "./idea-editor.svelte";
   import type { IdeaScope } from "./ideas";
   import { draftPlaces } from "./draft-places";
-  import { PendingOp } from "./pending-op";
+  import { PendingOp } from "../../bridge/pending-op";
   import { noteOff } from "./undo";
 
   interface Props {

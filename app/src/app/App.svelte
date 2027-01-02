@@ -4,6 +4,7 @@
      trang (tải lại một tuyến) thì giữ trang đó. Vỏ giữ lượt tạo bản thảo của mọi màn và phím Ctrl+N (P-B59). -->
 <script lang="ts">
   import IconTipLayer from "../lib/ui/overlay/IconTipLayer.svelte";
+  import { provideGoalOnStatusBar } from "../lib/features/journey/goal-request.svelte";
   import { onMount, tick, untrack, type Snippet } from "svelte";
   import {
     askedDiscards,
@@ -1749,6 +1750,16 @@
     return true;
   }
 
+  // «Hiện khi viết» ở thông báo đặt mục tiêu ghi đúng chỗ Cài đặt ghi (P-F51, ca 6).
+  provideGoalOnStatusBar({
+    shown: () => appearance.statusItems.today_goal,
+    show: () =>
+      preferences.change({
+        ...appearance,
+        statusItems: { ...appearance.statusItems, today_goal: true },
+      }),
+  });
+
   const studioStatus = $derived<StudioStatusOptions>({
     enabled: appearance.statusItems,
     chapterLength: appearance.chapterLength,
@@ -2531,6 +2542,7 @@
             pickError: vaultPickError,
             onother: () => void chooseOtherFolder("open", "library"),
           }}
+          onhelp={() => navigate({ page: "settings", group: "help" })}
           onimport={() =>
             navigate({
               page: "feature",

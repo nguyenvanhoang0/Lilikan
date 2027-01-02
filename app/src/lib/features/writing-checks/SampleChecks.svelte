@@ -48,9 +48,12 @@
 
   const language = $derived(checkLanguage(lang));
   const inStory = $derived(doc !== "draft");
-  const wiki = $derived(sample.wiki);
+  // Bản thảo ngoài Truyện chỉ có hồ sơ Dùng chung, không có tên chờ gắn.
+  const wiki = $derived(
+    inStory ? sample.wiki : { ...sample.wiki, candidates: [] },
+  );
   // Wiki tắt thì tên nhân vật vẫn không tính là từ lặp.
-  const names = $derived(inStory ? namedTexts(wiki) : []);
+  const names = $derived(namedTexts(wiki));
   const current = $derived(
     paragraphs &&
       checkText({
@@ -86,7 +89,7 @@
   place={inStory ? "chapter" : "draft"}
   {situation}
   book={sample.book}
-  wiki={inStory && situation !== "off" ? wiki : null}
+  wiki={situation !== "off" ? wiki : null}
   goal={doc === "chapter" ? SAMPLE_GOAL : undefined}
   reviewCount={SAMPLE_REVIEW_COUNT}
   {showNotice}

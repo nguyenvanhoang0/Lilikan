@@ -323,6 +323,9 @@
     ? t("toolset.page.new_story")
     : (volume?.title ?? storyTitle ?? "")}
   {lines}
+  stillRecording={preview?.lines.some(
+    (line) => line.kind === "off" && line.module === "m08_journey",
+  ) ?? false}
   unchanged={preview?.unchanged ?? false}
   loading={change.open && change.read.status === "loading"}
   failure={change.read.status === "failed"

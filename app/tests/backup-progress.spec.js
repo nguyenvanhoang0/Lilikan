@@ -463,11 +463,29 @@ test("row 9: the journal switch keeps the cursor while it saves", async ({
   await expect(journal).toBeFocused();
 });
 
-test("row 10: one tab shows no tab strip", async ({ page }) => {
+// P-F51 thêm mục «Hoạt động trên máy này», nên thanh tab có lại với đúng hai mục; khối sao lưu nằm trong tab đầu.
+test("row 10: the two sub-pages share one tab strip and the group says so", async ({
+  page,
+}) => {
   await settings(page);
-  await expect(table(page)).toBeVisible();
-  await expect(page.getByRole("tab")).toHaveCount(0);
-  await expect(page.getByText("Kho, sao lưu, xuất")).toBeVisible();
+  const tabs = page.getByRole("tab");
+  await expect(tabs).toHaveText(["Kho và sao lưu", "Hoạt động trên máy này"]);
+  await expect(page.getByRole("tabpanel").locator(table(page))).toBeVisible();
+  await expect(page.getByText("Kho, sao lưu, hoạt động")).toBeVisible();
+});
+
+// Kho chỉ đọc: câu báo nằm trong từng tab, nên mỗi tab có đúng một câu.
+test("row 4: each tab of a read-only vault says so once", async ({ page }) => {
+  await page.goto("/?vault=read-only#/settings/data");
+  const note = page
+    .getByRole("main")
+    .getByText("Kho đang mở chỉ đọc. Bạn vẫn xem được nhưng chưa sửa được.");
+  await expect(note).toHaveCount(1);
+  await page.getByRole("tab", { name: "Hoạt động trên máy này" }).click();
+  await expect(
+    page.getByRole("switch", { name: "Ghi hoạt động trên máy" }),
+  ).toBeDisabled();
+  await expect(note).toHaveCount(1);
 });
 
 test("row 2l: in high contrast a running backup has another mark than a waiting one", async ({

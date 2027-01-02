@@ -26,6 +26,7 @@
   } from "./checks";
   import CheckRow from "./CheckRow.svelte";
   import CheckTotals from "./CheckTotals.svelte";
+  import { readDismissalKey, withWords } from "./dismissal-key";
   import {
     formatNumber,
     lengthText,
@@ -41,6 +42,8 @@
   import { limitsFor, type CheckLanguage } from "./limits";
   import type { ActiveWalk } from "./live-text";
   import type { CheckRowData, TotalItem } from "./rows";
+  import { WalkedPlace } from "./walked-place";
+  import type { TextRange } from "./tokens";
   import { PARAMS } from "../../types/gen/params";
   import {
     candidateKey,
@@ -59,7 +62,7 @@
     place: WritingPlace;
     situation: ViewState;
     book: CheckBook;
-    // Null khi công cụ Wiki tắt hoặc bài không thuộc Truyện nào: ẩn mục Từ khóa Wiki.
+    // Null khi công cụ Wiki tắt: ẩn mục Từ khóa Wiki.
     wiki: WikiNames | null;
     // Độ dài dự kiến của Chương.
     goal?: number;
@@ -114,6 +117,9 @@
 
   interface PlacedRow extends CheckRowData {
     readonly paragraphNos: readonly number[];
+    // Chỗ mà dòng đang nói tới, và số nơi khác của nó; dòng của Từ khóa Wiki không có.
+    readonly ranges?: readonly TextRange[];
+    readonly others?: number;
   }
 
   interface Section {
@@ -165,11 +171,11 @@
   const activeKey = $derived(active?.key);
   const walking = $derived(active?.many === true);
   const walkDone = $derived(walking && active?.total === 0);
-  const sections = $derived(
-    report
-      ? shownIds.map((section) => keepActive(sectionOf(section, report)))
-      : [],
+  // Tách khỏi dòng đang đi, vì dòng đó đổi theo từng phím gõ.
+  const built = $derived(
+    report ? shownIds.map((section) => sectionOf(section, report)) : [],
   );
+  const sections = $derived(built.map(keepActive));
 
   // Dòng đang đi, như lần cuối bộ tính còn báo. Không phải `$state`: chỉ ghi và đọc khi tính lại `sections`.
   let kept:
@@ -180,17 +186,46 @@
         readonly row: PlacedRow;
       }
     | undefined;
+  const walked = new WalkedPlace();
 
-  // Sửa vài chỗ thì bộ tính thôi báo, nhưng dòng đang đi vẫn ở đúng chỗ cũ tới khi đi hết (phiếu P-F79).
+  // Sửa vài chỗ thì bộ tính thôi báo, nhưng dòng đang đi vẫn ở đúng chỗ cũ tới khi đi hết (phiếu P-F79). Bộ tính đã
+  // chuyển sang nơi khác của cùng từ cũng vậy; sửa xong nơi này thì dòng mới nói tới nơi kế (phiếu P-G95).
   function keepActive(section: Section): Section {
     const groups = section.groups ?? [{ title: "", rows: section.rows }];
+    const change = (run: (row: PlacedRow) => PlacedRow[]): Section => {
+      const apply = (rows: readonly PlacedRow[]) =>
+        rows.flatMap((row) => (row.key === activeKey ? run(row) : [row]));
+      return {
+        ...section,
+        rows: apply(section.rows),
+        groups: section.groups
+          ?.map((group) => ({ ...group, rows: apply(group.rows) }))
+          .filter((group) => group.rows.length > 0),
+      };
+    };
     for (const { title, rows } of groups) {
       const index = rows.findIndex(({ key }) => key === activeKey);
-      if (index !== -1) {
-        kept = { section: section.id, group: title, index, row: rows[index] };
-        return section;
+      if (index === -1) continue;
+      const row = rows[index];
+      if (walkDone) {
+        const left = walked.left(row);
+        return change(() => [{ ...row, left }]);
       }
+      if (
+        walking &&
+        active &&
+        kept?.row.key === activeKey &&
+        !walked.sees(row, active.ranges)
+      )
+        return insertKept(change(() => []));
+      walked.start(row);
+      kept = { section: section.id, group: title, index, row };
+      return section;
     }
+    return insertKept(section);
+  }
+
+  function insertKept(section: Section): Section {
     if (!walking || kept?.row.key !== activeKey || kept?.section !== section.id)
       return section;
     const { group, index, row } = kept;
@@ -226,7 +261,7 @@
       ...sections
         .filter(({ id }) => !book.hidden.includes(id))
         .flatMap((section) => rowsOf(section).map(({ key }) => key)),
-      ...(dismissedOpen ? book.dismissed.map((row) => row.id) : []),
+      ...(dismissedOpen ? book.listed.map((row) => row.id) : []),
     ]),
   );
 
@@ -295,6 +330,7 @@
     text: RowText,
     detail: string,
     row: Omit<Parameters<CheckBook["dismiss"]>[0], "title" | "detail">,
+    done = doneText(text.title, scopeLabel(row.scope, place)),
   ): void {
     const scope = scopeLabel(row.scope, place);
     asking = undefined;
@@ -307,7 +343,7 @@
         title: clip(text.title),
         detail: clip(t("writing_checks.dismissed.detail", { scope, detail })),
       }),
-      doneText(text.title, scope),
+      done,
       failedText("add", text.title),
     );
   }
@@ -339,16 +375,27 @@
   }
 
   function repeatRow(finding: RepeatFinding): PlacedRow {
-    const text = repeatText(finding, unit);
-    const detail = t("writing_checks.dismissed.paragraphs", {
-      paragraphs: paragraphList(finding.paragraphNos),
-    });
+    const text = repeatText(finding, unit, place);
+    const paragraphs = paragraphList(finding.paragraphNos);
+    const detail = t("writing_checks.dismissed.paragraphs", { paragraphs });
+    // Còn nơi khác thì dòng chuyển sang nơi đó, nên phải nói vừa bỏ qua ở đâu.
+    const left = finding.leftIfDismissed;
+    const doneHere =
+      left > 0
+        ? t("writing_checks.toast.dismissed_here", {
+            title: text.title,
+            paragraphs,
+            count: left,
+          })
+        : undefined;
     return {
       ...text,
       key: finding.key,
       places: finding.places.join(" · "),
       hint: t("writing_checks.repeat.go"),
       paragraphNos: finding.paragraphNos,
+      ranges: finding.ranges,
+      others: finding.others,
       actions: [
         {
           label: t("writing_checks.dismiss"),
@@ -364,17 +411,22 @@
         label: scopeLabel(scope, place),
         name: scopeLabel(scope, place),
         run: () =>
-          dismiss(text, detail, {
-            key: finding.key,
-            scope,
-            ...(scope === "here" && {
-              paragraphIds: [
-                ...new Set(
-                  finding.ranges.map(({ paragraphId }) => paragraphId),
-                ),
-              ],
-            }),
-          }),
+          dismiss(
+            text,
+            detail,
+            {
+              key: finding.key,
+              scope,
+              ...(scope === "here" && {
+                paragraphIds: [
+                  ...new Set(
+                    finding.ranges.map(({ paragraphId }) => paragraphId),
+                  ),
+                ],
+              }),
+            },
+            scope === "here" ? doneHere : undefined,
+          ),
       })),
     };
   }
@@ -386,6 +438,7 @@
       ...text,
       key: finding.key,
       paragraphNos: [paragraph],
+      ranges: finding.ranges,
       actions: [
         {
           label: t("writing_checks.dismiss"),
@@ -400,7 +453,14 @@
               t("writing_checks.dismissed.paragraphs", {
                 paragraphs: paragraph,
               }),
-              { key: finding.key, scope: "here" },
+              {
+                // Nhớ số tiếng lúc này, để dài thêm nhiều thì báo lại.
+                key:
+                  finding.kind === "same_start"
+                    ? finding.key
+                    : withWords(finding.key, finding.count),
+                scope: "here",
+              },
             ),
         },
       ],
@@ -571,7 +631,7 @@
           emptyNote(
             ["word_repeat", "phrase_repeat"],
             "writing_checks.repeat.off",
-            (key) => key.startsWith("repeat:"),
+            current.muted.repeats,
             t("writing_checks.repeat.none", {
               count: limits.repeatCount,
               window: limits.repeatWindow,
@@ -590,7 +650,7 @@
         emptyNote(
           ["long", "same_start"],
           "writing_checks.length.off",
-          (key) => /^(?:sentence|paragraph|start):/.test(key),
+          current.muted.lengths,
           t("writing_checks.length.none", {
             sentence: limits.sentenceOver,
             paragraph: limits.paragraphOver,
@@ -605,7 +665,8 @@
   function emptyNote(
     kinds: readonly CheckKind[],
     offKey: string,
-    mine: (key: string) => boolean,
+    // Số lượt bỏ qua đang che một chỗ của bài này; lượt của Chương khác trong Truyện không kể (phiếu P-G95).
+    muted: number,
     none: string,
   ): Pick<Section, "note" | "off"> {
     if (book.off.includes(kinds[0]))
@@ -613,10 +674,11 @@
         note: t(offKey),
         off: kinds.filter((kind) => book.off.includes(kind)),
       };
-    const count = book.dismissed.filter(({ key }) => mine(key)).length;
     return {
       note:
-        count > 0 ? t("writing_checks.none_but_dismissed", { count }) : none,
+        muted > 0
+          ? t("writing_checks.none_but_dismissed", { count: muted })
+          : none,
     };
   }
 
@@ -936,7 +998,7 @@
           onretry={() => readAgain(() => unread, onreread)}
         />
       </section>
-    {:else if book.dismissed.length > 0}
+    {:else if book.listed.length > 0}
       <section data-check-dismissed>
         <h3>
           <button
@@ -947,13 +1009,13 @@
           >
             <span class="caret" aria-hidden="true">▾</span>
             {t("writing_checks.dismissed.title", {
-              count: book.dismissed.length,
+              count: book.listed.length,
             })}
           </button>
         </h3>
         {#if dismissedOpen}
           <ul>
-            {#each book.dismissed as row (row.id)}
+            {#each book.listed as row (row.id)}
               <CheckRow
                 row={{
                   key: row.id,
@@ -967,7 +1029,7 @@
                       }),
                       ...locked,
                       run: () => {
-                        restored = row.key;
+                        restored = readDismissalKey(row.key).row;
                         restore(row.id, row.title);
                       },
                     },

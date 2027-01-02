@@ -19,9 +19,9 @@
 | 4 | `app/src/lib/features/settings-writing/colors.ts` | dòng 1–11 | 1–11 | 49 |
 | 5 | `app/src/lib/features/settings-writing/ItemDialog.svelte` | dòng 315–345 | 315–345 | 65 |
 | 6 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 1–20 | 1–20 | 178 |
-| 7 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 101–225 | 101–225 | 655 |
-| 8 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 325–373 | 325–373 | 212 |
-| 9 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 523–693 | 523–693 | 450 |
+| 7 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 101–225 | 101–225 | 649 |
+| 8 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 325–373 | 325–373 | 213 |
+| 9 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 523–693 | 523–693 | 460 |
 | 10 | `docs/thiet-ke/van-ban/B4-Cai-dat.md` | dòng 1–60 | 1–60 | 422 |
 | 11 | `app/src/lib/ui/overlay/modal.ts` | dòng 10–35 | 10–35 | 162 |
 | 12 | `app/src/lib/ui/overlay/Dropdown.svelte` | dòng 150–260 | 150–260 | 251 |
@@ -150,6 +150,7 @@ Bấm «Sao lưu ngay» cho «Mùa gió chướng», thu gọn thẻ rồi viế
 - [x] Sửa theo duyệt vòng 1
 - [x] Sửa theo duyệt vòng 2
 - [x] Cảnh báo «cùng ổ» vào dòng phụ của «Nơi lưu gói», lấy `main` (Quyết định TL 1/1 21:38 UTC)
+- [x] Lấy `main` lần nữa (2/1), giữ tab «Hoạt động trên máy này» của P-F51
 
 ## Nghiệm thu
 
@@ -166,12 +167,13 @@ Bấm «Sao lưu ngay» cho «Mùa gió chướng», thu gọn thẻ rồi viế
 
 ## Bàn giao
 
-- **Đã đọc** 14/14. Đã lấy `main` (97275887).
+- **Đã đọc** 14/14. Đã lấy `main` (a2e3d5c5).
 - **Xong** mọi hàng, trừ 4b (P-F45) và phần điền sẵn của 9b (TL bỏ).
 - **Sửa theo duyệt vòng 1:** danh sách của `Dropdown` nằm trong khung chữ của hộp đang chứa nó (`Floating`, `placement.ts`); khung chờ và bảng sao lưu dùng chung `CoverageRow.svelte`, tên Truyện dài còn một dòng, câu đầu trang và nơi lưu giữ chỗ khi chưa đọc xong; xuất, nhập thôi hỏi khi cửa sổ thu nhỏ; hộp sửa mục bôi sẵn tên cũ (6b).
 - **Sửa theo duyệt vòng 2:** thẻ sao lưu luôn cao ba dòng (tên và hai dòng chữ), khung chờ cao đúng bằng, nên không còn phụ thuộc câu dài hay phông rộng. Lý do lỗi và câu về gói nối liền, quá hai dòng thì cắt bằng «…», đủ câu ở chú giải. Câu đầu trang luôn chừa hai dòng; ngày ở bảng không xuống dòng. «row 6: nothing moves…» nay 36 ca: chín trạng thái, 1.100 và 1.440 px, phông mặc định và DejaVu Sans; 22 ca đỏ trên mã cũ (+22, +40 px như báo cáo), 14 ca là hồi quy. `provideCommands` trả lại bộ lệnh vì `main` đổi nó thành `void`.
 - **Theo Quyết định TL 1/1 21:38 UTC:** cảnh báo «cùng ổ» là dòng phụ của hàng «Nơi lưu gói»; «Chọn nơi khác ổ…» đứng cạnh «Đổi nơi lưu…». Hàng luôn chừa một dòng và chỗ của nút, kể cả khi chưa có nơi lưu: lúc đang đọc app chưa biết có nơi lưu hay không, chừa theo điều kiện thì ba trạng thái không dùng được nơi lưu lại nhảy. Nút giữ chữ «Chọn nơi khác ổ…» đang có ở `vi.json` (TL viết «Chọn ổ khác…»). «row 6: nothing moves…» thêm 8 ca, đỏ trên mã cũ (+57 px), nay đạt.
 - **Gỡ xung đột với `main`:** kho vừa phục hồi mang cả kết quả nhật ký (`RestoredVault`), cả khi mở lại từ ô ở góc dưới; dòng «Các bản trước vẫn ở …» đứng ngay dưới «Nơi lưu gói»; `App.svelte` giữ `shownSameDrive`, `writtenCopy` và `focusBack`; `SelectableList` giữ cả nền khi rê và hàng không cột đầu.
+- **Lấy `main` 2/1, gặp P-F51:** thanh tab có lại với hai mục, khối của phiếu này nằm trọn trong tab «Kho và sao lưu»; chỉ còn một mục thì vẫn không vẽ thanh tab. Dải chỉ đọc nằm trong tab đó, vì tab «Hoạt động trên máy này» đã có câu của nó. Dòng phụ ở cột trái là «Kho, sao lưu, hoạt động» (chữ của P-F51), ở cả `settings-general/vi.json`. «row 10» đổi kỳ vọng theo đó, thêm ca «row 4: each tab of a read-only vault says so once».
 - **Điểm nối của phiên năm:**
   - `shell/work-slot.ts`: kiểu `SlotWork`, `topWork` chọn việc cho ô (lỗi trước, rồi việc bắt đầu sau). Ở `shell/` vì các tính năng không import nhau.
   - `transfer/presence.ts`, `transfer-work.ts`: việc xuất, nhập báo ở ô khi tác giả vắng mặt; đã thấy tại màn thì không nhắc lại. Còn mục chưa xử lý thì ô nói số mục.
@@ -181,7 +183,7 @@ Bấm «Sao lưu ngay» cho «Mùa gió chướng», thu gọn thẻ rồi viế
 - **Ca đỏ:** mọi ca mới đỏ trên bản trước. «row 8» ở 1.440 px là hồi quy. Ca 2l và HD-415 thử đỏ trên `main`.
 - **Đổi kỳ vọng theo phiếu:** `backup-b28` (bấm «Xem cả» mới thấy Truyện trang hai; thu gọn thì hỏi mỗi 2.000 ms); `backup-settings` (thẻ «25 Truyện chờ sao lưu», đếm «tạm dừng» trong khối Sao lưu); tên nút «Sao lưu ngay» ở năm bộ; `vault-recovery` ca 4, 6, 8, 8b và «row 5b» (kết quả nối lại ở thẻ, không ở hộp).
 - **Chữ TL xem lại:** `settings.job.slot.*`, `settings.restore.slot.*`, `settings.restore.unread*`, `settings.backup.detail.empty*`, `detail.pending_many`, `show_fewer`, `settings.recovery.job.*`, `settings.recovery.failed.*`, `settings.recovery.unread`, `transfer.slot.*`.
-- **Chỗ lệch bản sao:** hàng 9b để trống ô nơi tạo, con trỏ ở «Chọn…» (TL 1/1); hàng 7 phần chính (A22 vẽ mờ 50 %); màu thẻ dưới 3 : 1 chỉnh nhẹ; Phần 2 hàng 7 và 10 trái B4; B4 mục 7 chưa kể nối lại, dựng lại. Ở Soạn thảo, ô góc dưới che phần cuối thanh trạng thái (nợ hình).
+- **Chỗ lệch bản sao:** hàng 9b để trống ô nơi tạo, con trỏ ở «Chọn…» (TL 1/1); hàng 7 phần chính (A22 vẽ mờ 50 %); màu thẻ dưới 3 : 1 chỉnh nhẹ; Phần 2 hàng 7 trái B4; B4 mục 7 chưa kể nối lại, dựng lại. Ở Soạn thảo, ô góc dưới che phần cuối thanh trạng thái (nợ hình).
 - **Kiểm** (trên cây đã lấy `main` 72275fc2; lần lấy sau chỉ thêm tài liệu): bộ giao diện 3.969 ca, chỉ còn đỏ lúc có lúc không `editor.spec.js` «keeps a paragraph id while its text is edited or split», ca này đỏ cả trên `main` (P-G63 sửa); `node --test` 846/846; `cargo test` 6.501 đạt, 3 ca `p_c13_round_*` đỏ vì chạy bằng root (người dùng thường: 21/21 đạt). Chi tiết ở thân PR.
 
 **Câu hỏi cho TL:** không còn. Hai câu trước TL đã trả lời (1/1 21:38 UTC): khung chờ giữ năm dòng là chấp nhận; cảnh báo «cùng ổ» làm như trên.

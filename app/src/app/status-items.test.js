@@ -47,7 +47,7 @@ const pin = (id, sort, scope, extra = {}) => ({
 const picked = (pins, story = "a") =>
   pickTodayGoal(pins, story)?.goal_id ?? null;
 
-test("today's goal is the first pinned daily goal of this story, else of the library", () => {
+test("today's goal is the first pinned daily or weekly goal of this story, else of the library", () => {
   const library = pin("library", 0, "all");
   const own = pin("own", 2, { story: "a" });
   assert.equal(picked([library, own]), "own");
@@ -57,10 +57,15 @@ test("today's goal is the first pinned daily goal of this story, else of the lib
   assert.equal(picked([pin("other", 0, { story: "b" })]), null);
   assert.equal(picked([own], null), null);
   assert.equal(picked([library], null), "library");
+  // P-F51 ca 4: mục tiêu tuần cũng lên thanh.
+  assert.equal(
+    picked([own, pin("week", 1, { story: "a" }, { period: "week" })]),
+    "week",
+  );
   for (const extra of [
     { measure: "sessions" },
     { measure: "chapters" },
-    { period: "week" },
+    { period: "month" },
     { state: "archived" },
   ])
     assert.equal(picked([pin("skip", 0, { story: "a" }, extra)]), null);
