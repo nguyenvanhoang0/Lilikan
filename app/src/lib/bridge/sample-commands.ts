@@ -2025,7 +2025,7 @@ export function sampleCommands(
     // Như bản dựng trên máy người làm; `?commit=` giả bản của workflow bộ cài.
     vaultAppInfoGet: () =>
       Promise.resolve({ version: "0.1.0", commit: options.commit ?? null }),
-    // `?failures=1`: máy đã ghi một lần lưu và một lần phục hồi lỗi.
+    // `?failures=1`: máy đã ghi một lần lưu, một lần treo, một lần phục hồi lỗi và một lượt mở bị tắt ngang.
     cfgDiagReportGet: () =>
       Promise.resolve({
         failures: options.failures
@@ -2037,10 +2037,24 @@ export function sampleCommands(
                 recorded_utc_ms: new Date(2026, 11, 30, 21, 40).getTime(),
               },
               {
+                kind: "ui_recovery",
+                code: "unresponsive_reload",
+                duration_ms: 0,
+                recorded_utc_ms: new Date(2026, 11, 30, 21, 45).getTime(),
+              },
+              {
                 kind: "restore_failed",
                 code: "io.unreadable",
                 duration_ms: 2_000,
                 recorded_utc_ms: new Date(2026, 11, 31, 8, 0).getTime(),
+              },
+            ]
+          : [],
+        runs: options.failures
+          ? [
+              {
+                outcome: "unknown",
+                started_utc_ms: new Date(2026, 11, 30, 22, 10).getTime(),
               },
             ]
           : [],

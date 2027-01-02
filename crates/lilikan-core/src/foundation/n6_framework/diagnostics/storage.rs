@@ -8,11 +8,12 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use crossbeam_channel::Receiver;
 use rusqlite::{Connection, OpenFlags, OptionalExtension, TransactionBehavior, params};
+use serde::de::DeserializeOwned;
 use uuid::Uuid;
 
 use super::{
-    DiagFailureLine, Event, ReadyMark, RecorderCheckpoint, ResumeSample, RunOutcome, RunStart,
-    SampleKind, millis, report_directory,
+    DiagFailureLine, DiagRunLine, Event, ReadyMark, RecorderCheckpoint, ResumeSample, RunOutcome,
+    RunStart, SampleKind, UiRecovery, millis, report_directory,
 };
 use crate::common::error::AppError;
 use crate::foundation::n1_vault::storage::{DbFile, open_machine_file};
@@ -58,28 +59,31 @@ pub(super) fn previous_run_outcome(directory: &Path) -> Result<Option<RunOutcome
     let Some(code) = previous else {
         return Ok(Some(RunOutcome::Unknown));
     };
+    known(code).map(Some)
+}
+
+fn known<T: DeserializeOwned>(code: String) -> Result<T, AppError> {
     serde_json::from_value(serde_json::Value::String(code))
-        .map(Some)
         .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))
 }
 
 pub(super) fn failure_lines(directory: &Path, now: i64) -> Result<Vec<DiagFailureLine>, AppError> {
-    const KINDS: [SampleKind; 4] = [
+    const KINDS: [SampleKind; 5] = [
         SampleKind::SaveRecovered,
         SampleKind::SaveUnrecovered,
         SampleKind::BackupFailed,
         SampleKind::RestoreFailed,
+        SampleKind::UiRecovery,
     ];
     let _access = file_access();
-    let file = report_directory(directory).join("diagnostics.sqlite3");
-    if !file.try_exists()? {
+    let Some(connection) = open_report(directory)? else {
         return Ok(Vec::new());
-    }
+    };
     let since = now - limits()?.retention_ms;
-    let connection = Connection::open_with_flags(file, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
     let mut statement = connection.prepare(
         "SELECT result_code, value_ms, recorded_utc_ms FROM diag_samples
-         WHERE sample_kind = ?1 AND recorded_utc_ms >= ?2 AND result_code IS NOT NULL",
+         WHERE sample_kind = ?1 AND recorded_utc_ms >= ?2 AND result_code IS NOT NULL
+         ORDER BY rowid",
     )?;
     let mut lines = Vec::new();
     for kind in KINDS {
@@ -92,11 +96,52 @@ pub(super) fn failure_lines(directory: &Path, now: i64) -> Result<Vec<DiagFailur
             })
         })?;
         for row in rows {
-            lines.push(row?);
+            let line = row?;
+            // `ui_recovery` còn chở mã của tùy chọn WebView2, ghi mỗi lần mở app và không phải lỗi (P-U02, ca 2b).
+            if kind != SampleKind::UiRecovery || known::<UiRecovery>(line.code.clone()).is_ok() {
+                lines.push(line);
+            }
         }
     }
     lines.sort_by_key(|line| line.recorded_utc_ms);
     Ok(lines)
+}
+
+pub(super) fn abnormal_runs(directory: &Path, now: i64) -> Result<Vec<DiagRunLine>, AppError> {
+    let _access = file_access();
+    let Some(connection) = open_report(directory)? else {
+        return Ok(Vec::new());
+    };
+    let since = now - limits()?.retention_ms;
+    let mut statement = connection.prepare(
+        "SELECT outcome, started_utc_ms FROM diag_runs
+         WHERE started_utc_ms >= ?1 AND outcome <> ?2 ORDER BY started_utc_ms",
+    )?;
+    let rows = statement.query_map(params![since, RunOutcome::Clean.code()], |row| {
+        Ok((row.get::<_, String>(0)?, row.get(1)?))
+    })?;
+    let mut lines = Vec::new();
+    for row in rows {
+        let (outcome, started_utc_ms) = row?;
+        // Mã lạ thì bỏ dòng đó, như `failure_lines`.
+        if let Ok(outcome) = known(outcome) {
+            lines.push(DiagRunLine {
+                outcome,
+                started_utc_ms,
+            });
+        }
+    }
+    Ok(lines)
+}
+
+// Mở để đọc báo lỗi; `None` khi máy chưa ghi gì. Gọi khi đang giữ `file_access`.
+fn open_report(directory: &Path) -> Result<Option<Connection>, AppError> {
+    let file = report_directory(directory).join("diagnostics.sqlite3");
+    if !file.try_exists()? {
+        return Ok(None);
+    }
+    let connection = Connection::open_with_flags(file, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+    Ok(Some(connection))
 }
 
 fn limits() -> Result<Limits, AppError> {

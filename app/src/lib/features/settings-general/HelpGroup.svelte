@@ -4,12 +4,17 @@
   import { tick } from "svelte";
   import { t } from "../../i18n/translate";
   import { foldVi } from "../../text/fold-vi";
-  import type { DiagFailureLine } from "../../types/gen/DiagFailureLine";
+  import type { CfgDiagReportGetRes } from "../../types/gen/CfgDiagReportGetRes";
   import Button from "../../ui/basic/Button.svelte";
   import SelectableList from "../../ui/basic/SelectableList.svelte";
   import Dialog from "../../ui/overlay/Dialog.svelte";
   import fontLicense from "../../ui/token/fonts/OFL.txt?raw";
-  import { failureReport, unreadReport } from "./failure-report";
+  import {
+    emptyReport,
+    failureReport,
+    isEmptyReport,
+    unreadReport,
+  } from "./failure-report";
   import SearchBox from "./SearchBox.svelte";
   import SettingRow from "./SettingRow.svelte";
   import { loadLicenses } from "./licenses";
@@ -34,8 +39,8 @@
     // Kho chưa mở: trang cần kho thì mờ, chỉ «Thư viện chức năng» còn mở được.
     closed?: boolean;
     readVersion?: () => Promise<AppVersion>;
-    // Các lần lưu, sao lưu, phục hồi lỗi máy này đã ghi (phiếu P-F88, ca 20); không cần kho.
-    readFailures?: () => Promise<readonly DiagFailureLine[]>;
+    // Các lần lỗi, sập, treo máy này đã ghi (phiếu P-F88, ca 20; P-U02); không cần kho.
+    readFailures?: () => Promise<CfgDiagReportGetRes>;
   }
 
   let {
@@ -106,22 +111,22 @@
   }
   async function reportProblem() {
     reported = null;
-    let said = "copied";
+    let said = text("report_problem.copied");
     const result = await versionLine?.copy(async (version) => {
       try {
-        const failures = (await readFailures?.()) ?? [];
-        if (failures.length === 0) said = "none";
-        return failureReport(version, failures);
+        const report = (await readFailures?.()) ?? { failures: [], runs: [] };
+        if (isEmptyReport(report))
+          said = t("settings_general.help.report_problem.none", {
+            none: emptyReport(),
+          });
+        return failureReport(version, report);
       } catch {
-        said = "unread";
+        said = text("report_problem.unread");
         return unreadReport(version);
       }
     });
     if (!result) return;
-    reported =
-      result === "done"
-        ? text(`report_problem.${said}`)
-        : t(COPY_RESULT_KEYS[result]);
+    reported = result === "done" ? said : t(COPY_RESULT_KEYS[result]);
   }
   function read(next: Reading) {
     if (live && next === "software_license") void load();

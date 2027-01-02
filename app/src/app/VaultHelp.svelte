@@ -7,12 +7,12 @@
   import type { HelpPage } from "../lib/features/settings-general/settings";
   import type { AppVersion } from "../lib/features/settings-general/version";
   import { t } from "../lib/i18n/translate";
-  import type { DiagFailureLine } from "../lib/types/gen/DiagFailureLine";
+  import type { CfgDiagReportGetRes } from "../lib/types/gen/CfgDiagReportGetRes";
   import Button from "../lib/ui/basic/Button.svelte";
 
   interface Props {
     readVersion: () => Promise<AppVersion>;
-    readFailures: () => Promise<readonly DiagFailureLine[]>;
+    readFailures: () => Promise<CfgDiagReportGetRes>;
     onback: () => void;
   }
 

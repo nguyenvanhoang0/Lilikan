@@ -3,7 +3,8 @@
 use lilikan_core::{
     common::error::AppError,
     foundation::n6_framework::diagnostics::{
-        CfgDiagMarkReq, CfgDiagMarkRes, DiagFailureLine, RunOutcome, failure_lines,
+        CfgDiagMarkReq, CfgDiagMarkRes, DiagFailureLine, DiagRunLine, RunOutcome, abnormal_runs,
+        failure_lines,
     },
 };
 use serde::{Deserialize, Serialize};
@@ -57,11 +58,12 @@ pub(crate) fn cfg_incident_get<R: Runtime>(
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 pub(crate) struct CfgDiagReportGetReq {}
 
-/// Các lần lưu, sao lưu, phục hồi lỗi trong hạn giữ chẩn đoán, cũ trước.
+/// Các lần lỗi, và các lượt mở app không đóng êm, trong hạn giữ chẩn đoán, cũ trước (P-F88, P-U02).
 #[derive(Serialize)]
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 pub(crate) struct CfgDiagReportGetRes {
     failures: Vec<DiagFailureLine>,
+    runs: Vec<DiagRunLine>,
 }
 
 /// Đọc tệp chẩn đoán ở ngoài kho, nên chạy được cả khi chưa mở được kho nào (P-F88, ca 20, 20b).
@@ -73,5 +75,6 @@ pub(crate) fn cfg_diag_report_get(
     let CfgDiagReportGetReq {} = req;
     Ok(CfgDiagReportGetRes {
         failures: failure_lines(state.data_directory())?,
+        runs: abnormal_runs(state.data_directory())?,
     })
 }

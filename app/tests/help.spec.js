@@ -84,11 +84,11 @@ test("reporting a problem copies the version line (part 2)", async ({
   await expect(page.getByText("Đã sao chép")).toHaveCount(1);
   await expect(
     setting(page, "report_problem").getByText(
-      "Đã sao chép số phiên bản. Máy chưa ghi lỗi nào gần đây.",
+      "Đã sao chép số phiên bản. Chưa có lần lưu, sao lưu, phục hồi nào lỗi, và app chưa lần nào sập, trong 14 ngày qua.",
     ),
   ).toBeInViewport();
   expect(await clipboardText(page)).toBe(
-    "Lilikan 0.1.0 · 0123456\nChưa có lần lưu, sao lưu hay phục hồi nào lỗi trong 14 ngày qua.",
+    "Lilikan 0.1.0 · 0123456\nChưa có lần lưu, sao lưu, phục hồi nào lỗi, và app chưa lần nào sập, trong 14 ngày qua.",
   );
   await page.goto("about:blank");
   await page.goto("/#/settings/help");
@@ -110,6 +110,8 @@ test("P-F88 the error report carries the recorded failures (20)", async ({
   expect((await copied()).split("\n")).toEqual([
     "Lilikan 0.1.0 · 0123456",
     "30/12 21:40 · chưa lưu được 40 giây rồi hết · db.disk_full",
+    "30/12 21:45 · giao diện không phản hồi, đã mở lại",
+    "30/12 · lượt mở lúc 22:10: app đóng không bình thường, chưa rõ vì sao",
     "31/12 08:00 · phục hồi lỗi sau 2 giây · io.unreadable",
   ]);
   // Không đọc được sổ lỗi thì vẫn chép số phiên bản, và không nói máy chưa có lỗi.

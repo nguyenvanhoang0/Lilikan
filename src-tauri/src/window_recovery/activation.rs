@@ -171,6 +171,18 @@ impl super::Lifecycle {
         .then_some(self.reloaded)
     }
 
+    /// Tác giả bấm «Mở lại giao diện»; `answered` là trang đã trả lời khi hộp còn mở.
+    #[cfg(test)]
+    pub(super) fn choose_reload_for_test(&mut self, answered: bool) -> Option<webview::Action> {
+        let now = Instant::now();
+        self.activation.show_dialog_for_test(now, Duration::ZERO);
+        let id = self.activation.next_id;
+        if answered {
+            self.activation.acknowledge(id, now);
+        }
+        self.replace_after_activation(id, self.reloaded, true)
+    }
+
     /// Việc làm sau khi tác giả đáp hộp. «Mở lại giao diện» không tiêu lượt tự mở lại do sập.
     fn replace_after_activation(
         &mut self,
@@ -186,6 +198,7 @@ impl super::Lifecycle {
             && self.reloaded == count;
         wanted.then(|| {
             self.hang.close();
+            self.webview.note_hang();
             if answered {
                 // Trang sống thì tải lại như P-B17, để nó kịp lưu chữ vừa gõ trước khi mất.
                 webview::Action::Reload(self.reloaded)

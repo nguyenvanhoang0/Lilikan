@@ -3,6 +3,7 @@
 use std::sync::mpsc;
 
 use lilikan_webview2::{Failure, on_failure};
+use native_windows_gui as nwg;
 use tauri::{Theme, Url, WebviewUrl, WebviewWindowBuilder, webview::Color};
 
 use super::{incident_window::is_app_page, theme, webview::Action, *};
@@ -39,6 +40,22 @@ fn watch<R: Runtime>(window: &WebviewWindow<R>) {
         apply_background(window, theme);
     }
     listen_to(window);
+    watch_session(window);
+}
+
+// NWG cho nghe tin của cửa sổ mà không cần `unsafe`. Trả `None` để tin đi tiếp tới Tauri như cũ.
+fn watch_session<R: Runtime>(window: &WebviewWindow<R>) {
+    // NWG giữ các mã tới 0xFFFF cho riêng nó.
+    const HANDLER: usize = 0x1_0000;
+    let Ok(hwnd) = window.hwnd() else {
+        return;
+    };
+    let app = window.app_handle().clone();
+    let handle = nwg::ControlHandle::Hwnd(hwnd.0.cast());
+    let _ = nwg::bind_raw_event_handler(&handle, HANDLER, move |_, message, wparam, _| {
+        session_message(&app, message, wparam);
+        None
+    });
 }
 
 // Mọi lối dựng cửa sổ chính đi qua đây để có cùng thư mục dữ liệu và cùng môi trường WebView2.

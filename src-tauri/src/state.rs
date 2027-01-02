@@ -533,11 +533,10 @@ impl AppState {
             .unwrap_or_default()
     }
 
-    /// Để lại một dòng khi adapter tự tải lại giao diện vì treo (P-G42).
+    /// Để lại một dòng khi giao diện phải mở lại vì treo hay sập (P-G42, P-U02).
     #[cfg(any(test, windows))]
-    pub(crate) fn report_unresponsive_reload(&self) {
-        self.sample_reporter()
-            .ui_recovery(UiRecovery::UnresponsiveReload);
+    pub(crate) fn report_ui_recovery(&self, reason: UiRecovery) {
+        self.sample_reporter().ui_recovery(reason);
     }
 
     /// Để lại một dòng khi WebView2 không nhận tùy chọn giữ bản chụp lúc sập ở lại máy (P-G42).
@@ -554,6 +553,23 @@ impl AppState {
             recorder.finish(RunOutcome::Clean);
             recorder.shutdown();
         }
+    }
+
+    /// Windows sắp tắt: chốt kết cục ngay, trước khi đóng kho, vì app có thể bị tắt giữa lúc đóng (P-U02). Bộ ghi
+    /// vẫn mở để lượt đóng kho còn ghi được lỗi lưu.
+    #[cfg(any(test, windows))]
+    pub(crate) fn record_session_end(&self, deadline: Instant) {
+        if let Ok(recorder) = self.lock_recorder()
+            && let Some(recorder) = recorder.as_ref()
+        {
+            recorder.finish_before(RunOutcome::Clean, deadline);
+        }
+    }
+
+    /// Giữ lượt đóng kho đứng chờ, cho ca Windows tắt app giữa lúc đóng.
+    #[cfg(test)]
+    pub(crate) fn hold_vault_close(&self) -> MutexGuard<'_, ()> {
+        self.lifecycle.lock().unwrap()
     }
 
     /// Giới hạn chờ cả kết cục và bộ ghi. Khi hết hạn, hệ điều hành kết thúc luồng cùng tiến trình.
