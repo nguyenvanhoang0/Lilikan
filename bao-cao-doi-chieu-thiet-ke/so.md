@@ -578,7 +578,9 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-568 | 🟠 | Thư viện: kệ Truyện | Sang trang, tìm hay sắp xếp gặp lỗi: mất «Viết tiếp», «Tạo nháp», ⋯, mọi thẻ và dải tab; đọc lần đầu chậm cũng chưa có nút đầu trang; nên vào P-F94 | TL nhận: P-F94 (hàng 36) |
 | HD-569 | 🟡 | Thư viện: kệ Truyện | Dòng kho bản sao và dòng chỗ đặt kho hiện cùng lúc: Kệ xuống y 362 thay vì 224, hai nút cùng tên «Ẩn dòng nhắc»; nên vẽ thêm vào thiết kế, nên vào P-F94 | TL nhận: P-F94 (hàng 37) |
 | HD-570 | 🟡 | Thư viện: kệ Truyện | Đọc chỗ Viết tiếp lỗi: khối lỗi đẩy nút «Viết tiếp» xuống 92 px ngay sau khi bấm, dính sát dòng trên 0 px; nên vào P-F94 | TL nhận: P-F94 (hàng 38) |
-| HD-571 | 🟠 | Trang Truyện | Đang ở tab Tiến độ mà đổi số Chương đầu tiên: thông báo ghi Chương 41, bảng vẫn «Chương 1, 2, 3» tới khi đổi tab; nên vào P-C50 hàng 12 | mở |
-| HD-572 | 🟠 | Trang Truyện | Kho chỉ đọc: mục «Cài đặt của Truyện…» mờ, không lý do, không mở ra xem được; A22 cho xem và khóa nút; nên vào P-C50 hàng 12 | mở |
-| HD-573 | 🟡 | Trang Truyện | Cài đặt của Truyện: ghi kiểu ngoặc lỗi mà nút vẫn sáng ở kiểu chưa lưu, «Thử lại» xong focus về `body`; nên vào P-C50 hàng 12 | mở |
-| HD-574 | 🟡 | Trang Truyện | Vào lại trang mà đọc lại lỗi: thẻ lỗi đẩy cả trang xuống 116 px, không nói đang xem bản lần trước; nên vào P-E82 hàng 17 | mở |
+| HD-571 | 🟠 | Trang Truyện | Đang ở tab Tiến độ mà đổi số Chương đầu tiên: thông báo ghi Chương 41, bảng vẫn «Chương 1, 2, 3» tới khi đổi tab; nên vào P-C50 hàng 12 | TL nhận: P-E82 (hàng 19) |
+| HD-572 | 🟠 | Trang Truyện | Kho chỉ đọc: mục «Cài đặt của Truyện…» mờ, không lý do, không mở ra xem được; A22 cho xem và khóa nút; nên vào P-C50 hàng 12 | TL nhận: P-E82 (hàng 20) |
+| HD-573 | 🟡 | Trang Truyện | Cài đặt của Truyện: ghi kiểu ngoặc lỗi mà nút vẫn sáng ở kiểu chưa lưu, «Thử lại» xong focus về `body`; nên vào P-C50 hàng 12 | TL nhận: P-C53 (hàng 18) |
+| HD-574 | 🟡 | Trang Truyện | Vào lại trang mà đọc lại lỗi: thẻ lỗi đẩy cả trang xuống 116 px, không nói đang xem bản lần trước; nên vào P-E82 hàng 17 | TL nhận: P-E82 (hàng 21) |
+| HD-575 | 🟠 | Trang Quyển | Cuộn trang Truyện rồi bấm Quyển 2: trang Quyển mở ở giữa danh sách (cuộn 690, tên Quyển ở y −578), bản 01/01 mở từ đầu; `page-scroll.ts` không đưa trang mới về đầu; nên vào P-F94 | mở |
+| HD-576 | 🟡 | Trang Quyển | Vào lại trang mà đọc lại lỗi: thẻ lỗi đẩy trang xuống 116 px như HD-574, vào từ trang đã cuộn thì không thấy thẻ; nên vào P-E91 hàng 10 | mở |
