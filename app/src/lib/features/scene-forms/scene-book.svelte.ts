@@ -126,7 +126,13 @@ export class SceneBook {
     }
     const { enabled, timelines } = await this.#commands.tlTimelineAllList({});
     const timeline = timelines.find((row) => row.context_id === context_id);
-    const empty = { enabled, timeline: null, scene_types: [], scenes: [] };
+    const empty = {
+      enabled,
+      timeline: null,
+      scene_types: [],
+      scenes: [],
+      continued: [],
+    };
     if (!timeline) return { ...empty, planned: [], unallocated: [] };
     const view = await this.#commands.tlViewGet({
       context_id,

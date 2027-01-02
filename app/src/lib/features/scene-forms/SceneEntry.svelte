@@ -3,6 +3,7 @@
 <script lang="ts">
   import { tick, untrack } from "svelte";
   import { t } from "../../i18n/translate";
+  import { continuedLabel } from "../../text/scene-label";
   import type { OpId } from "../../types/gen/OpId";
   import EditableTitle from "../../ui/basic/EditableTitle.svelte";
   import ContextMenu from "../../ui/overlay/ContextMenu.svelte";
@@ -15,7 +16,10 @@
     picked: boolean;
     // Thiếu thì hàng không có menu: kho chỉ đọc, Timeline tắt, màn mẫu.
     onedit?: () => void;
+    // Dòng «tiếp từ» không có lệnh này: xóa là xóa cả cảnh ở Chương trước.
     onarchive?: () => void;
+    // Chỉ dòng «tiếp từ» có lệnh này (phiếu P-K46).
+    onsplit?: () => void;
     // Đưa cảnh «Chưa phân bổ» vào Quyển của Chương đang xem (phiếu P-F27).
     onadopt?: () => void;
     // Cảnh vừa thêm: tên mở sẵn để gõ.
@@ -30,6 +34,7 @@
     picked,
     onedit,
     onarchive,
+    onsplit,
     onadopt,
     naming = false,
     onrename,
@@ -43,22 +48,32 @@
   let open = $state(false);
 
   const name = $derived(scene.title || t("library.move.untitled"));
-  const label = $derived(t("timeline.scene.menu", { name }));
+  const shown = $derived(
+    scene.origin ? continuedLabel(scene.title, scene.origin) : name,
+  );
+  const label = $derived(t("timeline.scene.menu", { name: shown }));
   const items = $derived([
     { id: "edit", label: t("timeline.scene.edit") },
     ...(onadopt ? [{ id: "adopt", label: t("scene_forms.panel.adopt") }] : []),
-    {
-      id: "archive",
-      label: t("timeline.scene.archive"),
-      danger: true,
-      separatorBefore: true,
-    },
+    ...(onsplit ? [{ id: "split", label: t("timeline.scene.split") }] : []),
+    ...(onarchive
+      ? [
+          {
+            id: "archive",
+            label: t("timeline.scene.archive"),
+            danger: true,
+            separatorBefore: true,
+          },
+        ]
+      : []),
   ]);
-  const hasMenu = $derived(onedit !== undefined && onarchive !== undefined);
+  const hasMenu = $derived(onedit !== undefined);
+  const named = $derived(naming && onrename !== undefined);
 
   function select(id: string): void {
     if (id === "edit") onedit?.();
     else if (id === "adopt") onadopt?.();
+    else if (id === "split") onsplit?.();
     else onarchive?.();
   }
 
@@ -81,16 +96,17 @@
 {/snippet}
 
 <li bind:this={row} class:menu={hasMenu}>
-  {#if placedParts(scene).length > 0}
+  {#if placedParts(scene).length > 0 && !named}
     <button
       type="button"
       class="scene"
       class:fresh={scene.fresh}
+      class:continued={scene.origin}
       aria-pressed={picked}
       data-scene={scene.scene_id}
       onclick={onpick}
     >
-      <b>{name}</b>
+      <b>{shown}</b>
       {@render places()}
     </button>
   {:else}
@@ -98,6 +114,7 @@
       class="scene"
       class:planned={scene.passage === null}
       class:fresh={scene.fresh}
+      class:continued={scene.origin}
       data-scene={scene.scene_id}
     >
       {#if naming && onrename}
@@ -112,7 +129,7 @@
           />
         </div>
       {:else}
-        <b>{name}</b>
+        <b>{shown}</b>
       {/if}
       {#if scene.passage !== null}
         {@render places()}
@@ -223,6 +240,12 @@
   b {
     display: block;
     font-weight: var(--font-weight-strong);
+  }
+
+  /* Dòng «tiếp từ» nhạt hơn cảnh của chính Chương này. */
+  .continued b {
+    color: var(--color-text-muted);
+    font-weight: inherit;
   }
 
   /* Viền của ô tên tràn ra ngoài dòng chữ. */

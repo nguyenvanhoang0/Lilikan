@@ -2,7 +2,7 @@
 import { isAppError } from "../../bridge/gen/commands";
 import { t } from "../../i18n/translate";
 import { foldVi } from "../../text/fold-vi";
-import { shownName } from "../../text/scene-label";
+import { continuedLabel, shownName } from "../../text/scene-label";
 import {
   arcMembers,
   numberSpan,
@@ -10,7 +10,7 @@ import {
   type BoardChapter,
 } from "./timeline";
 
-export { shownName };
+export { continuedLabel, shownName };
 
 export function errorText(error: unknown): string {
   return t(isAppError(error) ? `loi.${error.code}` : "loi.internal.bug");

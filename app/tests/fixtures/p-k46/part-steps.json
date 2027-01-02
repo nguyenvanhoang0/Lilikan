@@ -1,0 +1,440 @@
+{
+  "steps": [
+    {
+      "command": "lib_chapter_create",
+      "req": {
+        "op_id": "@op1",
+        "story_id": "@story",
+        "context_id": null,
+        "volume_id": null
+      },
+      "save": {
+        "@first": "chapter_id",
+        "@doc": "doc_id"
+      }
+    },
+    {
+      "command": "ed_doc_open",
+      "req": {
+        "context_id": "@context",
+        "doc_id": "@doc",
+        "pane_id": "@pane",
+        "is_main_pane": true,
+        "workspace_key": null,
+        "continue_writing": false
+      },
+      "save": {
+        "@empty": "revision_id"
+      }
+    },
+    {
+      "command": "ed_doc_save",
+      "req": {
+        "op_id": "@op2",
+        "context_id": "@context",
+        "doc_id": "@doc",
+        "pane_id": "@pane",
+        "expected_rev": "@empty",
+        "save_kind": "manual",
+        "content": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "attrs": {
+                "id": "p1"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Hạnh nhóm bếp."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "attrs": {
+                "id": "p2"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Khói bay lên mái."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "attrs": {
+                "id": "p3"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Ông Sáu ngồi đợi."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "attrs": {
+                "id": "p4"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Nồi cơm sôi."
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "save": {
+        "@rev": "revision_id"
+      }
+    },
+    {
+      "command": "tl_scene_create_from_text",
+      "req": {
+        "op_id": "@kitchen",
+        "context_id": "@context",
+        "doc_id": "@doc",
+        "revision_id": "@rev",
+        "start": {
+          "paragraph_id": "p1",
+          "offset": 0
+        },
+        "end": {
+          "paragraph_id": "p4",
+          "offset": 12
+        },
+        "timeline_name": "Mạch",
+        "fields": {
+          "title": "Bếp",
+          "summary": "Ông Sáu về muộn",
+          "type_code": "rest"
+        }
+      },
+      "expect": {
+        "scene_id": "@kitchen"
+      }
+    },
+    {
+      "command": "lib_chapter_split",
+      "req": {
+        "op_id": "@cut",
+        "context_id": "@context",
+        "doc_id": "@doc",
+        "expected_rev": "@rev",
+        "paragraph_id": "p3",
+        "offset": 0
+      },
+      "save": {
+        "@second": "second_chapter_id",
+        "@second_doc": "second_doc_id"
+      }
+    },
+    {
+      "command": "tl_chapter_scenes_get",
+      "req": {
+        "context_id": "@context",
+        "chapter_id": "@second"
+      },
+      "expect": {
+        "scenes": [],
+        "continued": [
+          {
+            "scene_id": "@kitchen",
+            "title": "Bếp",
+            "summary": "Ông Sáu về muộn",
+            "type_code": "rest",
+            "first_chapter": {
+              "chapter_id": "@first",
+              "kind_id": "main",
+              "number": 1
+            },
+            "follows": true,
+            "parts": [
+              {
+                "doc_id": "@second_doc",
+                "place": {
+                  "first_paragraph": "p3",
+                  "last_paragraph": "p4"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "command": "tl_chapter_scenes_get",
+      "req": {
+        "context_id": "@context",
+        "chapter_id": "@first"
+      },
+      "expect": {
+        "scenes": [
+          {
+            "scene_id": "@kitchen",
+            "parts": [
+              {
+                "place": {
+                  "first_paragraph": "p1",
+                  "last_paragraph": "p2"
+                }
+              }
+            ]
+          }
+        ],
+        "continued": []
+      }
+    },
+    {
+      "command": "tl_narrative_list",
+      "req": {
+        "story_id": "@story"
+      },
+      "expect": {
+        "chapters": [
+          {
+            "chapter_id": "@first",
+            "scenes": [
+              {
+                "number": "1.1",
+                "title": "Bếp"
+              }
+            ],
+            "continued": []
+          },
+          {
+            "chapter_id": "@second",
+            "scenes": [],
+            "continued": [
+              {
+                "scene_id": "@kitchen",
+                "title": "Bếp",
+                "summary": "Ông Sáu về muộn",
+                "type_code": "rest",
+                "first_chapter": {
+                  "chapter_id": "@first",
+                  "kind_id": "main",
+                  "number": 1
+                },
+                "follows": true,
+                "needs_reattach": false
+              }
+            ]
+          }
+        ],
+        "planned": []
+      }
+    },
+    {
+      "command": "tl_scene_part_split",
+      "req": {
+        "op_id": "@op3",
+        "context_id": "@context",
+        "scene_id": "@kitchen",
+        "chapter_id": "@first"
+      },
+      "error": "input.invalid"
+    },
+    {
+      "command": "tl_scene_part_split",
+      "req": {
+        "op_id": "@op4",
+        "context_id": "@context",
+        "scene_id": "@nobody",
+        "chapter_id": "@second"
+      },
+      "error": "notfound.object"
+    },
+    {
+      "command": "tl_scene_part_split",
+      "req": {
+        "op_id": "@rest",
+        "context_id": "@context",
+        "scene_id": "@kitchen",
+        "chapter_id": "@second"
+      },
+      "expect": {
+        "scene_id": "@rest"
+      }
+    },
+    {
+      "command": "tl_scene_part_split",
+      "req": {
+        "op_id": "@rest",
+        "context_id": "@context",
+        "scene_id": "@kitchen",
+        "chapter_id": "@second"
+      },
+      "expect": {
+        "scene_id": "@rest"
+      }
+    },
+    {
+      "command": "tl_scene_part_split",
+      "req": {
+        "op_id": "@rest",
+        "context_id": "@context",
+        "scene_id": "@kitchen",
+        "chapter_id": "@first"
+      },
+      "error": "conflict.state"
+    },
+    {
+      "command": "tl_chapter_scenes_get",
+      "req": {
+        "context_id": "@context",
+        "chapter_id": "@second"
+      },
+      "expect": {
+        "scenes": [
+          {
+            "scene_id": "@rest",
+            "title": "",
+            "summary": null,
+            "type_code": null,
+            "parts": [
+              {
+                "doc_id": "@second_doc",
+                "place": {
+                  "first_paragraph": "p3",
+                  "last_paragraph": "p4"
+                }
+              }
+            ]
+          }
+        ],
+        "continued": []
+      }
+    },
+    {
+      "command": "lib_chapter_split_undo",
+      "req": {
+        "op_id": "@op5",
+        "split_op_id": "@cut"
+      },
+      "error": "conflict.state"
+    },
+    {
+      "command": "tl_scene_update",
+      "req": {
+        "op_id": "@op6",
+        "context_id": "@context",
+        "scene_id": "@rest",
+        "title": "Mưa",
+        "summary": null,
+        "type_code": null
+      }
+    },
+    {
+      "command": "tl_scene_part_split_undo",
+      "req": {
+        "op_id": "@op7",
+        "target_op_id": "@nothing"
+      },
+      "error": "conflict.state"
+    },
+    {
+      "command": "tl_scene_part_split_undo",
+      "req": {
+        "op_id": "@back",
+        "target_op_id": "@rest"
+      },
+      "expect": {
+        "scene_id": "@kitchen"
+      }
+    },
+    {
+      "command": "tl_scene_part_split_undo",
+      "req": {
+        "op_id": "@back",
+        "target_op_id": "@rest"
+      },
+      "expect": {
+        "scene_id": "@kitchen"
+      }
+    },
+    {
+      "command": "tl_scene_part_split_undo",
+      "req": {
+        "op_id": "@op8",
+        "target_op_id": "@rest"
+      },
+      "error": "conflict.state"
+    },
+    {
+      "command": "tl_scene_part_split",
+      "req": {
+        "op_id": "@rest",
+        "context_id": "@context",
+        "scene_id": "@kitchen",
+        "chapter_id": "@second"
+      },
+      "error": "conflict.state"
+    },
+    {
+      "command": "tl_narrative_list",
+      "req": {
+        "story_id": "@story"
+      },
+      "expect": {
+        "chapters": [
+          {
+            "scenes": [
+              {
+                "scene_id": "@kitchen"
+              }
+            ]
+          },
+          {
+            "scenes": [],
+            "continued": [
+              {
+                "scene_id": "@kitchen"
+              }
+            ]
+          }
+        ],
+        "planned": []
+      }
+    },
+    {
+      "command": "lib_chapter_split_undo",
+      "req": {
+        "op_id": "@op9",
+        "split_op_id": "@cut"
+      },
+      "expect": {
+        "chapter_id": "@first"
+      }
+    },
+    {
+      "command": "tl_chapter_scenes_get",
+      "req": {
+        "context_id": "@context",
+        "chapter_id": "@first"
+      },
+      "expect": {
+        "scenes": [
+          {
+            "scene_id": "@kitchen",
+            "parts": [
+              {
+                "place": {
+                  "first_paragraph": "p1",
+                  "last_paragraph": "p4"
+                }
+              }
+            ]
+          }
+        ],
+        "continued": []
+      }
+    }
+  ]
+}

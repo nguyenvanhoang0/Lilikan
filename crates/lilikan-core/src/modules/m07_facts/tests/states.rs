@@ -164,6 +164,7 @@ impl TimelineProvider<Transaction<'_>> for Fixture {
                         } else {
                             NarrativeUnitKind::Chapter
                         },
+                        continued_scene_id: None,
                     },
                     archived,
                 });
@@ -186,6 +187,7 @@ impl TimelineProvider<Transaction<'_>> for Fixture {
                     chapter_id: Some(ChapterId(Uuid::from_u128(n.into()))),
                     scene_id: None,
                     kind: NarrativeUnitKind::Chapter,
+                    continued_scene_id: None,
                 },
                 archived: false,
             });

@@ -5,7 +5,8 @@ use crate::{
 };
 use lilikan_core::modules::m04_tl::commands::{
     TlChapterScenesGetReq, TlChapterScenesGetRes, TlSceneCreateFromTextReq,
-    TlSceneCreateFromTextRes,
+    TlSceneCreateFromTextRes, TlScenePartSplitReq, TlScenePartSplitRes, TlScenePartSplitUndoReq,
+    TlScenePartSplitUndoRes,
 };
 use lilikan_core::{
     common::error::AppError,
@@ -68,6 +69,22 @@ pub(crate) fn tl_scene_create(
     req: TlSceneCreateReq,
 ) -> Result<TlSceneCreateRes, AppError> {
     commands::tl_scene_create(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn tl_scene_part_split(
+    state: State<'_, AppState>,
+    req: TlScenePartSplitReq,
+) -> Result<TlScenePartSplitRes, AppError> {
+    commands::tl_scene_part_split(&state.session()?.vault, req, utc_now_ms()?, SCENE)
+}
+
+#[tauri::command]
+pub(crate) fn tl_scene_part_split_undo(
+    state: State<'_, AppState>,
+    req: TlScenePartSplitUndoReq,
+) -> Result<TlScenePartSplitUndoRes, AppError> {
+    commands::tl_scene_part_split_undo(&state.session()?.vault, req, utc_now_ms()?, SCENE)
 }
 
 #[tauri::command]

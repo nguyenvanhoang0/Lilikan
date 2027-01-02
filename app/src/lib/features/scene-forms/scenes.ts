@@ -1,7 +1,9 @@
 // Phép tính của cảnh ở nơi đang viết và Timeline độc lập (phiếu P-B71). Không đọc bộ mẫu, để phiếu nối lệnh dùng lại.
 import type { ViewState } from "../../shell/view-state";
+import type { TlChapterScene } from "../../types/gen/TlChapterScene";
 import type { TlChapterScenesGetRes } from "../../types/gen/TlChapterScenesGetRes";
 import type { TlPartPlace } from "../../types/gen/TlPartPlace";
+import type { TlSceneOrigin } from "../../types/gen/TlSceneOrigin";
 import type { TlTimeline } from "../../types/gen/TlTimeline";
 import type { PendingWrite } from "../../workspace/pending-write";
 
@@ -37,6 +39,8 @@ export interface SceneItem {
   // Chỗ của từng phần khi cảnh có nhiều phần trong Chương.
   readonly parts?: readonly PartPassage[];
   readonly fresh?: boolean;
+  // Cảnh bắt đầu ở Chương khác, chỉ còn phần ở Chương này (phiếu P-K46): không tính là cảnh của Chương.
+  readonly origin?: TlSceneOrigin;
 }
 
 // Dải đoạn có chữ chưa thuộc cảnh nào (phiếu P-F14).
@@ -171,20 +175,30 @@ export function sceneItems(
       ...(name === undefined ? {} : { type_name: name }),
     };
   };
+  const written = ({
+    scene_id,
+    title,
+    summary,
+    type_code,
+    parts,
+  }: TlChapterScene): SceneItem => {
+    const places = parts.map(({ place }) => passageAt(paragraphs, place));
+    return {
+      scene_id,
+      title,
+      summary,
+      ...typed(type_code),
+      chapter_id: chapterId,
+      passage: places.find((place) => place !== LOST) ?? LOST,
+      parts: places,
+    };
+  };
   return [
-    ...res.scenes.map(({ scene_id, title, summary, type_code, parts }) => {
-      const places = parts.map(({ place }) => passageAt(paragraphs, place));
-      const first: PartPassage = places.find((place) => place !== LOST) ?? LOST;
-      return {
-        scene_id,
-        title,
-        summary,
-        ...typed(type_code),
-        chapter_id: chapterId,
-        passage: first,
-        parts: places,
-      };
-    }),
+    ...res.continued.map((scene) => ({
+      ...written(scene),
+      origin: { first_chapter: scene.first_chapter, follows: scene.follows },
+    })),
+    ...res.scenes.map(written),
     ...res.planned.map(({ scene_id, title, summary, type_code }) => ({
       scene_id,
       title,

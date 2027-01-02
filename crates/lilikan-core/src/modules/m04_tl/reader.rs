@@ -15,6 +15,8 @@ use rusqlite::{Connection, Transaction, params};
 use std::collections::{HashMap, HashSet, hash_map::Entry};
 use uuid::Uuid;
 
+mod continued;
+
 /// Đọc Timeline ở nhánh chính hoặc nhánh phụ. Phạm vi Thư viện trả
 /// `input.invalid`, Truyện tắt tl.lin trả `contract.provider_off`.
 pub struct TimelineReadProvider;
@@ -236,6 +238,8 @@ pub(super) struct NarrativeRows {
     archived: HashSet<ChapterId>,
     groups: HashMap<ChapterId, Vec<NarrativeSceneRow>>,
     tail: Vec<(String, Uuid)>,
+    /// Cảnh bắt đầu ở Chương khác mà còn phần ở Chương này (phiếu P-K46).
+    continued: HashMap<ChapterId, Vec<continued::ContinuedRow>>,
 }
 
 /// Cảnh đã xếp trong một Chương.
@@ -366,6 +370,7 @@ fn read_rows(
     }
     tail.sort_unstable();
     Ok(NarrativeRows {
+        continued: continued::read(tx, q.context_id, &visible)?,
         chapters: visible,
         archived,
         groups: grouped,
@@ -387,6 +392,7 @@ fn narrative_unit(
         },
         chapter_id,
         scene_id,
+        continued_scene_id: None,
     }
 }
 
@@ -472,9 +478,12 @@ impl NarrativeRows {
     fn places(&self, tx: &Connection, context_id: ContextId) -> Result<Vec<UnitPlace>, AppError> {
         let mut places = Vec::new();
         let mut index = std::num::NonZeroU64::MIN;
-        let mut push = |chapter_id, scene_id: Option<Uuid>, archived: bool| {
+        let mut push = |chapter_id, scene_id: Option<Uuid>, continued_scene_id, archived: bool| {
             places.push(UnitPlace {
-                unit: narrative_unit(index, chapter_id, scene_id),
+                unit: NarrativeUnit {
+                    continued_scene_id,
+                    ..narrative_unit(index, chapter_id, scene_id)
+                },
                 archived,
             });
             if !archived {
@@ -492,15 +501,16 @@ impl NarrativeRows {
                 .collect();
             for placed in self.placed(tx, context_id, chapter, &mut orders)? {
                 let archived = hidden || kept.contains(&placed.scene);
-                push(Some(chapter), Some(placed.scene), archived);
+                push(Some(chapter), Some(placed.scene), None, archived);
             }
             // Chương không còn cảnh nào đang dùng là một đơn vị, như `units`.
             if rows.is_empty() || (!hidden && kept.len() == rows.len()) {
-                push(Some(chapter), None, hidden);
+                let continued = self.first_continued(tx, context_id, chapter, &mut orders)?;
+                push(Some(chapter), None, continued, hidden);
             }
         }
         for &(_, scene) in &self.tail {
-            push(None, Some(scene), false);
+            push(None, Some(scene), None, false);
         }
         Ok(places)
     }
@@ -514,8 +524,11 @@ impl NarrativeRows {
     ) -> Result<Vec<NarrativeUnit>, AppError> {
         let mut units = Vec::new();
         let mut index = std::num::NonZeroU64::MIN;
-        let mut push = |index, chapter_id, scene_id: Option<Uuid>| {
-            units.push(narrative_unit(index, chapter_id, scene_id));
+        let mut push = |index, chapter_id, scene_id: Option<Uuid>, continued_scene_id| {
+            units.push(NarrativeUnit {
+                continued_scene_id,
+                ..narrative_unit(index, chapter_id, scene_id)
+            });
         };
         for &chapter in &self.chapters {
             let rows = &self.groups[&chapter];
@@ -525,18 +538,19 @@ impl NarrativeRows {
                 continue;
             }
             if rows.is_empty() {
-                push(index, Some(chapter), None);
+                let continued = self.first_continued(tx, context_id, chapter, orders)?;
+                push(index, Some(chapter), None, continued);
                 index = index.saturating_add(1);
                 continue;
             }
             for placed in self.placed(tx, context_id, chapter, orders)? {
-                push(index, Some(chapter), Some(placed.scene));
+                push(index, Some(chapter), Some(placed.scene), None);
                 index = index.saturating_add(1);
             }
         }
         if selected.is_none_or(|set| set.contains(&None)) {
             for &(_, scene) in &self.tail {
-                push(index, None, Some(scene));
+                push(index, None, Some(scene), None);
                 index = index.saturating_add(1);
             }
         }

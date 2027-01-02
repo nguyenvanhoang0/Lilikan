@@ -10,10 +10,17 @@ import type { TlChapter } from "../types/gen/TlChapter";
 import type { TlNarrativeListRes } from "../types/gen/TlNarrativeListRes";
 import type { TlPlannedScene } from "../types/gen/TlPlannedScene";
 import type { TlSceneType } from "../types/gen/TlSceneType";
-import type { TlTextBoundary } from "../types/gen/TlTextBoundary";
 import type { TlTimeline } from "../types/gen/TlTimeline";
 import type { VolumeId } from "../types/gen/VolumeId";
 import type { WritingCommands } from "./commands";
+import {
+  continuedIn,
+  partsBefore,
+  samePartSplit,
+  type SampleChapterPlace,
+  type SamplePart,
+  type SamplePartSplit,
+} from "./sample-scene-parts";
 
 // Đoạn của Doc theo thứ tự, kèm chữ.
 export interface SampleParagraph {
@@ -36,13 +43,6 @@ export interface SampleNarrativeChapter {
   readonly title: string;
   readonly volume_id: VolumeId | null;
   readonly doc: SampleChapterDoc | null;
-}
-
-interface SamplePart {
-  readonly part_id: string;
-  readonly doc_id: DocId;
-  readonly start: TlTextBoundary;
-  readonly end: TlTextBoundary;
 }
 
 interface SampleScene {
@@ -71,6 +71,8 @@ export interface TimelineBook {
   arcs: SampleArc[];
   // `op_id` là lượt đã thêm, để lượt gửi lại nhận ra hàng của mình như ID dẫn xuất ở lõi.
   members: { arc_id: string; target_id: string; op_id: string }[];
+  // Các lượt tách phần của cảnh (phiếu P-K46), theo `op_id`.
+  part_splits?: Record<string, SamplePartSplit>;
   // Loại tác giả tự đặt, thêm vào các loại có sẵn.
   types?: TlSceneType[];
 }
@@ -91,6 +93,8 @@ interface TimelineSource {
     contextId: ContextId,
     chapter: { chapter_id: ChapterId } | { doc_id: DocId },
   ) => SampleChapterDoc | null;
+  // Mọi Chương của Truyện chứa ngữ cảnh, kể cả Chương ở Lưu trữ.
+  readonly places: (contextId: ContextId) => readonly SampleChapterPlace[];
   // Null khi không có Truyện. Quyển và Chương theo thứ tự kể.
   readonly narrative: (storyId: StoryId) => {
     readonly context_id: ContextId;
@@ -113,6 +117,8 @@ type Commands = Pick<
   | "tlNarrativeList"
   | "tlSceneCreate"
   | "tlSceneCreateFromText"
+  | "tlScenePartSplit"
+  | "tlScenePartSplitUndo"
   | "tlSceneUpdate"
   | "tlSceneMove"
   | "tlSceneArchive"
@@ -310,30 +316,38 @@ export function sampleTimelines(source: TimelineSource): Commands & {
         scene.timeline_id === timeline.timeline_id &&
         !scene.archived,
     );
+    const written = ({
+      scene_id,
+      title,
+      summary,
+      type_code,
+      parts = [],
+    }: SampleScene) => ({
+      scene_id,
+      title,
+      summary,
+      type_code,
+      parts: parts
+        .filter(({ doc_id }) => doc_id === chapter.doc_id)
+        .map(({ part_id, doc_id, start, end }) => ({
+          part_id,
+          doc_id,
+          place:
+            at(start.paragraph_id) >= 0 && at(end.paragraph_id) >= 0
+              ? {
+                  first_paragraph: start.paragraph_id,
+                  last_paragraph: end.paragraph_id,
+                }
+              : null,
+        })),
+    });
     return {
       enabled: source.enabled,
       timeline,
       scene_types: [...BUILTIN_TYPES, ...(book().types ?? [])],
-      scenes: placedIn(active, chapter).map(
-        ({ scene: { scene_id, title, summary, type_code, parts = [] } }) => ({
-          scene_id,
-          title,
-          summary,
-          type_code,
-          parts: parts
-            .filter(({ doc_id }) => doc_id === chapter.doc_id)
-            .map(({ part_id, doc_id, start, end }) => ({
-              part_id,
-              doc_id,
-              place:
-                at(start.paragraph_id) >= 0 && at(end.paragraph_id) >= 0
-                  ? {
-                      first_paragraph: start.paragraph_id,
-                      last_paragraph: end.paragraph_id,
-                    }
-                  : null,
-            })),
-        }),
+      scenes: placedIn(active, chapter).map(({ scene }) => written(scene)),
+      continued: continuedIn(active, chapter, source.places(contextId)).map(
+        ({ scene, origin }) => ({ ...written(scene), ...origin }),
       ),
       planned: active
         .filter(
@@ -362,6 +376,7 @@ export function sampleTimelines(source: TimelineSource): Commands & {
       type_code,
       arc_ids: arcsOf.get(scene_id) ?? [],
     });
+    const places = source.places(story.context_id);
     const chapters = story.chapters.map(({ doc, ...chapter }) => {
       return {
         ...chapter,
@@ -373,6 +388,20 @@ export function sampleTimelines(source: TimelineSource): Commands & {
               : `${String(chapter.number)}.${String(index + 1)}`,
           needs_reattach: paragraph < 0,
         })),
+        continued: continuedIn(active, doc, places).map(
+          ({
+            scene: { scene_id, title, summary, type_code },
+            paragraph,
+            origin,
+          }) => ({
+            scene_id,
+            title,
+            summary,
+            type_code,
+            ...origin,
+            needs_reattach: paragraph < 0,
+          }),
+        ),
       };
     });
     const planned = active.filter(({ parts }) => !parts?.length);
@@ -457,6 +486,75 @@ export function sampleTimelines(source: TimelineSource): Commands & {
             return { scene_id: req.op_id };
           }),
         ),
+    // Không qua `once`: lượt đã hoàn tác mà gửi lại thì bị từ chối, như lõi.
+    tlScenePartSplit: ({ op_id, ...request }) =>
+      source.read(() => {
+        writable();
+        const state = book();
+        const done = state.part_splits?.[op_id];
+        if (done)
+          return !done.undone && samePartSplit(done.request, request)
+            ? { scene_id: op_id }
+            : fail("conflict.state");
+        const scene = sceneOf(request.scene_id);
+        if (scene.archived) fail("notfound.archived");
+        if (!source.enabled) fail("module.off");
+        const { chapter_id, context_id } = request;
+        const chapter =
+          source.chapterDoc(context_id, { chapter_id }) ??
+          fail("notfound.object");
+        const parts = scene.parts ?? [];
+        const kept = partsBefore(
+          parts,
+          chapter_id,
+          source.places(context_id),
+          fail,
+        );
+        scene.parts = parts.slice(0, kept);
+        state.scenes.push({
+          scene_id: op_id,
+          context_id,
+          timeline_id: scene.timeline_id,
+          volume_id: chapter.volume_id,
+          title: "",
+          summary: null,
+          type_code: null,
+          archived: false,
+          parts: parts.slice(kept),
+        });
+        (state.part_splits ??= {})[op_id] = {
+          request,
+          kept,
+          parts: parts.slice(kept).map(({ part_id }) => part_id),
+        };
+        source.persist();
+        return { scene_id: op_id };
+      }),
+    tlScenePartSplitUndo: async ({ op_id, target_op_id }) =>
+      once(op_id, () => {
+        writable();
+        const { scenes, part_splits } = book();
+        const done = part_splits?.[target_op_id];
+        if (!done || done.undone) return fail("conflict.state");
+        const [old, made] = [done.request.scene_id, target_op_id].map((id) =>
+          scenes.find(({ scene_id }) => scene_id === id),
+        );
+        const moved = made?.parts ?? [];
+        if (
+          !old ||
+          !made ||
+          old.archived ||
+          made.archived ||
+          old.parts?.length !== done.kept ||
+          moved.map(({ part_id }) => part_id).join() !== done.parts.join()
+        )
+          return fail("conflict.state");
+        old.parts = [...old.parts, ...moved];
+        made.parts = undefined;
+        made.archived = true;
+        done.undone = true;
+        return { scene_id: old.scene_id };
+      }),
     tlViewGet: ({ context_id, timeline_id }) =>
       source.read(() => view(context_id, timeline_id)),
     tlSceneCreate: async (req) =>

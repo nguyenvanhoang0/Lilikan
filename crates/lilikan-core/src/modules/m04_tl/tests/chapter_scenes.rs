@@ -393,6 +393,7 @@ fn empty_chapter_reads_without_creating_a_timeline() {
             timeline: None,
             scene_types: Vec::new(),
             scenes: Vec::new(),
+            continued: Vec::new(),
             planned: Vec::new(),
         }
     );

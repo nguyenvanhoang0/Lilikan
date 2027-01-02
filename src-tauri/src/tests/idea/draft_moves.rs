@@ -559,3 +559,11 @@ fn the_sample_bridge_steps_answer_the_same_here() {
         "../../../../app/tests/fixtures/p-g75/idea-steps.json"
     ));
 }
+
+// Nghiệm thu P-K46 ca 1, 6, 8: cột cạnh bài, trang Timeline, lượt tách và Hoàn tác trả như cầu mẫu.
+#[test]
+fn a_scene_carried_into_the_next_chapter_answers_like_the_sample_bridge() {
+    run_steps(include_str!(
+        "../../../../app/tests/fixtures/p-k46/part-steps.json"
+    ));
+}

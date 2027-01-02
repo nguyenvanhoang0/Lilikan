@@ -14,6 +14,7 @@
   import {
     canWrite,
     columnRows,
+    placedParts,
     rowPassages,
     scenesOfChapter,
     type ChapterItem,
@@ -55,6 +56,8 @@
     // Thiếu thì cảnh không có menu.
     onedit?: (scene: SceneItem) => void;
     onarchive?: (scene: SceneItem) => void;
+    // Tách phần ở Chương này của cảnh «tiếp từ» thành cảnh riêng (phiếu P-K46).
+    onsplit?: (scene: SceneItem) => void;
     // Tạo cảnh từ một dải; `from` là nút vừa bấm. Thiếu khi không khung nào đang sửa Chương của cột.
     oncreate?: (gap: SceneGap, from: HTMLElement) => void;
     // Cảnh dự kiến vừa thêm, đang mở ô tên.
@@ -85,6 +88,7 @@
     onaddplan,
     onedit,
     onarchive,
+    onsplit,
     oncreate,
     naming = null,
     onrename,
@@ -99,7 +103,10 @@
   );
   const rows = $derived(columnRows(shown, gaps));
   const writable = $derived(canWrite(situation) && situation !== "off");
-  const written = $derived(shown.length - planCount);
+  const continuedCount = $derived(
+    shown.filter((scene) => scene.origin !== undefined).length,
+  );
+  const written = $derived(shown.length - planCount - continuedCount);
   // Chưa biết Chương có mấy cảnh thì không nói số cảnh.
   const unread = $derived(situation === "loading" || problem !== undefined);
   const counts = $derived.by(() => {
@@ -122,11 +129,12 @@
   const marking = $derived.by(() => {
     const passages = rowPassages(picked, shown, gaps);
     if (passages.length === 0) return null;
+    const marked = shown.find(({ scene_id }) => scene_id === picked);
     return t("scene_forms.panel.marking", {
       passage: passages.map(passageLabel).join(", "),
-      name:
-        shown.find(({ scene_id }) => scene_id === picked)?.title ??
-        t("scene_forms.panel.unbound"),
+      name: marked
+        ? marked.title || t("library.move.untitled")
+        : t("scene_forms.panel.unbound"),
     });
   });
 
@@ -278,8 +286,14 @@
                   {scene}
                   picked={picked === scene.scene_id}
                   onedit={onedit && writable ? () => onedit(scene) : undefined}
-                  onarchive={onarchive && writable
+                  onarchive={onarchive && writable && !scene.origin
                     ? () => onarchive(scene)
+                    : undefined}
+                  onsplit={onsplit &&
+                  writable &&
+                  scene.origin?.follows &&
+                  placedParts(scene).length > 0
+                    ? () => onsplit(scene)
                     : undefined}
                   naming={naming === scene.scene_id}
                   {onrename}

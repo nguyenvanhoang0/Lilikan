@@ -7,6 +7,7 @@
   import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
   import type { TlArc } from "../../types/gen/TlArc";
   import type { TlArcTarget } from "../../types/gen/TlArcTarget";
+  import type { TlNarrativeContinuedScene } from "../../types/gen/TlNarrativeContinuedScene";
   import type { TlNarrativeScene } from "../../types/gen/TlNarrativeScene";
   import type { TlScenePosition } from "../../types/gen/TlScenePosition";
   import type { VolumeId } from "../../types/gen/VolumeId";
@@ -20,6 +21,7 @@
   import {
     arcCount,
     chapterLabel,
+    continuedLabel,
     errorText,
     matchesQuery,
     sceneTypeName,
@@ -53,6 +55,13 @@
     type TabPlace,
   } from "./timeline";
 
+  // Cảnh vừa tách từ dòng «tiếp từ», chưa có tên (phiếu P-K46).
+  interface SplitScene {
+    readonly scene_id: string;
+    // Ghi lần đặt tên đầu tiên mà vẫn để lại Hoàn tác của lượt tách.
+    readonly name: (fields: SceneFields) => Promise<void>;
+  }
+
   type RevealKind = "scene" | "chapter" | "arc" | "title";
 
   interface Props {
@@ -75,6 +84,12 @@
       before: SceneFields,
     ) => void | Promise<void>;
     onarchivescene: (sceneId: string, name: string) => void | Promise<void>;
+    // Tách phần ở Chương của cảnh «tiếp từ» thành cảnh riêng (phiếu P-K46); null khi lỗi, nơi dùng đã báo. Thiếu
+    // thì dòng không có lệnh tách.
+    onsplitscene?: (
+      scene: TlNarrativeContinuedScene,
+      chapter: BoardChapter,
+    ) => Promise<SplitScene | null>;
     // Dời cảnh dự kiến (phiếu P-F27): `board` đổi ngay, nơi dùng tự gửi lõi và báo kết quả. Thiếu thì không có mục dời.
     onmovescene?: (sceneId: string, name: string, to: TlScenePosition) => void;
     // Lưu các Arc của một cảnh hay một Chương; thiếu thì không có «Thuộc Arc…».
@@ -114,6 +129,7 @@
     onaddscene,
     onsavescene,
     onarchivescene,
+    onsplitscene,
     onmovescene,
     onmemberarcs,
     onsavearc,
@@ -144,7 +160,11 @@
   let dialogKey = $state(0);
   // Hộp cảnh, hộp Arc: null là tạo mới.
   let sceneOpen = $state(false);
-  let editedScene = $state<BoardScene | null>(null);
+  let editedScene = $state.raw<BoardScene | TlNarrativeContinuedScene | null>(
+    null,
+  );
+  // Cảnh vừa tách, đang đặt tên ở hộp cảnh.
+  let split = $state.raw<SplitScene | null>(null);
   let arcDialogOpen = $state(false);
   let editedArc = $state<TlArc | null>(null);
   let archiveOpen = $state(false);
@@ -391,11 +411,39 @@
   const rowMenu = (row: Element | null | undefined) =>
     row?.querySelector<HTMLElement>('button[aria-haspopup="menu"]');
 
-  function openScene(scene: BoardScene | null): void {
+  function openScene(
+    scene: BoardScene | TlNarrativeContinuedScene | null,
+  ): void {
+    split = null;
     editedScene = scene;
     dialogKey += 1;
     sceneOpen = true;
   }
+
+  // Dòng «tiếp từ» mất sau lượt tách: mở hộp đặt tên cho cảnh mới. Bỏ hộp thì cảnh để trống tên.
+  async function splitScene(
+    scene: TlNarrativeContinuedScene,
+    chapter: BoardChapter,
+  ): Promise<void> {
+    if (busy) return;
+    busy = true;
+    const made = await onsplitscene?.(scene, chapter);
+    busy = false;
+    const added = board?.chapters
+      .flatMap(({ scenes }) => scenes)
+      .find(({ scene_id }) => scene_id === made?.scene_id);
+    if (!made || !added) return;
+    openScene(added);
+    split = made;
+  }
+
+  // Hộp đặt tên vừa đóng, dù lưu hay bỏ: nút đã mở nó không còn, nên focus tới cảnh mới.
+  $effect(() => {
+    const made = split;
+    if (sceneOpen || !made) return;
+    split = null;
+    void focusAfterClose(() => rowMenu(find("data-scene", made.scene_id)));
+  });
 
   // ---------- xếp lại cảnh dự kiến và Arc của cảnh (phiếu P-F27) ----------
 
@@ -526,7 +574,9 @@
       fields.type_code === scene.type_code;
     if (
       same ||
-      (await attempt(() => onsavescene(scene.scene_id, fields, scene)))
+      (await attempt(() =>
+        split ? split.name(fields) : onsavescene(scene.scene_id, fields, scene),
+      ))
     ) {
       sceneOpen = false;
       if (!typed || fields.type_code === sceneType) return;
@@ -768,6 +818,24 @@
   />
 {/snippet}
 
+{#snippet continuedRows(chapter: BoardChapter, follows: boolean)}
+  {#each chapter.continued.filter((scene) => scene.follows === follows) as scene (scene.scene_id)}
+    <SceneRow
+      {scene}
+      name={continuedLabel(scene.title, scene)}
+      type={board ? sceneTypeName(board, scene.type_code) : ""}
+      {writable}
+      standalone={false}
+      mark={marked.has(scene.scene_id) ? arcMark : ""}
+      onopen={writable ? () => openScene(scene) : undefined}
+      onedit={() => openScene(scene)}
+      onsplit={onsplitscene && follows && !scene.needs_reattach
+        ? () => void splitScene(scene, chapter)
+        : undefined}
+    />
+  {/each}
+{/snippet}
+
 {#snippet section(group: BoardGroup)}
   <section data-group={group.kind}>
     {#if group.kind !== "outside" && (inStory || group.kind === "volume")}
@@ -822,9 +890,11 @@
             {/if}
           </span>
         </li>
+        {@render continuedRows(chapter, true)}
         {#each chapter.scenes as scene (scene.scene_id)}
           {@render sceneRow(scene, chapter)}
         {/each}
+        {@render continuedRows(chapter, false)}
       {/each}
       {#each group.scenes as scene (scene.scene_id)}
         {@render sceneRow(scene, null)}

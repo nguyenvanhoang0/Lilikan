@@ -16,11 +16,12 @@
   import type { TlArc } from "../../types/gen/TlArc";
   import type { TlArcSaveRes } from "../../types/gen/TlArcSaveRes";
   import type { TlArcTarget } from "../../types/gen/TlArcTarget";
+  import type { TlNarrativeContinuedScene } from "../../types/gen/TlNarrativeContinuedScene";
   import type { TlNarrativeScene } from "../../types/gen/TlNarrativeScene";
   import Button from "../../ui/basic/Button.svelte";
   import { answered } from "../../workspace/idea-writes";
   import { sceneWriter, type SceneFields } from "../../workspace/scene-writer";
-  import { errorText, shownName } from "./labels";
+  import { chapterLabel, errorText, shownName } from "./labels";
   import {
     readPlace,
     readTimeline,
@@ -41,6 +42,7 @@
     type MemberArcs,
     type TabPlace,
   } from "./timeline";
+  import type { TlScenePartSplitRes } from "../../types/gen/TlScenePartSplitRes";
   import type { TlScenePosition } from "../../types/gen/TlScenePosition";
   import type { VolumeId } from "../../types/gen/VolumeId";
   import TimelineTab from "./TimelineTab.svelte";
@@ -449,6 +451,63 @@
     );
   };
 
+  // Tách phần ở một Chương của cảnh «tiếp từ» thành cảnh riêng (phiếu P-K46). Đặt tên xong vẫn còn Hoàn tác của cả lượt
+  // tách, không phải của riêng cái tên.
+  async function splitScene(
+    { scene_id, title }: TlNarrativeContinuedScene,
+    chapter: BoardChapter,
+  ) {
+    const { context_id } = current();
+    const { chapter_id } = chapter;
+    const run = (op_id: OpId) =>
+      app.tlScenePartSplit({ op_id, context_id, scene_id, chapter_id });
+    try {
+      const made = await write<null, TlScenePartSplitRes>(
+        `split:${scene_id}:${chapter_id}`,
+        null,
+        {
+          first: run,
+          amend: run,
+        },
+      );
+      const announce = () => {
+        undoable(
+          t("timeline.toast.scene_split", {
+            name: shownName(title),
+            chapter: chapterLabel(chapter),
+          }),
+          (op_id) =>
+            app.tlScenePartSplitUndo({
+              op_id,
+              target_op_id: made.scene_id as OpId,
+            }),
+          about("chapter", chapter_id),
+        );
+      };
+      announce();
+      await load();
+      return {
+        scene_id: made.scene_id,
+        name: async (fields: SceneFields) => {
+          await overwrite(`scene:${made.scene_id}`, fields, (op_id, content) =>
+            app.tlSceneUpdate({
+              op_id,
+              context_id,
+              scene_id: made.scene_id,
+              ...content,
+            }),
+          );
+          announce();
+          await load();
+        },
+      };
+    } catch (cause) {
+      notify({ message: errorText(cause) });
+      await load();
+      return null;
+    }
+  }
+
   // Arc của Truyện cần Timeline trước. Lõi trả Timeline đã có nếu lượt trước đã tạo xong.
   async function ensureTimeline(): Promise<void> {
     const { context_id, timeline_id, timeline_name } = current();
@@ -623,6 +682,7 @@
   onaddscene={addScene}
   onsavescene={saveScene}
   onarchivescene={archiveScene}
+  onsplitscene={splitScene}
   onmovescene={moveScene}
   onmemberarcs={saveMemberArcs}
   onsavearc={saveArc}

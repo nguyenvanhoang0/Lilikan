@@ -1,5 +1,8 @@
 //! Hợp đồng IPC cho cảnh ở nơi đang viết: đọc cảnh của Chương, tạo cảnh từ vùng đang chọn.
-use super::super::{self as timeline, ChapterScene, ChapterScenePart, PartPlace, SceneFields};
+use super::super::{
+    self as timeline, ChapterScene, ChapterScenePart, ContinuedChapterScene, FirstChapter,
+    PartPlace, PartSplit, SceneFields,
+};
 use super::{TlPlannedScene, TlSceneFields, TlSceneType, TlTimeline, convert};
 use crate::{
     common::{
@@ -42,6 +45,8 @@ pub struct TlChapterScenesGetRes {
     pub scene_types: Vec<TlSceneType>,
     /// Cảnh có bản văn trong Chương, theo thứ tự kể.
     pub scenes: Vec<TlChapterScene>,
+    /// Cảnh bắt đầu ở Chương khác mà còn phần ở Chương này, theo chỗ trong bài. Không tính là cảnh của Chương.
+    pub continued: Vec<TlChapterContinuedScene>,
     /// Cảnh dự kiến chưa có phần bản văn, chung cho các Chương cùng Quyển.
     pub planned: Vec<TlPlannedScene>,
 }
@@ -70,6 +75,65 @@ impl From<ChapterScene> for TlChapterScene {
             summary: scene.summary,
             type_code: scene.type_code,
             parts: convert(scene.parts),
+        }
+    }
+}
+
+/// Nơi có phần đầu của một cảnh còn tiếp ở Chương khác.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct TlSceneOrigin {
+    /// Chương có phần đầu. Trống khi Chương đó, hoặc Quyển của nó, đang ở Lưu trữ.
+    pub first_chapter: Option<TlFirstChapter>,
+    /// Phần đầu ở Chương đứng trước. Sai khi phần đầu đã sang Chương đứng sau.
+    pub follows: bool,
+}
+
+/// Chương có phần đầu của một cảnh.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct TlFirstChapter {
+    /// ID Chương.
+    pub chapter_id: ChapterId,
+    /// Loại Chương. Ngoại truyện có dãy số riêng.
+    pub kind_id: String,
+    /// Số Chương, trống khi loại Chương không đánh số.
+    pub number: Option<i64>,
+    /// Tên Chương.
+    pub title: String,
+}
+
+impl From<FirstChapter> for TlFirstChapter {
+    fn from(chapter: FirstChapter) -> Self {
+        Self {
+            chapter_id: chapter.chapter_id,
+            kind_id: chapter.kind_id,
+            number: chapter.number,
+            title: chapter.title,
+        }
+    }
+}
+
+/// Cảnh còn tiếp ở Chương đang đọc.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct TlChapterContinuedScene {
+    /// Cảnh, với các phần nằm trong Chương này.
+    #[serde(flatten)]
+    pub scene: TlChapterScene,
+    /// Nơi có phần đầu.
+    #[serde(flatten)]
+    pub origin: TlSceneOrigin,
+}
+
+impl From<ContinuedChapterScene> for TlChapterContinuedScene {
+    fn from(found: ContinuedChapterScene) -> Self {
+        Self {
+            scene: found.scene.into(),
+            origin: TlSceneOrigin {
+                first_chapter: found.first_chapter.map(Into::into),
+                follows: found.follows,
+            },
         }
     }
 }
@@ -126,6 +190,7 @@ pub fn tl_chapter_scenes_get(
         timeline: found.timeline.map(Into::into),
         scene_types: convert(found.scene_types),
         scenes: convert(found.scenes),
+        continued: convert(found.continued),
         planned: convert(found.planned),
     })
 }
@@ -210,4 +275,72 @@ pub fn tl_scene_create_from_text(
         hooks,
     )?;
     Ok(TlSceneCreateFromTextRes { scene_id })
+}
+
+/// Yêu cầu tách phần của cảnh đã nằm ở Chương sau thành cảnh riêng.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct TlScenePartSplitReq {
+    /// ID lượt ghi, đồng thời là ID cảnh mới.
+    pub op_id: OpId,
+    /// Ngữ cảnh chứa cảnh.
+    pub context_id: ContextId,
+    /// Cảnh còn tiếp ở Chương.
+    pub scene_id: Uuid,
+    /// Chương mà từ đó các phần sang cảnh mới.
+    pub chapter_id: ChapterId,
+}
+
+/// Kết quả tách phần của cảnh.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct TlScenePartSplitRes {
+    /// ID cảnh mới, chưa có tên.
+    pub scene_id: Uuid,
+}
+
+/// Tách phần của cảnh, báo `hooks` một lần. Chuyển nguyên lỗi từ ca dùng.
+pub fn tl_scene_part_split(
+    vault: &Vault,
+    req: TlScenePartSplitReq,
+    now: UtcMs,
+    hooks: &[&dyn SceneChangeHook],
+) -> Result<TlScenePartSplitRes, AppError> {
+    let request = PartSplit {
+        context_id: req.context_id,
+        scene_id: req.scene_id,
+        chapter_id: req.chapter_id,
+    };
+    let scene_id = timeline::split_scene_parts(vault, req.op_id, request, now, hooks)?;
+    Ok(TlScenePartSplitRes { scene_id })
+}
+
+/// Yêu cầu hoàn tác một lượt tách phần của cảnh.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct TlScenePartSplitUndoReq {
+    /// ID lượt ghi.
+    pub op_id: OpId,
+    /// Lượt tách cần hoàn tác.
+    pub target_op_id: OpId,
+}
+
+/// Kết quả hoàn tác lượt tách.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct TlScenePartSplitUndoRes {
+    /// Cảnh đã nhận lại các phần.
+    pub scene_id: Uuid,
+}
+
+/// Hoàn tác lượt tách, báo `hooks` một lần. Chuyển nguyên lỗi từ ca dùng.
+pub fn tl_scene_part_split_undo(
+    vault: &Vault,
+    req: TlScenePartSplitUndoReq,
+    now: UtcMs,
+    hooks: &[&dyn SceneChangeHook],
+) -> Result<TlScenePartSplitUndoRes, AppError> {
+    let scene_id =
+        timeline::undo_split_scene_parts(vault, req.op_id, req.target_op_id, now, hooks)?;
+    Ok(TlScenePartSplitUndoRes { scene_id })
 }

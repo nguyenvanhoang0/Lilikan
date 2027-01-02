@@ -129,6 +129,7 @@ test("scenes of the vault take their paragraph numbers from the text", () => {
         parts: [part(null), part("d", "d"), part("a", "x")],
       },
     ],
+    continued: [],
     planned: [{ scene_id: "plan", title: "", type_code: null }],
   };
   const read = (ids) => sceneItems(res, "c12", ids);
@@ -154,6 +155,47 @@ test("scenes of the vault take their paragraph numbers from the text", () => {
     typeBefore([gone], "c12", { first: 1, last: 1 }, "action"),
     "action",
   );
+});
+
+// Nghiệm thu P-K46 ca 1, 2: phần tiếp của cảnh ở Chương trước lấp dải «Chưa gắn cảnh» và đứng trước cảnh kế.
+test("the rest of a scene from the chapter before leaves no gap", () => {
+  const ids = ["a", "b", "c", "d"];
+  const at = (first, last) => [
+    {
+      part_id: first,
+      doc_id: "d",
+      place: { first_paragraph: first, last_paragraph: last },
+    },
+  ];
+  const origin = { first_chapter: null, follows: true };
+  const res = {
+    scene_types: [],
+    scenes: [
+      { scene_id: "own", title: "Bến", type_code: null, parts: at("c", "d") },
+    ],
+    continued: [
+      {
+        scene_id: "rest",
+        title: "Bếp",
+        type_code: "rest",
+        parts: at("a", "b"),
+        ...origin,
+      },
+    ],
+    planned: [],
+  };
+  const items = sceneItems(res, "c15", ids);
+  const gaps = sceneGaps(items, { ids, blank: [] });
+  assert.deepEqual(gaps, []);
+  const rows = columnRows(scenesOfChapter(items, "c15"), gaps);
+  assert.deepEqual(
+    rows.map(({ scene }) => [scene.scene_id, scene.origin]),
+    [
+      ["rest", origin],
+      ["own", undefined],
+    ],
+  );
+  assert.deepEqual(rowPassages("rest", items, gaps), [{ first: 1, last: 2 }]);
 });
 
 test("paragraphs of saved text are counted like the core does", () => {

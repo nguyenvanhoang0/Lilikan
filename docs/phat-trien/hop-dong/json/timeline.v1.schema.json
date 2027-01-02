@@ -48,6 +48,10 @@
        "type": "null"
       }
      ]
+    },
+    "continued_scene_id": {
+     "$ref": "#/$defs/Id",
+     "description": "Chỉ có ở Chương không có cảnh nào bắt đầu mà còn phần của cảnh ở Chương khác: ID cảnh đó, nên Chương không phải «chưa chia cảnh» (P-K46)"
     }
    }
   },
@@ -97,6 +101,10 @@
        "type": "null"
       }
      ]
+    },
+    "continued_scene_id": {
+     "$ref": "#/$defs/Id",
+     "description": "Chỉ có ở Chương không có cảnh nào bắt đầu mà còn phần của cảnh ở Chương khác: ID cảnh đó, nên Chương không phải «chưa chia cảnh» (P-K46)"
     }
    }
   },

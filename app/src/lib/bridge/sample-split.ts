@@ -1,9 +1,10 @@
 // Chia Chương của bộ lệnh mẫu (phiếu P-A99), theo luật của lõi ở `n3_editor/split_text.rs`: không mất chữ, nửa trước
-// giữ ID đoạn bị cắt. Bộ mẫu không giữ neo nên số mục đi theo đều là 0.
+// giữ ID đoạn bị cắt. Bộ mẫu chỉ giữ phần của cảnh, nên số mục đi theo đều là 0.
 import type { ChapterSplitCounts } from "../types/gen/ChapterSplitCounts";
 import type { ChapterSplitPoint } from "../types/gen/ChapterSplitPoint";
 import type { LibChapterSplitRes } from "../types/gen/LibChapterSplitRes";
 import type { JsonValue } from "../types/gen/serde_json/JsonValue";
+import type { SampleCutParts } from "./sample-scene-parts";
 
 interface Inline {
   type: string;
@@ -23,6 +24,8 @@ export interface SampleSplit {
   // Thứ tự kể ngay sau lượt chia, để biết có Chương nào đã dời.
   order: string[];
   before: JsonValue;
+  // Phần cảnh đã đi theo chữ (phiếu P-K46).
+  scene_parts?: SampleCutParts;
 }
 
 export const NO_COUNTS: ChapterSplitCounts = {
