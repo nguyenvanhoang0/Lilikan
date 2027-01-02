@@ -1495,9 +1495,12 @@
     arrival = arrivalAt(next);
     if (next.page === "feature" || next.page === "studio")
       replaceRoute(next, trail);
-    // Đổi địa chỉ cũ `#/p/<id>` thành địa chỉ hiện tại, và đánh dấu mục lịch sử này đã tới một lần.
-    else if (arrival) replaceRoute(next, []);
-    else if (next.page === "story") {
+    else if (arrival) {
+      // Đổi địa chỉ cũ `#/p/<id>` thành địa chỉ hiện tại, và đánh dấu mục lịch sử này đã tới một lần. Lùi ngay sau khi
+      // mở thì địa chỉ đã sang nơi khác trước khi sự kiện này tới: mục đó là của nơi khác, không ghi đè.
+      const here = parseRoute(globalThis.location.hash);
+      if (routeHref(here) === routeHref(next)) replaceRoute(next, []);
+    } else if (next.page === "story") {
       // Địa chỉ cũ của một tab, hay tab vừa bị tắt, đổi thành địa chỉ hiện tại ngay trong mục lịch sử đó. Địa chỉ đã
       // sang nơi khác khi sự kiện này mới tới thì mục đó là của nơi khác, không ghi đè.
       const { hash } = globalThis.location;

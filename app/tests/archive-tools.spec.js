@@ -338,6 +338,84 @@ test.describe("case 7: one place for the Archive", () => {
     await expect(tab(page, /^Wiki/)).toHaveAttribute("aria-selected", "true");
   });
 
+  // Lùi ngay sau khi mở: địa chỉ đã về nơi cũ rồi app mới nhận hashchange của Lưu trữ. Giữ cả hai sự kiện rồi phát lại
+  // đúng thứ tự đó, để ca không phụ thuộc tốc độ máy. Phải đăng ký trước app, vì sự kiện của `window` tới các nơi nghe
+  // theo thứ tự đăng ký.
+  const holdArrivals = (page) =>
+    page.addInitScript(() => {
+      const held = [];
+      addEventListener("hashchange", (event) => {
+        if (!globalThis.backAtOnce) return;
+        event.stopImmediatePropagation();
+        held.push(event);
+        if (held.length === 1) {
+          history.back();
+          return;
+        }
+        globalThis.backAtOnce = false;
+        const late = {
+          opened: new URL(held[0].newURL).hash,
+          at: location.hash,
+        };
+        for (const { oldURL, newURL } of held)
+          dispatchEvent(new HashChangeEvent("hashchange", { oldURL, newURL }));
+        globalThis.lateArrival = late;
+      });
+    });
+  const backAtOnce = (page) =>
+    page.evaluate(() => (globalThis.backAtOnce = true));
+  const lateArrival = (page) => page.evaluate(() => globalThis.lateArrival);
+
+  test("going back at once keeps the way back of the page one returns to", async ({
+    page,
+  }) => {
+    await holdArrivals(page);
+    await page.goto("/#/settings/help");
+    await button(page, "Mở Thư viện chức năng").click();
+    const open = button(
+      page.locator('[data-feature-entry="archive"]'),
+      "Mở Lưu trữ",
+    );
+    await expect(open).toBeVisible();
+    await backAtOnce(page);
+    await open.click();
+    await expect
+      .poll(() => lateArrival(page))
+      .toEqual({ opened: "#/library?tab=archive", at: "#/p/feature-library" });
+    await expect(open).toBeVisible();
+    await expect(page).toHaveURL(/#\/p\/feature-library$/);
+    await button(page, "Quay lại").click();
+    await expect(page).toHaveURL(/#\/settings\/help$/);
+  });
+
+  // Hai nơi đầu đỏ trên mã cũ. Tab Wiki là ca hồi quy: app ghi lại địa chỉ của tab khi về tới.
+  for (const [place, heading] of [
+    ["#/settings", "Cài đặt"],
+    ["#/library", "Thư viện"],
+    ["#/library?tab=wiki", "Thư viện"],
+  ])
+    test(`going back at once to ${place} keeps its address`, async ({
+      page,
+    }) => {
+      await holdArrivals(page);
+      await page.goto(`/${place}`);
+      await expect(title(page)).toHaveText(heading);
+      await backAtOnce(page);
+      await go(page, "#/library?tab=archive");
+      await expect
+        .poll(() => lateArrival(page))
+        .toEqual({ opened: "#/library?tab=archive", at: place });
+      await expect(title(page)).toHaveText(heading);
+      expect(await page.evaluate(() => location.hash)).toBe(place);
+      await page.reload();
+      await expect(title(page)).toHaveText(heading);
+      if (heading === "Thư viện")
+        await expect(tab(page, /^Lưu trữ/)).toHaveAttribute(
+          "aria-selected",
+          "false",
+        );
+    });
+
   test("a profile opened from the Wiki tab leads back to that tab", async ({
     page,
   }) => {
