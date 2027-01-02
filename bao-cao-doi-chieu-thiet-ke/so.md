@@ -584,7 +584,11 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-574 | 🟡 | Trang Truyện | Vào lại trang mà đọc lại lỗi: thẻ lỗi đẩy cả trang xuống 116 px, không nói đang xem bản lần trước; nên vào P-E82 hàng 17 | TL nhận: P-E82 (hàng 21) |
 | HD-575 | 🟠 | Trang Quyển | Cuộn trang Truyện rồi bấm Quyển 2: trang Quyển mở ở giữa danh sách (cuộn 690, tên Quyển ở y −578), bản 01/01 mở từ đầu; `page-scroll.ts` không đưa trang mới về đầu; nên vào P-F94 | TL nhận: P-U16 |
 | HD-576 | 🟡 | Trang Quyển | Vào lại trang mà đọc lại lỗi: thẻ lỗi đẩy trang xuống 116 px như HD-574, vào từ trang đã cuộn thì không thấy thẻ; nên vào P-E91 hàng 10 | TL nhận: P-E91 (hàng 10) |
-| HD-577 | 🟠 | Soạn thảo: vùng viết | Mở v1 khi đang viết v2: gõ không ra chữ mà không chỗ nào nói «chỉ đọc», tám nút mờ không nêu lý do; nên vào P-F91 Phần 2 cạnh ca 6 | mở |
-| HD-578 | 🟠 | Soạn thảo: vùng viết | Cửa sổ 1100 px mở cột nào cũng mất nút «Định dạng khác» và «Tìm» vào ⋯, từ lượt đổi chữ 01/01; T2 §5 bỏ nhãn chữ trước; nên vào P-F91 Phần 2 | mở |
-| HD-579 | 🟠 | Soạn thảo: vùng viết | ⋯ › «Mục tiêu viết…»: Hủy, Esc hay Lưu xong thì ở lại tab Hành trình viết, không về bài; A26 «Về điều khiển mở»; nên vào P-U13 | mở |
-| HD-580 | 🟡 | Soạn thảo: vùng viết | Hộp Liên kết vẫn gợi ý «Bắt đầu bằng http://…» dù đã nhận `lilikan.vn`; địa chỉ thư thiếu `mailto:` bị từ chối; nên vào P-F94 cạnh hàng 13b | mở |
+| HD-577 | 🟠 | Soạn thảo: vùng viết | Mở v1 khi đang viết v2: gõ không ra chữ mà không chỗ nào nói «chỉ đọc», tám nút mờ không nêu lý do; nên vào P-F91 Phần 2 cạnh ca 6 | TL nhận: P-F91 (Phần 2, hàng 12) |
+| HD-578 | 🟠 | Soạn thảo: vùng viết | Cửa sổ 1100 px mở cột nào cũng mất nút «Định dạng khác» và «Tìm» vào ⋯, từ lượt đổi chữ 01/01; T2 §5 bỏ nhãn chữ trước; nên vào P-F91 Phần 2 | TL nhận: P-F91 (Phần 2, hàng 13) |
+| HD-579 | 🟠 | Soạn thảo: vùng viết | ⋯ › «Mục tiêu viết…»: Hủy, Esc hay Lưu xong thì ở lại tab Hành trình viết, không về bài; A26 «Về điều khiển mở»; nên vào P-U13 | TL nhận: P-C53 (hàng 20) |
+| HD-580 | 🟡 | Soạn thảo: vùng viết | Hộp Liên kết vẫn gợi ý «Bắt đầu bằng http://…» dù đã nhận `lilikan.vn`; địa chỉ thư thiếu `mailto:` bị từ chối; nên vào P-F94 cạnh hàng 13b | TL nhận: P-F94 (hàng 13c) |
+| HD-581 | 🔴 | Soạn thảo: tab và khung | Chương có bản chính v1, đang viết v2 ở khung Phụ: «Sửa ở đây» bị từ chối mà không báo, con trỏ về khung Chính, chữ gõ tiếp vào Chương khác; nên vào P-F91 Phần 2 hàng 12 | mở |
+| HD-582 | 🟠 | Soạn thảo: tab và khung | Dải «Bạn đang viết v2…» hiện, ẩn theo focus làm hai khung nhảy 64 px: cú bấm «Sửa ở đây», «Đưa vào khung Chính» bị mất; nên đặt dải trong khung, vào P-F91 Phần 2 hàng 12 | mở |
+| HD-583 | 🟠 | Soạn thảo: tab và khung | Mở lại app: khung bản cũ mất «So sánh với bản đang viết», «Viết bản mới từ đây…» (`saved-layout.ts` bỏ `opener`); nên vào P-F94 hàng 2 | mở |
+| HD-584 | 🟡 | Soạn thảo: tab và khung | Không khung nào giữ quyền sửa mà thanh trạng thái vẫn ghi «Quyền sửa: Cầu Bến Gió»; nên vào P-F91 Phần 3 hàng 6 | mở |
