@@ -32,6 +32,7 @@ mod window_state;
 
 use std::{num::NonZeroUsize, path::PathBuf, time::Instant};
 
+pub(crate) use lilikan_core::common::defaults::default_parameter;
 use lilikan_core::{
     common::error::AppError,
     foundation::n6_framework::diagnostics::{Recorder, RunKind},
@@ -40,25 +41,6 @@ use tauri::Manager;
 use tauri_plugin_dialog::DialogExt;
 
 use crate::state::{AppState, FilesPicker, FolderPicker, HomeFolders, SavePicker};
-
-const DEFAULTS: &str = include_str!("../../docs/phat-trien/sqlite/tham_so_mac_dinh.toml");
-
-/// Giá trị nguyên `gia_tri` của `[section] key` trong `tham_so_mac_dinh.toml`. Tệp tham số được nhúng
-/// lúc biên dịch; thiếu hoặc sai khóa trả `internal.bug`.
-pub(crate) fn default_parameter(section: &str, key: &str) -> Result<i64, AppError> {
-    let defaults: toml::Table = DEFAULTS.parse().map_err(|error: toml::de::Error| {
-        AppError::new("internal.bug").with_detail(error.to_string())
-    })?;
-    defaults
-        .get(section)
-        .and_then(|section| section.get(key))
-        .and_then(|entry| entry.get("gia_tri"))
-        .and_then(toml::Value::as_integer)
-        .ok_or_else(|| {
-            AppError::new("internal.bug")
-                .with_detail(format!("tham_so_mac_dinh.toml: invalid [{section}] {key}"))
-        })
-}
 
 /// Sức chứa hàng đợi của bộ ghi chẩn đoán theo `[chan_doan] hang_doi_chan_doan` (B05-Q2).
 fn diagnostics_queue_capacity() -> Result<NonZeroUsize, AppError> {

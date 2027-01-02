@@ -159,7 +159,12 @@ async function start(
               // Cầu thật kiểm nơi vừa chọn bằng lượt liệt kê trước khi ghi.
               if (args.req.destination === null)
                 throw new Error(`Unexpected IPC command: ${command}`);
-              return { generations: [], coverage: null, failure: null };
+              return {
+                generations: [],
+                unreadable: [],
+                coverage: null,
+                failure: null,
+              };
             case "cfg_diag_mark":
               return { accepted: true };
             case "cfg_diag_report_get":

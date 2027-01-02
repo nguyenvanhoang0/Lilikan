@@ -32,6 +32,7 @@
     restoreError,
     failedState,
     middlePath,
+    oldBackupsNote,
     type BackupErrorAction,
     type RestoredVault,
   } from "./backup-text";
@@ -99,6 +100,7 @@
   const emptyListing: BackupListing = {
     state: "pending",
     generations: [],
+    unreadable: [],
     coverage: null,
     failure: null,
   };
@@ -870,6 +872,11 @@
                           <span role="cell"><strong>{row.title}</strong></span>
                           <span role="cell" class="when">
                             {coverageDate(row)}
+                            {#if oldBackupsNote(row.listing.unreadable)}
+                              <small data-old-backups>
+                                {oldBackupsNote(row.listing.unreadable)}
+                              </small>
+                            {/if}
                           </span>
                           <span
                             role="cell"
@@ -1501,6 +1508,10 @@
 
   .when {
     color: var(--color-text-muted);
+  }
+  .when small {
+    display: block;
+    font-size: inherit;
   }
   .state {
     display: flex;

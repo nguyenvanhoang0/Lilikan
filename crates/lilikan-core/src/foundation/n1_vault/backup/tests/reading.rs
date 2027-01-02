@@ -49,7 +49,7 @@ fn read_during_library(f: &Fixture, scope: PackageScope) -> Option<BackupStatus>
                         threads.spawn(move || {
                             let backup = Backup::new(&f.vault, f.clock.as_ref());
                             let req = manual(&f.destination, scope);
-                            let _ = send.send(backup.status(&req, &CodecRegistry::default()));
+                            let _ = send.send(backup.status(&req));
                         });
                         seen = receive.recv_timeout(LIMIT).ok();
                     }

@@ -129,7 +129,7 @@ fn measure_catch_up() {
 
 fn status(f: &Fixture, s: PackageScope) -> super::super::BackupStatus {
     Backup::new(&f.vault, f.clock.as_ref())
-        .status(&auto(f, s), &CodecRegistry::default())
+        .status(&auto(f, s))
         .unwrap()
 }
 
