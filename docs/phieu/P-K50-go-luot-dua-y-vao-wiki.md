@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Hồ sơ Wiki, Ý tưởng.
 - **Bản sửa của** Không có. TL sửa 2/1 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0830.md). Mục 6. TL sửa 2/1 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/1030.md).
 
-- **Làn** A · **Bước** Đợt 5 (10) · **Cỡ** S · **Hạng** Thường · **Dấu** Hợp đồng · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** A · **Bước** Đợt 5 (10) · **Cỡ** S · **Hạng** Thường · **Dấu** Hợp đồng · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** —; **Mở khóa** [P-E46](P-E46-dua-y-vao-wiki-tren-man.md)
 
 ## Mục lục đọc
@@ -55,7 +55,7 @@
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca.
+- [x] Mọi ca của Bảng ca.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -68,6 +68,7 @@ Nút trên màn ([P-E46](P-E46-dua-y-vao-wiki-tren-man.md)).
 - **Đã xong** `wiki_idea_adoption_remove`, `wiki_idea_adoption_restore`; `wiki_idea_adoption_list`, `wiki_citation_list` và `wiki.v1.idea_adoptions` bỏ lượt đã gỡ; migration `0009_go_luot_dua_y.sql` thêm cột `removed_utc_ms`; hai lệnh ở cầu mẫu.
 - **Cách làm** Hàng và neo ở lại, chỉ ghi giờ gỡ, nên chỗ trích vẫn đi theo chữ trong lúc gỡ. Mỗi lượt phát một `wiki.profile_changed` có sẵn, không thêm loại sự kiện.
 - **Nhập gói** Gói mang cả lượt đã gỡ. Hai bên khác nhau ở trạng thái gỡ thì lượt nhập hỏi ở hồ sơ; lấy ý mà giữ hồ sơ thì lượt đã gỡ không sống lại. Hồ sơ đã gộp thì theo hồ sơ hiện hành.
+- **Kiểm** Hàm đều mới nên ca đỏ được chứng minh bằng 17 bản mã sai có chủ ý, mỗi bản làm đỏ ca của nó (bảng ở thân PR). Bộ đầy đủ đạt trên Linux; ba ca `p_c13_…read_only…` đỏ khi chạy bằng root, đạt bằng người dùng thường.
 - **Ngoài Phạm vi sửa** `docs/phat-trien/hop-dong/doc/wiki.v1.toml` (một câu và một cột nguồn của `idea_adoptions`, vì phương thức đọc cột mới); `crates/lilikan-core/tests/wiki_placed_package.rs` (ca 7 cần cả M1 lẫn M2).
 - **Điểm nối** Màn P-E46 gửi `context_id` của Truyện đang mở, hoặc của Thư viện. Lượt đã gỡ hay đã lấy lại từ trước trả kết quả như cũ, không ghi gì.
 - **Còn mở** Số 0008 để cho PR #1966. Bản app cũ đọc gói mới không biết cột này nên vẫn hiện lượt đã gỡ.

@@ -209,6 +209,16 @@ fn a_shared_profile_drops_a_source_from_any_place_that_shows_it() {
         "notfound.object"
     );
     assert_eq!(case.dump(), before);
+
+    // Truyện đang đứng tắt Wiki thì không gỡ được từ đó, dù Dùng chung đang bật.
+    let story = ScopeTarget::Story(StoryId(using));
+    set_wiki_level(&case.vault, story, ModuleLevel::Off);
+    let request = case.at(using, id.adoption_id);
+    assert_eq!(
+        code(remove_adoption(&case.vault, &request, 200)),
+        "module.off"
+    );
+    assert_eq!(case.sources(shared).len(), 1);
 }
 
 // Kề bên: hồ sơ đã gộp thì gỡ qua hồ sơ hiện hành; lượt đã gỡ không còn là chỗ dùng hồ sơ.
