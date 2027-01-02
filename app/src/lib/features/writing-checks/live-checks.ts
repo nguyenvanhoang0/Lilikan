@@ -5,6 +5,7 @@ import type { AppCommands } from "../../bridge/app-commands";
 import { newOpId } from "../../bridge/commands";
 import type { CheckDismissal } from "../../types/gen/CheckDismissal";
 import type { DocTarget } from "../../types/gen/DocTarget";
+import type { ScopeTarget } from "../../types/gen/ScopeTarget";
 import type { StoryId } from "../../types/gen/StoryId";
 import type { WikiProfileListItem } from "../../types/gen/WikiProfileListItem";
 import { CheckBook, type CheckStore, type DismissedRow } from "./check-book";
@@ -26,6 +27,7 @@ type Commands = Pick<
   | "edCheckDismissalAdd"
   | "edCheckDismissalRemove"
   | "wikiProfileList"
+  | "libShelfList"
   | "cfgLocalGet"
   | "cfgLocalSet"
   | "vaultFolder"
@@ -47,25 +49,43 @@ const rowOf = (item: CheckDismissal): DismissedRow => ({
 });
 
 export interface StoryNames {
-  readonly story: StoryId;
+  // Null là bản thảo ngoài Truyện: tên lấy từ hồ sơ Dùng chung (phiếu P-G95).
+  readonly story: StoryId | null;
   // Wiki tắt thì ẩn mục Từ khóa Wiki, nhưng tên vẫn không tính là từ lặp.
   readonly shown: boolean;
   readonly names: WikiNames;
 }
 
+// Cùng phạm vi mà «@» tìm hồ sơ.
+async function scopeOf(
+  commands: Commands,
+  story: StoryId | null,
+): Promise<ScopeTarget | null> {
+  if (story !== null) return { kind: "story", id: story };
+  const { library_id } = await commands.libShelfList({
+    title_filter: null,
+    sort: null,
+    offset: 0,
+    limit: 1,
+  });
+  return library_id === null ? null : { kind: "library", id: library_id };
+}
+
 // Đọc tới hết trang: hồ sơ thứ 600 cũng phải có tên ở đây.
 async function readNames(
   commands: Commands,
-  story: StoryId,
+  story: StoryId | null,
 ): Promise<StoryNames> {
-  const target = { kind: "story", id: story } as const;
+  const target = await scopeOf(commands, story);
+  if (target === null)
+    return { story, shown: false, names: { entries: [], candidates: [] } };
   const shown = await commands.features.isEnabled(target, "wiki.prof");
   const items: WikiProfileListItem[] = [];
   const kinds = new Map<string, string>();
   let after: string | undefined;
   do {
     const page = await commands.wikiProfileList({
-      scope_id: story,
+      scope_id: target.id,
       limit: NAMES_PAGE,
       ...(after !== undefined && { after }),
     });
@@ -137,7 +157,7 @@ export class LiveChecks {
     this.#notify();
   }
 
-  // Tên của một Truyện; `null` khi chưa đọc xong lần nào.
+  // Tên của một Truyện, hoặc của Dùng chung; `null` khi chưa đọc xong lần nào.
   namesOf(story: StoryId | null): StoryNames | null {
     const { names } = this.#read();
     return names?.story === story ? names : null;
@@ -226,7 +246,7 @@ export class LiveChecks {
   }
 
   // Tên cũ vẫn dùng trong lúc đọc lại.
-  loadNames(story: StoryId, again = false): Promise<void> {
+  loadNames(story: StoryId | null, again = false): Promise<void> {
     return this.#load(
       "names",
       () => readNames(this.#commands, story),

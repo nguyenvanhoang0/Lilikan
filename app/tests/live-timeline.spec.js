@@ -563,3 +563,61 @@ test("P-F88 an undo with no answer says so and can be sent again (4e)", async ({
   const [first, again] = await undo();
   expect(again).toEqual(first);
 });
+
+// P-C43 hàng 9: lõi không trả lời thì hộp cảnh báo chưa rõ kết quả và đóng được; Hoàn tác không mất hút.
+for (const close of ["Hủy", "Escape"])
+  test(`a silent core frees the scene dialog for ${close}`, async ({
+    page,
+  }) => {
+    await page.clock.install();
+    await open(page);
+    await ipc(page).hold("tlSceneUpdate", 1);
+    await menu(page, "Lệnh cho cảnh Đêm trước khi đi", "Sửa cảnh…");
+    await field(page, "Tên").fill("Đêm cuối ở nhà");
+    await button(dialog(page), "Lưu cảnh").click();
+    await expect.poll(() => ipc(page).held()).toHaveLength(1);
+    await page.clock.fastForward(60_000);
+    await expect(dialog(page).getByRole("alert")).toHaveText(TIMEOUT);
+    await expect(field(page, "Tên")).toHaveValue("Đêm cuối ở nhà");
+    if (close === "Escape") await page.keyboard.press(close);
+    else await button(dialog(page), close).click();
+    await expect(dialog(page)).toHaveCount(0);
+  });
+
+test("a silent core frees the archive dialog, and the retry is the same write", async ({
+  page,
+}) => {
+  await page.clock.install();
+  await open(page);
+  await ipc(page).hold("tlSceneArchive", 1);
+  await menu(page, "Lệnh cho cảnh Đêm trước khi đi", "Xóa cảnh…");
+  await button(dialog(page), "Xóa cảnh").click();
+  await expect.poll(() => ipc(page).held()).toHaveLength(1);
+  await page.clock.fastForward(60_000);
+  await expect(dialog(page).getByRole("alert")).toHaveText(TIMEOUT);
+  await button(dialog(page), "Xóa cảnh").click();
+  await expect(scene(page, "Đêm trước khi đi")).toHaveCount(0);
+  const requests = await calls(page, "tlSceneArchive");
+  expect(requests).toHaveLength(2);
+  expect(requests[0]).toEqual(requests[1]);
+});
+
+test("an undo without an answer says so and can be sent again", async ({
+  page,
+}) => {
+  await page.clock.install();
+  await open(page);
+  await menu(page, "Lệnh cho cảnh Đêm trước khi đi", "Sửa cảnh…");
+  await field(page, "Tên").fill("Đêm cuối ở nhà");
+  await button(dialog(page), "Lưu cảnh").click();
+  await expect(scene(page, "Đêm cuối ở nhà")).toHaveCount(1);
+  await ipc(page).hold("tlSceneUpdate", 2);
+  await button(toast(page), "Hoàn tác").click();
+  await expect.poll(() => ipc(page).held()).toHaveLength(1);
+  await page.clock.fastForward(60_000);
+  await expect(toast(page)).toContainText(TIMEOUT);
+  await button(toast(page), "Hoàn tác").click();
+  await expect(scene(page, "Đêm trước khi đi")).toHaveCount(1);
+  const [, first, again] = await calls(page, "tlSceneUpdate");
+  expect(again).toEqual(first);
+});

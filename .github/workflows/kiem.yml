@@ -94,9 +94,14 @@ jobs:
         run: python3 -m unittest tools/test_ci_scope.py
       - name: Bộ thử kiểm phiếu sẵn sàng
         run: python3 -m unittest tools/test_check_phieu_doc.py
+      - name: Bộ thử của bộ kiểm ranh giới và danh sách lệnh
+        run: python3 -m unittest tools/test_check_boundaries.py
 
   rust:
-    name: Lõi Rust (${{ matrix.os }})
+    # Mỗi hệ điều hành chia bộ thử thành hai phần chạy song song, theo loại bộ thử (P-C45): phần 1 chạy bộ thử của
+    # tệp chạy, của thư mục `tests/` và trong tài liệu; phần 2 chạy ca đơn vị của thư viện. Bộ thử mới tự rơi vào một
+    # phần. Các bước kiểm khác chỉ chạy ở phần 1, trừ bước kiểu TypeScript: mỗi phần chỉ sinh lại kiểu của ca mình chạy.
+    name: Lõi Rust (${{ matrix.os }}, ${{ matrix.shard }})
     needs: pham-vi
     # Xếp loại lỗi thì vẫn chạy.
     if: ${{ !cancelled() && needs.pham-vi.outputs.rust != 'false' }}
@@ -109,6 +114,7 @@ jobs:
       matrix:
         # Xếp loại lỗi thì chạy cả hai.
         os: ${{ fromJSON(needs.pham-vi.outputs.rust_windows == 'false' && '["ubuntu-latest"]' || '["ubuntu-latest","windows-latest"]') }}
+        shard: [1/2, 2/2]
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/quiet-windows
@@ -121,9 +127,13 @@ jobs:
         with:
           python-version: "3.13"
       - uses: Swatinem/rust-cache@v2
+        with:
+          # Mỗi phần một đệm: dựng riêng `--lib` cho phụ thuộc bản khác, dùng chung thì lượt nào cũng biên dịch lại.
+          key: ${{ matrix.shard }}
+      # Phần 2 không dựng `src-tauri` nên không cần WebKit.
       - name: Khóa đệm gói Tauri trên Linux
         id: apt
-        if: runner.os == 'Linux' && hashFiles('src-tauri/Cargo.toml') != ''
+        if: matrix.shard == '1/2' && runner.os == 'Linux' && hashFiles('src-tauri/Cargo.toml') != ''
         run: |
           packages='libwebkit2gtk-4.1-dev build-essential libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev'
           echo "packages=$packages" >> "$GITHUB_OUTPUT"
@@ -152,17 +162,29 @@ jobs:
         shell: bash
         run: mkdir -p app/dist
       - run: cargo fmt --check
+        if: matrix.shard == '1/2'
       - run: cargo clippy --all-targets -- -D warnings
+        id: clippy
+        if: matrix.shard == '1/2'
       # Kho của bộ thử chép từ khuôn thay vì chạy lại mọi migration (P-C23, P-C52): ca trong `src/` của lõi có sẵn;
       # bộ thử ở `crates/lilikan-core/tests/` gọi `template::seed` ở `common/template.rs`; bộ thử Tauri dựng kho bằng
       # `Harness::create_vault`. Ca mới cần kho thì đi cùng đường đó, không thì bộ thử lại chậm dần.
       # Ca về lượt mở, sổ và migration vẫn dựng thật.
       # Phiên bản SQLite nhúng kiểm ở ca `bundled_sqlite_includes_the_wal_reset_fix` của lõi, cùng bản rusqlite mà
       # lõi liên kết, nên không còn bước dựng riêng.
-      - run: cargo test --no-fail-fast
-        if: runner.os == 'Linux'
-      - run: cargo test --no-fail-fast --workspace --exclude lilikan
-        if: runner.os == 'Windows'
+      - run: cargo test --no-fail-fast --workspace --bins --test '*'
+        if: matrix.shard == '1/2' && runner.os == 'Linux'
+      - run: cargo test --no-fail-fast --workspace --exclude lilikan --bins --test '*'
+        if: matrix.shard == '1/2' && runner.os == 'Windows'
+      # Ca ở bước trên đỏ thì ca trong tài liệu vẫn chạy, như khi còn chung một lệnh.
+      - run: cargo test --no-fail-fast --workspace --doc
+        if: ${{ !cancelled() && steps.clippy.outcome == 'success' && matrix.shard == '1/2' && runner.os == 'Linux' }}
+      - run: cargo test --no-fail-fast --workspace --exclude lilikan --doc
+        if: ${{ !cancelled() && steps.clippy.outcome == 'success' && matrix.shard == '1/2' && runner.os == 'Windows' }}
+      - run: cargo test --no-fail-fast --workspace --lib
+        if: matrix.shard == '2/2' && runner.os == 'Linux'
+      - run: cargo test --no-fail-fast --workspace --exclude lilikan --lib
+        if: matrix.shard == '2/2' && runner.os == 'Windows'
       - name: Kiểu TypeScript sinh ra đã được commit
         if: ${{ !cancelled() }}
         shell: bash

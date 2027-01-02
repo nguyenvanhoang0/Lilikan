@@ -1,8 +1,8 @@
 // Lượt ghi của một hộp cho tới khi lõi trả lời rõ (phiếu P-F27, Phần 2; MHT-06). Chưa rõ kết quả mà nội dung đã đổi thì gửi
 // lại đúng lượt cũ trước, rồi mới gửi nội dung mới thành một lượt sửa.
-import { newOpId } from "../../bridge/commands";
-import type { OpId } from "../../types/gen/OpId";
-import { answered, mayBeWritten } from "../../workspace/idea-writes";
+import { newOpId } from "../bridge/commands";
+import type { OpId } from "../types/gen/OpId";
+import { answered, mayBeWritten } from "./idea-writes";
 
 export interface WriteSteps<C, R> {
   // Lượt đầu. `resent` cho biết lõi có thể đã ghi nó ở lần gửi trước.

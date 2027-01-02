@@ -13,9 +13,9 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/StudioPage.svelte` | dòng 1120–1241 | 1120–1241 | 523 |
+| 1 | `app/src/app/StudioPage.svelte` | dòng 1120–1241 | 1120–1241 | 525 |
 | 2 | `app/src/lib/features/structure/live-moves.ts` | dòng 1–80 | 1–80 | 383 |
-| 3 | `app/src/lib/features/structure/MoveDialog.svelte` | dòng 1–66 | 1–66 | 313 |
+| 3 | `app/src/lib/features/structure/MoveDialog.svelte` | dòng 1–66 | 1–66 | 318 |
 | 4 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 1934–1935 | 1934–1935 | 83 |
 | 5 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 4431–4447 | 4431–4447 | 552 |
 

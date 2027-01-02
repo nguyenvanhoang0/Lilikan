@@ -2,33 +2,33 @@
 
 - **Tạo lúc** 2026-12-30 07:55 (UTC+07:00)
 - **Ảnh hưởng đến** Hành trình viết, thanh trạng thái.
-- **Bản sửa của** Không có. Gộp P-F50 vào phiếu này 30/12 17:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu mục đích 30/12 7:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0713-muc-tieu-hanh-trinh.md), MD-112, MD-114. Phiếu «Mục tiêu theo kỳ» P-E07 nhắc là dự kiến. Mười một lệnh `jour_goal_*` và lõi P-M29, P-M75 đã đủ. TL sửa 30/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0830.md), mục 6, 7, 14. TL sửa 30/12 theo [đối chiếu mục đích 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1710-rieng-tu.md). TL sửa 30/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1730.md). TL sửa 30/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1930.md). TL sửa 31/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0030.md). TL sửa 31/12 theo [đối chiếu mục đích 8:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0813-muc-tieu-hanh-trinh.md). Chủ dự án chốt 31/12 08:53, câu 10, 11 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 1/1 theo mô phỏng [#1704](https://github.com/nguyenvanhoang0/Lilikan/pull/1704).
+- **Bản sửa của** Không có. Gộp P-F50 vào phiếu này 30/12 17:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu mục đích 30/12 7:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0713-muc-tieu-hanh-trinh.md), MD-112, MD-114. Phiếu «Mục tiêu theo kỳ» P-E07 nhắc là dự kiến. Mười một lệnh `jour_goal_*` và lõi P-M29, P-M75 đã đủ. TL sửa 30/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0830.md), mục 6, 7, 14. TL sửa 30/12 theo [đối chiếu mục đích 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1710-rieng-tu.md). TL sửa 30/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1730.md). TL sửa 30/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1930.md). TL sửa 31/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0030.md). TL sửa 31/12 theo [đối chiếu mục đích 8:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0813-muc-tieu-hanh-trinh.md). Chủ dự án chốt 31/12 08:53, câu 10, 11 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 1/1 theo mô phỏng [#1704](https://github.com/nguyenvanhoang0/Lilikan/pull/1704). Thêm ca 2c, 5e, 5f, 5g theo Quyết định TL 1/1 10:40 trên #1714. Quyết định TL 1/1 12:35 trên #1714: danh sách Mục tiêu chuyển sang [P-G93](P-G93-danh-sach-muc-tieu-viet.md); bỏ ca 3, phần còn lại của ca 2 và ca 4.
 
-- **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N6), UI/UX · **Mô phỏng** #1704 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** — ([P-E99](P-E99-hanh-trinh-thuat-ngu-la-tab-soan-thao.md) đã gộp #1413); **Mở khóa** [P-G60](P-G60-xoa-toan-bo-nhat-ky-viet.md)
+- **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N6), UI/UX · **Mô phỏng** #1704 đã duyệt 1/1 · **Trạng thái** xong · **Nhận** Hope23232
+- **Cần có trước** — ([P-E99](P-E99-hanh-trinh-thuat-ngu-la-tab-soan-thao.md) đã gộp #1413); **Mở khóa** [P-G60](P-G60-xoa-toan-bo-nhat-ky-viet.md), [P-G93](P-G93-danh-sach-muc-tieu-viet.md)
 
 ## Mục lục đọc
 
-**17 mục · khoảng 9.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F51`; không mở cả tệp. Đọc đủ 17/17 mục trước khi sửa, ghi "Đã đọc 17/17" vào Bàn giao.
+**17 mục · khoảng 9.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F51`; không mở cả tệp. Đọc đủ 17/17 mục trước khi sửa, ghi "Đã đọc 17/17" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/thiet-ke/van-ban/A27-Muc-tieu-theo-ky.md` | dòng 1–207 | 1–207 | 3.406 |
-| 2 | `app/src/lib/features/journey/DailyGoal.svelte` | dòng 1–267 | 1–267 | 944 |
-| 3 | `app/src/lib/features/journey/GoalDialog.svelte` | dòng 1–210 | 1–210 | 633 |
-| 4 | `app/src/lib/features/journey/goals.ts` | dòng 1–76 | 1–76 | 366 |
+| 2 | `app/src/lib/features/journey/DailyGoal.svelte` | dòng 1–267 | 1–267 | 1.036 |
+| 3 | `app/src/lib/features/journey/GoalDialog.svelte` | dòng 1–210 | 1–210 | 833 |
+| 4 | `app/src/lib/features/journey/goals.ts` | dòng 1–76 | 1–76 | 412 |
 | 5 | `docs/phieu/P-E07-noi-muc-tieu-viet.md` | dòng 24–70 | 24–70 | 908 |
 | 6 | `src-tauri/src/journal.rs` | dòng 340–440 | 340–440 | 446 |
-| 7 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 1–55 | 1–55 | 233 |
+| 7 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 1–55 | 1–55 | 235 |
 | 8 | `docs/thiet-ke/van-ban/A22-Cong-cu-va-Cai-dat.md` | dòng 138–156 | 138–156 | 134 |
 | 9 | `docs/phieu/P-B12-noi-bo-ghi-phien-va-trang-thai-khung.md` | dòng 40–80 | 40–80 | 849 |
-| 10 | `crates/lilikan-core/src/modules/m08_journey/goal_progress.rs` | dòng 128–155 | 128–155 | 93 |
-| 11 | `crates/lilikan-core/src/modules/m08_journey/goal_progress.rs` | dòng 309–357 | 309–357 | 284 |
+| 10 | `crates/lilikan-core/src/modules/m08_journey/goal_progress.rs` | dòng 128–155 | 128–155 | 148 |
+| 11 | `crates/lilikan-core/src/modules/m08_journey/goal_progress.rs` | dòng 309–357 | 309–357 | 258 |
 | 12 | `crates/lilikan-core/src/modules/m08_journey/output.rs` | dòng 198–216 | 198–216 | 47 |
 | 13 | `src-tauri/src/configuration.rs` | dòng 56–80 | 56–80 | 90 |
 | 14 | `src-tauri/src/journal/worker.rs` | dòng 65–80 | 65–80 | 124 |
 | 15 | `src-tauri/src/journal/worker.rs` | dòng 230–258 | 230–258 | 95 |
-| 16 | `app/src/app/today-goal.ts` | dòng 1–56 | 1–56 | 261 |
+| 16 | `app/src/app/today-goal.ts` | dòng 1–56 | 1–56 | 282 |
 | 17 | `app/src/app/StudioStatus.svelte` | dòng 150–185 | 150–185 | 125 |
 
 ## Mục tiêu
@@ -46,13 +46,17 @@ Chỉ viết hai buổi cuối tuần: đặt «3.000 tiếng mỗi tuần», n�
 | # | Tình huống | Được |
 |---|---|---|
 | 1 | Ca ở Mục tiêu | như Mục tiêu |
-| 2 | Đo theo tiếng, phút, phiên, Chương; kỳ ngày, tuần, tháng | đúng bốn cách đo, ba kỳ của lõi; tổng của kỳ lấy từ lõi, riêng thanh trạng thái được cộng các ngày đã đo trong kỳ nếu lõi chưa trả sẵn |
-| 2b | Mục tiêu theo phút, theo phiên khi buổi viết còn đang mở | nay lõi chỉ tính phiên đã khép: màn ghi «Buổi đang viết được cộng sau khi kết thúc» |
-| 3 | Phạm vi một Truyện, mọi Truyện, bản thảo độc lập | chữ ở bản thảo rời có mục tiêu «mọi Truyện» để vào |
-| 4 | Nhiều mục tiêu; ghim, xếp thứ tự; bỏ rồi lấy lại | theo A27; mục ghim đầu tiên hiện ở thanh trạng thái khi bật, **cả mục tiêu tuần**: «1.200 / 3.000 tiếng tuần này». A27 chỉ cho mục tiêu ngày: ghi Chỗ lệch |
+| 2 | Đo theo tiếng, phút; kỳ ngày, tuần (phiên, Chương, tháng: P-G93) | đúng cách đo và kỳ của lõi; dòng mục tiêu và thanh trạng thái được cộng các ngày đã đo trong kỳ vì lõi chưa trả sẵn |
+| 2b | Mục tiêu theo phút khi buổi viết còn đang mở | nay lõi chỉ tính phiên đã khép: màn ghi «Buổi đang viết được cộng sau khi kết thúc» |
+| 2c | Chọn «Phút» (MD-346) | hộp và «Chi tiết cách đọc» của Sản lượng có câu «Tính lúc gõ và sửa. Ngừng tay quá một phút thì khoảng đó không tính.»; số phút lấy từ tham số `cap_thao_tac_tich_cuc` |
+| 3 | (chuyển sang P-G93) | |
+| 4 | Mục tiêu đặt bằng hộp, tự ghim (danh sách, xếp thứ tự, lấy lại: P-G93) | mục ghim đầu tiên hiện ở thanh trạng thái khi bật, **cả mục tiêu tuần**: «1.200 / 3.000 tiếng tuần này». A27 chỉ cho mục tiêu ngày: ghi Chỗ lệch |
 | 5 | Đổi chỉ tiêu giữa kỳ | kỳ đã qua giữ chỉ tiêu cũ |
+| 5e | Thứ Sáu 18/12 đặt 3.000 tiếng mỗi tuần; tuần có ngày tạm dừng (MD-347) | «Tuần này 300 trên 1.286 tiếng · tuần đầu, tính từ 18/12»; «đã trừ 3 ngày tạm dừng». Hộp, khi hôm nay không phải thứ Hai: «Tuần này tính từ hôm nay, 1.286 tiếng cho 3 ngày. Từ 21/12 là 3.000.» Cầu mẫu chia chỉ tiêu như lõi |
+| 5f | Chữ dán không được tính (MD-348) | «0 là đã đo mà không gõ thêm; chữ dán hay nhập từ tệp không tính.»; hộp thêm «Chỉ tính chữ gõ trong app.» |
+| 5g | Lõi im lặng khi đọc hay ghi ở `Journal.svelte`, `DailyGoal.svelte` | hết hạn chờ thì có «Thử lại» cùng `op_id`, nút không khóa mãi |
 | 6 | Đặt xong, về viết | thông báo có «Hiện khi viết», bấm thì bật mục ở thanh trạng thái; mặc định vẫn tắt |
-| 7 | Mức Cơ bản: hộp «Mục tiêu viết…» mở ra | chọn sẵn «tiếng», «mỗi ngày» như nay; đổi được sang phút và sang tuần ngay trong hộp. Phiên, Chương, kỳ tháng, nhiều mục tiêu cùng lúc là của Nâng cao; mục tiêu loại đó đã đặt thì ở Cơ bản vẫn hiện và vẫn chạy |
+| 7 | Mức Cơ bản: hộp «Mục tiêu viết…» mở ra | chọn sẵn «tiếng», «mỗi ngày» như nay; đổi được sang phút và sang tuần ngay trong hộp. Phiên, Chương, kỳ tháng, nhiều mục tiêu cùng lúc: P-G93 |
 | 8 | Tắt ghi nhật ký; ngày «Chưa đo» | nói rõ, không ghi hụt |
 | 8b | Hành trình viết tắt ở Thư viện | thanh trạng thái không hiện mục tiêu; nút ở tab mở `#/p/toolset?scope=new-story`. `today-goal.ts` hỏi `jour.goal` ở Thư viện, như lõi |
 | 8c | Tắt riêng ở một Truyện, Thư viện vẫn bật | tab và thanh cùng hiện như thường |
@@ -117,7 +121,7 @@ Không thích bị đếm giờ: Cài đặt › Dữ liệu › «Ghi hoạt đ
 - Bản đầu không ghi ngày bắt đầu tắt: mỗi lần mở kho tạo một khoảng tắt mới, lấy khoảng cuối sẽ ra ngày mở app.
 - **Bật riêng** khi Thư viện tắt: cần phiếu lõi sửa cách đọc khoảng tắt, để sau.
 - Dùng lệnh đọc, ghi thiết lập sẵn có; công tắc theo [P-F42](P-F42-thanh-phan-chung-cong-tac-o-nhap-dai-bao.md).
-- Nhật ký không rời máy, trừ khi tác giả bật đưa vào bản sao lưu: câu dưới công tắc nói đúng điều đó, và nói app vẫn ghi giờ mở app cùng lỗi vào tệp báo lỗi (tự xóa sau 14 ngày, không có chữ của truyện), kèm lối tới «Dữ liệu của bạn» ở Trợ giúp (MD-180).
+- Nhật ký nằm trên máy và đi theo bản sao lưu Toàn Thư viện, vì «Đưa nhật ký vào bản sao lưu kho» bật sẵn; không muốn vậy thì tắt mục đó ở Kho và sao lưu (Quyết định TL 1/1 20:08, MD-380; không đổi mặc định). Câu dưới công tắc và câu ở «Dữ liệu của bạn» nói đúng điều đó; câu dưới công tắc nói thêm app vẫn ghi giờ mở app cùng lỗi vào tệp báo lỗi (tự xóa sau 14 ngày, không có chữ của truyện), kèm lối tới «Dữ liệu của bạn» ở Trợ giúp (MD-180).
 - **Xóa toàn bộ nhật ký** là việc của [P-G60](P-G60-xoa-toan-bo-nhat-ky-viet.md), nút đặt ngay dưới công tắc này. Xuất nhật ký để sau bản đầu.
 
 ### Miền hỗ trợ
@@ -127,19 +131,22 @@ Không thích bị đếm giờ: Cài đặt › Dữ liệu › «Ghi hoạt đ
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Phần 2
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Phần 2
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 5 qua lệnh thật.
+- [x] Mọi ca của Bảng ca; ca 1, 5 qua lệnh thật.
 - [ ] **Người kiểm:** xem hình trên Windows.
-- [ ] Phần 2: Ca 1, 1b, 3 đỏ trước khi sửa, chạy qua lệnh thật.
-- [ ] Phần 2: Mọi ca của Bảng ca; ca 1, 2 qua lệnh thật.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
+- [x] Phần 2: Ca 1, 1b, 3 đỏ trước khi sửa, chạy qua lệnh thật.
+- [x] Phần 2: Mọi ca của Bảng ca; ca 1, 2 qua lệnh thật.
 - [ ] Phần 2: **Người kiểm:** xem hình trên Windows.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1714 đã duyệt Đạt.
 
 ## Không làm
 
@@ -147,4 +154,31 @@ Không thích bị đếm giờ: Cài đặt › Dữ liệu › «Ghi hoạt đ
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+**Chờ duyệt vòng 2**, PR #1714. Đã đọc 17/17; đọc thêm `src-tauri/src/tests/idea/draft_moves.rs` để dùng lại cách so cầu mẫu với lõi. Danh sách Mục tiêu (phiên, Chương, tháng, phạm vi khác, nhiều mục tiêu, ghim, lấy lại) không nằm trong PR này, xem P-G93.
+
+**Đã xong**
+
+- Phần 2, đủ các ca: tắt, bật ghi ở Cài đặt › Dữ liệu cho Thư viện, Truyện, Quyển; phiên khép ngay lúc tắt; ngày tắt một phần vẫn giữ số.
+- Hộp «Mục tiêu viết…»: tiếng hay phút, mỗi ngày hay mỗi tuần, tạm dừng, tiếp tục; Hoàn tác được. Mở thẳng từ ⋯ của Chương và Bảng lệnh.
+- Dòng mục tiêu theo tuần kèm «đo một phần», «tuần đầu», số ngày tắt ghi, tạm dừng. Mục tiêu tuần đã ghim hiện ở thanh trạng thái.
+- Góp ý HD-417, 418, 419, 421, 423; ca 2c, 5e, 5f, 5g (Quyết định TL 1/1 10:40).
+- Cầu mẫu so với lõi thật qua IPC: `app/tests/fixtures/p-f51/goal-steps.json`, một dòng ở `tools/ci_scope.sh`.
+- Duyệt vòng 1: bật lại ở Thư viện thì ô của Truyện, Quyển đọc lại ngay. Bỏ cuộc hay bị từ chối giữa lúc đổi cách đo thì còn đúng mục tiêu cũ. Tab hiện lại thì số của mục tiêu cũng đọc lại. Đọc lỗi thì hộp không tự bật về sau.
+- Quyết định TL 1/1 20:08 (MD-380): câu dưới công tắc và câu ở «Dữ liệu của bạn» nói nhật ký đi theo bản sao lưu Toàn Thư viện, và chỗ tắt. Hai ca ở `recording-settings.spec.js`, `help.spec.js`, đỏ trên câu cũ. Không đổi mặc định.
+
+**Điểm nối cho P-G93:** `simpleGoals`, `GoalChange` ở `goals.ts`; `periodCount` ở `period-count.ts`; `goalLineText`, `targetText` ở `labels.ts`. Các lệnh `jour_goal_pin_*` chưa có ở `bridge/commands.ts`.
+
+**Kiểm đã chạy:** xem thân PR.
+
+**Chỗ lệch bản sao**
+
+- A27 chỉ cho mục tiêu ngày lên thanh trạng thái; mã cho cả mục tiêu tuần (ca 4).
+- A27 dòng 69, 70: ngày có quãng tắt mà vẫn có số hiện số kèm «đo một phần» (ca 5b).
+- Ca 7 thay chốt 24/12 (A1.2 #118). A27 đặt Tạm dừng ở ⋯ của thẻ; nay ở hộp vì chưa có thẻ.
+- A22 có «Lịch sử phiên viết», «Xuất nhật ký»: để sau bản đầu.
+
+**TL đã trả lời (1/1 12:35):** kỳ chỉ gồm ngày tắt ghi giữ nguyên chỉ tiêu; chữ gõ lúc tắt mà lượt lưu tới sau khi bật lại vài giây được tính. Nút bật ở ca 8b giữ như đang làm, P-F62 hàng 12d đổi sau.
+
+**Người kiểm còn lại:** xem hình trên Windows; phần hình ở nợ hình `docs/phat-trien/no-hinh/P-F51.md`.
+
+**Đóng phiếu (TL, 2/1):** PR #1714 đã gộp vào `main` qua PR ghép #1963. Mục tiêu viết theo Chương, tiếng, phút có thật; đổi mục tiêu hỏi trước khi bỏ mốc cũ. Nút «Thử lại» khi kho bận ở P-C53 hàng 7.
