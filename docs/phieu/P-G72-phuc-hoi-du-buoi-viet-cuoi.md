@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**15 mục · khoảng 5.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G72`; không mở cả tệp. Đọc đủ 15/15 mục trước khi sửa, ghi "Đã đọc 15/15" vào Bàn giao.
+**15 mục · khoảng 5.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G72`; không mở cả tệp. Đọc đủ 15/15 mục trước khi sửa, ghi "Đã đọc 15/15" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -25,7 +25,7 @@
 | 10 | `src-tauri/src/vault.rs` | dòng 165–242 | 165–242 | 392 |
 | 11 | `src-tauri/src/backup.rs` | dòng 90–230 | 90–230 | 495 |
 | 12 | `src-tauri/src/backup/manual.rs` | dòng 180–242 | 180–242 | 192 |
-| 13 | `crates/lilikan-core/src/foundation/n1_vault/rebuild/payload.rs` | dòng 41–175 | 41–175 | 468 |
+| 13 | `crates/lilikan-core/src/foundation/n1_vault/rebuild/payload.rs` | dòng 41–175 | 41–175 | 499 |
 | 14 | `crates/lilikan-core/src/foundation/n1_vault/rebuild/restore.rs` | dòng 122–235 | 122–235 | 770 |
 | 15 | `crates/lilikan-core/src/foundation/n1_vault/backup/library.rs` | dòng 1–46 | 1–46 | 239 |
 

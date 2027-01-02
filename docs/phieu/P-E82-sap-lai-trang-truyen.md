@@ -10,7 +10,7 @@
 
 ## Mục lục đọc
 
-**26 mục · khoảng 7.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E82`; không mở cả tệp. Đọc đủ 26/26 mục trước khi sửa, ghi "Đã đọc 26/26" vào Bàn giao.
+**26 mục · khoảng 7.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E82`; không mở cả tệp. Đọc đủ 26/26 mục trước khi sửa, ghi "Đã đọc 26/26" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -30,7 +30,7 @@
 | 14 | `crates/lilikan-core/src/foundation/n2_library/update.rs` | dòng 200–290 | 200–290 | 262 |
 | 15 | `crates/lilikan-core/src/foundation/n2_library/volume_undo.rs` | dòng 25–60 | 25–60 | 118 |
 | 16 | `crates/lilikan-core/src/foundation/n2_library/volume_undo.rs` | dòng 215–245 | 215–245 | 72 |
-| 17 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot.rs` | dòng 508–535 | 508–535 | 140 |
+| 17 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot.rs` | dòng 508–535 | 508–535 | 63 |
 | 18 | `app/src/lib/features/library/StoryPage.svelte` | dòng 470–594 | 470–594 | 272 |
 | 19 | `docs/phat-trien/sqlite/workspace/nen/0002_n2_cau_truc.sql` | dòng 34–46 | 34–46 | 77 |
 | 20 | `app/src/app/App.svelte` | dòng 1485–1510 | 1485–1510 | 163 |

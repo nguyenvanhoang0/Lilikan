@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n1_vault/storage/writer.rs` | dòng 1–216 | 1–216 | 684 |
-| 2 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 340–465 | 340–465 | 506 |
+| 2 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 340–465 | 340–465 | 512 |
 | 3 | `crates/lilikan-core/src/foundation/n5_search/index.rs` | dòng 95–135 | 95–135 | 231 |
 | 4 | `crates/lilikan-core/src/foundation/n5_search/analyzer.rs` | dòng 50–136 | 50–136 | 407 |
 | 5 | `crates/lilikan-core/src/modules/m06_prop/reader.rs` | dòng 400–445 | 400–445 | 127 |

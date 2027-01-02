@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/quy-trinh/thuat-ngu-tieng-anh.md` | dòng 1–83 | 1–83 | 1.010 |
-| 2 | `app/src/lib/features/propositions/vi.json` | dòng 1–120 | 1–120 | 728 |
+| 2 | `app/src/lib/features/propositions/vi.json` | dòng 1–120 | 1–120 | 672 |
 
 ## Mục tiêu
 

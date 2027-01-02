@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m04_tl/exchange/mod.rs` | dòng 51–180 | 51–180 | 371 |
-| 2 | `crates/lilikan-core/src/modules/m04_tl/exchange/load.rs` | dòng 457–555 | 457–555 | 299 |
+| 2 | `crates/lilikan-core/src/modules/m04_tl/exchange/load.rs` | dòng 457–555 | 457–555 | 276 |
 | 3 | `crates/lilikan-core/src/modules/m04_tl/scene.rs` | dòng 210–245 | 210–245 | 140 |
 | 4 | `docs/phieu/P-G68-timeline-doc-lap-doi-ten-cat-xoa.md` | dòng 23–80 | 23–80 | 1.208 |
 

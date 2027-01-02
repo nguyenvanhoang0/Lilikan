@@ -19,8 +19,8 @@
 | 4 | `crates/lilikan-core/src/modules/m07_facts/change.rs` | dòng 1–196 | 1–196 | 887 |
 | 5 | `crates/lilikan-core/src/modules/m07_facts/reader.rs` | dòng 180–290 | 180–290 | 381 |
 | 6 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 14–59 | 14–59 | 127 |
-| 7 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 40–79 | 40–79 | 114 |
-| 8 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 208–355 | 208–355 | 540 |
+| 7 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 40–79 | 40–79 | 122 |
+| 8 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 208–355 | 208–355 | 546 |
 | 9 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 185–196 | 185–196 | 47 |
 | 10 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 355–395 | 355–395 | 116 |
 | 11 | `crates/lilikan-core/src/modules/m07_facts/reader.rs` | dòng 142–166 | 142–166 | 82 |

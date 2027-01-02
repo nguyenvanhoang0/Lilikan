@@ -22,7 +22,7 @@
 | 7 | `crates/lilikan-core/src/modules/m07_facts/package/rows.rs` | dòng 1–106 | 1–106 | 273 |
 | 8 | `crates/lilikan-core/src/modules/m07_facts/package/rows.rs` | dòng 485–512 | 485–512 | 90 |
 | 9 | `crates/lilikan-core/src/modules/m04_tl/reader.rs` | dòng 240–375 | 240–375 | 500 |
-| 10 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 165–225 | 165–225 | 257 |
+| 10 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 165–225 | 165–225 | 239 |
 | 11 | `crates/lilikan-core/src/modules/m07_facts/chapter_marks.rs` | dòng 18–175 | 18–175 | 645 |
 | 12 | `crates/lilikan-core/src/modules/m07_facts/line.rs` | dòng 1–74 | 1–74 | 305 |
 

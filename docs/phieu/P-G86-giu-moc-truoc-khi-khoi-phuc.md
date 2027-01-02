@@ -24,7 +24,7 @@
 | 9 | `crates/lilikan-core/src/foundation/n4_versions/list.rs` | dòng 58–139 | 58–139 | 382 |
 | 10 | `crates/lilikan-core/src/foundation/n4_versions/retention.rs` | dòng 285–382 | 285–382 | 283 |
 | 11 | `docs/phieu/P-F48-ghi-da-gui-ban-nao-cho-ai.md` | dòng 50–62 | 50–62 | 277 |
-| 12 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 697–733 | 697–733 | 134 |
+| 12 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 697–733 | 697–733 | 137 |
 
 ## Mục tiêu
 
