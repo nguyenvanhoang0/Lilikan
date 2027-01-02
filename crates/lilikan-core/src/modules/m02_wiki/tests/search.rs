@@ -6,7 +6,7 @@ use rusqlite::{Connection, params};
 use serde_json::{Value, json};
 use uuid::Uuid;
 
-use super::{STORY, TestDirectory, sample_vault, set_wiki_level};
+use super::{STORY, TestDirectory, sample_vault, set_wiki_level, summary::open_read_only};
 use crate::{
     common::id::{ContextId, OpId, StoryId},
     foundation::{
@@ -384,6 +384,35 @@ fn never_answers_from_old_words() {
     assert_eq!(f.ids(STORY, "nốt ruồi"), [id]);
     assert_eq!(f.ids(STORY, "thuốc lào"), [id]);
     assert!(f.find("sẹo").is_empty());
+}
+
+#[test]
+fn a_read_only_vault_never_says_it_is_catching_up() {
+    // Góp ý vòng 1 ở #1887: kho chỉ đọc không bao giờ bắt kịp chỉ mục, nên màn không được hỏi lại mãi.
+    let f = Fixture::new();
+    let id = f.profile(STORY, "Ông Bảy");
+    f.summary(id, "Có sẹo ở cổ tay");
+    f.sync();
+    f.profile(STORY, "Ông Tám");
+    assert!(f.run(Some(STORY), "sẹo").index_updating);
+    let Fixture {
+        directory,
+        vault,
+        index,
+    } = f;
+    drop((vault, index));
+
+    let vault = open_read_only(&directory);
+    assert!(search_status(&vault).unwrap().updating);
+    let request = WikiProfileSearchReq {
+        scope_id: Some(STORY),
+        text: "sẹo".into(),
+        types: None,
+        limit: None,
+    };
+    let found = wiki_profile_search(&vault, &request).unwrap();
+    assert!(!found.index_updating);
+    assert_eq!(found.items.len(), 1);
 }
 
 #[test]
