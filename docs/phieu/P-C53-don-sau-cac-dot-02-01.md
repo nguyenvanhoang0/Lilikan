@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-02 06:34 (UTC+07:00)
 - **Ảnh hưởng đến** Hành trình viết, Thuật ngữ, đóng tab.
-- **Bản sửa của** Không có. [đối chiếu giao diện 2/1 6:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-02/0610-hanh-trinh.md), HD-536 đến HD-538. Mục Nên sửa ở báo cáo duyệt của [#1939](https://github.com/nguyenvanhoang0/Lilikan/pull/1939), [#1886](https://github.com/nguyenvanhoang0/Lilikan/pull/1886). TL sửa 2/1 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0730.md). Hàng 7 từ báo cáo duyệt [#1714](https://github.com/nguyenvanhoang0/Lilikan/pull/1714).
+- **Bản sửa của** Không có. [đối chiếu giao diện 2/1 6:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-02/0610-hanh-trinh.md), HD-536 đến HD-538. Mục Nên sửa ở báo cáo duyệt của [#1939](https://github.com/nguyenvanhoang0/Lilikan/pull/1939), [#1886](https://github.com/nguyenvanhoang0/Lilikan/pull/1886). TL sửa 2/1 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0730.md). TL sửa 2/1 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0930.md). Hàng 6, 7 từ báo cáo duyệt và Bàn giao [#1916](https://github.com/nguyenvanhoang0/Lilikan/pull/1916).
 
 - **Làn** C · **Bước** Đợt 5 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-F49](P-F49-hanh-trinh-viet-quay-lai-sau-khi-nghi.md), [P-G91](P-G91-lay-thuat-ngu-tu-truyen-khac.md); **Mở khóa** —
@@ -27,7 +27,8 @@
 | 3 | Mỗi lần mở tab, ô Kỳ nhảy ngang khi tên Truyện hiện ra (HD-538) | dùng tên Truyện mà Soạn thảo đã biết; không có thì ô Phạm vi có bề rộng cố định |
 | 4 | Thuật ngữ: «Lấy từ Truyện khác…» từ bảng trống xong thì con trỏ về `body` | về ⋯ hoặc hàng đầu vừa lấy |
 | 5 | Thuật ngữ: lấy xong mà mất phản hồi, đóng hộp, từ chối một mục, mở lại và lấy lần nữa: báo «Đã lấy 7 thuật ngữ» nhưng không ghi gì | nhận bản xem trước mới thì dùng `op_id` mới; «Thử lại» trong hộp đang mở giữ `op_id` cũ |
-| 6 | Đổi mục tiêu viết rồi bấm «Hủy», kho bận hai lần liền (lúc cất, rồi lúc trả lại): cả hai mục tiêu còn, báo «Kho đang bận. Thử lại sau giây lát.» mà không có «Thử lại» (`DailyGoal.svelte`) | có «Thử lại» khi lỗi cho thử lại |
+| 6 | Đưa bản thảo vào Truyện, mất phản hồi rồi bấm «Hủy»: bài đã ở Truyện, chữ còn đủ, mà khung ghi «Không tìm thấy mục này. Có thể nó đã bị xóa.» (`draft-move.svelte.ts`, P-F89) | chưa rõ kết quả thì tìm lại bài và chuyển khung tới chỗ mới |
+| 7 | `lib_doc_place_get` từ chối bài ở Lưu trữ nên cờ `archived` mà P-F89 thêm luôn vắng | bỏ cờ, xuất với `include_archived: false`; bộ lệnh mẫu và ca B51-6, B51-12 theo lõi |
 
 ## Phạm vi sửa
 

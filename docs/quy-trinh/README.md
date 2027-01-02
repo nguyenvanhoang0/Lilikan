@@ -12,6 +12,7 @@
 | [phien-code.md](phien-code.md) | Mỗi phiên viết mã, từ lúc tạo nhánh đến mở PR; mốc dừng cứng; sửa sau duyệt |
 | [ra-soat-dinh-ky.md](ra-soat-dinh-ky.md) | Chạy hai lượt đối chiếu định kỳ: giao diện đã làm với thiết kế, chức năng với mong muốn của dự án |
 | [ra-soat-chu-viet.md](ra-soat-chu-viet.md) | Chạy lượt rà chữ tiếng Việt mỗi giờ và bản tổng hợp 6:00 để chủ dự án chốt trước khi dịch |
+| [thuat-ngu-tieng-anh.md](thuat-ngu-tieng-anh.md) | Dịch hay sửa chữ tiếng Anh của giao diện |
 | [duyet-pr.md](duyet-pr.md) | Duyệt PR: mức góp ý, độ sâu và giới hạn vòng theo Hạng, đóng băng quy trình theo đợt |
 | [mau-duyet.md](mau-duyet.md) | Mẫu lời nhắc và báo cáo cho người duyệt |
 | [mien-ho-tro.md](mien-ho-tro.md) | Biết đầu vào nào mã phải xử lý đúng; viết mục Miền hỗ trợ của phiếu |

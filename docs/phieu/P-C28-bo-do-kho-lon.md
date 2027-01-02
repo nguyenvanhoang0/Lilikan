@@ -44,7 +44,7 @@ Một lệnh dựng được kho giả 20.000 bản văn, khoảng 20 triệu t�
   | Phép | Mục tiêu |
   |---|---|
   | Tìm: từ thường, cụm hiếm, không dấu, không có kết quả; trong Truyện lớn nhất và ở biến thể một Truyện | p95 ≤ 200 ms (`tim_p95`), 100 lượt mỗi nhóm (`mau_p95`) |
-  | Gọi lần lượt mười Truyện rồi cộng thời gian | ghi số, ghi rõ là ước lượng, không so mục tiêu: lõi chưa tìm được mọi Truyện ([P-C30](P-C30-nghiem-thu-ung-vien-beta.md) chờ chủ dự án) |
+  | Gọi lần lượt mười Truyện rồi cộng thời gian | ghi số, ghi rõ là ước lượng, không so mục tiêu: đo thật ở [P-U11](P-U11-tim-trong-moi-truyen.md) |
   | Mở kho rồi mở Chương gần nhất, tính ở lõi | ghi số, đối chiếu `mo_nguoi` 2.000 ms; phần WebView không đo ở đây |
   | Danh sách 3.000 Chương; lưu một Chương 1.000 từ và Chương 100.000 từ | ghi số |
   | Dựng lại chỉ mục từ đầu; bắt kịp sau 100 lượt lưu | ghi số |
