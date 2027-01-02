@@ -98,7 +98,7 @@ Mệnh đề lồng, phụ thuộc.
 - **Sửa kèm:** Timeline tắt mà câu hỏi bắt đầu ở một cảnh thì trang ghi «Bắt đầu ở Ngụ ý từ mệnh đề khác»; nay ghi Chương.
 - **Chỗ lệch bản sao:** ô vuông thay nút «Đổi đáp án cuối»; «+ Ai biết điều này?» chiếm cả hàng vì cột tên 170 px không đủ chữ; «Loại khác» là dropdown; chỗ bị chặn ở hàng 13c không mờ trong `Dropdown` mà có dòng lý do và khóa nút; A8 dòng 117 còn ghi lượt tự chuyển sang cảnh đầu.
 - **Ngoài Phạm vi sửa:** `workspace/studio-context.ts` (hàm mở cảnh), `tools/ci_scope.sh` một dòng cho tệp mẫu.
-- **Kiểm:** `fmt`, `clippy`, `cargo test`, các bộ kiểm Python, svelte-check, eslint, prettier, Node đạt. 26 ca mới ở `proposition-edits.spec.js`: chạy 25 ca trên mã cũ thì 24 đỏ, 1 xanh (hàng 1e, viết trước chỗ bắt đầu: hồi quy), ca 26 thêm sau; lặp 10/10 không đỏ. 155 ca màn liên quan đạt. Cầu mẫu và lõi cùng chạy `p-f34/proposition-edit-steps.json`. Chưa chạy trọn bộ giao diện; Chromium 1243, không phải bản ghim.
+- **Kiểm:** `fmt`, `clippy`, `cargo test` (chỉ ba ca `p_c13_round_*` đỏ vì máy chạy bằng root; tài khoản thường thì đạt), các bộ kiểm Python, svelte-check, eslint, prettier, Node đạt. 26 ca mới ở `proposition-edits.spec.js`: chạy 25 ca trên mã cũ thì 24 đỏ, 1 xanh (hàng 1e, viết trước chỗ bắt đầu: hồi quy), ca 26 thêm sau; lặp 10/10 không đỏ. 155 ca màn liên quan đạt. Cầu mẫu và lõi cùng chạy `p-f34/proposition-edit-steps.json`. Chưa chạy trọn bộ giao diện; Chromium 1243, không phải bản ghim.
 - **Đọc ngoài mục lục:** `m06_prop/start.rs`, `turn_types.rs`, `read.rs`, `commands/answers.rs` (chữ ký và luật trường), `scene-book.svelte.ts` (cách tô đoạn).
 - **Tiêu hao:** một phiên.
 
