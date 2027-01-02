@@ -56,7 +56,7 @@ fn pruning_history_advances_mark_without_events() {
 // Nghiệm thu P-A22, ca 17: gọi API N2 tạo Truyện và API N3 lưu Doc.
 #[test]
 fn story_creation_and_editor_save_advance_the_mark() {
-    let directory = TempDir::new();
+    let directory = TempDir::with_vault();
     let vault = Vault::open(&directory.0).unwrap();
     seed(&vault, 41);
     let story = lib_story_create(&vault, LibStoryCreateReq { op_id: OpId::new() }, 1).unwrap();
@@ -126,7 +126,7 @@ fn import_job_receipt_with_story_change_advances_workspace_mark_once() {
 }
 
 fn check_import_receipt_mark(change_story: bool) {
-    let directory = TempDir::new();
+    let directory = TempDir::with_vault();
     let vault = Vault::open(&directory.0).unwrap();
     let create_story = || {
         create_story_fixture(&vault, LibStoryCreateReq { op_id: OpId::new() }, 1)

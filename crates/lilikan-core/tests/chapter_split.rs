@@ -2,6 +2,9 @@
 //! Ở ngoài `src` vì bộ thử cần điểm nối thật của cả bảy mô-đun trên một kho.
 #![cfg(test)]
 
+#[path = "common/template.rs"]
+mod template;
+
 #[path = "chapter_split/fixture.rs"]
 mod fixture;
 #[path = "chapter_split/package.rs"]

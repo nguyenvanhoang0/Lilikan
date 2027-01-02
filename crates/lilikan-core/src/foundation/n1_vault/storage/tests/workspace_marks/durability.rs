@@ -25,7 +25,7 @@ const READY_FILE: &str = "workspace-mark-ready";
 fn panic_rolls_back_and_the_reused_writer_advances_once() {
     const POINT: &str = "vault.workspace_test_after_row";
     const INTERRUPTED: &str = "workspace test interrupted after writing";
-    let directory = TempDir::new();
+    let directory = TempDir::with_vault();
     let vault = Vault::open_with_clock(&directory.0, Arc::new(TestClock::new(1))).unwrap();
     create_test_write_table(&vault);
     seed(&vault, 41);

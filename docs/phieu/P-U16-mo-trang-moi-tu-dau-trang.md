@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2027-01-02 17:34 (UTC+07:00)
 - **Ảnh hưởng đến** Điều hướng, mọi trang có cuộn.
-- **Bản sửa của** Không có. [đối chiếu giao diện 2/1 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-02/1710-quyen.md), HD-575.
+- **Bản sửa của** Không có. [đối chiếu giao diện 2/1 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-02/1710-quyen.md), HD-575. TL sửa 2/1 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/1830.md), mục 4, 6, 7.
 
-- **Làn** C · **Bước** Đợt 5 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** —; **Mở khóa** —
+- **Làn** C · **Bước** Đợt 5 (trước beta) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** —; **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
 
@@ -26,9 +26,10 @@ Trang Truyện đang cuộn tới «Quyển 2», bấm vào tên: trang Quyển 
 |---|---|---|
 | 1 | Ca ở Mục tiêu, bằng chuột và bằng Enter; 1.100 và 1.440 px | cuộn ở 0, tên trang trong khung nhìn |
 | 2 | Lùi, Tiến, tải lại trang | đúng chỗ cũ, như nay |
-| 3 | Trong cùng một trang: đổi tab, bộ lọc, sắp xếp, ô tìm, tham số địa chỉ | không nhảy |
+| 3 | Trong cùng một trang: đổi tab ở trang Truyện, nhóm ở Cài đặt, bộ lọc, sắp xếp, ô tìm | không nhảy |
 | 4 | Các trang khác cũng hiện từ bộ nhớ: Thư viện, Tìm kiếm, Wiki, hồ sơ, Ý tưởng, Lưu trữ, Cài đặt | như ca 1; mỗi trang một ca |
 | 5 | Mở một trang **tới đúng mục** (từ thông báo, Tìm kiếm, «Xem trong Lưu trữ») | mục đó vẫn trong khung nhìn, không bị kéo về đầu |
+| 5b | Bấm «←» về Kệ, danh sách Wiki, Timeline: các màn này nay tự về đúng hàng cũ | vẫn đúng hàng cũ. Đặt về 0 **trước** khi trang mới tự cuộn |
 | 6 | Đang đặt lại mà tác giả đã cuộn | theo tác giả, như nay |
 
 ## Phạm vi sửa
@@ -37,13 +38,13 @@ Trang Truyện đang cuộn tới «Quyển 2», bấm vào tên: trang Quyển 
 
 ## Hợp đồng
 
-- `follow()` nay ghi luôn vị trí đang có của trang cũ cho mục lịch sử mới. Đổi **trang** (`pageKey` ở `App.svelte`) thì về 0; cùng trang thì giữ. Trước P-E79 trang rút ngắn lúc «Đang tải…» nên vị trí tự về 0.
+- `follow()` nay ghi luôn vị trí đang có của trang cũ cho mục lịch sử mới. Viết **một khóa riêng cho việc cuộn**, không dùng `pageKey` (khóa đó gồm cả `?tab=…` và còn điều khiển focus): trang Truyện lấy mã Truyện, bỏ `tab`; Cài đặt bỏ nhóm; màn theo thư mục lấy `id` cùng mã của mục đang mở. Khóa đổi thì về 0; không đổi thì giữ. Trước P-E79 trang rút ngắn lúc «Đang tải…» nên vị trí tự về 0.
 - Ca 4 của `page-scroll.spec.js` đang chập chờn ở dòng 93, 281: không thêm chờ theo giờ.
 
 ## Miền hỗ trợ
 
 - Trong miền: MHT-02, MHT-05; chuột, bàn phím.
-- **Ngoài miền:** nhớ chỗ cuộn khi bấm «←» ([P-E82](P-E82-sap-lai-trang-truyen.md) ca 16, [P-E91](P-E91-sap-lai-trang-quyen.md) hàng 10).
+- **Ngoài miền:** nhớ chỗ cuộn khi bấm «←» ở trang Truyện, trang Quyển ([P-E82](P-E82-sap-lai-trang-truyen.md) ca 16, [P-E91](P-E91-sap-lai-trang-quyen.md) hàng 10).
 
 ## Tiến độ
 
