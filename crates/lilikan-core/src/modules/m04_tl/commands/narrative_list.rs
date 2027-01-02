@@ -7,10 +7,11 @@ use ts_rs::TS;
 use uuid::Uuid;
 
 use super::super::{
-    context_scope, linear_enabled, not_found,
+    FirstChapter, context_scope, linear_enabled, not_found,
     reader::{Orders, narrative_rows},
     view::read_member_arcs,
 };
+use super::TlSceneOrigin;
 use crate::{
     common::{
         error::AppError,
@@ -59,6 +60,9 @@ pub struct TlNarrativeChapter {
     pub volume_id: Option<VolumeId>,
     /// Cảnh có phần bản văn đầu tiên trong Chương, theo thứ tự kể.
     pub scenes: Vec<TlNarrativeScene>,
+    /// Cảnh bắt đầu ở Chương khác mà còn phần ở Chương này: cảnh từ Chương trước đứng trước. Không đánh số,
+    /// không tính là cảnh của Chương; Chương chỉ có danh sách này không phải «chưa chia cảnh».
+    pub continued: Vec<TlNarrativeContinuedScene>,
 }
 
 /// Cảnh đã có bản văn trong Chương.
@@ -78,6 +82,25 @@ pub struct TlNarrativeScene {
     /// Các Arc chứa cảnh.
     pub arc_ids: Vec<Uuid>,
     /// Phần bản văn đầu tiên đã mất chỗ. Cảnh khi đó đứng cuối Chương.
+    pub needs_reattach: bool,
+}
+
+/// Cảnh còn tiếp ở một Chương, không đánh số.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct TlNarrativeContinuedScene {
+    /// ID cảnh.
+    pub scene_id: Uuid,
+    /// Tiêu đề.
+    pub title: String,
+    /// Tóm tắt.
+    pub summary: Option<String>,
+    /// Mã loại cảnh.
+    pub type_code: Option<String>,
+    /// Nơi có phần đầu.
+    #[serde(flatten)]
+    pub origin: TlSceneOrigin,
+    /// Phần đầu tiên ở Chương này đã mất chỗ.
     pub needs_reattach: bool,
 }
 
@@ -135,6 +158,28 @@ pub(in super::super) fn read_narrative(
         .map(|chapter| (chapter.chapter_id, chapter))
         .collect();
     let mut facts = read_scene_facts(conn, context)?;
+    let mut continued = HashMap::<_, Vec<_>>::new();
+    for &chapter_id in rows.chapters() {
+        // Đọc trước khi lấy dần chi tiết, vì cảnh và Chương có phần đầu còn được ghi ở chỗ của chính nó.
+        for found in rows.continued(conn, context, chapter_id, &mut Orders::new())? {
+            let facts = facts.get(&found.scene).ok_or_else(broken)?;
+            let first = found.first_chapter.and_then(|id| details.get(&id));
+            continued
+                .entry(chapter_id)
+                .or_default()
+                .push(TlNarrativeContinuedScene {
+                    scene_id: found.scene,
+                    title: facts.title.clone(),
+                    summary: facts.summary.clone(),
+                    type_code: facts.type_code.clone(),
+                    origin: TlSceneOrigin {
+                        first_chapter: first.map(|chapter| FirstChapter::from(chapter).into()),
+                        follows: found.follows,
+                    },
+                    needs_reattach: found.lost,
+                });
+        }
+    }
     let mut arcs = read_member_arcs(conn, context)?;
     let mut take = |scene: Uuid| {
         let facts = facts.remove(&scene).ok_or_else(broken)?;
@@ -166,6 +211,7 @@ pub(in super::super) fn read_narrative(
             title: chapter.title,
             volume_id: chapter.volume_id,
             scenes,
+            continued: continued.remove(&chapter_id).unwrap_or_default(),
         });
     }
 

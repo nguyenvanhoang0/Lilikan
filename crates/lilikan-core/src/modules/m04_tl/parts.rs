@@ -172,7 +172,7 @@ fn set_link(
     Ok(())
 }
 
-fn require_closed(tx: &Transaction, k: PartKey) -> Result<(), AppError> {
+pub(super) fn require_closed(tx: &Transaction, k: PartKey) -> Result<(), AppError> {
     if tx
         .prepare(
             "SELECT 1 FROM tl_anchor_issues WHERE context_id=?1 AND scene_part_id=?2 AND

@@ -31,6 +31,7 @@ impl TimelineProvider<Transaction<'_>> for Line {
                     } else {
                         NarrativeUnitKind::Chapter
                     },
+                    continued_scene_id: None,
                 });
             }
         }

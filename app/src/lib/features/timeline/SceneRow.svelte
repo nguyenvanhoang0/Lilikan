@@ -5,10 +5,11 @@
   import ContextMenu from "../../ui/overlay/ContextMenu.svelte";
   import { shownName } from "./labels";
   import MoreButton from "./MoreButton.svelte";
-  import { isWritten, type BoardScene } from "./timeline";
+  import type { TlNarrativeContinuedScene } from "../../types/gen/TlNarrativeContinuedScene";
+  import type { BoardScene } from "./timeline";
 
   interface Props {
-    scene: BoardScene;
+    scene: BoardScene | TlNarrativeContinuedScene;
     // Tên hiện trong dòng, kèm số khi cảnh đã có bản văn.
     name: string;
     // Tên loại ghi ở dòng phụ; rỗng thì bỏ.
@@ -21,7 +22,10 @@
     // Bấm tên cảnh; thiếu thì tên chỉ để đọc.
     onopen?: () => void;
     onedit: () => void;
-    onarchive: () => void;
+    // Dòng «tiếp từ» không có lệnh này: xóa là xóa cả cảnh ở Chương trước.
+    onarchive?: () => void;
+    // Chỉ dòng «tiếp từ» có lệnh này (phiếu P-K46).
+    onsplit?: () => void;
     // Xếp lại cảnh dự kiến (phiếu P-F27). Thiếu cả nhóm thì menu không có các mục đó; thiếu riêng một hướng thì mục
     // ấy mờ, vì cảnh đã ở đầu, ở cuối, hoặc không có nơi nào khác.
     order?: {
@@ -43,23 +47,29 @@
     onopen,
     onedit,
     onarchive,
+    onsplit,
     order,
     onarcs,
   }: Props = $props();
 
   let row = $state<HTMLElement>();
 
+  // Cảnh bắt đầu ở Chương khác: dòng này không phải chỗ của cảnh, nên không nhận `data-scene`.
+  const continued = $derived("follows" in scene);
   const label = $derived(
-    t("timeline.scene.menu", { name: shownName(scene.title) }),
+    t("timeline.scene.menu", {
+      name: continued ? name : shownName(scene.title),
+    }),
   );
   const detail = $derived([type, scene.summary].filter(Boolean).join(" · "));
-  const planned = $derived(!isWritten(scene) && !standalone);
+  const planned = $derived(!("needs_reattach" in scene) && !standalone);
   const commands = $derived<Record<string, (() => void) | undefined>>({
     edit: onedit,
     up: order?.up,
     down: order?.down,
     move: order?.move ?? undefined,
     arcs: onarcs,
+    split: onsplit,
     archive: onarchive,
   });
   const items = $derived([
@@ -97,12 +107,17 @@
           },
         ]
       : []),
-    {
-      id: "archive",
-      label: t("timeline.scene.archive"),
-      danger: true,
-      separatorBefore: true,
-    },
+    ...(onsplit ? [{ id: "split", label: t("timeline.scene.split") }] : []),
+    ...(onarchive
+      ? [
+          {
+            id: "archive",
+            label: t("timeline.scene.archive"),
+            danger: true,
+            separatorBefore: true,
+          },
+        ]
+      : []),
   ]);
 
   function select(id: string): void {
@@ -114,7 +129,9 @@
   bind:this={row}
   class:marked={mark !== ""}
   class:planned
-  data-scene={scene.scene_id}
+  class:continued
+  data-scene={continued ? undefined : scene.scene_id}
+  data-continued={continued ? scene.scene_id : undefined}
   tabindex="-1"
 >
   <span class="dot" aria-hidden="true"></span>
@@ -128,7 +145,7 @@
   {#if mark}<span class="mark" data-arc-mark>{mark}</span>{/if}
   {#if planned}
     <span class="tag">{t("timeline.scene.planned")}</span>
-  {:else if isWritten(scene) && scene.needs_reattach}
+  {:else if "needs_reattach" in scene && scene.needs_reattach}
     <span class="tag">{t("timeline.scene.reattach")}</span>
   {/if}
   <MoreButton {label} {items} disabled={!writable} onselect={select} />
@@ -211,6 +228,12 @@
 
   b {
     font-weight: var(--font-weight-strong);
+  }
+
+  /* Dòng «tiếp từ» nhạt hơn cảnh của chính Chương này. */
+  .continued b {
+    color: var(--color-text-muted);
+    font-weight: inherit;
   }
 
   small,

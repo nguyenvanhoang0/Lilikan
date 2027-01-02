@@ -15,7 +15,9 @@ mod chapter_scenes;
 pub mod commands;
 mod exchange;
 pub use exchange::TimelineCodec;
+mod part_split;
 pub mod parts;
+pub use part_split::{PartSplit, split_scene_parts, undo_split_scene_parts};
 mod reader;
 pub use reader::TimelineReadProvider;
 mod scene;
@@ -28,8 +30,8 @@ pub use arc::{
     list_volume_arcs, remove_arc_member, restore_arc, save_arc, update_arc,
 };
 pub use chapter_scenes::{
-    ChapterScene, ChapterScenePart, ChapterScenes, PartPlace, create_scene_from_text,
-    create_scene_from_text_with_hooks, read_chapter_scenes,
+    ChapterScene, ChapterScenePart, ChapterScenes, ContinuedChapterScene, FirstChapter, PartPlace,
+    create_scene_from_text, create_scene_from_text_with_hooks, read_chapter_scenes,
 };
 pub use parts::{TimelineAnchorSave, TimelineTextMove};
 pub use scene::{

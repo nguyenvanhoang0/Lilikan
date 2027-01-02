@@ -589,6 +589,7 @@ fn relocated_follows_scenes_and_skips_duplicates() {
                 kind: NarrativeUnitKind::Scene,
                 chapter_id,
                 scene_id,
+                continued_scene_id: None,
             })
             .collect()
     };

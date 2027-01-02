@@ -131,6 +131,7 @@ import {
   type SampleGather,
   type SampleMark,
 } from "./sample-structure";
+import { cutSceneParts, joinSceneParts } from "./sample-scene-parts";
 import {
   NO_COUNTS,
   samePoint,
@@ -1455,6 +1456,20 @@ export function sampleCommands(
       };
     },
     chapterDoc,
+    places(contextId) {
+      const story = state.stories.find((s) => s.context_id === contextId);
+      if (!story) return [];
+      return chaptersOf(story.story.story_id).map(
+        ({ chapter_id, kind_id, chapter_no, title, doc_id, archived }) => ({
+          chapter_id,
+          kind_id,
+          number: chapter_no,
+          title,
+          doc_id,
+          archived: archived === true,
+        }),
+      );
+    },
     narrative(storyId) {
       const story = state.stories.find((s) => s.story.story_id === storyId);
       if (!story) return null;
@@ -2777,6 +2792,14 @@ export function sampleCommands(
             result,
             order: order.map((item) => item.chapter_id),
             before,
+            scene_parts: cutSceneParts(
+              timelineBook().scenes,
+              { doc_id: req.doc_id, paragraphs: paragraphsOf(halves.first) },
+              {
+                doc_id: second_doc_id,
+                paragraphs: paragraphsOf(halves.second),
+              },
+            ),
           };
           return result;
         });
@@ -2801,7 +2824,13 @@ export function sampleCommands(
             second?.revision_id !== result.second_revision_id ||
             keptChapters(chapter.story_id)
               .map((item) => item.chapter_id)
-              .join() !== order.join()
+              .join() !== order.join() ||
+            (split.scene_parts &&
+              !joinSceneParts(
+                timelineBook().scenes,
+                [result.first_doc_id, result.second_doc_id],
+                split.scene_parts,
+              ))
           )
             return fail("conflict.state");
           const revision_id = saveVersion(

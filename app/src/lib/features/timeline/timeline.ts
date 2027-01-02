@@ -7,6 +7,7 @@ import type { TlArcSaveRes } from "../../types/gen/TlArcSaveRes";
 import type { TlArcTarget } from "../../types/gen/TlArcTarget";
 import type { DocId } from "../../types/gen/DocId";
 import type { TlChapter } from "../../types/gen/TlChapter";
+import type { TlNarrativeContinuedScene } from "../../types/gen/TlNarrativeContinuedScene";
 import type { TlNarrativeScene } from "../../types/gen/TlNarrativeScene";
 import type { TlPlannedScene } from "../../types/gen/TlPlannedScene";
 import type { TlScenePosition } from "../../types/gen/TlScenePosition";
@@ -21,6 +22,8 @@ export interface BoardChapter extends TlChapter {
   readonly doc_id: DocId | null;
   // Cảnh đã có bản văn, theo thứ tự kể (phiếu P-F26).
   readonly scenes: readonly TlNarrativeScene[];
+  // Cảnh bắt đầu ở Chương khác, chỉ còn phần ở Chương này (phiếu P-K46). Không đếm, không đánh số.
+  readonly continued: readonly TlNarrativeContinuedScene[];
 }
 
 // Cảnh đã có bản văn mang thêm số và dấu mất chỗ.
@@ -292,10 +295,13 @@ export function groupsOf(
           scenes: chapter.scenes.filter(({ scene_id }) =>
             members.has(scene_id),
           ),
+          continued: chapter.continued.filter(({ scene_id }) =>
+            members.has(scene_id),
+          ),
         }))
         .filter(
-          ({ chapter_id, scenes }) =>
-            members.has(chapter_id) || scenes.length > 0,
+          ({ chapter_id, scenes, continued }) =>
+            members.has(chapter_id) || scenes.length + continued.length > 0,
         ),
       scenes: group.scenes.filter(({ scene_id }) => members.has(scene_id)),
     }))

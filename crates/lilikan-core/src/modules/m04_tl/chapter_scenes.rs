@@ -7,7 +7,7 @@ use uuid::Uuid;
 
 use super::{
     context_scope, invalid, linear_enabled, not_found, parts,
-    reader::narrative,
+    reader::{Orders, narrative_rows},
     require_present,
     scene::{
         PlannedScene, SceneFields, ScenePosition, find_scene, insert_scene, require_placement_write,
@@ -25,6 +25,7 @@ use crate::{
     contracts::{scene_change::SceneChangeHook, timeline::v1::NarrativeUnitsRequest},
     foundation::{
         n1_vault::storage::{DbFile, Vault},
+        n2_library::{Chapter, read_chapters},
         n3_editor::{
             DocTarget,
             anchor::{self, AnchorRange},
@@ -44,6 +45,8 @@ pub struct ChapterScenes {
     pub scene_types: Vec<SceneType>,
     /// Theo thứ tự đơn vị kể của `timeline.v1`.
     pub scenes: Vec<ChapterScene>,
+    /// Cảnh bắt đầu ở Chương khác mà còn phần ở Chương này (phiếu P-K46). Không tính vào `scenes`.
+    pub continued: Vec<ContinuedChapterScene>,
     /// Cảnh dự kiến chưa có phần bản văn. Hai Chương cùng Quyển thấy cùng nhóm.
     pub planned: Vec<PlannedScene>,
 }
@@ -57,6 +60,36 @@ pub struct ChapterScene {
     pub type_code: Option<String>,
     /// Chỉ gồm phần nằm trong Chương này, theo thứ tự phần của cảnh.
     pub parts: Vec<ChapterScenePart>,
+}
+
+/// Cảnh có phần ở Chương này nhưng phần đầu ở Chương khác.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ContinuedChapterScene {
+    pub scene: ChapterScene,
+    /// Chương có phần đầu. Trống khi Chương đó không còn trong mạch kể: nó hoặc Quyển của nó ở Lưu trữ.
+    pub first_chapter: Option<FirstChapter>,
+    /// Phần đầu ở Chương đứng trước. Sai khi phần đầu đã sang Chương đứng sau.
+    pub follows: bool,
+}
+
+/// Chương có phần đầu của một cảnh, đủ để ghi tên.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FirstChapter {
+    pub chapter_id: ChapterId,
+    pub kind_id: String,
+    pub number: Option<i64>,
+    pub title: String,
+}
+
+impl From<&Chapter> for FirstChapter {
+    fn from(chapter: &Chapter) -> Self {
+        Self {
+            chapter_id: chapter.chapter_id,
+            kind_id: chapter.kind_id.clone(),
+            number: chapter.chapter_no,
+            title: chapter.title.clone(),
+        }
+    }
 }
 
 /// Phần bản văn của cảnh trong Chương.
@@ -91,11 +124,13 @@ pub fn read_chapter_scenes(
             Some(timeline) => read_unwritten(conn, timeline, volume)?,
             None => Vec::new(),
         };
+        let (scenes, continued) = read_scenes(conn, context, chapter)?;
         Ok(ChapterScenes {
             enabled: linear_enabled(conn, volume.map_or(scope, ScopeTarget::Volume))?,
             timeline,
             scene_types: read_scene_types(conn, scope)?,
-            scenes: read_scenes(conn, context, chapter)?,
+            scenes,
+            continued,
             planned,
         })
     })
@@ -192,7 +227,7 @@ pub fn create_scene_from_text_with_hooks(
     })
 }
 
-fn story_scope(conn: &Connection, context: ContextId) -> Result<ScopeTarget, AppError> {
+pub(super) fn story_scope(conn: &Connection, context: ContextId) -> Result<ScopeTarget, AppError> {
     match context_scope(conn, context)? {
         scope @ ScopeTarget::Story(_) => Ok(scope),
         _ => Err(invalid("context_id")),
@@ -201,7 +236,7 @@ fn story_scope(conn: &Connection, context: ContextId) -> Result<ScopeTarget, App
 
 /// Quyển của Chương đang hoạt động. Chương trong Quyển đã Lưu trữ cũng bị từ chối,
 /// vì `narrative` bỏ qua Chương đó.
-fn chapter_volume(
+pub(super) fn chapter_volume(
     conn: &Connection,
     context: ContextId,
     chapter: ChapterId,
@@ -257,13 +292,13 @@ fn read_unwritten(
     Ok(planned)
 }
 
-/// Thành viên và thứ tự lấy từ `narrative`, để chỉ có một luật với `timeline.v1`.
+/// Thành viên và thứ tự lấy từ phép xếp của mạch kể, để chỉ có một luật với `timeline.v1`.
 fn read_scenes(
     conn: &Connection,
     context: ContextId,
     chapter: ChapterId,
-) -> Result<Vec<ChapterScene>, AppError> {
-    let units = narrative(
+) -> Result<(Vec<ChapterScene>, Vec<ContinuedChapterScene>), AppError> {
+    let rows = narrative_rows(
         conn,
         NarrativeUnitsRequest {
             context_id: context,
@@ -271,33 +306,57 @@ fn read_scenes(
             to_chapter_id: Some(chapter),
         },
     )?;
-    let mut parts = read_parts(conn, context, chapter)?;
+    let mut orders = Orders::new();
+    let placed = rows.placed(conn, context, chapter, &mut orders)?;
+    let continued = rows.continued(conn, context, chapter, &mut orders)?;
+    let mut parts = read_parts(conn, context, chapter, &mut orders)?;
     let mut stmt = conn.prepare(
         "SELECT title, summary, type_code FROM tl_scenes WHERE context_id = ?1 AND scene_id = ?2",
     )?;
-    units
+    let mut read = |scene_id: Uuid| -> Result<ChapterScene, AppError> {
+        Ok(
+            stmt.query_row(params![context.to_bytes(), scene_id.as_bytes()], |row| {
+                Ok(ChapterScene {
+                    scene_id,
+                    title: row.get(0)?,
+                    summary: row.get(1)?,
+                    type_code: row.get(2)?,
+                    parts: parts.remove(&scene_id).unwrap_or_default(),
+                })
+            })?,
+        )
+    };
+    let scenes = placed
         .into_iter()
-        .filter_map(|unit| unit.scene_id)
-        .map(|scene_id| {
-            Ok(
-                stmt.query_row(params![context.to_bytes(), scene_id.as_bytes()], |row| {
-                    Ok(ChapterScene {
-                        scene_id,
-                        title: row.get(0)?,
-                        summary: row.get(1)?,
-                        type_code: row.get(2)?,
-                        parts: parts.remove(&scene_id).unwrap_or_default(),
-                    })
-                })?,
-            )
+        .map(|placed| read(placed.scene))
+        .collect::<Result<_, _>>()?;
+    // Chỉ cần danh sách Chương khi có cảnh để ghi tên Chương có phần đầu.
+    let chapters = if continued.is_empty() {
+        Vec::new()
+    } else {
+        read_chapters(conn, context)?
+    };
+    let continued = continued
+        .into_iter()
+        .map(|found| {
+            Ok(ContinuedChapterScene {
+                scene: read(found.scene)?,
+                first_chapter: chapters
+                    .iter()
+                    .find(|chapter| Some(chapter.chapter_id) == found.first_chapter)
+                    .map(Into::into),
+                follows: found.follows,
+            })
         })
-        .collect()
+        .collect::<Result<_, AppError>>()?;
+    Ok((scenes, continued))
 }
 
 fn read_parts(
     conn: &Connection,
     context: ContextId,
     chapter: ChapterId,
+    orders: &mut Orders,
 ) -> Result<HashMap<Uuid, Vec<ChapterScenePart>>, AppError> {
     let mut stmt = conn.prepare(
         "SELECT p.scene_id, p.scene_part_id, a.doc_id, b.attachment_code,
@@ -310,7 +369,6 @@ fn read_parts(
          ORDER BY p.part_order, p.scene_part_id",
     )?;
     let mut rows = stmt.query(params![context.to_bytes(), chapter.to_bytes()])?;
-    let mut orders = HashMap::new();
     let mut parts = HashMap::<_, Vec<_>>::new();
     while let Some(row) = rows.next()? {
         let doc_id = DocId::from_bytes(row.get(2)?);

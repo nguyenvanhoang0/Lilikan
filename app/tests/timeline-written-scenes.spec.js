@@ -247,6 +247,7 @@ test("side stories and unnumbered chapters name themselves in scene numbers", as
                 needs_reattach: false,
               },
             ],
+            continued: [],
           })),
         },
       },

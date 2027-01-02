@@ -194,6 +194,8 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         timeline::tl_narrative_list,
         timeline::tl_scene_create,
         timeline::tl_scene_create_from_text,
+        timeline::tl_scene_part_split,
+        timeline::tl_scene_part_split_undo,
         timeline::tl_scene_update,
         timeline::tl_scene_move,
         timeline::tl_scene_archive,

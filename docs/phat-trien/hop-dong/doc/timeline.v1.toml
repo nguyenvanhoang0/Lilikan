@@ -2,6 +2,7 @@
 # Bên đọc: m05_cal, m06_prop, m07_moc, m01_idea (gieo, thu hoạch), n5 (tìm cảnh), m02_wiki (có mặt)
 # Thứ tự kể: Chương theo chapter_placements.sort_key trong nhánh; cảnh theo vị trí neo Bản văn của phần đầu,
 # cảnh chưa có bản văn theo plan_sort_key. Chương không có cảnh là một đơn vị (quyết định 26/11).
+# Chương chỉ có phần tiếp của cảnh ở Chương khác vẫn là một đơn vị Chương, kèm continued_scene_id (P-K46): không phải «chưa chia cảnh».
 
 [hop_dong]
 ma = "timeline"

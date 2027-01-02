@@ -131,7 +131,7 @@ function chaptersOf(
     view.chapters.map(({ chapter_id, arc_ids }) => [chapter_id, arc_ids]),
   );
   return narrative.chapters.map(
-    ({ chapter_id, kind_id, volume_id, title, number, scenes }) => ({
+    ({ chapter_id, kind_id, volume_id, title, number, scenes, continued }) => ({
       chapter_id,
       volume_id,
       title: title || t("library.chapter.untitled"),
@@ -140,6 +140,7 @@ function chaptersOf(
       doc_id: docs.get(chapter_id) ?? null,
       arc_ids: arcs.get(chapter_id) ?? [],
       scenes,
+      continued,
     }),
   );
 }

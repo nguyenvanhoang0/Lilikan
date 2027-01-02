@@ -2,6 +2,7 @@
 import { t } from "../i18n/translate";
 import type { TlNarrativeChapter } from "../types/gen/TlNarrativeChapter";
 import type { TlNarrativeScene } from "../types/gen/TlNarrativeScene";
+import type { TlSceneOrigin } from "../types/gen/TlSceneOrigin";
 
 // Tên trống của cảnh và Arc ghi nhãn như Thư viện; hộp sửa vẫn mở với tên trống.
 export function shownName(title: string): string {
@@ -29,5 +30,28 @@ export function writtenSceneLabel(
       ? "timeline.scene.numbered_side"
       : "timeline.scene.numbered",
     { number, name },
+  );
+}
+
+// Tên dòng của cảnh bắt đầu ở Chương khác: «Bếp · tiếp từ Chương 14» (phiếu P-K46).
+export function continuedLabel(
+  title: string,
+  { first_chapter, follows }: TlSceneOrigin,
+): string {
+  const name = shownName(title);
+  if (!first_chapter) return t("timeline.scene.continued_archived", { name });
+  const { kind_id, number, title: chapterTitle } = first_chapter;
+  const chapter =
+    number === null
+      ? chapterTitle || t("library.chapter.untitled")
+      : t(
+          kind_id === SIDE_STORY
+            ? "timeline.scene.first_side"
+            : "timeline.scene.first_chapter",
+          { chapter: number },
+        );
+  return t(
+    follows ? "timeline.scene.continued" : "timeline.scene.continued_part",
+    { name, chapter },
   );
 }

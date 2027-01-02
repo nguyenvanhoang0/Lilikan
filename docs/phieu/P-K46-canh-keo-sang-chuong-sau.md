@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Timeline, cột Timeline cạnh bài, hộp Chia Chương.
 - **Bản sửa của** Không có. [đối chiếu mục đích 2/1 5:26](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-02/0526-timeline.md), MD-402. TL sửa 2/1 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0630.md). TL sửa 2/1 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0730.md).
 
-- **Làn** D · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng, UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng, UI/UX · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** —; **Mở khóa** [P-F84](P-F84-chia-chuong-tai-con-tro.md)
 
 ## Mục lục đọc
@@ -13,10 +13,10 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m04_tl/chapter_scenes.rs` | dòng 50–112 | 50–112 | 307 |
-| 2 | `crates/lilikan-core/src/modules/m04_tl/chapter_scenes.rs` | dòng 239–345 | 239–345 | 346 |
-| 3 | `crates/lilikan-core/src/modules/m04_tl/reader.rs` | dòng 318–380 | 318–380 | 281 |
-| 4 | `app/src/lib/features/scene-forms/ScenePanel.svelte` | dòng 1–120 | 1–120 | 577 |
+| 1 | `crates/lilikan-core/src/modules/m04_tl/chapter_scenes.rs` | dòng 50–112 | 50–112 | 296 |
+| 2 | `crates/lilikan-core/src/modules/m04_tl/chapter_scenes.rs` | dòng 239–345 | 239–345 | 374 |
+| 3 | `crates/lilikan-core/src/modules/m04_tl/reader.rs` | dòng 318–380 | 318–380 | 285 |
+| 4 | `app/src/lib/features/scene-forms/ScenePanel.svelte` | dòng 1–120 | 1–120 | 571 |
 
 ## Mục tiêu
 
@@ -56,13 +56,13 @@ Chương 14 là một cảnh «Bếp» dài 9.000 tiếng. Chia đôi để đă
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1 đỏ trước khi sửa, chia bằng `lib_chapter_split` thật.
+- [x] Mọi ca của Bảng ca; ca 1 đỏ trước khi sửa, chia bằng `lib_chapter_split` thật.
 - [ ] **Người kiểm:** xem hình trên Windows.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
@@ -72,4 +72,20 @@ Hộp Chia Chương (P-F84).
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 4/4. Đọc thêm: `parts.rs`, `parts/text_move.rs`, `scene.rs`, `chapter_split/stamp.rs` (luật phần cảnh và dấu của lượt chia), `direct/transfer.rs` (khuôn hoàn tác), các màn `scene-forms/`, `timeline/` và cầu mẫu, vì mục lục không nêu chỗ ghi.
+- **Đã xong** mọi ca của Bảng ca. Chương sau ghi «Bếp · tiếp từ Chương 14» ở cột và trang Timeline; tách được phần đó ra, một Hoàn tác. Ảnh: `app/screenshots/P-K46/`.
+- **Kiểm** ca đỏ: bỏ phần đọc cảnh còn tiếp thì 10/13 ca lõi đỏ; ba ca còn lại là hồi quy hoặc lượt bị từ chối. Chuỗi lệnh `p-k46/part-steps.json` chạy như nhau ở cầu mẫu và lõi thật. Ca giao diện mới 10/10. Bộ đầy đủ xanh, trừ ba ca `rebuild_faults::p_c13_*` đỏ vì phiên chạy quyền root; chạy bằng người dùng thường thì xanh.
+- **Ca 9** bản phát hành, 3.000 Chương, 2.999 cảnh còn tiếp: `tl_narrative_list` 94 ms. Thêm một câu hỏi cho cả Truyện; chỉ Chương có từ hai cảnh còn tiếp mới đọc thêm bài.
+- **Bên đọc `timeline.v1`** thêm `continued_scene_id`, chỉ có ở Chương không có cảnh nào bắt đầu mà còn phần tiếp. Không bên nào phải đổi: Lịch và Ý tưởng chỉ lấy cảnh; Quan hệ, Mệnh đề, Dữ kiện dùng Chương làm vị trí, chỉ số không đổi. P-G39, P-G53, P-F36, P-K01, P-F80 đọc trường này.
+- **Ngoài Phạm vi sửa** `text/scene-label.ts` (nhãn dùng chung hai màn, RG-06), `tl.scene_part_split` ở danh mục (phiếu cho phép), hợp đồng `timeline.v1`, một dòng ở bộ thử của M3, M5, M6, M7, hai bộ thử của bước P-G75.
+- **Chỗ lệch bản sao** A25 không vẽ dòng này: dựng theo dòng cảnh, chữ nhạt hơn, không đậm. Phần hình ở `no-hinh/P-K46.md`.
+- **Lấy `main`** sau đợt #1974: sinh lại ba tệp xung đột bằng `gen_ts.py`; thêm `hide_turns: None` ở một ca của `continued.rs`. Không đổi hành vi.
+- **Sửa theo duyệt vòng 1** (Đạt, một Nên sửa): `continued_scenes_are_listed_in_text_order` đỏ khi bỏ chỗ trong bài khỏi phép xếp.
+- **Còn mở** ô Người kiểm; P-F84 nối hộp Chia Chương.
+- **Tiêu hao** một phiên; không đọc được % hạn mức.
+
+**Câu hỏi cho TL** (TL trả lời 2/1 14:36: giữ cả ba)
+
+1. Ca 5: dòng nêu Chương đang có phần đầu, như «một phần ở Chương 15».
+2. Hoàn tác lượt tách đưa cảnh mới vào Lưu trữ, không xóa hẳn.
+3. Dòng «tiếp từ» không có «Xóa cảnh…», vì lệnh đó xóa cả cảnh ở Chương trước.

@@ -360,21 +360,31 @@ test("a move whose anchor, volume or scene is gone gives nothing", () => {
 });
 
 test("the arc filter keeps story order and the chapter of a member scene", () => {
-  const item = (id, scenes = []) => ({
+  const item = (id, scenes = [], continued = []) => ({
     chapter_id: id,
     scenes: scenes.map((scene_id) => ({ scene_id })),
+    continued: continued.map((scene_id) => ({ scene_id })),
   });
   const groups = [
     {
       key: "one",
-      chapters: [item("c1"), item("c2", ["s1", "s2"]), item("c3")],
+      chapters: [
+        item("c1"),
+        item("c2", ["s1", "s2"]),
+        item("c3", [], ["s1", "s2"]),
+      ],
       scenes: [scene("p1")],
     },
     { key: "two", chapters: [item("c4")], scenes: [] },
   ];
   const shown = groupsOf(groups, new Set(["c1", "s2"]));
   assert.equal(shown.length, 1);
-  assert.deepEqual(shown[0].chapters, [item("c1"), item("c2", ["s2"])]);
+  // Cảnh của Arc còn tiếp ở Chương nào thì Chương đó còn hiện (phiếu P-K46).
+  assert.deepEqual(shown[0].chapters, [
+    item("c1"),
+    item("c2", ["s2"]),
+    item("c3", [], ["s2"]),
+  ]);
   assert.deepEqual(shown[0].scenes, []);
 });
 

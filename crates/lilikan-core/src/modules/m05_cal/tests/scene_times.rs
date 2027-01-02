@@ -72,6 +72,7 @@ impl TimelineProvider<Transaction<'_>> for FakeTimeline {
                 kind,
                 chapter_id,
                 scene_id,
+                continued_scene_id: None,
             }
         };
         Ok(units.iter().enumerate().map(unit).collect())

@@ -74,6 +74,10 @@ pub mod v1 {
         pub chapter_id: Option<ChapterId>,
         /// ID cảnh nếu đơn vị là cảnh. Trống với chương chưa chia cảnh.
         pub scene_id: Option<Uuid>,
+        /// Chương không có cảnh nào bắt đầu nhưng còn phần của cảnh ở Chương khác: ID cảnh đó, nên Chương
+        /// không phải «chưa chia cảnh» (phiếu P-K46). Trống ở mọi đơn vị khác.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub continued_scene_id: Option<Uuid>,
     }
 
     /// Mục trong dãy kể cả mục ở Lưu trữ còn giữ chỗ.

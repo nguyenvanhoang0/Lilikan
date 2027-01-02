@@ -12,6 +12,7 @@
   import type { ChapterId } from "../../types/gen/ChapterId";
   import type { DocTarget } from "../../types/gen/DocTarget";
   import type { OpId } from "../../types/gen/OpId";
+  import type { TlScenePartSplitRes } from "../../types/gen/TlScenePartSplitRes";
   import { ERROR_CODE } from "../../types/gen/codes";
   import ErrorState from "../../ui/basic/ErrorState.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
@@ -150,7 +151,10 @@
   );
   // Chương chưa có cảnh gắn đoạn thì không phải chờ bài.
   const needsText = $derived(
-    viewedDoc !== null && Boolean(read?.res?.scenes.length),
+    viewedDoc !== null &&
+      Boolean(
+        (read?.res?.scenes.length ?? 0) + (read?.res?.continued.length ?? 0),
+      ),
   );
   const scenes = $derived(
     read?.res && (paragraphs || !needsText)
@@ -160,7 +164,12 @@
   const unallocated = $derived(
     read?.res
       ? sceneItems(
-          { ...read.res, scenes: [], planned: [...read.res.unallocated] },
+          {
+            ...read.res,
+            scenes: [],
+            continued: [],
+            planned: [...read.res.unallocated],
+          },
           chapter?.chapter_id ?? null,
           [],
         )
@@ -345,12 +354,15 @@
   let dialogRun = $state(0);
 
   function choose({ scene_id, title, summary, type_code }: SceneItem): void {
-    const written = read?.res?.scenes.some((s) => s.scene_id === scene_id);
+    const res = read?.res;
+    const written = [...(res?.scenes ?? []), ...(res?.continued ?? [])].some(
+      (s) => s.scene_id === scene_id,
+    );
     edited = {
       scene: { title, summary: summary ?? null, type_code },
       scene_id,
       context_id: context,
-      written: written ?? false,
+      written,
     };
     failure = "";
     dialogRun += 1;
@@ -469,6 +481,56 @@
         ?.closest("li")
         ?.querySelector<HTMLElement>('button[aria-haspopup="menu"]') ?? root
     )?.focus();
+  }
+
+  // Tách phần ở Chương này của cảnh «tiếp từ» thành cảnh riêng rồi mở ô tên của nó (phiếu P-K46).
+  let splitting = false;
+  async function splitOff({ scene_id, title }: SceneItem): Promise<void> {
+    const target = scope;
+    const at = chapter;
+    if (!target || !at || splitting) return;
+    const { context_id } = target;
+    const { chapter_id } = at;
+    const run = (op_id: OpId) =>
+      app.tlScenePartSplit({ op_id, context_id, scene_id, chapter_id });
+    splitting = true;
+    try {
+      const made = await writer.write<null, TlScenePartSplitRes>(
+        `split:${scene_id}:${chapter_id}`,
+        null,
+        {
+          first: run,
+          amend: run,
+        },
+      );
+      renaming = Promise.resolve();
+      writer.undoable(
+        t("timeline.toast.scene_split", {
+          name: shownName(title),
+          chapter: chapterLabel(chapterItem(at)),
+        }),
+        async (op_id) => {
+          await renaming;
+          return app.tlScenePartSplitUndo({
+            op_id,
+            target_op_id: made.scene_id as OpId,
+          });
+        },
+        {
+          after: () => {
+            if (mayTakeFocus()) root?.focus();
+          },
+        },
+      );
+      if (book.picked?.key === scene_id) book.picked = null;
+      await book.load(target);
+      if (mayTakeFocus()) naming = made.scene_id;
+    } catch (cause) {
+      showToast({ message: writeError(cause) });
+      await book.load(target);
+    } finally {
+      splitting = false;
+    }
   }
 
   // Lượt thêm cảnh dự kiến chưa có kết quả: bấm lại thì gửi lại cùng `op_id` (MHT-06).
@@ -624,6 +686,7 @@
         choose(scene);
         archiveOpen = true;
       }}
+      onsplit={(scene: SceneItem) => void splitOff(scene)}
       oncreate={createFrom}
       {naming}
       onrename={rename}

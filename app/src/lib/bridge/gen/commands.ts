@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 92042f72ba75e90bce2a073b4f6f9e19ff904ea9f022d44db6a86b8bd461dba0
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 1f3e89519b1acc6f1539f294719e54f5bf924d55f11c876adaf85be9f324b138
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 71d0c748e9677299fff7e46f729b35aac3018015f607a26d8d337e790d6f014f
 
 import { invoke } from "@tauri-apps/api/core";
@@ -497,6 +497,10 @@ import type { TlSceneCreateFromTextReq } from "../../types/gen/TlSceneCreateFrom
 import type { TlSceneCreateFromTextRes } from "../../types/gen/TlSceneCreateFromTextRes";
 import type { TlSceneMoveReq } from "../../types/gen/TlSceneMoveReq";
 import type { TlSceneMoveRes } from "../../types/gen/TlSceneMoveRes";
+import type { TlScenePartSplitReq } from "../../types/gen/TlScenePartSplitReq";
+import type { TlScenePartSplitRes } from "../../types/gen/TlScenePartSplitRes";
+import type { TlScenePartSplitUndoReq } from "../../types/gen/TlScenePartSplitUndoReq";
+import type { TlScenePartSplitUndoRes } from "../../types/gen/TlScenePartSplitUndoRes";
 import type { TlSceneRestoreReq } from "../../types/gen/TlSceneRestoreReq";
 import type { TlSceneRestoreRes } from "../../types/gen/TlSceneRestoreRes";
 import type { TlSceneUpdateReq } from "../../types/gen/TlSceneUpdateReq";
@@ -1763,6 +1767,14 @@ export function tlSceneCreateFromText(req: TlSceneCreateFromTextReq): Promise<Tl
 
 export function tlSceneMove(req: TlSceneMoveReq): Promise<TlSceneMoveRes> {
   return invoke<TlSceneMoveRes>("tl_scene_move", { req }).catch(throwAppError);
+}
+
+export function tlScenePartSplit(req: TlScenePartSplitReq): Promise<TlScenePartSplitRes> {
+  return invoke<TlScenePartSplitRes>("tl_scene_part_split", { req }).catch(throwAppError);
+}
+
+export function tlScenePartSplitUndo(req: TlScenePartSplitUndoReq): Promise<TlScenePartSplitUndoRes> {
+  return invoke<TlScenePartSplitUndoRes>("tl_scene_part_split_undo", { req }).catch(throwAppError);
 }
 
 export function tlSceneRestore(req: TlSceneRestoreReq): Promise<TlSceneRestoreRes> {

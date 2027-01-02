@@ -213,6 +213,7 @@ fn narrative_list_returns_chapters_scenes_and_plans() {
             "chapter_id":f.chapter_id, "kind_id":"main", "number":1, "title":"", "volume_id":null,
             "scenes":[{"scene_id":request["op_id"],"number":"1.1","title":"Trả kiếm","summary":null,
                 "type_code":"action","arc_ids":[],"needs_reattach":false}],
+            "continued":[],
         }],
         "planned":[{"scene_id":planned,"title":"Dự kiến","volume_id":null,"summary":null,
             "type_code":null,"arc_ids":[]}],

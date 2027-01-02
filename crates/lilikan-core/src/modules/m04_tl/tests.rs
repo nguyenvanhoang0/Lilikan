@@ -5,6 +5,7 @@ mod anchor_save;
 mod arc_archive;
 mod arc_save;
 mod chapter_scenes;
+mod continued;
 mod narrative_list;
 mod parts;
 mod reader;

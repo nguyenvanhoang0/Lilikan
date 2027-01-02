@@ -170,6 +170,7 @@ impl TimelineProvider<Transaction<'_>> for Story {
                 },
                 chapter_id,
                 scene_id,
+                continued_scene_id: None,
             })
             .collect())
     }

@@ -127,6 +127,8 @@ import {
   tlNarrativeList,
   tlSceneCreate,
   tlSceneCreateFromText,
+  tlScenePartSplit,
+  tlScenePartSplitUndo,
   tlSceneUpdate,
   tlSceneMove,
   tlSceneArchive,
@@ -342,6 +344,8 @@ export interface WritingCommands {
   readonly tlNarrativeList: typeof tlNarrativeList;
   readonly tlSceneCreate: typeof tlSceneCreate;
   readonly tlSceneCreateFromText: typeof tlSceneCreateFromText;
+  readonly tlScenePartSplit: typeof tlScenePartSplit;
+  readonly tlScenePartSplitUndo: typeof tlScenePartSplitUndo;
   readonly tlSceneUpdate: typeof tlSceneUpdate;
   readonly tlSceneMove: typeof tlSceneMove;
   readonly tlSceneArchive: typeof tlSceneArchive;
@@ -552,6 +556,8 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   tlNarrativeList,
   tlSceneCreate,
   tlSceneCreateFromText,
+  tlScenePartSplit,
+  tlScenePartSplitUndo,
   tlSceneUpdate,
   tlSceneMove,
   tlSceneArchive,

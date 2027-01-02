@@ -264,6 +264,7 @@ const narrative = (scenes) => ({
         title: "",
         volume_id: null,
         scenes,
+        continued: [],
       },
     ],
     planned,

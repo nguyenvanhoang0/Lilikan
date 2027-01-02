@@ -142,6 +142,7 @@ impl TimelineProvider<Transaction<'_>> for Fixture {
                 kind: NarrativeUnitKind::Chapter,
                 chapter_id: Some(self.chapter),
                 scene_id: None,
+                continued_scene_id: None,
             }]);
         }
         Ok(vec![NarrativeUnit {
@@ -149,6 +150,7 @@ impl TimelineProvider<Transaction<'_>> for Fixture {
             kind: NarrativeUnitKind::Scene,
             chapter_id: (!self.unplaced).then_some(self.chapter),
             scene_id: Some(self.scene),
+            continued_scene_id: None,
         }])
     }
     fn presence(&self, _: &Transaction, _: PresenceRequest) -> Result<Vec<Presence>, AppError> {
