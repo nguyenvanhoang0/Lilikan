@@ -251,7 +251,7 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-241 | 🟠 | Cần xử lý | Ghi lỗi khi đã cuộn xuống: câu báo ở đầu trang, ngoài khung nhìn; focus đã sang việc khác, Enter tiếp thì mở nhầm; Truyện ở Lưu trữ thì focus về `body` | TL nhận: P-F67 |
 | HD-242 | 🟠 | Cần xử lý | A26 bản 30/12 vẽ «Tìm việc», hai điều đang lệch, «Câu liên quan»; P-F67, P-G37 chưa nói lấy dữ liệu từ đâu | TL nhận: P-F67 (tìm, nhóm); hai điều đang lệch và «Câu liên quan» để ngoài |
 | HD-243 | 🟡 | Cần xử lý | Công cụ tắt: dải không nêu tên công cụ, không có chỗ bật lại; mọi việc bị ẩn vẫn ghi «Không còn việc nào cần xử lý.» | TL nhận: P-F67 |
-| HD-244 | 🟡 | Cần xử lý | Đang tải và đọc lỗi thì mất ô lọc, không `aria-busy`, số việc còn là số cũ; P-E79 chưa kể `review-queue/` | TL nhận: P-E79, nay ở P-F78 (#1716) |
+| HD-244 | 🟡 | Cần xử lý | Đang tải và đọc lỗi thì mất ô lọc, không `aria-busy`, số việc còn là số cũ; P-E79 chưa kể `review-queue/` | đã sửa 02/01 (P-F78) |
 | HD-245 | 🟡 | Cần xử lý | Hết việc: nút «Về Thư viện» đưa ra khỏi Truyện; thiết kế là «Xem Quyển và Chương» | TL nhận: P-F67 |
 | HD-246 | 🟡 | Cần xử lý | «Đánh dấu xong» mà thông báo ghi «Đã đóng việc.»; thông báo không nêu tên việc, không nói khi nào nhắc lại | TL nhận: P-F67 |
 | HD-247 | 🟠 | Lưu trữ | Khôi phục lỗi khi đã cuộn xuống: câu báo ở đầu trang, ngoài khung nhìn, không có thông báo nổi | TL nhận: P-F65 |
@@ -546,5 +546,7 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-536 | 🟠 | Hành trình viết và Mục tiêu | Gõ dở tên cột mốc rồi bấm mục khác, × hay Ctrl+W của tab: chữ mất, không hỏi; P-F25 chỉ hỏi khi đổi màn; nên vào P-F95 | TL nhận: P-C53 (hàng 1) |
 | HD-537 | 🟠 | Hành trình viết và Mục tiêu | Một ghi chú đọc lỗi làm mất cả danh sách phiên đang xem, cả Cột mốc và Sản lượng; nên vào P-F49 ca 13 | TL nhận: P-C53 (hàng 2) |
 | HD-538 | 🟡 | Hành trình viết và Mục tiêu | Mỗi lần mở tab, ô Kỳ nhảy ngang 29 px, tên Truyện dài thì 556 px, vì «Truyện này» đổi thành tên thật; nên vào P-F49 ca 17 | TL nhận: P-C53 (hàng 3) |
-| HD-539 | 🟠 | Tiến độ và Ghi lần đăng | «Mở bản v1», «Mở bản đã lưu» ở 1.440, 1.920 px: con trỏ nằm ở bản đang viết, PageDown và chữ gõ rơi vào bản thảo; nên vào P-F57 ca 3 | mở |
-| HD-540 | 🟡 | Tiến độ và Ghi lần đăng | Lần đăng của Chương ở Lưu trữ mất khỏi danh sách khi lọc Quyển, hoặc khi Truyện không còn Chương nào; nên vào P-F57 Phần 2 ca 7 | mở |
+| HD-539 | 🟠 | Tiến độ và Ghi lần đăng | «Mở bản v1», «Mở bản đã lưu» ở 1.440, 1.920 px: con trỏ nằm ở bản đang viết, PageDown và chữ gõ rơi vào bản thảo; nên vào P-F57 ca 3 | TL nhận: P-F57 (ca 3) |
+| HD-540 | 🟡 | Tiến độ và Ghi lần đăng | Lần đăng của Chương ở Lưu trữ mất khỏi danh sách khi lọc Quyển, hoặc khi Truyện không còn Chương nào; nên vào P-F57 Phần 2 ca 7 | TL nhận: P-F57 (Phần 2 ca 7) |
+| HD-541 | 🟠 | Cần xử lý | Việc của quan hệ chỉ ghi «Dời mốc ảnh hưởng đến quan hệ» và tên hồ sơ: nhiều dòng giống hệt, không biết quan hệ nào; nên vào P-G77 ca 9 và P-F67 | mở |
+| HD-542 | 🟡 | Cần xử lý | Đang lọc theo nguồn mà lúc tải, lúc đọc lỗi ô lọc ghi «Nguồn: Chưa chọn», các nút nhảy ngang 28 px; nên vào P-F67 | mở |
