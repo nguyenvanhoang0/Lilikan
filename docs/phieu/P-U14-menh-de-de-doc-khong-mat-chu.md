@@ -76,10 +76,11 @@ Thêm việc, thêm người, sửa câu hỏi ([P-F34](P-F34-menh-de-sua-sau-kh
 ## Bàn giao
 
 - **Đã đọc** 6/6, hai báo cáo nguồn, và mã còn lại của màn Mệnh đề (phiếu sửa chính mã đó). Đọc thêm `take_over.rs` (M2), `places.rs` (M6) để cầu mẫu đếm như lõi.
-- **Đã xong** mười hàng (2, 2b, 5 làm theo Quyết định TL 2/1 16:40):
+- **Đã xong** mười một hàng (2, 2b, 2c, 5 làm theo Quyết định TL 2/1 16:40):
   1. Ngưỡng theo bề rộng trang mệnh đề: dưới 900 px khung Lượt xuống dưới bảng; khung bảng dưới 560 px (chế độ Gọn 400 px) thì cột «Tại …» thôi ghim. Đổi bề rộng thì bảng cuộn lại tới cột đang xem.
   2. Ba hộp (Thêm mệnh đề, Thêm lượt, Chọn lại chỗ) dùng chung `drafts.svelte.ts`: Esc, × giữ nháp, «Hủy» bỏ nháp kèm Hoàn tác, mở lại có dòng «Nháp còn dở · Bắt đầu lại». Mở hộp kế thì thôi cho Hoàn tác, để nháp cũ không đè nháp mới.
   2b. Còn nháp ở hộp đã đóng thì rời Soạn thảo, đổi kho, đóng app đều hỏi. Sang tab khác của Soạn thảo thì màn còn sống, nháp còn, nên không hỏi.
+  2c. Nháp giữ ở tab nên về danh sách, sang mệnh đề khác vẫn còn; chọn bỏ ở hộp hỏi thì xóa mọi nháp của tab.
   3. 4. 6. Như Bảng ca. `prop_list` có `lost_turn_count`.
   5. `prop_list` trả `closing`: chỗ đóng **và** lý do cần mở lại, vì nhãn «Cần mở lại» cũng đổi dần. Bỏ hẳn lượt đọc điểm đóng từng mệnh đề (`readClosings`).
   7. `returnFocus` có thêm hàng đáp án, dải lượt mất cảnh, danh sách.

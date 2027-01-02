@@ -1788,6 +1788,7 @@ for (const [kind, make] of Object.entries(CLOSED_DRAFTS))
     await button(asked, "Ở lại").click();
     await expect(asked).toHaveCount(0);
     // Rời Soạn thảo.
+    const studio = page.url();
     const leave = () =>
       page.evaluate(() => {
         location.hash = "#/library";
@@ -1804,6 +1805,17 @@ for (const [kind, make] of Object.entries(CLOSED_DRAFTS))
     await expect(
       page.locator("main").getByRole("heading", { name: "Thư viện" }),
     ).toBeVisible();
+    // Đã chọn bỏ thì không nháp nào còn lại.
+    await page.evaluate((url) => {
+      location.href = url;
+    }, studio);
+    await openTab(page);
+    await button(view(page), "Thêm mệnh đề").click();
+    await expect(draftNotice(page)).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    await open(page);
+    await button(view(page), "Thêm lượt").click();
+    await expect(draftNotice(page)).toHaveCount(0);
   });
 
 test("a made question or a dropped draft leaves nothing to ask about", async ({
