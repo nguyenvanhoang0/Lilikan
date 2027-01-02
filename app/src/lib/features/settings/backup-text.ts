@@ -2,6 +2,7 @@ import { t } from "../../i18n/translate";
 import messages from "../../i18n/vi.json";
 import type { AppError } from "../../types/gen/AppError";
 import type { JournalRestore } from "../../types/gen/JournalRestore";
+import type { VaultBackupUnreadable } from "../../types/gen/VaultBackupUnreadable";
 import {
   isAppError,
   type BackupGeneration,
@@ -13,6 +14,41 @@ export interface RestoredVault {
   journal: JournalRestore | null;
 }
 
+// Ngày của `date`, chỉ ghi năm khi khác năm của `beside`.
+function shortDay(date: Date, beside: Date): string {
+  const day = date.toLocaleDateString("vi-VN", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  });
+  // Bỏ năm bằng cách cắt chuỗi: vi-VN viết ngày tháng không năm thành «15-01».
+  return date.getFullYear() === beside.getFullYear()
+    ? day.slice(0, "dd/mm".length)
+    : day;
+}
+
+// Câu về các bản cũ chưa kiểm được; `null` khi không có. Bản đọc được mà sai nội dung không tính: nó theo luật
+// dọn như trước, không phải thứ tác giả chờ đọc lại (phiếu P-G59).
+export function uncheckedNote(
+  unreadable: readonly VaultBackupUnreadable[],
+  now = new Date(),
+): string | null {
+  const backups = unreadable
+    .filter(({ reason }) => reason === "read_failed")
+    .map(({ number, published_utc_ms }) =>
+      published_utc_ms === null
+        ? t("settings.backup.unchecked_number", { number })
+        : shortDay(new Date(published_utc_ms), now),
+    );
+  if (backups.length === 0) return null;
+  return t(
+    backups.length === 1
+      ? "settings.backup.unchecked_one"
+      : "settings.backup.unchecked_many",
+    { count: backups.length, backups: backups.join(", ") },
+  );
+}
+
 // Tình trạng nhật ký của một thế hệ. Năm chỉ ghi khi khác năm của chính bản sao lưu.
 export function journalState({
   journal,
@@ -21,16 +57,8 @@ export function journalState({
   if (journal.status !== "present")
     return t(`settings.restore.journal_${journal.status}`);
   const through = new Date(journal.through_utc_ms);
-  const day = through.toLocaleDateString("vi-VN", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-  });
-  const sameYear =
-    through.getFullYear() === new Date(published_utc_ms).getFullYear();
   return t("settings.restore.journal_through", {
-    // Bỏ năm bằng cách cắt chuỗi: vi-VN viết ngày tháng không năm thành «15-01».
-    day: sameYear ? day.slice(0, "dd/mm".length) : day,
+    day: shortDay(through, new Date(published_utc_ms)),
     clock: through.toLocaleTimeString("vi-VN", {
       hour: "2-digit",
       minute: "2-digit",

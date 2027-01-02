@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import journalCases from "./backup-journal.json" with { type: "json" };
+import unreadableCases from "./fixtures/backup-unreadable.json" with { type: "json" };
 import {
   freezePageClock,
   installSampleHook,
@@ -48,6 +49,7 @@ async function startTauri(page, options = {}) {
     pagedStories: options.pagedStories ?? false,
     pollPhases: options.pollPhases ?? null,
     generations: options.generations ?? null,
+    unreadable: options.unreadable ?? [],
     emptyStories: options.emptyStories ?? false,
     publishedUtcMs: PUBLISHED_UTC_MS,
     restoredFolder: options.restoredFolder ?? "E:\\Viết\\Kho phục hồi",
@@ -213,6 +215,7 @@ async function startTauri(page, options = {}) {
                       : cfg.folderExists
                         ? null
                         : "missing",
+                unreadable: cfg.unreadable,
                 failure: null,
               };
               await state.listingHeld;
@@ -948,6 +951,25 @@ test("reverses oldest-first generations for RestoreDialog while keeping coverage
   const restoreCalls = await ipcCalls(page, "vault_backup_restore");
   expect(restoreCalls[0].args.req.package_directory).toBe(
     "E:\\Sao lưu\\gen-412",
+  );
+});
+
+test("P-G59 ca 1, 3: Settings dates an unchecked old package as the real core lists it", async ({
+  page,
+}) => {
+  await startTauri(page, {
+    destination: "E:\\Sao lưu",
+    emptyStories: true,
+    generations: THREE_GENERATIONS,
+    unreadable: unreadableCases,
+  });
+  const day = new Date(unreadableCases[0].published_utc_ms).toLocaleDateString(
+    "vi-VN",
+    { day: "2-digit", month: "2-digit", year: "numeric" },
+  );
+  // Bản đọc được mà sai nội dung không phải bản chờ kiểm.
+  await expect(row(page, "Toàn Thư viện")).toContainText(
+    `2 bản cũ chưa kiểm được: ${day}, bản số 12`,
   );
 });
 

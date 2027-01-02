@@ -172,6 +172,7 @@
   import LiveResumeCard from "./LiveResumeCard.svelte";
   import {
     failedName,
+    onBackupsSettled,
     readBackupFailure,
     readLastBackup,
     type StudioStatusOptions,
@@ -585,7 +586,11 @@
   // Số lượt sao lưu đã kết thúc, để thanh trạng thái và Thư viện đọc lại đúng lúc (phiếu P-E94).
   let backupChanges = $state(0);
   let backupFailure = $state.raw<BackupFailure | null>(null);
-  $effect(() => settingsBackup?.onchanged(() => (backupChanges += 1)));
+  $effect(
+    () =>
+      settingsBackup &&
+      onBackupsSettled(settingsBackup, () => (backupChanges += 1)),
+  );
   $effect(() => {
     void backupChanges;
     void vaultFolder;

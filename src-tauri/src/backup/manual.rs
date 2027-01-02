@@ -203,7 +203,7 @@ pub(crate) struct VaultBackupGeneration {
 /// Bản có ở nơi lưu mà không dùng được, theo kê khai hoặc theo lần kiểm gần nhất (P-G59).
 #[derive(Debug, Serialize)]
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
-struct VaultBackupUnreadable {
+pub(super) struct VaultBackupUnreadable {
     /// Số thế hệ, lấy từ tên thư mục.
     number: u64,
     /// Trống khi cả kê khai cũng không đọc được.
