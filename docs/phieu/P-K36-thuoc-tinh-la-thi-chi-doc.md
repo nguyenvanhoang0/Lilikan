@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Người dùng hai máy chạy hai bản app khác nhau.
 - **Bản sửa của** Không có. [kiểm định mã nguồn 1/1 23:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-01/2348.md), mục 1. Bất biến 4 của [P-F07](P-F07-gach-chan-gach-ngang-lien-ket.md) mới nói «dấu hay khối». TL sửa 2/1 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0130.md).
 
-- **Làn** B · **Bước** Đợt 5 (trước beta) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 5 (trước beta) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** —; **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/editor/foreign-content.ts` | dòng 1–65 | 1–65 | 318 |
+| 1 | `app/src/lib/editor/foreign-content.ts` | dòng 1–65 | 1–65 | 330 |
 | 2 | `app/src/lib/editor/create-editor.ts` | dòng 240–290 | 240–290 | 188 |
 
 ## Mục tiêu
@@ -47,13 +47,13 @@ Bản app sau này cho căn giữa một đoạn. Mở bài đó ở máy còn c
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 2 đỏ trước khi sửa.
+- [x] Mọi ca của Bảng ca; ca 1, 2 đỏ trước khi sửa.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -62,4 +62,33 @@ Chặn ở lõi.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+Đã đọc 2/2. Đọc thêm: `extensions.ts`, `link.ts`, `content-schema.json` (thuộc tính nào đang khai), chỗ gọi `readDoc` ở `DocPane.svelte`, `doc-text.ts`, và `BodyEditor.svelte` (ca 5).
+
+**Đã làm:** `readDoc` ở `foreign-content.ts` xem nội dung gốc: thuộc tính khác `null` mà lược đồ không khai, ở nút, dấu hay chính `doc`, thì bài là nội dung lạ. Khóa sửa, câu báo, không lưu: đường có sẵn của P-F07. Luật cho thuộc tính mới ghi ở `quy-uoc-ma.md` mục 5.
+
+**Ca → bộ thử** (`editor-marks.spec.js`, tên bắt đầu `P-K36`)
+
+| Ca | Trên mã cũ |
+|---|---|
+| 1: đoạn, tiêu đề, dấu phân cảnh, `doc`, giá trị `0`; nội dung mới đến lúc đang mở; Chương ở Soạn thảo không có lượt lưu nào | đỏ |
+| 1: trích dẫn | hồi quy, vì trích dẫn vốn là khối lạ |
+| 2: liên kết, chữ đậm | đỏ |
+| 3: `null` ở một đoạn, ở mọi khối và dấu | hồi quy |
+| 4: kho mẫu, hình bài nhập, bài cũ chưa có ID; mọi thuộc tính đã công bố đều được khai | hồi quy |
+| 5: bài Wiki | đỏ |
+| 6: 20.000 chữ | hồi quy; thêm 0,4 đến 0,6 ms |
+
+Một ca giữ luật mới: thuộc tính trong lược đồ có mặc định khác `null` thì đỏ, trừ `heading.level` có từ bản đầu.
+
+**Chỗ cần biết**
+
+- Danh sách thuộc tính cũ bỏ được (`DROPPABLE`) đang trống: tìm trong lịch sử repo, kho mẫu và mã nhập không thấy bản nào ghi thuộc tính ngoài lược đồ.
+- Ý tưởng hiện nhập bằng ô chữ thường. Ghi chú gắn đoạn còn ở #1946. Ca 5 chỉ thử bài Wiki; mọi nơi mở `DocEditor` đều qua `readDoc`.
+- Bài nhập từ Word, Markdown: mã nhập còn ở #1797, nên ca 4 dùng cây có đúng các nút, dấu, thuộc tính mà nhánh đó ghi ra.
+- Không đổi hiển thị nên không có nợ hình.
+
+**Chạm PR khác:** #1922 ở `editor-marks.spec.js` và `quy-uoc-ma.md`, khác đoạn; bên gộp sau lấy main. Dòng mới ở `quy-uoc-ma.md` làm số dòng của `muc-luc-doc-theo-buoc.md` và P-G49 lệch một (chỉ cảnh báo); để TL chạy `--fix`, vì #1922 cũng sửa mục lục đó.
+
+**Câu hỏi cho TL:** không có.
+
+**Tiêu hao:** một phiên; không đo được % hạn mức. Kết quả bộ kiểm ở bình luận PR.
