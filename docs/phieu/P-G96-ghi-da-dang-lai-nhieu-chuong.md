@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-01 18:34 (UTC+07:00)
 - **Ảnh hưởng đến** Tiến độ xuất bản.
-- **Bản sửa của** Không có. Tách 1/1 từ [P-G64](P-G64-nhieu-noi-dang-cung-luc.md) ca 13, 14 theo mô phỏng [#1865](https://github.com/nguyenvanhoang0/Lilikan/pull/1865). MD-349, MD-350. TL sửa 1/1 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1930.md). [đối chiếu mục đích 2/1 12:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-02/1212-tien-do-dang.md), MD-430. TL sửa 2/1 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/1330.md). TL sửa 2/1 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/1530.md), mục 10.
+- **Bản sửa của** Không có. Tách 1/1 từ [P-G64](P-G64-nhieu-noi-dang-cung-luc.md) ca 13, 14 theo mô phỏng [#1865](https://github.com/nguyenvanhoang0/Lilikan/pull/1865). MD-349, MD-350. TL sửa 1/1 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1930.md). [đối chiếu mục đích 2/1 12:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-02/1212-tien-do-dang.md), MD-430. TL sửa 2/1 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/1330.md). TL sửa 2/1 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/1530.md), mục 10. Câu hỏi ở [#1981](https://github.com/nguyenvanhoang0/Lilikan/pull/1981) (P-K43).
 
 - **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-F57](P-F57-ghi-lan-dang-dung-ban.md) ([P-G61](P-G61-chuong-da-sua-sau-khi-dang.md) đã gộp #1848); **Mở khóa** —
@@ -43,6 +43,7 @@ Chuyển sang Lilikan bằng cách nhập 32 Chương từ đúng tệp đã đ�
 | 8b | Trong 16 Chương có một Chương đã xác nhận v1 mà đang viết dở v2 | không chọn sẵn, ghi «đang viết v2»; tác giả chọn thì mới lấy v2 |
 | 8c | Hoàn tác lượt xác nhận lại | mốc xác nhận cũ của từng Chương trở lại, kho đủ 16 Chương |
 | 9 | Chuyển sang Lilikan với 16 Chương chờ đăng: nay 64 lần bấm | cùng hộp, mở từ Theo Chương: xác nhận từ Chương đến Chương; Chương chưa có chữ, hay đã xác nhận đúng bản, thì bỏ ra và nêu tên; mỗi hàng ghi bản nào; nơi đăng là nơi đang chọn ở Tiến độ |
+| 9b | Hộp «Xác nhận sẵn sàng đăng» có hai dòng cùng ghi «v1» | kèm giờ lưu của từng bản, như hộp «Ghi lần đăng» của [P-F57](P-F57-ghi-lan-dang-dung-ban.md) |
 
 ## Phạm vi sửa
 
