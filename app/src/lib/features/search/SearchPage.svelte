@@ -26,12 +26,12 @@
   import SearchPreview from "./SearchPreview.svelte";
   import SearchResults from "./SearchResults.svelte";
   import { withStoryScopes } from "../../bridge/search";
+  import { PAGE_SIZES } from "./preferences";
   import { choiceOf, pickScope, storyOf } from "./scopes";
   import {
     CONDITIONS,
     DOC_KINDS,
     LEVELS,
-    PAGE_SIZES,
     QUERY_MARK,
     SORTS,
     SOURCES,

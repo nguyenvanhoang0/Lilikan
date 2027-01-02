@@ -65,7 +65,7 @@
     SearchOpenTarget,
   } from "../lib/bridge/search";
   import SearchPage from "../lib/features/search/SearchPage.svelte";
-  import { initialSearch } from "../lib/features/search/results";
+  import { initialSearch } from "../lib/features/search/preferences";
   import { pickVaultFolder } from "../lib/bridge/vault";
   import { t } from "../lib/i18n/translate";
   import {

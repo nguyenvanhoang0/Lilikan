@@ -15,7 +15,6 @@ import type { ScopeChoice } from "./scopes";
 export const LEVELS = ["basic", "advanced"] as const;
 export const UNITS = ["segment", "chapter", "volume"] as const;
 export const SORTS = ["story", "rank", "count"] as const;
-export const PAGE_SIZES = [25, 50, 100] as const;
 export const CONDITIONS = ["source", "doc_kind", "wiki_type"] as const;
 export const SOURCES = ["drafts", "wiki"] as const;
 export const DOC_KINDS = ["chapter", "draft"] as const;
@@ -39,21 +38,6 @@ export interface SearchPreferences {
   sort: Sort;
   size: number;
   filters: Filters;
-}
-
-export function initialSearch(): SearchPreferences {
-  return {
-    query: "",
-    aliasProfile: null,
-    scope: { kind: "story", key: null },
-    preferCurrentDraft: false,
-    override: null,
-    level: "basic",
-    unit: "chapter",
-    sort: "story",
-    size: PAGE_SIZES[0],
-    filters: {},
-  };
 }
 
 interface RowBase {

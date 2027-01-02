@@ -74,7 +74,7 @@ Lần đầu mở app, bấm «Tạo nháp», viết sáu cảnh rời. Tìm «�
 
 ## Bàn giao
 
-**Đã đọc 6/6.** Đọc thêm: `matches.rs`, `query.rs` (danh sách lọc trước); màn và cầu nối Tìm kiếm (ca 6); diff của #1924, #1887.
+**Đã đọc 6/6.** Đọc thêm: `query.rs`, cầu nối Tìm kiếm, diff #1924, #1887.
 
 **Trạng thái:** đủ ca 1 đến 9, Bảng «ô Bảng ca → bộ thử» ở thân PR.
 
@@ -82,7 +82,7 @@ Lần đầu mở app, bấm «Tạo nháp», viết sáu cảnh rời. Tìm «�
 
 - `LOOSE_PROSE` (`n5_search/matches.rs`): luật «bản thảo» của Tìm kiếm, cùng luật với `n2_library/drafts.rs`; ca `search_and_the_draft_list_agree` so hai bên. P-U11, P-G08 dùng lại.
 - `chapterName` (`features/search/results.ts`): mọi chỗ nêu Chương ở màn.
-- `segmentNumber` dời sang `passages.ts`, vì `results.ts` nay dùng bộ dịch mà `passages.ts` phải chạy được trong Node.
+- `results.ts` nay dùng bộ dịch, không nạp được trong Node: `segmentNumber` ở `passages.ts`, `initialSearch` và `PAGE_SIZES` ở `preferences.ts`.
 
 **Số đo ca 9** (3.000 Chương, 500 nháp, 2.000 thân hồ sơ; release, Linux; giữa của 100 lượt, hai lần đo, cũ → mới; nháp ở trong Quyển để hai bên làm cùng việc):
 
@@ -96,13 +96,15 @@ Lần đầu mở app, bấm «Tạo nháp», viết sáu cảnh rời. Tìm «�
 
 **Ca cũ đổi kỳ vọng:** `counts_only_prose_in_chapter_roles` (nháp chưa có vị trí nay được đếm); `sources.rs` bỏ hàng vị trí tự thêm; ca R2 ở `search-b29.spec.js` theo ca 7; các ca nêu tên Chương theo ca 6. Kho mẫu Tìm kiếm nay có Chương chưa đặt tên.
 
-**Làm thêm vì ca 1 làm lộ ra:** nhóm nháp lấy tên Quyển của nháp đầu tiên, nên nháp rời đứng dưới «Quyển 1»; nay nhóm là «Nháp», mỗi nháp ghi chỗ của nó. Nháp chưa đặt tên ghi «Bản thảo chưa đặt tên» thay cho dòng trống.
+**Làm thêm vì ca 1 làm lộ ra:** nhóm nháp từng mang tên Quyển của nháp đầu tiên; nay là «Nháp», mỗi nháp ghi chỗ của nó. Nháp chưa đặt tên có chữ thay dòng trống.
+
+**Vòng 1:** `playwright test --list` 0 → 4.007 ca; `cargo test -p lilikan-core --lib --no-run` hết `E0063`.
 
 **Chỗ lệch bản sao:** B5 chưa vẽ nút ở ca 8. [Nợ hình](../phat-trien/no-hinh/P-U04.md).
 
-**Chạm PR khác:** #1924 có cùng nút và cùng khóa `search.empty.all_drafts`, bên gộp sau giữ một; ca 7 sửa ở `scopes.ts`, không chạm `App.svelte`.
+**Chạm PR khác:** #1924 có cùng nút và cùng khóa `search.empty.all_drafts`, bên gộp sau giữ một; ca 7 sửa ở `scopes.ts`, `App.svelte` chỉ đổi một dòng nhập `initialSearch`.
 
-**Câu hỏi cho TL (đã chọn cách hẹp nhất):**
+**Câu hỏi cho TL:**
 
 1. Kết quả ở bản dịch của Chương không có số, vì lõi chưa trả mã Chương: để [P-G08](P-G08-tim-kiem-dem-du-va-tai-trang-ke.md) ca 10.
 2. «Theo Quyển» vẫn gom nháp với Chương ngoài Quyển: để [P-G99](P-G99-tim-kiem-khop-ten-khong-che-ket-qua.md) ca 4.

@@ -240,6 +240,7 @@ fn archived_drafts_and_other_docs_are_not_drafts() {
         op_id: OpId::new(),
         object_id: drafts.loose.0,
         undo_of_op_id: None,
+        hide_turns: None,
     };
     vault_archive(drafts.vault(), &workspace.editor(), request, NOW, &[], &[]).unwrap();
     fixture.index();
