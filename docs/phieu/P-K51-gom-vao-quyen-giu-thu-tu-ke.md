@@ -32,6 +32,8 @@ Viết 8 Chương ngoài Quyển, tạo Quyển 1, viết Chương 9 trong đó,
 | 6 | Quyển chọn sẵn | Quyển làm **ít Chương đổi số nhất**; bằng nhau thì Quyển đứng sau |
 | 6b | Ba Chương đứng trước Quyển 1, năm Chương đứng sau Quyển 3, tất cả được đánh dấu sẵn | không chọn Quyển bắt ba Chương đầu nhảy qua Quyển 1 và 2 nếu có Quyển khác đổi ít số hơn |
 | 6c | Bỏ, thêm dấu một Chương; tác giả đã tự chọn Quyển rồi mới đổi dấu | tính lại; Quyển đã tự chọn giữ nguyên |
+| 6d | Ca ở Mục tiêu, thêm Quyển 2 lập sẵn còn trống | chọn Quyển 1, không phải Quyển 2 |
+| 6e | Ca 6b, thêm Quyển 4 còn trống | không chọn Quyển 4 |
 | 7 | Gom vào Quyển mới, Quyển trống | như nay |
 | 8 | Hoàn tác; danh sách đổi khi hộp đang mở; mất phản hồi | như nay |
 | 9 | «Dời…» (hộp khác) | không đổi |
@@ -68,11 +70,11 @@ Việc ngoài các ca trên.
 ## Bàn giao
 
 - **Đã đọc:** 2/2; thêm `chapter_moves.rs` (lõi nhận mốc cho từng Chương), `sample-structure.ts`, câu 61 ở Kế hoạch đợt 5 và 6.
-- **Đã xong:** `planGather` ở `renumber.ts` tính chỗ đứng: Chương kể trước Quyển vào đầu, kể sau vào cuối, xen giữa đứng yên; `gatherVolume` chọn sẵn Quyển làm ít Chương đổi số nhất, bằng nhau thì Quyển đứng sau. Hộp Gom tính lại Quyển chọn sẵn mỗi khi đổi dấu, tới khi tác giả tự chọn. Bỏ `lastPlace` vì không còn nơi dùng. Không đổi Rust: theo `write_round`, lõi đặt từng Chương trước mốc riêng của nó, không đòi các mốc liền nhau (ca lõi có sẵn `interleaved_group_equals_single_moves`, `random_groups_equal_single_moves_and_undo_to_the_start`).
+- **Đã xong:** `planGather` ở `renumber.ts` tính chỗ đứng: Chương kể trước Quyển vào đầu, kể sau vào cuối, xen giữa đứng yên; `gatherVolume` chọn sẵn Quyển làm ít Chương đổi số nhất, bằng nhau thì Quyển đứng sau. Chỉ so Quyển đã có Chương đứng yên; không có Quyển nào như vậy thì chọn Quyển đầu, chưa có Quyển thì Quyển mới (Quyết định TL 2/1 20:51, ca 6d, 6e). Hộp Gom tính lại Quyển chọn sẵn mỗi khi đổi dấu, tới khi tác giả tự chọn. Bỏ `lastPlace` vì không còn nơi dùng. Không đổi Rust: theo `write_round`, lõi đặt từng Chương trước mốc riêng của nó, không đòi các mốc liền nhau (ca lõi có sẵn `interleaved_group_equals_single_moves`, `random_groups_equal_single_moves_and_undo_to_the_start`).
 - **Câu mới ở bước xem trước:** «{Quyển}, không đổi thứ tự» (ca 1, 4) và «{Quyển}, theo thứ tự kể» (Chương vào từ hai phía). Vào đầu Quyển dùng câu có sẵn «{Quyển}, đầu Quyển».
-- **Kiểm:** 13 ca Node, 5 ca Playwright (ca 1 đến 6c, có ghi thật vào cầu mẫu rồi Hoàn tác). Trên mã cũ: 7 ca Node đỏ vì sai thứ tự hoặc sai Quyển, 4 ca Playwright đỏ vì câu nơi đến hoặc Quyển chọn sẵn; ca 2, 7 và ca bằng nhau là hồi quy. Ca 8 dựa vào các ca có sẵn của `live-gather.spec.js`, ca 9 vào `structure.spec.js`.
-- **Bộ kiểm:** đạt đủ; ba ca P-C13 về chỉ mục chỉ đọc đỏ khi chạy bằng root, xanh khi chạy bằng người dùng thường. Playwright chạy sáu tệp liên quan (228 ca), phần còn lại để CI.
+- **Kiểm:** 17 ca Node, 7 ca Playwright (ca 1 đến 6e; ca 1 đến 5 có ghi thật vào cầu mẫu rồi Hoàn tác). Ca 6d, 6e cùng ba ca kề bên đỏ trên bản trước khi sửa vì chọn Quyển trống; hai ca Playwright mới chạy lặp 10/10. Trên mã cũ: 7 ca Node đỏ vì sai thứ tự hoặc sai Quyển, 4 ca Playwright đỏ vì câu nơi đến hoặc Quyển chọn sẵn; ca 2, 7 và ca bằng nhau là hồi quy. Ca 8 dựa vào các ca có sẵn của `live-gather.spec.js`, ca 9 vào `structure.spec.js`.
+- **Bộ kiểm:** đạt đủ; ba ca P-C13 về chỉ mục chỉ đọc đỏ khi chạy bằng root, xanh khi chạy bằng người dùng thường. Playwright chạy sáu tệp liên quan (230 ca), phần còn lại để CI.
 - **Đổi kỳ vọng:** ca «gathering every kind» của `live-gather.spec.js` đổi dữ liệu mẫu: Chương đã đăng nằm ở Quyển 3 để lượt gom vẫn làm nó đổi số.
 - **Số đo:** 3.000 Chương, 100 Quyển: tính Quyển chọn sẵn khoảng 70 ms mỗi lần đổi dấu, xem trước khoảng 2 ms (Node, máy đám mây).
 - **Chỗ lệch bản sao:** A21 chỉ vẽ «cuối Quyển»; các câu khác ghi ở nợ hình.
-- **Câu hỏi cho TL:** (1) Chương ngoài Quyển **không được đánh dấu** đứng giữa nhóm và Quyển (hay gặp: Ngoại truyện bỏ dấu sẵn) thì nhóm vẫn đứng sát Quyển, nên nhảy qua Chương đó, đúng chữ «vào đầu, vào cuối» của ca 2, 3. Có muốn giữ nguyên chỗ trong trường hợp này không? (2) Truyện có Quyển trống thì gom vào đó không đổi số nào, nên Quyển trống đứng sau được chọn sẵn cả khi Quyển có Chương cũng không đổi số. Giữ vậy không?
+- **Câu hỏi cho TL:** Chương ngoài Quyển **không được đánh dấu** đứng giữa nhóm và Quyển (hay gặp: Ngoại truyện bỏ dấu sẵn) thì nhóm vẫn đứng sát Quyển, nên nhảy qua Chương đó, đúng chữ «vào đầu, vào cuối» của ca 2, 3. Có muốn giữ nguyên chỗ trong trường hợp này không?

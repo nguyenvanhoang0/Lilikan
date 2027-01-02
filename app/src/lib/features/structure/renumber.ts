@@ -144,18 +144,20 @@ export function planGather(
   return { ...planOrder(structure, ids, volume, after), spot };
 }
 
-// Quyển chọn sẵn ở hộp Gom: Quyển làm ít Chương đổi số nhất, bằng nhau thì Quyển đứng sau.
+// Quyển chọn sẵn ở hộp Gom: Quyển làm ít Chương đổi số nhất, bằng nhau thì Quyển đứng sau. Quyển trống luôn giữ
+// mọi số nên không đem so; chỉ có Quyển trống thì chọn Quyển đầu, chưa có Quyển thì Quyển mới.
 export function gatherVolume(
   { volumes, chapters, kinds, first_chapter_no }: Structure,
   ids: readonly ChapterId[],
 ): TargetVolume {
   const from = numberChapters(chapters, kinds, first_chapter_no);
-  let chosen: TargetVolume = "new";
+  let chosen: TargetVolume = volumes[0]?.volume_id ?? "new";
   let fewest = Infinity;
   for (const { volume_id } of volumes) {
     const { after, spot } = gatherChapters(chapters, ids, volume_id);
+    if (spot === "keep") continue;
     let changed = 0;
-    if (spot !== "keep" && spot !== "same_order")
+    if (spot !== "same_order")
       for (const [id, number] of numberChapters(after, kinds, first_chapter_no))
         if (number !== from.get(id)) changed += 1;
     if (changed <= fewest) {

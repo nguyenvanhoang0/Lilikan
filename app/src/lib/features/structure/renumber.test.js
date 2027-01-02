@@ -343,8 +343,25 @@ for (const [name, text, count, ids, expected] of [
     "a b c p q r s t",
     "1",
   ],
+  // Quyển trống giữ mọi số nên phải đứng ngoài lượt so, dù nằm cuối hay giữa.
+  [
+    "ca 6d: ca 1 with an empty volume 2",
+    "a b c d e f g h i1",
+    2,
+    "a b c d e f g h",
+    "1",
+  ],
+  [
+    "ca 6e: ca 6b with an empty volume 4",
+    "a b c d1 e1 f1 g1 h1 i1 j1 k1 l1 m1 n2 o3 p q r s t",
+    4,
+    "a b c p q r s t",
+    "1",
+  ],
+  ["ca 6d: an empty volume in between", "a b c1 d3", 3, "a b", "1"],
+  ["ca 6d: a volume left empty by the gathering", "a2 b1 c", 2, "a", "1"],
+  ["ca 6d: every volume is empty", "a b", 2, "a b", "1"],
   ["ca 7: no volume yet", "a b", 0, "a b", "new"],
-  ["ca 7: an empty volume at the end", "a b1 c", 2, "a c", "2"],
 ])
   test(`P-K51 ${name}`, () => {
     const source = withVolumes(text, count);

@@ -449,6 +449,29 @@ test("P-K51 ca 6, 6b, 6c: the preselected volume follows the picks until the aut
   await expect(volume).toContainText("Quyển 2 · Hai");
 });
 
+for (const [name, volumes, places, place] of [
+  [
+    "ca 6d: ca 1 with an empty volume 2",
+    ["Một", "Hai"],
+    [0, 0, 0, 0, 0, 0, 0, 0, 1],
+    "Quyển 1 · Một, không đổi thứ tự",
+  ],
+  [
+    "ca 6e: ca 6b with an empty volume 4",
+    ["Một", "Hai", "Ba", "Bốn"],
+    [0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 3, 0, 0, 0, 0, 0],
+    "Quyển 1 · Một, theo thứ tự kể",
+  ],
+])
+  test(`P-K51 ${name}: volume 1 is preselected`, async ({ page }) => {
+    await seed(page, { volumes, chapters: places.map((item) => [item]) });
+    await open(page, STORY_URL);
+    await preview(page, null);
+    await expect(
+      dialog(page).locator(".place b").getByText(place, { exact: true }),
+    ).toBeVisible();
+  });
+
 test("P-A96 ca 2, 3, 7: the sample bridge orders volumes like the core", async ({
   page,
 }) => {
