@@ -38,7 +38,13 @@ struct Link {
     before_story: bool,
     /// Đơn vị kể đầu tiên của hôn nhân. `None` khi không ghi khoảng hoặc có khoảng chưa rõ đầu.
     start: Option<u64>,
+    /// Đơn vị kể cuối còn hiệu lực trước khi một người qua đời, `ALIVE` khi chưa ai mất. `None`
+    /// khi lúc mất không xếp được.
+    until: Option<u64>,
 }
+
+/// Quan hệ chưa kết thúc vì qua đời: muộn hơn mọi lúc mất.
+const ALIVE: Option<u64> = Some(u64::MAX);
 
 struct Row {
     id: Uuid,
@@ -75,50 +81,54 @@ impl Row {
         });
         starts.collect::<Option<Vec<_>>>()?.into_iter().min()
     }
-    fn state(&self, positions: Option<&Positions>, at: Option<Units>) -> Coverage {
+    /// Tình trạng tại mốc, kèm `Link::until`.
+    fn state(&self, positions: Option<&Positions>, at: Option<Units>) -> (Coverage, Option<u64>) {
         // Cha mẹ ruột là ruột ở mọi mốc, kể cả khi quan hệ có ghi khoảng.
         if self.birth_parent() {
-            return Coverage::Certain;
+            return (Coverage::Certain, ALIVE);
         }
         let Some((positions, at)) = positions.zip(at) else {
             if !self.all_ended() {
-                return Coverage::Certain;
+                return (Coverage::Certain, ALIVE);
             }
             return match past_state(self.spans.iter(), positions) {
                 // Không chọn mốc thì việc thôi nhận nuôi trong truyện chưa được xét (P-G05).
-                Coverage::Past if self.parent && !self.adopted_before_story() => Coverage::Certain,
+                (Coverage::Past, _) if self.parent && !self.adopted_before_story() => {
+                    (Coverage::Certain, ALIVE)
+                }
                 state => state,
             };
         };
         let of = |s: &Span| coverage(s, |b| positions.units(b), at);
         match self.spans.iter().map(of).max() {
-            None => Coverage::Certain,
+            None => (Coverage::Certain, ALIVE),
             Some(Coverage::Past) => {
                 let past = self.spans.iter().filter(|s| of(s) == Coverage::Past);
                 past_state(past, Some(positions))
             }
-            Some(state) => state,
+            Some(state) => (state, ALIVE),
         }
     }
 }
 
 /// Khoảng muộn nhất trong các khoảng đã qua quyết định: qua đời hay chấm dứt (P-G83 ca 8).
 /// Khoảng qua đời chỉ thua khoảng biết chắc kết thúc sau nó, vì sau khi mất thì không cưới lại.
+/// Kèm `Link::until`.
 fn past_state<'a>(
     spans: impl Iterator<Item = &'a Span> + Clone,
     positions: Option<&Positions>,
-) -> Coverage {
+) -> (Coverage, Option<u64>) {
     // «Trước truyện» đứng trước mọi đơn vị kể, tính từ 1.
     let end = |s: &Span| match s.between() {
         None => Some(0),
         Some((_, end)) => positions?.units(end).map(|(_, last)| last),
     };
     let later = |death: &Span, s: &Span| end(s).zip(end(death)).is_some_and(|(s, d)| s > d);
-    let mut deaths = spans.clone().filter(|s| s.by_death());
-    if deaths.any(|death| !spans.clone().any(|s| later(death, s))) {
-        Coverage::EndedByDeath
-    } else {
-        Coverage::Past
+    let deaths = spans.clone().filter(|s| s.by_death());
+    let last = deaths.filter(|death| !spans.clone().any(|s| later(death, s)));
+    match last.map(end).max() {
+        Some(until) => (Coverage::EndedByDeath, until),
+        None => (Coverage::Past, ALIVE),
     }
 }
 
@@ -211,7 +221,7 @@ impl Graph {
             let (Some(&a), Some(&b)) = (current.get(&row.source), current.get(&row.target)) else {
                 continue;
             };
-            let state = row.state(positions, moment);
+            let (state, until) = row.state(positions, moment);
             let start = if row.parent {
                 None
             } else {
@@ -233,6 +243,7 @@ impl Graph {
                     state,
                     before_story: state == Coverage::Past && row.adopted_before_story(),
                     start,
+                    until,
                 });
             }
         }
@@ -379,6 +390,11 @@ pub fn family_view<'a>(
     Ok((graph.tree(ego, &kin), graph.gaps(ego, &kin)))
 }
 
+/// Đường hết hiệu lực khi cạnh đầu tiên của nó hết. `None` xếp trước mọi lúc đã biết.
+fn kept_until(path: &[Link]) -> Option<u64> {
+    path.iter().map(|l| l.until).min().flatten()
+}
+
 impl Graph {
     fn kin(&self, ego: Uuid, seniority: &impl Fn(Uuid, Uuid) -> Option<Ordering>) -> Vec<Kin> {
         let mut found = BTreeMap::new();
@@ -388,6 +404,7 @@ impl Graph {
         // Vai đã kết thúc chỉ được giữ khi người đó không có vai nào còn hiệu lực: ông nội từng
         // nhận nuôi cháu thì sau đó vẫn là ông nội (P-G06 ca 9).
         // Vai chỉ còn nhờ người đã mất cũng vậy: vợ góa của chú nay lấy cha thì là mẹ kế (P-G83).
+        // Có nhiều vai như thế thì giữ vai ngay trước lúc người sau cùng mất, xem `last_kept`.
         // Riêng người từng là vợ, chồng, cha mẹ nuôi, con nuôi thì giữ vai đó trước các vai sau.
         use Coverage::{Certain, EndedByDeath, Past};
         let in_state = |state, routes: &'static [(Role, &'static [Step])]| {
@@ -397,10 +414,11 @@ impl Graph {
             in_state(EndedByDeath, ROUTES).partition(|(_, (_, steps))| steps.len() == 1);
         let order = in_state(Certain, ROUTES)
             .chain(direct)
+            .chain(distant)
             .chain(in_state(Past, ROUTES))
             .chain(in_state(Certain, LATER_ROUTES))
-            .chain(distant)
             .chain(in_state(EndedByDeath, LATER_ROUTES));
+        let last_kept = self.last_kept(ego);
         for (wanted, &(role, steps)) in order {
             self.walk(steps, &mut vec![ego], &mut vec![], &mut |people, path| {
                 let Some(&profile_id) = people.last() else {
@@ -418,6 +436,15 @@ impl Graph {
                 };
                 if group != wanted || (role == Role::StepParent && !self.is_step_parent(ego, path))
                 {
+                    return;
+                }
+                if state == EndedByDeath
+                    && steps.len() > 1
+                    && last_kept.get(&profile_id) != Some(&kept_until(path))
+                {
+                    if role == Role::StepParent {
+                        hidden.offer(profile_id, state, path);
+                    }
                     return;
                 }
                 let k = found.entry(profile_id).or_insert_with(|| Kin {
@@ -465,11 +492,38 @@ impl Graph {
         let mut result: Vec<_> = found.into_values().collect();
         for k in &mut result {
             k.via.sort();
-            k.extra_path = hidden.path(self, k.profile_id);
+            if k.role != Role::StepParent {
+                k.extra_path = hidden.path(self, k.profile_id);
+            }
             terms::order(k, paternal.contains(&k.profile_id));
         }
         result.sort_by_key(|k| (k.role, k.profile_id));
         result
+    }
+
+    /// Với mỗi người, lúc muộn nhất một vai còn hiệu lực, trong các vai chỉ còn nhờ người đã mất
+    /// và các vai ở `LATER_ROUTES`. Đường qua đời nào hết sớm hơn lúc đó thì không cho ra vai: một
+    /// người mất không đưa họ hàng trở lại tiếng gọi cũ hơn.
+    fn last_kept(&self, ego: Uuid) -> HashMap<Uuid, Option<u64>> {
+        let mut last = HashMap::new();
+        let later = LATER_ROUTES.iter().map(|route| (route, true));
+        let routes = ROUTES.iter().map(|route| (route, false)).chain(later);
+        for (&(role, steps), is_later) in routes.filter(|((_, steps), _)| steps.len() > 1) {
+            self.walk(steps, &mut vec![ego], &mut vec![], &mut |people, path| {
+                let Some(&person) = people.last() else {
+                    return;
+                };
+                let until = kept_until(path);
+                if (until == ALIVE && !is_later)
+                    || (role == Role::StepParent && !self.is_step_parent(ego, path))
+                {
+                    return;
+                }
+                let best = last.entry(person).or_insert(until);
+                *best = until.max(*best);
+            });
+        }
+        last
     }
 
     /// Duyệt rộng để lấy đời theo đường ngắn nhất, kể cả khi có vòng.

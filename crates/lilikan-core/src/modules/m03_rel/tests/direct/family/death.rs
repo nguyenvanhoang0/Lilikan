@@ -297,6 +297,19 @@ fn a_wife_who_died_first_is_not_a_stepmother() {
             assert_eq!(g.way(HANH, 3, at), late_wife, "{i} {at:?}");
         }
     }
+    // Chồng đầu đã mất của mẹ không phải cha dượng; cưới sau cha ruột thì phải.
+    let mut g = Family::blended(Some(&birth), &[]);
+    g.gender[4] = Some(Male);
+    let first = g.spouse(4, 2);
+    for (period, known) in [(until(1, 10, DEATH), false), (until(21, 22, DEATH), true)] {
+        g.periods(first, &[period]);
+        for at in [Some(30), None] {
+            let kin = known.then_some((R::StepParent, false, true, true));
+            assert_eq!(g.state(HANH, 4, at), kin, "{at:?}");
+            let way = [(P::Mother, false, false, 2), (P::Spouse, false, true, 4)];
+            assert_eq!(g.way(HANH, 4, at), if known { &[][..] } else { &way });
+        }
+    }
     // Đầu chưa rõ ở một trong hai hôn nhân.
     for open in [0, 1] {
         let g = Family::blended(Some(&birth), &[until(21, 22, DEATH)]);
@@ -438,6 +451,183 @@ fn a_living_role_wins_over_one_kept_by_death() {
     }
 }
 
+// Nghiệm thu P-G83: Hợp đồng, qua đời rồi chấm dứt. Chú mất thì người vợ từng nhận nuôi người
+// xem vẫn là thím, không thành «mẹ nuôi» cũ.
+#[test]
+fn a_role_kept_by_death_wins_over_an_ended_one() {
+    let (g, marriage) = Family::uncle();
+    let adoption = g.edge("cha/mẹ của", LAN, HANH, Some("nuôi"));
+    let aunt = Some((R::ParentSiblingSpouse, false, false, true));
+    let widow = Some((R::ParentSiblingSpouse, false, true, true));
+    let mother = Some((R::Parent, false, false, true));
+    let former = Some((R::Parent, true, false, true));
+    for (adopted, ended, expected) in [
+        // Thôi nhận nuôi trước khi chú mất, rồi sau khi chú mất.
+        (
+            5,
+            DEATH,
+            [
+                (5, mother),
+                (10, aunt),
+                (20, aunt),
+                (21, widow),
+                (42, widow),
+            ],
+        ),
+        (
+            25,
+            DEATH,
+            [
+                (5, mother),
+                (20, mother),
+                (25, mother),
+                (26, widow),
+                (42, widow),
+            ],
+        ),
+        // Chú ly hôn: chỉ còn vai đã chấm dứt.
+        (
+            5,
+            None,
+            [
+                (5, mother),
+                (10, aunt),
+                (20, aunt),
+                (21, former),
+                (42, former),
+            ],
+        ),
+    ] {
+        g.periods(adoption, &[until(1, adopted, None)]);
+        g.periods(marriage, &[until(1, 20, ended)]);
+        for (at, status) in expected {
+            assert_eq!(g.state(HANH, LAN, Some(at)), status, "{adopted} {at}");
+        }
+        // Không chọn Chương thì việc thôi nhận nuôi chưa được xét (P-G05).
+        assert_eq!(g.state(HANH, LAN, None), mother);
+    }
+
+    // Chồng cũ của Hạnh (6) lấy cô của Hạnh (7), rồi cô mất: vẫn là dượng.
+    let g = Family::new();
+    g.parent(HAI, HANH);
+    g.parent(LAC, HAI);
+    g.parent(LAC, 7);
+    let first = g.spouse(HANH, 6);
+    g.periods(first, &[until(1, 5, None)]);
+    let second = g.spouse(6, 7);
+    g.periods(second, &[until(10, 20, DEATH)]);
+    let ex = Some((R::Spouse, true, false, true));
+    for (at, status) in [
+        (Some(7), ex),
+        (Some(20), aunt),
+        (Some(21), widow),
+        (Some(42), widow),
+        (None, widow),
+    ] {
+        assert_eq!(g.state(HANH, 6, at), status, "{at:?}");
+    }
+    // Hạnh lấy em trai (5) của người đó: luật «chồng cũ» của P-G78, và em trai mất cũng không đổi.
+    g.parent(8, 6);
+    g.parent(8, 5);
+    let third = g.spouse(HANH, 5);
+    g.periods(third, &[until(30, 35, DEATH)]);
+    for (at, status) in [
+        (Some(29), widow),
+        (Some(30), ex),
+        (Some(36), ex),
+        (None, ex),
+    ] {
+        assert_eq!(g.state(HANH, 6, at), status, "{at:?}");
+    }
+    // Không có người cô thì cũng thế.
+    g.periods(second, &[until(10, 20, None)]);
+    for at in [Some(30), Some(36), None] {
+        assert_eq!(g.state(HANH, 6, at), ex, "{at:?}");
+    }
+}
+
+// Nghiệm thu P-G83: Bất biến 2. Nhiều vai cùng chỉ còn nhờ người đã mất: giữ vai ngay trước lúc
+// người sau cùng mất, không theo thứ tự ghi.
+#[test]
+fn the_last_role_before_a_death_stays() {
+    // Vợ góa của chú lấy cha Hạnh, rồi cha mất: vẫn là mẹ kế, không trở lại thím.
+    let (mut g, marriage) = Family::uncle();
+    g.gender[6] = Some(Female);
+    g.parent(6, HANH);
+    let birth = g.spouse(HAI, 6);
+    g.periods(birth, &[until(1, 10, None)]);
+    let again = g.spouse(HAI, LAN);
+    let step = |dead| Some((R::StepParent, false, dead, true));
+    let aunt = |dead| Some((R::ParentSiblingSpouse, false, dead, true));
+    g.periods(marriage, &[until(1, 20, DEATH)]);
+    g.periods(again, &[until(30, 35, DEATH)]);
+    for (at, status) in [
+        (Some(21), aunt(true)),
+        (Some(35), step(false)),
+        (Some(36), step(true)),
+        (None, step(true)),
+    ] {
+        assert_eq!(g.state(HANH, LAN, at), status, "{at:?}");
+    }
+    // Hai lần cưới cha: đường cũ hơn không thành đường đi phụ của chính vai đó.
+    let earlier = g.spouse(HAI, LAN);
+    g.periods(earlier, &[until(12, 15, DEATH)]);
+    let kin = g.role(HANH, LAN, Some(36)).unwrap();
+    assert_eq!((kin.role, kin.via.len()), (R::StepParent, 1));
+    assert!(kin.extra_path.is_empty());
+    g.periods(earlier, &[(None, None)]);
+    // Không biết chắc cưới sau mẹ ruột thì không phải mẹ kế, nên không che vai thím.
+    g.periods(birth, &[]);
+    assert_eq!(g.state(HANH, LAN, Some(36)), aunt(true));
+    g.periods(birth, &[until(1, 10, None)]);
+    // Lúc chú mất ghi theo Lịch, không xếp được: nhường lúc đã biết.
+    g.sql(
+        "UPDATE rel_spans SET end_mode='world',end_chapter_id=NULL,end_world_min=1
+         WHERE relation_id=?",
+        marriage,
+    );
+    assert_eq!(g.state(HANH, LAN, None), step(true));
+    // Ngược lại: cha mất trước, sau đó lấy chú, rồi chú mất.
+    g.periods(again, &[until(12, 20, DEATH)]);
+    g.periods(marriage, &[until(30, 35, DEATH)]);
+    for (at, status) in [
+        (Some(21), step(true)),
+        (Some(35), aunt(false)),
+        (Some(36), aunt(true)),
+        (None, aunt(true)),
+    ] {
+        assert_eq!(g.state(HANH, LAN, at), status, "{at:?}");
+    }
+    // Vai bị che vẫn có đường đi phụ.
+    let extra = g.role(HANH, LAN, Some(36)).unwrap().extra_path;
+    let extra: Vec<_> = extra.iter().map(|s| (s.role, s.ended_by_death)).collect();
+    assert_eq!(extra, [(P::Father, false), (P::Spouse, true)]);
+    // Hai người mất cùng Chương thì theo thứ tự của bảng vai.
+    g.periods(marriage, &[until(1, 20, DEATH)]);
+    assert_eq!(g.state(HANH, LAN, Some(21)), aunt(true));
+
+    // Vợ góa của chú lấy anh ruột của Hạnh, rồi anh mất: chị dâu, không phải thím.
+    let (mut g, marriage) = Family::uncle();
+    g.gender[6] = Some(Male);
+    g.parent(HAI, 6);
+    g.periods(marriage, &[until(1, 20, DEATH)]);
+    let again = g.spouse(6, LAN);
+    // Khoảng chưa tới không được tính là lúc mất.
+    g.periods(again, &[until(25, 30, DEATH), until(40, 41, DEATH)]);
+    for (at, role, dead) in [
+        (21, R::ParentSiblingSpouse, true),
+        (30, R::SiblingSpouse, false),
+        (31, R::SiblingSpouse, true),
+        (42, R::SiblingSpouse, true),
+    ] {
+        let status = Some((role, false, dead, true));
+        assert_eq!(g.state(HANH, LAN, Some(at)), status, "{at}");
+    }
+    // Chú mất sau khoảng đầu, trước khoảng chưa tới.
+    g.periods(marriage, &[until(1, 33, DEATH)]);
+    assert_eq!(g.state(HANH, LAN, Some(35)), aunt(true));
+}
+
 // Nghiệm thu P-G83: Hợp đồng. Cùng một vai: từ gọi chỉ lấy theo đường còn hiệu lực.
 #[test]
 fn terms_come_from_the_living_path() {
@@ -450,11 +640,14 @@ fn terms_come_from_the_living_path() {
     g.parent(7, 8);
     g.periods(marriage, &[until(1, 20, DEATH)]);
     let again = g.spouse(8, LAN);
-    g.periods(again, &[since(30)]);
+    g.periods(again, &[until(30, 35, DEATH)]);
     let terms = |at| g.role(HANH, LAN, Some(at)).unwrap().terms;
     assert_eq!(terms(25), [YoungerUnclesWife]);
     assert_eq!(terms(31), [MaternalUnclesWife]);
     assert!(!g.role(HANH, LAN, Some(31)).unwrap().ended_by_death);
+    // Cậu cũng mất: vẫn «mợ», không thêm lại «thím».
+    assert_eq!(terms(36), [MaternalUnclesWife]);
+    assert!(g.role(HANH, LAN, Some(36)).unwrap().ended_by_death);
 }
 
 // Nghiệm thu P-G83: Hợp đồng, chắc chắn rồi chưa rõ rồi qua đời rồi chấm dứt.

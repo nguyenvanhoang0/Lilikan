@@ -90,14 +90,15 @@ Họ hàng bên thông gia; xưng hô theo vùng.
 
 ## Bàn giao
 
-- **Đã đọc** 9/9. Đọc thêm, vì phiếu sửa chính các chỗ đó: phần còn lại của `m03_rel/direct/` và `package/`; báo cáo mô phỏng #1795; Bảng ca của P-G78.
+- **Đã đọc** 9/9. Đọc thêm: phần còn lại của `m03_rel/direct/` và `package/`; báo cáo mô phỏng #1795; Bảng ca của P-G78.
 - **Đã xong:** khoảng của quan hệ nhớ `end_reason` (migration `m03_rel/0009`, lệnh, `seen`, nhật ký gộp, gói, `rel.v1`; vắng khi trống). Cây gia đình và xưng hô đi tiếp qua cạnh `death`, mang `ended_by_death` thay cho `former`, `ended`. Quyết định theo khoảng muộn nhất đã qua; «Mọi lúc» cùng kết quả với Chương cuối.
-- **Kiểm:** 13 ca gia đình đỏ trên luật cũ, mỗi ca đúng chỗ của nó. Gỡ thử 12 luật mới, mỗi luật có ca đỏ. Ca 4, 9 và vế gỡ rồi lấy lại là hồi quy, xanh ngay khi có cột. Hai chỗ hở của P-G78 đã có ca, đỏ khi bỏ luật. Bộ thử P-M71, P-G06, P-G78 không đổi kỳ vọng. Bộ kiểm đầy đủ: xem thân PR.
+- **Kiểm:** ca gia đình đỏ trên luật cũ; gỡ thử từng luật, luật nào cũng có ca đỏ. Ca 4, 9 và vế gỡ rồi lấy lại là hồi quy. Bộ thử P-M71, P-G06, P-G78 không đổi kỳ vọng. Bộ kiểm đầy đủ: thân PR.
 - **Cho P-E38:** `end_reason` là trường tùy chọn, không gửi là chấm dứt. Cờ ở chặng của `path` vắng khi sai; ở `RelKin`, `RelFamilyEdge` thì luôn có. Cầu mẫu chưa có lệnh quan hệ nào nên không sửa.
 - **Cho P-G77:** phiếu đó chưa gộp nên ca giữ lý do khi chuyển mốc để lại cho nó. Đường chuyển mốc đang có (`text_move.rs`) chỉ đổi cột Chương, lý do còn nguyên.
 - **Ca 12, bản app cũ đọc gói mới:** gói không có lý do thì giống hệt trước. Gói có lý do thì bản cũ từ chối ở bước hậu kiểm và quay lui, không ghi gì (suy từ mã, chưa chạy bản cũ).
-- **Chạm #1923** ở `direct/` (`family.rs`, `data.rs`, `graph.rs`, `merge/survey.rs`, `places.rs`, `removal.rs`): bên gộp sau lấy `main`; nhớ thứ tự cột của `read_span`.
-- **Tiêu hao:** 1 phiên; không đo được hạn mức.
+- **Chạm #1923** ở `direct/`: bên gộp sau lấy `main`; nhớ thứ tự cột của `read_span`.
+- **Sửa vòng 1:** dữ liệu mẫu của app có cột mới. Vai còn nhờ người đã mất đứng trước vai đã chấm dứt; có nhiều vai như thế thì giữ vai còn hiệu lực muộn nhất.
+- **Tiêu hao:** 2 phiên; không đo được hạn mức.
 
 **Câu hỏi cho TL** (đã chọn cách hẹp):
 
@@ -105,3 +106,4 @@ Họ hàng bên thông gia; xưng hô theo vùng.
 2. Gộp hồ sơ: hai quan hệ cùng khoảng mà khác lý do thì giữ cả hai, không coi là trùng.
 3. Chuyển người giữ cắt ngắn khoảng cũ thì bỏ lý do cũ, vì nó nói về biên vừa bị cắt. Hoàn tác trả lại đủ.
 4. Gói mang mã lý do lạ (bản app mới hơn): nhận, giữ nguyên, đọc như chấm dứt. Lệnh thì chỉ nhận mã có trong danh mục.
+5. Một người có cả ba vai: dượng nhờ người cô đã mất, chồng cũ của Hạnh, anh của chồng Hạnh đang sống. Đã chọn «chồng cũ»: có vai còn hiệu lực thì bỏ vai nhờ người đã mất, rồi theo luật P-G78.
