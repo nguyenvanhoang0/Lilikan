@@ -1,8 +1,13 @@
 //! M3 chuyển đầu trước, rồi kiểm trên đồ thị cuối cùng, không phụ thuộc wiki.rel.
 use super::*;
+use crate::common::id::ContextId;
 use crate::contracts::profile_merge::{
     MergePart, MergeSurvey, ProfileMerge, ProfileMergeHook, RelationDuplicate, ReviewItem,
     ReviewKind, held_kinds,
+};
+use crate::foundation::n2_library::review::{
+    SavedReview, ShiftSubject, closed_since, move_shift_review, relation_shift_reviews,
+    reopen_closed, restore_shift_review,
 };
 use crate::modules::m03_rel::{
     package::{copied_row, copied_span},
@@ -131,13 +136,24 @@ struct LearnedImage {
     only_here: bool,
 }
 
-// `learned` thiếu ở nhật ký ghi trước P-M55.
+// `learned` thiếu ở nhật ký ghi trước P-M55, `reviews` thiếu ở nhật ký ghi trước P-G13.
 #[derive(Serialize, Deserialize)]
 struct MergeLog {
     relations: Vec<Change>,
     holdings: Vec<HoldingImage>,
     #[serde(default)]
     learned: Vec<LearnedImage>,
+    /// Việc dời mốc đã chuyển sang hồ sơ đích, để hoàn tác trả đúng các việc đó.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    reviews: Vec<Uuid>,
+    /// Việc mà lượt gộp làm hết lý do, như việc của quan hệ trùng bị cất.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    closed_reviews: Vec<SavedReview>,
+}
+
+/// Các ngữ cảnh có quan hệ trong lượt gộp, mỗi ngữ cảnh một lần.
+fn contexts(changes: &[Change]) -> BTreeSet<Uuid> {
+    changes.iter().map(|change| change.after.context).collect()
 }
 
 /// Đổi ID trong phần nhật ký đi theo bản sao. Chỉ giữ hàng đã được chép, vì hàng khác vẫn thuộc
@@ -150,6 +166,9 @@ pub(in crate::modules::m03_rel) fn remap_log(
         relations,
         holdings,
         learned,
+        // Việc ở hàng đợi không đi theo bản sao.
+        reviews: _,
+        closed_reviews: _,
     } = parse_log(log)?;
     let moved = |id: Uuid| ids(id).unwrap_or(id);
     let copied = |owner: Uuid, holder: Uuid, key: &str, row: Uuid| {
@@ -220,6 +239,8 @@ pub(in crate::modules::m03_rel) fn remap_log(
             relations,
             holdings,
             learned,
+            reviews: vec![],
+            closed_reviews: vec![],
         })
         .map(Some)
     } else if relations.is_empty() {
@@ -238,6 +259,8 @@ fn parse_log(log: &Value) -> Result<MergeLog, serde_json::Error> {
         relations: serde_json::from_value::<Option<_>>(log.clone())?.unwrap_or_default(),
         holdings: Vec::new(),
         learned: Vec::new(),
+        reviews: Vec::new(),
+        closed_reviews: Vec::new(),
     })
 }
 
@@ -434,6 +457,7 @@ impl ProfileMergeHook for RelationMerge<'_> {
         };
         let learned = merge_learned(tx, op, learned, &types, &mut review)?;
         let mut changes = vec![];
+        let mut reviews = vec![];
         let mut archived_ids = BTreeSet::new();
         // Tính trước khi đổi đầu quan hệ nào, để xem trước và gộp dùng cùng một ảnh.
         let duplicates = survey::fold(tx, op.source, op.destination)?.duplicates;
@@ -449,6 +473,8 @@ impl ProfileMergeHook for RelationMerge<'_> {
                 r.target = op.destination
             }
             endpoints(tx, &r, r.source, r.target)?;
+            let subject = ShiftSubject::Relation { id, was_gap: false };
+            reviews.extend(move_shift_review(tx, subject, op.source, op.destination)?);
             if !was_archived {
                 let ends = r.source == r.target || folded.contains(&(context, id));
                 if ends && archived_ids.insert(id) {
@@ -485,12 +511,26 @@ impl ProfileMergeHook for RelationMerge<'_> {
                 }
             }
         }
+        // Quan hệ trùng bị cất có thể là lý do của việc khác, nên xét cả ngữ cảnh.
+        let mut closed_reviews = vec![];
+        for context in contexts(&changes) {
+            let known = relation_shift_reviews(tx, ContextId(context))?;
+            shift::refresh(tx, None, context)?;
+            let saved = known.into_iter().map(|r| r.saved).collect();
+            closed_reviews.extend(closed_since(tx, saved)?);
+        }
         // Giữ nguyên dạng nhật ký P-M57 nếu chỉ có quan hệ.
-        let log = if !holdings.is_empty() || !learned.is_empty() {
+        let log = if !holdings.is_empty()
+            || !learned.is_empty()
+            || !reviews.is_empty()
+            || !closed_reviews.is_empty()
+        {
             serde_json::to_value(MergeLog {
                 relations: changes,
                 holdings,
                 learned,
+                reviews,
+                closed_reviews,
             })
         } else if changes.is_empty() {
             Ok(Value::Null)
@@ -533,7 +573,10 @@ impl ProfileMergeHook for RelationMerge<'_> {
             relations: changes,
             holdings,
             learned,
+            reviews,
+            closed_reviews,
         } = parse_log(log).map_err(|_| conflict())?;
+        let contexts = contexts(&changes);
         for image in &holdings {
             if image.holder != op.destination || holding_image(tx, image.id)? != *image {
                 return Err(conflict());
@@ -581,6 +624,16 @@ impl ProfileMergeHook for RelationMerge<'_> {
         // N1 lưu vòng đời theo đối tượng, nên phải trả đầu ở mọi nhánh trước khi khôi phục.
         for id in restore {
             archive::restore(tx, &operation(op, id, "restore"), |_, _| Ok(()))?;
+        }
+        for item in reviews {
+            restore_shift_review(tx, item, op.source)?;
+        }
+        for review in &closed_reviews {
+            reopen_closed(tx, review)?;
+        }
+        // Mạch kể có thể đã đổi từ lúc gộp: lý do đã hết thì việc đóng lại.
+        for context in contexts {
+            shift::refresh(tx, None, context)?;
         }
         Ok(())
     }

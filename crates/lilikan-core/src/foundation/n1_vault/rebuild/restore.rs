@@ -23,6 +23,7 @@ use super::{
     },
     files::{restore_assets, verify_restored_assets},
     folder::resolved_destination,
+    journal::{JournalRestore, restore_journal},
     merge::{Merged, MergedSource},
     payload,
 };
@@ -94,6 +95,7 @@ pub struct VerifiedWorkspace<'a> {
     directory: &'a Path,
     merged: &'a [MergedPackage],
     skipped: &'a [SkippedPackage],
+    journal: JournalRestore,
 }
 
 impl VerifiedWorkspace<'_> {
@@ -120,6 +122,11 @@ impl VerifiedWorkspace<'_> {
     /// Phần viết sau gói Toàn Thư viện mà không lấy được.
     pub fn skipped(&self) -> &[SkippedPackage] {
         self.skipped
+    }
+
+    /// Kết quả nhật ký viết. Sổ phải lưu bền trước khi công bố kho, để gửi lại vẫn trả đúng lý do.
+    pub fn journal(&self) -> JournalRestore {
+        self.journal
     }
 }
 
@@ -305,6 +312,15 @@ pub(super) fn restore_vault(
         clock,
     };
     let (mut stage, summary) = build.run(source, &mut choices)?;
+    // Nhật ký chỉ có ở gói Toàn Thư viện: nhận một lần, sau khi đã chốt các gói mới hơn. So với băm kê khai của
+    // chính gói đó, không phải dấu của việc, vì dấu gồm cả các gói mới hơn.
+    let journal = restore_journal(
+        &source_directory,
+        manifest_sha256,
+        &stage.directory,
+        vault_id,
+        clock,
+    )?;
     breakpoint!("rebuild.after_validate", {
         stage.keep = true;
     });
@@ -318,6 +334,7 @@ pub(super) fn restore_vault(
         directory: &stage.directory,
         merged: &merged,
         skipped: &skipped,
+        journal,
     })?;
     breakpoint!("rebuild.after_register");
 

@@ -290,6 +290,8 @@ fn run_restore(
             "replaced": job.replacement.is_some(),
             "old_copy_kept": job.old_copy_kept,
             "later": job.later.receipt(&registry.workspace(restored.vault_id)),
+            // Trống: lượt do bản app cũ làm, chưa biết nhật ký có về không.
+            "journal": job.journal,
         })),
     })
 }

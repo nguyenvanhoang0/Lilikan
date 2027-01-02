@@ -50,7 +50,8 @@ pub fn move_workspace(from: &Path, to: &Path, clock: &dyn Clock) -> Result<(), A
 }
 
 /// Chép nhật ký viết của bản cũ vào bản vừa dựng, kèm phần chưa gộp ở `-wal`, `-shm` (17 §6.6). Trả sai khi
-/// bản cũ không có nhật ký đọc được: bản mới giữ nhật ký của gói. Cả hai kho phải đang đóng.
+/// bản cũ không có nhật ký đọc được, hoặc nhật ký đó chưa ghi gì (kho trống tự dựng vào chỗ kho đã mất): bản mới
+/// giữ nhật ký của gói (P-G65). Cả hai kho phải đang đóng.
 pub fn carry_journal(from: &Path, to: &Path, clock: &dyn Clock) -> Result<bool, AppError> {
     if !Vault::has_sound_journal(from)? {
         return Ok(false);

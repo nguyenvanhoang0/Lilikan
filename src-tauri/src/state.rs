@@ -38,6 +38,7 @@ use crate::{
     editor::SaveOutages,
     journal::{Clock, Journal, Timing},
     search::indexing::Indexing,
+    vault::known::LastWritten,
 };
 
 /// Hộp chọn thư mục kho. Bản chạy thật mở hộp thoại hệ điều hành; bộ thử cấp thư mục tạm.
@@ -77,6 +78,8 @@ pub(crate) struct Session {
     pub(crate) editor: Editor,
     pub(crate) edit_grant: Mutex<Option<EditGrant>>,
     pub(crate) save_outages: SaveOutages,
+    /// Giờ viết sau cùng, ghi vào sổ kho (P-F88).
+    last_written: LastWritten,
     /// Bộ ghi phiên của lần mở kho này (P-B12); rỗng khi kho chỉ đọc hoặc không mở được luồng.
     pub(crate) journal: Option<Journal>,
     /// Rỗng khi kho chỉ đọc: không có luồng nào cập nhật chỉ mục.
@@ -427,13 +430,16 @@ impl AppState {
         let previous = current.take();
         drop(current);
         if let Some(old) = previous {
-            old.close();
+            self.close_session(&old);
         }
         let editor = Editor::new_with_anchor_hooks(vault.clone(), anchor_hooks());
         let journal = self
             .journal_timing
             .and_then(|timing| Journal::start(&editor, &vault, self.clock, timing));
-        let automatic = AutomaticBackup::new(self.sample_reporter());
+        let automatic = AutomaticBackup::new(
+            self.sample_reporter(),
+            journal.as_ref().map(Journal::settler),
+        );
         let session = Arc::new_cyclic(|session| Session {
             image_picks: Mutex::default(),
             save_picks: Mutex::default(),
@@ -447,6 +453,7 @@ impl AppState {
             vault,
             edit_grant: Mutex::new(None),
             save_outages: SaveOutages::new(self.sample_reporter(), self.save_limit),
+            last_written: LastWritten::default(),
             journal,
             search,
         });
@@ -465,8 +472,22 @@ impl AppState {
             .ok()
             .and_then(|mut current| current.take());
         if let Some(old) = previous {
-            old.close();
+            self.close_session(&old);
         }
+    }
+
+    /// Lượt lưu vừa tạo bản chữ mới.
+    pub(crate) fn note_written(&self, session: &Session) {
+        session
+            .last_written
+            .note(self.data_directory(), session.vault_id);
+    }
+
+    fn close_session(&self, session: &Session) {
+        session.close();
+        session
+            .last_written
+            .close(self.data_directory(), session.vault_id);
     }
 
     fn lock_session(&self) -> Result<MutexGuard<'_, Option<Arc<Session>>>, AppError> {

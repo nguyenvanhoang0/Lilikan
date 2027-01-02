@@ -29,7 +29,7 @@ impl WikiProvider<Transaction<'_>> for Wiki {
                     types: if current == self.0[4] {
                         vec!["place".into()]
                     } else {
-                        vec!["character".into(), "place".into()]
+                        vec!["character".into(), "place".into(), "item".into()]
                     },
                     names: vec![],
                     lifecycle: Lifecycle::Active,
@@ -545,4 +545,6 @@ mod places;
 mod ranks;
 mod reader;
 mod removal;
+mod shift;
 mod skills;
+mod transfer;

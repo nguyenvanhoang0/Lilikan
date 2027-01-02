@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `docs/thiet-ke/van-ban/A27-Muc-tieu-theo-ky.md` | dòng 1–207 | 1–207 | 3.406 |
 | 2 | `app/src/lib/features/journey/goals.ts` | dòng 1–76 | 1–76 | 366 |
-| 3 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 269–281 | 269–281 | 387 |
+| 3 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 269–281 | 269–281 | 394 |
 
 ## Mục tiêu
 
@@ -40,6 +40,7 @@ Tác giả có ba việc song song: «3.000 tiếng mỗi tuần» cho mọi Tru
 | 7 | Chưa có mục tiêu nào; đọc lỗi; lõi im lặng | một câu và một nút; «Thử lại»; hết hạn chờ thì có «Thử lại» |
 | 8 | Ngày tắt ghi, ngày đo một phần, tuần đầu, tháng đầu | cùng câu với hộp của P-F51 |
 | 9 | Gửi lại cùng `op_id`; kho chỉ đọc; Hành trình viết tắt | một lượt; mờ kèm lý do; khối báo tắt chung |
+| 10 | Thay mục tiêu khi kho bận hai lần liền: cả hai mục tiêu cùng còn, câu «Kho đang bận» không có «Thử lại» (duyệt #1714) | lỗi thử lại được thì có «Thử lại» ngay trong hộp |
 
 ## Phạm vi sửa
 

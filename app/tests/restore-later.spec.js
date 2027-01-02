@@ -44,7 +44,10 @@ const generation = (id, commit_seq, extras = {}) => ({
   id,
   directory: `D:\\Sao lưu\\${id}`,
   commit_seq,
-  journal_included: true,
+  journal: {
+    status: "present",
+    through_utc_ms: new Date(2026, 11, commit_seq, 7, 5).getTime(),
+  },
   published_utc_ms: new Date(2026, 11, commit_seq, 7, 10).getTime(),
   ...extras,
 });
@@ -194,7 +197,7 @@ test("P-G72 drafts are counted and the newest is found by its point (2, 6, 9)", 
       later: { stories: 2, library_items: 1, latest_utc_ms: at(12) },
     }),
     generation("moi", 12, {
-      journal_included: false,
+      journal: { status: "not_included" },
       later: { stories: 0, library_items: 1, latest_utc_ms: at(12) },
     }),
   ]);
@@ -216,6 +219,43 @@ test("P-G72 drafts are counted and the newest is found by its point (2, 6, 9)", 
   await expect(later(page)).toContainText(
     "Phần ở Thư viện tới 07:10, 12/12/2026.",
   );
+});
+
+// Cùng P-G65, P-F88: nhật ký hỏng thì không hứa nhật ký. Bản mới nhất không đọc được thì bản đọc được mới nhất
+// được chọn thay, và phần viết sau vẫn được lấy sẵn.
+test("P-G72 the newest readable backup still brings the later writing (6, 9)", async ({
+  page,
+}) => {
+  await page.addInitScript(installSampleHook);
+  const evening = {
+    stories: 1,
+    library_items: 0,
+    latest_utc_ms: new Date(2026, 11, 12, 21, 4).getTime(),
+  };
+  await listed(page, [
+    generation("hong", 12, { later: evening }),
+    generation("lanh", 11, { journal: { status: "damaged" }, later: evening }),
+    generation("cu", 10, { later: evening }),
+  ]);
+  await page.goto("/#/settings/data");
+  await button(page, "Phục hồi toàn Thư viện…").click();
+  await button(dialog(page), "Tiếp").click();
+  await button(dialog(page), "Phục hồi").click();
+  await button(page, "Chọn bản khác…").click();
+  const rows = dialog(page).getByRole("radio");
+  await expect(rows.nth(1)).toBeChecked();
+  await expect(dialog(page)).toContainText("không đọc được");
+  await expect(dialog(page)).toContainText("Nhật ký hỏng");
+  await button(dialog(page), "Tiếp").click();
+  await expect(take(page)).toBeChecked();
+  await expect(later(page)).toContainText("Có 1 Truyện được sao lưu sau đó");
+  await expect(later(page)).toContainText(
+    "Phần ở Thư viện tới 07:10, 11/12/2026.",
+  );
+  await button(dialog(page), "Quay lại").click();
+  await rows.nth(2).check({ force: true });
+  await button(dialog(page), "Tiếp").click();
+  await expect(take(page)).not.toBeChecked();
 });
 
 // Ca 10 với kho hỏng: câu nói về chữ mất theo đúng lựa chọn.

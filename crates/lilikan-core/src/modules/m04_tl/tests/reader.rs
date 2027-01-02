@@ -549,6 +549,14 @@ fn fixture_matches_real_data() {
                     ),
                     json!({"type":"array","items":{"$ref":"#/$defs/NarrativeUnit"}}),
                 ),
+                "unit_places" => (
+                    json!(
+                        reader()
+                            .unit_places(tx, serde_json::from_value(args).unwrap())
+                            .unwrap()
+                    ),
+                    json!({"type":"array","items":{"$ref":"#/$defs/UnitPlace"}}),
+                ),
                 "scene_get" => (
                     json!(
                         reader()
@@ -1001,4 +1009,94 @@ fn presence_filters_cut_archived_and_detached() {
             ]
         );
     });
+}
+
+// Nghiệm thu P-G71: 12, 12d, 12e. Mục ở Lưu trữ giữ chỗ cũ mà không chiếm chỉ số; mục đang dùng
+// trùng hệt `narrative_units`.
+#[test]
+fn places_keep_what_is_archived_and_nothing_that_is_gone() {
+    let f = Fixture::new();
+    let k = f.timeline();
+    let first = f.chapter(None);
+    let split = f.chapter(None);
+    let emptied = f.chapter(None);
+    let archived = f.chapter(None);
+    let detached = f.chapter(None);
+    let volume = f.volume();
+    let inside = f.chapter(Some(volume));
+    let last = f.chapter(None);
+    let trailing = f.chapter(None);
+    let [a, b, cut, only, hidden, gone, planned, put_away] = [
+        "a", "b", "cut", "only", "hidden", "gone", "planned", "put_away",
+    ]
+    .map(|title| f.scene(k, title));
+    for (chapter, scenes) in [
+        (split, vec![a, b, cut]),
+        (emptied, vec![only]),
+        (archived, vec![hidden]),
+        (detached, vec![gone]),
+    ] {
+        let target = f.prose(chapter);
+        let rev = f.save_text(target, &["p"]);
+        for (at, scene) in scenes.into_iter().enumerate() {
+            f.link(scene, target, rev, "p", at as i64, Prose);
+        }
+    }
+    for scene in [a, only, put_away] {
+        archive_scene(&f.vault, f.context, scene, OpId::new(), NOW).unwrap();
+    }
+    f.run(|tx| {
+        tx.execute(
+            "UPDATE tl_scenes SET planning_code='cut' WHERE scene_id=?1",
+            [cut.as_bytes()],
+        )
+        .unwrap();
+        for id in [archived.0, volume.0, trailing.0] {
+            let op = crate::foundation::n1_vault::archive::ArchiveOperation {
+                op_id: OpId::new(),
+                root_object_id: id,
+                reason: None,
+                now: NOW,
+            };
+            crate::foundation::n1_vault::archive::archive(tx, &op, &[]).unwrap();
+        }
+        tx.execute(
+            "UPDATE chapters SET detached=1 WHERE chapter_id=?1",
+            [detached.to_bytes()],
+        )
+        .unwrap();
+    });
+
+    let request = UnitPlacesRequest {
+        context_id: f.context,
+    };
+    let places = f.run(|tx| reader().unit_places(tx, request).unwrap());
+    let seen: Vec<_> = places
+        .iter()
+        .map(|p| {
+            (
+                p.unit.index.get(),
+                p.unit.chapter_id,
+                p.unit.scene_id,
+                p.archived,
+            )
+        })
+        .collect();
+    assert_eq!(
+        seen,
+        [
+            (1, Some(first), None, false),
+            (2, Some(split), Some(a), true),
+            (2, Some(split), Some(b), false),
+            (3, Some(emptied), Some(only), true),
+            (3, Some(emptied), None, false),
+            (4, Some(archived), Some(hidden), true),
+            (4, Some(inside), None, true),
+            (4, Some(last), None, false),
+            (5, Some(trailing), None, true),
+            (5, None, Some(planned), false),
+        ]
+    );
+    let live = places.into_iter().filter(|p| !p.archived).map(|p| p.unit);
+    assert_eq!(live.collect::<Vec<_>>(), f.units());
 }

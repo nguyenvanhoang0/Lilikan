@@ -203,6 +203,23 @@ impl Lifecycle {
         if self.exiting {
             return None;
         }
+        self.forget_page();
+        self.webview.failed(browser_exited, limit)
+    }
+
+    /// Trang treo thật, không phải chỉ bận (P-G42 đã hỏi đủ hai lượt).
+    #[cfg(any(test, windows))]
+    fn page_hung(&mut self, limit: u32) -> Option<webview::Action> {
+        if self.exiting {
+            return None;
+        }
+        self.forget_page();
+        self.webview.hung(limit)
+    }
+
+    // Trang cũ không còn trả lời được: lượt đóng nó đang giữ và câu hỏi đang chờ hết hiệu lực.
+    #[cfg(any(test, windows))]
+    fn forget_page(&mut self) {
         if self.close.is_some_and(|close| {
             matches!(
                 close.phase,
@@ -212,7 +229,6 @@ impl Lifecycle {
             self.close = None;
         }
         self.hang.close();
-        self.webview.failed(browser_exited, limit)
     }
 }
 
@@ -300,6 +316,14 @@ pub(crate) fn recover_webview<R: Runtime>(
     if let Some(action) = action {
         perform_webview_action(app, action, perform);
     }
+}
+
+/// Báo cửa sổ thay đã cài xong, cho bộ thử không dựng WebView2.
+#[cfg(test)]
+pub(crate) fn finish_replacement<R: Runtime>(app: &AppHandle<R>) {
+    let recovery = app.state::<WindowRecovery>();
+    let mut state = recovery.lifecycle.lock().unwrap();
+    state.webview.replacement_finished(true);
 }
 
 #[cfg(any(test, windows))]

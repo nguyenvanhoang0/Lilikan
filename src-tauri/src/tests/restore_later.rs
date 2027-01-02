@@ -7,7 +7,8 @@ use tempfile::TempDir;
 use uuid::Uuid;
 
 use super::{
-    Harness, PANE_ID, WORKSPACE_KEY, damaged_vault, finish, op, text_content, vault_discovery,
+    Harness, PANE_ID, WORKSPACE_KEY, damaged_vault, finish, journey, op, text_content,
+    vault_discovery,
 };
 
 struct Writer {
@@ -199,6 +200,53 @@ fn the_last_writing_session_comes_back_on_a_new_machine() {
     assert!(has_text(&app, &one, "Buổi sáng."));
     assert_eq!(vault_discovery::story_count(&app), 1);
     assert_eq!(files(&old.usb), before);
+}
+
+fn milestones(app: &Harness) -> Value {
+    app.call("jour_milestone_list", json!({ "filter": "personal" }))["milestones"].clone()
+}
+
+// Cùng P-G65 (Quyết định TL 2/1): gói cả kho hôm qua có nhật ký, gói một Truyện tối nay. Máy mới có đủ chữ tối
+// nay và nhật ký; nhật ký hỏng thì chữ vẫn đủ. Biên nhận giữ cả hai kết quả sau khi mở lại app.
+#[test]
+fn the_evening_and_the_journal_both_come_back() {
+    for (damage, expected) in [(false, "restored"), (true, "damaged")] {
+        let old = old_machine();
+        journey::set_enabled(&old.app, true);
+        let first = old.story("Mùa gió chướng");
+        let one = old.chapter(&first, "Hôm qua.");
+        old.app.call(
+            "jour_milestone_create",
+            json!({ "op_id": op(), "scope": "personal", "name": "Bản thảo đầu" }),
+        );
+        let written = milestones(&old.app);
+        assert_eq!(written[0]["name"], "Bản thảo đầu");
+        let (library, _) = back_up_library(&old, &old.usb);
+        old.write(&one, "Tối nay.");
+        old.back_up_story(&first);
+        if damage {
+            fs::write(library.join("journal.sqlite3"), b"broken").unwrap();
+        }
+
+        let (app, folder) = old.new_machine("new");
+        let found = old.found(&app);
+        assert_eq!(found[0]["later"]["stories"], 1, "{found:?}");
+        let listed = if damage { "damaged" } else { "present" };
+        assert_eq!(found[0]["journal"]["status"], listed, "{found:?}");
+        let (id, receipt) = restore(&app, &found[0], &folder, true);
+        assert_eq!(receipt["journal"], expected, "{receipt}");
+        assert_eq!(receipt["later"]["merged"][0]["title"], "Mùa gió chướng");
+        assert!(has_text(&app, &one, "Tối nay."));
+        journey::set_enabled(&app, true);
+        let kept = if damage { json!([]) } else { written };
+        assert_eq!(milestones(&app), kept);
+
+        drop(app);
+        let app = Harness::with_picker(&old.root.path().join("new"), None);
+        let status = app.call("vault_job_status", json!({ "job_id": id }));
+        assert_eq!(status["receipt"]["journal"], expected, "{status}");
+        assert_eq!(status["receipt"]["later"], receipt["later"]);
+    }
 }
 
 // Ca 5, 5b; kết quả còn nguyên khi hỏi lại sau khi mở lại app (ca 8).

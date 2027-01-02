@@ -13,7 +13,13 @@
   import TextField from "../../ui/basic/TextField.svelte";
   import Dialog from "../../ui/overlay/Dialog.svelte";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
-  import { backupDate, middlePath } from "./backup-text";
+  import {
+    backupDate,
+    middlePath,
+    journalResult,
+    journalState,
+    type RestoredVault,
+  } from "./backup-text";
   import { laterParts } from "./later-writing";
   import {
     folderStamp,
@@ -29,7 +35,9 @@
   interface Props {
     open: boolean;
     generations: readonly BackupGeneration[];
-    restored: string | null;
+    // Thư mục của các bản vừa phục hồi mà không đọc được (phiếu P-F88, ca 1): có nhãn và không được chọn sẵn.
+    unreadable: ReadonlySet<string>;
+    restored: RestoredVault | null;
     // Mở từ màn Chưa mở kho (phiếu P-E71): chữ không nhắc tới kho đang mở, và không có lối sao lưu.
     noVault?: boolean;
     backupDisabled?: boolean;
@@ -66,6 +74,7 @@
   let {
     open = $bindable(),
     generations,
+    unreadable,
     restored,
     noVault = false,
     backupDisabled = false,
@@ -98,12 +107,18 @@
   let selector = $state<HTMLElement>();
   const selected = $derived(
     generations.find((generation) => generation.id === choice) ??
+      generations.find(({ directory }) => !unreadable.has(directory)) ??
       generations[0],
   );
   // Chọn bản cũ hơn là muốn quay về lúc đó, nên không tự lấy phần viết sau (phiếu P-G72, ca 6).
   const takeLater = $derived.by(() => {
     if (!selected) return false;
-    const newest = Math.max(...generations.map((entry) => entry.commit_seq));
+    // Bản mới nhất không đọc được thì tác giả buộc phải lùi, không phải muốn quay về lúc đó.
+    const newest = Math.max(
+      ...generations
+        .filter(({ directory }) => !unreadable.has(directory))
+        .map((entry) => entry.commit_seq),
+    );
     // Không có gói mới hơn đọc được thì vẫn hỏi lõi ở bản mới nhất, để nêu Truyện chỉ còn gói hỏng.
     return asked !== null && asked.id === selected.id
       ? asked.take
@@ -123,16 +138,19 @@
   );
   const nameValid = $derived(validFolderName(name));
   const cards = $derived(
-    generations.map((generation) => ({
-      id: generation.id,
-      title: backupDate(generation.published_utc_ms),
-      description: t(
-        generation.journal_included
-          ? "settings.restore.point_with_journal"
-          : "settings.restore.point",
-        { point: generation.commit_seq },
-      ),
-    })),
+    generations.map((generation) => {
+      const description = t("settings.restore.point_with_journal", {
+        point: generation.commit_seq,
+        journal: journalState(generation),
+      });
+      return {
+        id: generation.id,
+        title: backupDate(generation.published_utc_ms),
+        description: unreadable.has(generation.directory)
+          ? t("settings.restore.point_unreadable", { description })
+          : description,
+      };
+    }),
   );
 
   $effect(() => {
@@ -230,11 +248,7 @@
       <dd>{t("settings.backup.library")}</dd>
       <dt>{t("settings.restore.journal")}</dt>
       <dd>
-        {t(
-          selected.journal_included
-            ? "settings.restore.included"
-            : "settings.restore.excluded",
-        )}
+        {journalState(selected)}
       </dd>
       {#if replacing !== null}
         <dt>{t("settings.restore.replace.vault")}</dt>
@@ -289,7 +303,7 @@
           <p>
             {t(
               // Thay kho hỏng thì nhật ký lấy từ bản cũ khi còn đọc được, không theo giờ này.
-              selected.journal_included && replacing === null
+              selected.journal.status === "present" && replacing === null
                 ? "settings.restore.later.library_with_journal"
                 : "settings.restore.later.library",
               { date },
@@ -406,7 +420,8 @@
 </Dialog>
 
 {#if restored !== null}
-  {@const folder = restored}
+  {@const folder = restored.folder}
+  {@const journal = journalResult(restored.journal)}
   <Dialog
     open
     title={t("settings.restore.complete")}
@@ -433,6 +448,10 @@
         )}
       </dt>
       <dd title={shownPath(folder)}>{middlePath(shownPath(folder))}</dd>
+      {#if journal !== null}
+        <dt>{t("settings.restore.journal")}</dt>
+        <dd>{journal}</dd>
+      {/if}
       <dt>{t("settings.restore.index")}</dt>
       <dd>{t("settings.restore.index_running")}</dd>
     </dl>

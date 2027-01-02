@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Tách lại từ P-K02 (P-K21 cũ, viết 29/12) theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1730.md) mục 10, 11: vai neo khác, lệnh khác, và thuộc đợt 5. TL sửa 31/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0730.md). TL sửa 1/1 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0830.md). TL sửa 1/1 theo mô phỏng [#1854](https://github.com/nguyenvanhoang0/Lilikan/pull/1854). TL sửa 1/1 theo mô phỏng [#1861](https://github.com/nguyenvanhoang0/Lilikan/pull/1861). TL sửa 1/1 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1830.md).
 
 - **Làn** A · **Bước** Đợt 5 (10) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), Hợp đồng · **Mô phỏng** #1861 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md), [P-K02](P-K02-du-kien-theo-doan-van.md), [P-A99](P-A99-chia-chuong-loi.md) ([P-M85](P-M85-codec-goi-du-kien-theo-moc.md) đã gộp #1536) ([P-K20](P-K20-nguon-cua-ho-so.md) đã gộp #1584); **Mở khóa** —
+- **Cần có trước** [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md), [P-K02](P-K02-du-kien-theo-doan-van.md) ([P-M85](P-M85-codec-goi-du-kien-theo-moc.md) đã gộp #1536) ([P-K20](P-K20-nguon-cua-ho-so.md) đã gộp #1584) ([P-A99](P-A99-chia-chuong-loi.md) đã gộp #1823); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -13,8 +13,8 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 1–80 | 1–80 | 264 |
-| 2 | `crates/lilikan-core/src/modules/m07_facts/change.rs` | dòng 1–80 | 1–80 | 342 |
+| 1 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 1–80 | 1–80 | 269 |
+| 2 | `crates/lilikan-core/src/modules/m07_facts/change.rs` | dòng 1–80 | 1–80 | 348 |
 | 3 | `crates/lilikan-core/src/modules/m02_wiki/text_links.rs` | dòng 1–120 | 1–120 | 508 |
 | 4 | `docs/phieu/P-K20-nguon-cua-ho-so.md` | dòng 26–75 | 26–75 | 905 |
 | 5 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 70–97 | 70–97 | 223 |

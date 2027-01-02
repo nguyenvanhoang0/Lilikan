@@ -37,8 +37,10 @@ export function skippedReason({ error_code }: Skipped): string {
   // Câu chung của mã này nói về kho; ở đây chỉ gói mới là không ghép được.
   if (error_code === ERROR_CODE["db.integrity"])
     return t("settings.restore.later.mismatch");
-  return backupError(
-    { code: error_code, retry: false, detail: null, fields: null },
-    true,
-  ).message;
+  return backupError({
+    code: error_code,
+    retry: false,
+    detail: null,
+    fields: null,
+  }).message;
 }

@@ -10,7 +10,7 @@ use std::{
 use uuid::Uuid;
 
 use super::publications::{
-    MANIFEST, Peeked, generation_folders, peek_generation, uuid_directories,
+    MANIFEST, Peeked, generation_folders, peek_generation, peek_manifest, uuid_directories,
 };
 use crate::common::{clock::Clock, error::AppError};
 use crate::foundation::n1_vault::{
@@ -181,10 +181,8 @@ pub(in crate::foundation::n1_vault) fn highest_commit_seq(
             continue;
         };
         for (generation, path) in folders.complete {
-            if let Ok(Peeked::Readable(found)) =
-                peek_generation(&path, generation, vault_id, scope, io)
-            {
-                highest = highest.max(found.generation.commit_seq);
+            if let Ok((_, manifest)) = peek_manifest(&path, generation, vault_id, scope, io) {
+                highest = highest.max(manifest.snapshot_commit_seq);
             }
         }
     }

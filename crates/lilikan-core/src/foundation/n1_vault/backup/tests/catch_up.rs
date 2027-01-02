@@ -2,6 +2,7 @@ use crate::common::error::AppError;
 use crate::foundation::n1_vault::package::{ModuleRecords, PackageCodec, PackageSelection};
 
 use super::*;
+use crate::foundation::n1_vault::backup::GenerationJournal;
 use crate::foundation::n2_library::{
     LibChapterCreateReq, LibStoryCreateReq, lib_chapter_create, lib_story_create,
 };
@@ -545,7 +546,7 @@ fn journal_only() {
         })
         .unwrap();
     let first = publish(&f, &auto(&f, s));
-    assert!(first.journal_included);
+    assert!(matches!(first.journal, GenerationJournal::Present { .. }));
     f.vault
         .write(DbFile::Journal, |tx| {
             tx.execute("UPDATE journal_info SET created_utc_ms=91", [])?;

@@ -68,6 +68,7 @@ fn back_up(large: &LargeVault, destination: &Path, scope: PackageScope) -> PathB
         config_version: 1,
         tz_offset_min: 0,
         shared_dependencies: None,
+        journal_mark: None,
     };
     let clock = SystemClock::default();
     let codecs = CodecRegistry::default();

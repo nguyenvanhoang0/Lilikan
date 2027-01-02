@@ -13,7 +13,9 @@ export {
 } from "./gen/commands";
 
 import type { AppError } from "../types/gen/AppError";
+import type { JournalRestore } from "../types/gen/JournalRestore";
 import type { OpId } from "../types/gen/OpId";
+import type { VaultBackupJournal } from "../types/gen/VaultBackupJournal";
 import type { VaultBackupUnavailable } from "../types/gen/VaultBackupUnavailable";
 import type { VaultLaterWriting } from "../types/gen/VaultLaterWriting";
 
@@ -30,7 +32,7 @@ export interface BackupGeneration {
   id: string;
   directory: string;
   commit_seq: number;
-  journal_included: boolean;
+  journal: VaultBackupJournal;
   published_utc_ms: number;
   // Truyện, bản thảo rời sao lưu sau thế hệ Toàn Thư viện này; vắng khi không có (P-G72).
   later?: VaultLaterWriting;
@@ -95,6 +97,8 @@ export interface JobReceipt {
   old_copy_kept?: boolean;
   // Phần viết sau bản đã chọn (P-G72).
   later?: LaterOutcome;
+  // Chỉ có ở lượt phục hồi; `null` là lượt của bản app cũ, chưa biết nhật ký có về không.
+  journal?: JournalRestore | null;
 }
 
 export interface BackupJobStatus {

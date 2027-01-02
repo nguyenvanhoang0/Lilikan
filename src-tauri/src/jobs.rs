@@ -335,6 +335,7 @@ fn status_from_disk(state: &AppState, job_id: Uuid) -> Result<VaultJobStatusRes,
                 "vault_id": job.vault_id,
                 "vault_folder": folder,
                 "later": job.later.receipt(&registry.workspace(job.vault_id)),
+                "journal": job.journal,
             })
         });
         return Ok(JobStatus {

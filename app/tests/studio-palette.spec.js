@@ -1,6 +1,6 @@
 // Bảng lệnh và Mở nhanh trong Soạn thảo thật (phiếu P-B96), trên bộ lệnh mẫu.
 import { expect, test } from "@playwright/test";
-import { sampleIpc } from "./support/sample-ipc.js";
+import { isWorkingProbe, sampleIpc } from "./support/sample-ipc.js";
 import { paperName } from "./support/paper-name.js";
 
 const SAMPLE_KEY = "lilikan.sample";
@@ -136,11 +136,17 @@ test("a chapter number opens it after one save of the text just typed", async ({
   await expect(writing(page)).toBeFocused();
   const calls = (await ipcOf(page).calls())
     .slice(before)
-    .filter(({ command }) => ["edDocSave", "edDocOpen"].includes(command));
-  expect(calls.map(({ command }) => command)).toEqual([
-    "edDocSave",
-    "edDocOpen",
-  ]);
+    .filter(
+      ({ command, req }) =>
+        command === "edDocSave" ||
+        (command === "edDocOpen" && !isWorkingProbe(req)),
+    );
+  // Phiên chưa lưu lượt nào: chữ đi một lượt, rồi lượt chỉ gắn mốc cuối phiên (P-F44).
+  expect(
+    calls.map(({ command, req }) =>
+      command === "edDocSave" ? req.save_kind : command,
+    ),
+  ).toEqual(["auto", "session_end", "edDocOpen"]);
   expect(JSON.stringify(calls[0].req.content)).toContain("Vừa gõ.");
 });
 
