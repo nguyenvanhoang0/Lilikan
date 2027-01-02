@@ -181,4 +181,4 @@ Không thích bị đếm giờ: Cài đặt › Dữ liệu › «Ghi hoạt đ
 
 **Người kiểm còn lại:** xem hình trên Windows; phần hình ở nợ hình `docs/phat-trien/no-hinh/P-F51.md`.
 
-**Đóng phiếu (TL, 2/1):** PR #1714 đã gộp vào `main` qua PR ghép #1963. Mục tiêu viết theo Chương, tiếng, phút có thật; đổi mục tiêu hỏi trước khi bỏ mốc cũ. Nút «Thử lại» khi kho bận ở P-C53 hàng 7.
+**Đóng phiếu (TL, 2/1):** PR #1714 đã gộp vào `main` qua PR ghép #1963. Mục tiêu viết theo Chương, tiếng, phút có thật; đổi mục tiêu hỏi trước khi bỏ mốc cũ. Nút «Thử lại» khi kho bận ở P-G93 ca 10.
