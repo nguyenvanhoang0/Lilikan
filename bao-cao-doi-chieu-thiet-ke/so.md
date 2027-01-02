@@ -567,11 +567,14 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-557 | 🟡 | Thành phần chung | Hộp chọn Truyện: «Thử lại» khi đọc lỗi xong thì focus về `body`; đọc xong hộp nhảy từ 315 lên 511 px; nên vào P-C53, sau #1940 | TL nhận: P-C53 (hàng 14) |
 | HD-558 | 🟡 | Thành phần chung | Nhãn nổi của nút ⋯ bị cất ngay khi Shift+Tab đưa tới nút ngoài tầm nhìn, vì trang tự cuộn; nên vào P-F54 hàng 20c | TL nhận: P-F54 (hàng 20d) |
 | HD-559 | 🟡 | Thành phần chung | ‹ › × của thanh Tìm, nút sang trang, thanh nổi còn dùng `title` của trình duyệt: đi bằng phím không thấy tên; nên làm sau #1667 | TL nhận: P-C53 (hàng 15) |
-| HD-560 | 🟠 | Mệnh đề | Mở cột công cụ: hai cột ghim của bảng chiếm 360 px nên không còn thấy cột lượt nào (1.366, 1.440 px); 1.100 px còn đè lên nhau; nên vào P-F34 | mở |
-| HD-561 | 🟠 | Mệnh đề | Cất Chương bắt đầu: hàng và đầu trang ghi «Bắt đầu ở Ngụ ý từ mệnh đề khác»; nên vào P-F34 | mở |
-| HD-562 | 🟠 | Mệnh đề | Hộp Thêm mệnh đề, Thêm lượt: Esc hoặc × là mất điều đã nhập, không hỏi; A3 «Esc giữ nháp»; nên vào P-F34 | mở |
-| HD-563 | 🟠 | Mệnh đề | Mệnh đề tắt: dải không có nút bật lại; Wiki đang bật vẫn ghi «Mệnh đề cần Wiki»; nên vào P-F62 hoặc P-F34 | mở |
-| HD-564 | 🟡 | Mệnh đề | Trạng thái ở danh sách không theo «Tính tới»: đóng ở Chương sau vẫn «Đã đóng», chưa tới chỗ bắt đầu vẫn «Đang mở»; nên vào P-F34 | mở |
-| HD-565 | 🟡 | Mệnh đề | Danh sách không cho biết lượt mất cảnh, ghi «Chưa có lượt»; cần `prop_list` trả thêm số; chưa phiếu nào nhận | mở |
-| HD-566 | 🟡 | Mệnh đề | Đóng, mở lại, bỏ hay lưu đáp án, ẩn lượt mất cảnh, Thử lại, Hoàn tác tạo: focus về `body`; nên vào P-F34 | mở |
-| HD-567 | 🟡 | Mệnh đề | Esc trong ô ghi chú, ô đáp án mới: con trỏ nhảy lên tab, ô vẫn mở; nên vào P-F34 | mở |
+| HD-560 | 🟠 | Mệnh đề | Mở cột công cụ: hai cột ghim của bảng chiếm 360 px nên không còn thấy cột lượt nào (1.366, 1.440 px); 1.100 px còn đè lên nhau; nên vào P-F34 | TL nhận: P-U14 |
+| HD-561 | 🟠 | Mệnh đề | Cất Chương bắt đầu: hàng và đầu trang ghi «Bắt đầu ở Ngụ ý từ mệnh đề khác»; nên vào P-F34 | TL nhận: P-U14 |
+| HD-562 | 🟠 | Mệnh đề | Hộp Thêm mệnh đề, Thêm lượt: Esc hoặc × là mất điều đã nhập, không hỏi; A3 «Esc giữ nháp»; nên vào P-F34 | TL nhận: P-U14 |
+| HD-563 | 🟠 | Mệnh đề | Mệnh đề tắt: dải không có nút bật lại; Wiki đang bật vẫn ghi «Mệnh đề cần Wiki»; nên vào P-F62 hoặc P-F34 | TL nhận: P-F62 (hàng 12f) |
+| HD-564 | 🟡 | Mệnh đề | Trạng thái ở danh sách không theo «Tính tới»: đóng ở Chương sau vẫn «Đã đóng», chưa tới chỗ bắt đầu vẫn «Đang mở»; nên vào P-F34 | TL nhận: P-U14 |
+| HD-565 | 🟡 | Mệnh đề | Danh sách không cho biết lượt mất cảnh, ghi «Chưa có lượt»; cần `prop_list` trả thêm số; chưa phiếu nào nhận | TL nhận: P-U14 |
+| HD-566 | 🟡 | Mệnh đề | Đóng, mở lại, bỏ hay lưu đáp án, ẩn lượt mất cảnh, Thử lại, Hoàn tác tạo: focus về `body`; nên vào P-F34 | TL nhận: P-U14 |
+| HD-567 | 🟡 | Mệnh đề | Esc trong ô ghi chú, ô đáp án mới: con trỏ nhảy lên tab, ô vẫn mở; nên vào P-F34 | TL nhận: P-U14 |
+| HD-568 | 🟠 | Thư viện: kệ Truyện | Sang trang, tìm hay sắp xếp gặp lỗi: mất «Viết tiếp», «Tạo nháp», ⋯, mọi thẻ và dải tab; đọc lần đầu chậm cũng chưa có nút đầu trang; nên vào P-F94 | mở |
+| HD-569 | 🟡 | Thư viện: kệ Truyện | Dòng kho bản sao và dòng chỗ đặt kho hiện cùng lúc: Kệ xuống y 362 thay vì 224, hai nút cùng tên «Ẩn dòng nhắc»; nên vẽ thêm vào thiết kế, nên vào P-F94 | mở |
+| HD-570 | 🟡 | Thư viện: kệ Truyện | Đọc chỗ Viết tiếp lỗi: khối lỗi đẩy nút «Viết tiếp» xuống 92 px ngay sau khi bấm, dính sát dòng trên 0 px; nên vào P-F94 | mở |
