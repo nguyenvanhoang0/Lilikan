@@ -4,21 +4,21 @@
 - **Ảnh hưởng đến** Tìm kiếm, người thử bản beta.
 - **Bản sửa của** Không có. [đối chiếu mục đích 2/1 9:22](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-02/0922-tim-kiem.md), MD-417 đến MD-419.
 
-- **Làn** C · **Bước** Đợt 5 (trước beta) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** C · **Bước** Đợt 5 (trước beta) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** —; **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
 
-**6 mục · khoảng 1.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-U04`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**6 mục · khoảng 1.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-U04`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n5_search/matches.rs` | dòng 150–212 | 150–212 | 267 |
-| 2 | `crates/lilikan-core/src/foundation/n5_search/matches.rs` | dòng 308–350 | 308–350 | 236 |
+| 1 | `crates/lilikan-core/src/foundation/n5_search/matches.rs` | dòng 150–212 | 150–212 | 341 |
+| 2 | `crates/lilikan-core/src/foundation/n5_search/matches.rs` | dòng 308–350 | 308–350 | 233 |
 | 3 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 118–145 | 118–145 | 113 |
-| 4 | `crates/lilikan-core/src/foundation/n5_search/tests/projectors/sources.rs` | dòng 255–300 | 255–300 | 162 |
-| 5 | `app/src/lib/features/search/results.ts` | dòng 90–175 | 90–175 | 297 |
-| 6 | `app/src/lib/features/search/scopes.ts` | dòng 1–41 | 1–41 | 195 |
+| 4 | `crates/lilikan-core/src/foundation/n5_search/tests/projectors/sources.rs` | dòng 255–299 | 255–299 | 163 |
+| 5 | `app/src/lib/features/search/results.ts` | dòng 90–175 | 90–175 | 320 |
+| 6 | `app/src/lib/features/search/scopes.ts` | dòng 1–41 | 1–41 | 216 |
 
 - **Gấp** (TL 2/1): nháp viết ở lần mở app đầu tiên tìm không ra, mà màn nói đã tìm đủ.
 
@@ -58,13 +58,13 @@ Lần đầu mở app, bấm «Tạo nháp», viết sáu cảnh rời. Tìm «�
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 2 đỏ trước khi sửa, trên kho tạo bằng lệnh thật.
+- [x] Mọi ca của Bảng ca; ca 1, 2 đỏ trước khi sửa, trên kho tạo bằng lệnh thật.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 - [ ] **Người kiểm:** tạo nháp rời rồi tìm lại trên Windows.
 
@@ -74,4 +74,39 @@ Lần đầu mở app, bấm «Tạo nháp», viết sáu cảnh rời. Tìm «�
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+**Đã đọc 6/6.** Đọc thêm: `matches.rs`, `query.rs` (danh sách lọc trước); màn và cầu nối Tìm kiếm (ca 6); diff của #1924, #1887.
+
+**Trạng thái:** đủ ca 1 đến 9, Bảng «ô Bảng ca → bộ thử» ở thân PR.
+
+**Điểm nối:**
+
+- `LOOSE_PROSE` (`n5_search/matches.rs`): luật «bản thảo» của Tìm kiếm, cùng luật với `n2_library/drafts.rs`; ca `search_and_the_draft_list_agree` so hai bên. P-U11, P-G08 dùng lại.
+- `chapterName` (`features/search/results.ts`): mọi chỗ nêu Chương ở màn.
+- `segmentNumber` dời sang `passages.ts`, vì `results.ts` nay dùng bộ dịch mà `passages.ts` phải chạy được trong Node.
+
+**Số đo ca 9** (3.000 Chương, 500 nháp, 2.000 thân hồ sơ; release, Linux; giữa của 100 lượt, hai lần đo, cũ → mới; nháp ở trong Quyển để hai bên làm cùng việc):
+
+| Lọc | Lần 1 | Lần 2 |
+|---|---|---|
+| Cả hai loại (màn luôn gửi) | 34,0 → 33,1 ms | 36,2 → 34,3 ms |
+| Chỉ Chương | 37,8 → 37,6 ms | 40,1 → 38,4 ms |
+| Chỉ Nháp | 22,1 → 23,9 ms | 22,7 → 25,0 ms |
+
+«Chỉ Nháp» tăng trung bình 9%, lần 2 là 10,3%: khoảng 2 ms để lập danh sách nháp. Nháp ngoài Quyển: cũ 8,7 ms vì bỏ sót cả 500, mới 24 ms.
+
+**Ca cũ đổi kỳ vọng:** `counts_only_prose_in_chapter_roles` (nháp chưa có vị trí nay được đếm); `sources.rs` bỏ hàng vị trí tự thêm; ca R2 ở `search-b29.spec.js` theo ca 7; các ca nêu tên Chương theo ca 6. Kho mẫu Tìm kiếm nay có Chương chưa đặt tên.
+
+**Làm thêm vì ca 1 làm lộ ra:** nhóm nháp lấy tên Quyển của nháp đầu tiên, nên nháp rời đứng dưới «Quyển 1»; nay nhóm là «Nháp», mỗi nháp ghi chỗ của nó. Nháp chưa đặt tên ghi «Bản thảo chưa đặt tên» thay cho dòng trống.
+
+**Chỗ lệch bản sao:** B5 chưa vẽ nút ở ca 8. [Nợ hình](../phat-trien/no-hinh/P-U04.md).
+
+**Chạm PR khác:** #1924 có cùng nút và cùng khóa `search.empty.all_drafts`, bên gộp sau giữ một; ca 7 sửa ở `scopes.ts`, không chạm `App.svelte`.
+
+**Câu hỏi cho TL (đã chọn cách hẹp nhất):**
+
+1. Kết quả ở bản dịch của Chương không có số, vì lõi chưa trả mã Chương: để [P-G08](P-G08-tim-kiem-dem-du-va-tai-trang-ke.md) ca 10.
+2. «Theo Quyển» vẫn gom nháp với Chương ngoài Quyển: để [P-G99](P-G99-tim-kiem-khop-ten-khong-che-ket-qua.md) ca 4.
+
+**Người kiểm:** chưa ai thử trên Windows.
+
+**Tiêu hao:** một phiên; không đọc được % hạn mức.

@@ -9,7 +9,6 @@ import type {
 } from "../../bridge/search";
 import { t } from "../../i18n/translate";
 import { foldVi } from "../../text/fold-vi";
-import { draftStandIn } from "../library/draft-text";
 import { segmentNumber } from "./passages";
 import type { ScopeChoice } from "./scopes";
 
@@ -130,7 +129,7 @@ export function chapterName({
 export function docTitle({ hit, kind, chapterNo }: DocResult): string {
   return kind === "chapter"
     ? chapterName({ title: hit.chapter_title ?? "", chapterNo })
-    : hit.title || draftStandIn("");
+    : hit.title || t("studio.page.draft_untitled");
 }
 
 export function groupChapters(rows: DocResult[]): DocRow[] {
