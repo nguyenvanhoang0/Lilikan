@@ -72,6 +72,10 @@ pub struct LibVolumeDeleteReq {
     pub volume_id: VolumeId,
     pub context_id: Option<ContextId>,
     pub mode: Option<VolumeDeleteMode>,
+    /// Ẩn luôn các lượt mệnh đề vừa mất chỗ (P-E42). Bỏ trống thì theo thiết lập của Truyện.
+    /// Adapter chuyển cho điểm nối của Mệnh đề, N2 không đọc.
+    #[ts(optional)]
+    pub hide_turns: Option<bool>,
 }
 
 /// Quyển đã được xử lý và trạng thái Lưu trữ của lượt này.
@@ -114,27 +118,33 @@ pub fn lib_volume_create_with_hooks(
                 reused: true,
             });
         }
-        let sort_key = insert_volume(tx, volume_id, req.story_id, now)?;
-        record_changes(
-            tx,
-            req.op_id,
-            context_id,
-            "volume_add",
-            &[Change {
-                object_id: volume_id.0,
-                kind: "volume",
-                before: None,
-                after: Some(json!({ "sort_key": sort_key })),
-                neighbors: None,
-            }],
-            now,
-        )?;
-        publish_creation(tx, req.op_id, req.story_id, context_id, "volume", now)?;
+        add_volume(tx, req.op_id, (req.story_id, context_id), now)?;
         Ok(LibVolumeCreateRes {
             volume_id,
             reused: false,
         })
     })
+}
+
+/// Thêm Quyển trống ở cuối, kèm lịch sử và sự kiện; mã lượt là ID Quyển.
+pub(super) fn add_volume(
+    tx: &Transaction<'_>,
+    op_id: OpId,
+    (story_id, context_id): (StoryId, ContextId),
+    now: UtcMs,
+) -> Result<VolumeId, AppError> {
+    let volume_id = VolumeId(op_id.0);
+    let sort_key = insert_volume(tx, volume_id, story_id, now)?;
+    let change = Change {
+        object_id: volume_id.0,
+        kind: "volume",
+        before: None,
+        after: Some(json!({ "sort_key": sort_key })),
+        neighbors: None,
+    };
+    record_changes(tx, op_id, context_id, "volume_add", &[change], now)?;
+    publish_creation(tx, op_id, story_id, context_id, "volume", now)?;
+    Ok(volume_id)
 }
 
 /// Tạo Quyển trống ở cuối danh sách, trả khóa thứ tự để bên gọi ghi lịch sử.
@@ -188,7 +198,7 @@ pub fn lib_volume_delete_with_narrative_hooks(
         let archived = if let Some(archived) = previous_delete(tx, &req)? {
             archived
         } else {
-            delete_volume(tx, &req, now, hooks, narrative)?
+            delete_volume(tx, &req, EmptyVolume::Purge, now, (hooks, narrative))?
         };
         Ok(LibVolumeDeleteRes {
             volume_id: req.volume_id,
@@ -238,12 +248,28 @@ fn previous_delete(
     Ok(None)
 }
 
-fn delete_volume(
+/// Cách xử lý Quyển không còn gì bên trong khi lượt xóa chọn Lưu trữ.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum EmptyVolume {
+    /// Xóa hẳn, như lệnh xóa Quyển.
+    Purge,
+    /// Vào Lưu trữ như Quyển có nội dung, cho lượt hứa không xóa gì.
+    Archive,
+}
+
+/// Điểm nối vòng đời Quyển và điểm nối mạch kể của một lượt xóa.
+pub(super) type DeleteHooks<'a> = (
+    &'a [&'a dyn VolumeLifecycleHook],
+    &'a [&'a dyn super::NarrativeChangeHook],
+);
+
+/// Xóa hoặc Lưu trữ một Quyển trong giao dịch của bên gọi; trả `true` khi Quyển vào Lưu trữ.
+pub(super) fn delete_volume(
     tx: &Transaction<'_>,
     req: &LibVolumeDeleteReq,
+    empty: EmptyVolume,
     now: UtcMs,
-    hooks: &[&dyn VolumeLifecycleHook],
-    narrative: &[&dyn super::NarrativeChangeHook],
+    (hooks, narrative): DeleteHooks<'_>,
 ) -> Result<bool, AppError> {
     let context_id = story_context(tx, req.story_id, None)?;
     let archive_requested = matches!(req.mode, Some(VolumeDeleteMode::Archive));
@@ -320,7 +346,8 @@ fn delete_volume(
 
     // Cảnh dự kiến hoặc bản thảo chưa xóa vĩnh viễn cũng làm Quyển có nội dung.
     if archive_requested
-        && (placements.iter().any(|entry| entry.3)
+        && (empty == EmptyVolume::Archive
+            || placements.iter().any(|entry| entry.3)
             || doc_placements.iter().any(|entry| entry.3)
             || !moved.is_empty())
     {

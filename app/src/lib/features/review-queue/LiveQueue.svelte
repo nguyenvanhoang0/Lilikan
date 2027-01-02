@@ -191,6 +191,17 @@
       });
       return;
     }
+    if (row.target_kind === "prop_proposition") {
+      app.navigate({
+        page: "feature",
+        id: "propositions",
+        params: new URLSearchParams({
+          story: storyId,
+          proposition: row.target_id,
+        }),
+      });
+      return;
+    }
     problem = "";
     opening = row.item_id;
     try {

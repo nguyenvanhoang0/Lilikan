@@ -4,4 +4,9 @@ import type { OpId } from "./OpId";
 /**
  * Lưu trữ riêng hoặc hoàn tác lượt khôi phục đã chỉ ra.
  */
-export type VaultArchiveReq = { op_id: OpId, object_id: string, undo_of_op_id: OpId | null, };
+export type VaultArchiveReq = { op_id: OpId, object_id: string, undo_of_op_id: OpId | null, 
+/**
+ * Ẩn luôn các lượt mệnh đề vừa mất chỗ (P-E42). Bỏ trống thì theo thiết lập của Truyện.
+ * Adapter chuyển cho điểm nối của Mệnh đề, N2 không đọc.
+ */
+hide_turns?: boolean, };

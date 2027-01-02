@@ -77,7 +77,6 @@
   import DraftMoveDialog from "../lib/features/library/DraftMoveDialog.svelte";
   import {
     draftName,
-    type DraftGate,
     type DraftMoved,
     type DraftPromoted,
     type DraftRef,
@@ -142,6 +141,7 @@
     onWindowClosing,
     type StartupResume,
   } from "../lib/workspace/writing-session";
+  import { DraftMoves } from "./draft-move.svelte";
   import IncidentBanner from "./IncidentBanner.svelte";
   import IncidentOpening from "./IncidentOpening.svelte";
   import {
@@ -152,8 +152,10 @@
   import {
     PROFILE_VIEW,
     type AidOpening,
+    type DocHold,
     type SavedOpening,
     type SceneOpening,
+    type WritingSeat,
   } from "./doc-pane";
   import LeaveQuestion from "./LeaveQuestion.svelte";
   import Navbar from "./Navbar.svelte";
@@ -417,6 +419,8 @@
   let studioPage = $state<{
     focusWriting(): void;
     writingName(): string | null;
+    holdDoc(doc: DocTarget, kept: WritingSeat | null): Promise<DocHold | null>;
+    rereadDoc(doc: DocTarget): void;
   }>();
 
   function keepSpace(next: Workspace) {
@@ -1084,29 +1088,11 @@
   // Phiên đã khép mà không có bản thảo để sang: khung đang sửa nhận lại quyền để viết tiếp. Mốc cũ mở từ Tìm kiếm ở
   // khung Chính thì giữ nguyên.
   function reopenDoc() {
-    if (draftDialog !== null) reopenedBehindDialog = true;
     if (!searchOpening?.snapshot) searchOpening = null;
     startupResume = null;
     restoredPlaces = null;
     routeVersion += 1;
   }
-
-  // Hộp đang mở cho một bản thảo (phiếu P-B60). Đổi tuyến thì hộp đóng theo.
-  type DraftDialog =
-    | {
-        kind: "move";
-        draft: DraftRef;
-        // Hỏi tiếp «Tạo Chương luôn» sau khi dời.
-        thenChapter: boolean;
-        // Trang danh sách đọc lại; trống khi mở từ Studio.
-        onchanged: ((moved: boolean) => void) | null;
-      }
-    | { kind: "ask"; draft: DraftRef; where: string }
-    | { kind: "chapter"; draft: DraftRef; oncreated: () => void };
-  let draftDialog = $state.raw<DraftDialog | null>(null);
-  let askOpen = $state(false);
-  // Vùng viết đã mở lại phía sau hộp: đóng hộp thì tiêu điểm về vùng viết, không về nút đã mở hộp.
-  let reopenedBehindDialog = false;
 
   // Ngữ cảnh mới của các Doc đã dời trong phiên. Lịch sử, đường quay lại và nút Viết còn giữ đích cũ; đổi khi
   // nhận tuyến thay vì sửa từng mục.
@@ -1124,33 +1110,8 @@
       : place;
   }
 
-  const editing = (draft: DraftRef) =>
-    route.page === "studio" && route.target.doc_id === draft.target.doc_id;
-
-  // Dời đổi ngữ cảnh nên phải khép phiên viết trước; không dời được thì mở lại Doc ở chỗ cũ.
-  function moveGate(draft: DraftRef): DraftGate {
-    let ended = false;
-    return {
-      async enter() {
-        if (!(await finishTitleEdits())) return false;
-        if (!editing(draft)) return true;
-        ended = await endActiveSession();
-        return ended;
-      },
-      leave() {
-        if (ended && editing(draft) && leavingTo === null) reopenDoc();
-        ended = false;
-      },
-    };
-  }
-
-  // Tạo Chương giữ nguyên ngữ cảnh và quyền sửa, chỉ cần tên đang sửa đã lưu vì lõi chép tên đó.
-  const chapterGate: DraftGate = {
-    enter: finishTitleEdits,
-    leave: () => undefined,
-  };
-
-  function draftWritten({ target }: DraftMoved) {
+  // Bài vừa sang ngữ cảnh khác, dù ở khung nào; bài ở địa chỉ thì địa chỉ và nút quay lại theo nơi vừa nhận.
+  function rehome({ target, story_id, volume_id }: DraftMoved) {
     movedDocs.set(target.doc_id, target.context_id);
     if (pointDoc) pointDoc = settled(pointDoc);
     if (studioSpace) {
@@ -1164,99 +1125,44 @@
     settingsReturn = settle(settingsReturn);
     if (searchHint.target)
       searchHint = { ...searchHint, target: settled(searchHint.target) };
-  }
-
-  function draftMoveClosed(
-    { draft, thenChapter, onchanged }: DraftDialog & { kind: "move" },
-    moved: DraftMoved | null,
-    storyCreated: boolean,
-    uncertain: boolean,
-  ) {
-    draftDialog = null;
-    if (moved === null) {
-      if (uncertain || storyCreated) onchanged?.(uncertain);
-      focusEditor();
+    if (searchOpening?.target.doc_id === target.doc_id) searchOpening = null;
+    if (route.page !== "studio" || route.target.doc_id !== target.doc_id)
       return;
-    }
-    const { target, title, story_id, volume_id, where } = moved;
-    const message = t("library.move.done", { draft: draftName(title), where });
-    if (!editing(draft)) {
-      onchanged?.(true);
-      showToast({
-        message,
-        viewLabel: t("library.move.view"),
-        onview: () => openDoc(target),
-      });
-      return;
-    }
-    // Đang viết chính bản thảo đó: mở lại ở ngữ cảnh mới, nút quay lại về nơi vừa nhận.
-    const next: Route = { page: "studio", target };
-    replaceRoute(next, [
+    trail = [
       volume_id === null
         ? { page: "story", storyId: story_id }
         : { page: "volume", storyId: story_id, volumeId: volume_id },
-    ]);
-    show(next);
-    if (thenChapter) {
-      draftDialog = { kind: "ask", draft: { target, title }, where };
-      askOpen = true;
-    } else showToast({ message });
+    ];
+    const place: StudioRoute = { page: "studio", target };
+    route = place;
+    visitStudio(place);
+    if (leavingTo === null) replaceRoute(route, trail);
   }
 
-  function draftPromoteClosed(
-    { draft, oncreated }: DraftDialog & { kind: "chapter" },
-    promoted: DraftPromoted | null,
-    uncertain: boolean,
-  ) {
-    draftDialog = null;
-    if (promoted === null) {
-      if (uncertain) oncreated();
-      focusEditor();
-      return;
-    }
-    const inPlace = editing(draft);
-    oncreated();
-    focusEditor();
-    showToast({
-      message: t("library.promote.done", {
-        draft: draftName(promoted.title),
-        number: promoted.number,
-      }),
-      ...(inPlace
-        ? {}
-        : {
-            viewLabel: t("library.move.view"),
-            onview: () => openDoc(draft.target),
-          }),
-    });
-  }
+  // Hai hộp của bản thảo (phiếu P-B60); luật của lượt dời ở `draft-move.svelte.ts`.
+  const draftMoves = new DraftMoves({
+    finishTitles: finishTitleEdits,
+    hold: (doc, kept) =>
+      studioPage?.holdDoc(doc, kept) ??
+      Promise.resolve({ seat: null, release: () => undefined }),
+    rehome,
+    isOpen: ({ doc_id }) =>
+      route.page === "studio" &&
+      (studioSpace?.tabs ?? []).some(({ frames }) =>
+        frames.some(({ docId, snapshot }) => docId === doc_id && !snapshot),
+      ),
+    reread: (doc) => studioPage?.rereadDoc(doc),
+    openDoc,
+    focusEditor,
+    toast: showToast,
+  });
 
-  // Studio đọc lại tên và số liệu của Doc đang mở. Studio vừa dựng lại sau lượt dời nên không giữ hàm của nó.
-  function askAnswered(create: boolean) {
-    if (draftDialog?.kind !== "ask") return;
-    const { draft } = draftDialog;
-    askOpen = false;
-    draftDialog = create
-      ? { kind: "chapter", draft, oncreated: reopenAfterChapter }
-      : null;
-    if (!create) focusEditor();
-  }
-
-  function reopenAfterChapter() {
-    void endActiveSession().then((ended) => {
-      if (ended) reopenDoc();
-    });
-  }
-
-  // Nút đã mở hộp có thể mất: focus không còn ở đâu thì về vùng viết.
-  function focusEditor() {
-    const reopened = reopenedBehindDialog;
-    reopenedBehindDialog = false;
+  function focusEditor(back: boolean) {
     void tick().then(() => {
       const { document } = globalThis;
       if (
         route.page === "studio" &&
-        (reopened || document.activeElement === document.body)
+        (back || document.activeElement === document.body)
       )
         document
           .querySelector<HTMLElement>("main [contenteditable=true]")
@@ -1472,8 +1378,7 @@
     const next = settle(received);
     settingsQuery = "";
     if (next.page === "settings" && next.group) group = next.group;
-    draftDialog = null;
-    reopenedBehindDialog = false;
+    draftMoves.dismiss();
     // Tìm kiếm, Cài đặt đã có trên đường đi thì đây là lượt quay về: nơi trở lại là nơi mở trang đó lúc đầu,
     // không phải màn vừa rời.
     const returning = trail.some(({ page }) => page === next.page);
@@ -2562,34 +2467,34 @@
   </div>
 {/if}
 
-{#if draftDialog?.kind === "move"}
-  {@const request = draftDialog}
+{#if draftMoves.dialog?.kind === "move"}
+  {@const request = draftMoves.dialog}
   <DraftMoveDialog
     {library}
     draft={request.draft}
-    gate={moveGate(request.draft)}
-    onwritten={draftWritten}
+    gate={request.gate}
+    onwritten={request.onwritten}
     onclosed={(
       moved: DraftMoved | null,
       storyCreated: boolean,
       uncertain: boolean,
-    ) => draftMoveClosed(request, moved, storyCreated, uncertain)}
+    ) => draftMoves.moveClosed(request, moved, storyCreated, uncertain)}
   />
-{:else if draftDialog?.kind === "chapter"}
-  {@const request = draftDialog}
+{:else if draftMoves.dialog?.kind === "chapter"}
+  {@const request = draftMoves.dialog}
   <DraftChapterDialog
     {library}
     draft={request.draft}
-    gate={chapterGate}
+    gate={draftMoves.chapterGate}
     onclosed={(promoted: DraftPromoted | null, uncertain: boolean) =>
-      draftPromoteClosed(request, promoted, uncertain)}
+      draftMoves.chapterClosed(request, promoted, uncertain)}
   />
-{:else if draftDialog?.kind === "ask"}
-  {@const request = draftDialog}
+{:else if draftMoves.dialog?.kind === "ask"}
+  {@const request = draftMoves.dialog}
   <Dialog
-    bind:open={askOpen}
+    bind:open={draftMoves.asking}
     title={t("library.move.ask_title")}
-    oncancel={() => askAnswered(false)}
+    oncancel={() => draftMoves.askAnswered(false)}
   >
     <p>
       {t("library.move.done", {
@@ -2600,12 +2505,12 @@
     {#snippet footer()}
       <Button
         label={t("library.move.ask_later")}
-        onclick={() => askAnswered(false)}
+        onclick={() => draftMoves.askAnswered(false)}
       />
       <Button
         variant="primary"
         label={t("library.move.ask_now")}
-        onclick={() => askAnswered(true)}
+        onclick={() => draftMoves.askAnswered(true)}
       />
     {/snippet}
   </Dialog>
@@ -2755,7 +2660,7 @@
       {docHref}
       newDraft={() => void newDraft(null)}
       moveDraft={(draft: DraftRef, onchanged: (moved: boolean) => void) =>
-        (draftDialog = { kind: "move", draft, thenChapter: false, onchanged })}
+        draftMoves.askMove(draft, false, onchanged)}
       {creatingDraft}
       newStoryTools={() =>
         navigate({
@@ -2846,7 +2751,7 @@
       {openDoc}
       newDraft={(home: DraftHome) => void newDraft(home)}
       draftToChapter={(draft: DraftRef, oncreated: () => void) =>
-        (draftDialog = { kind: "chapter", draft, oncreated })}
+        draftMoves.askChapter(draft, oncreated)}
       {creatingDraft}
       readOnly={vaultReadOnly}
       {chapterList}
@@ -2868,7 +2773,7 @@
       {openDoc}
       newDraft={(home: DraftHome) => void newDraft(home)}
       draftToChapter={(draft: DraftRef, oncreated: () => void) =>
-        (draftDialog = { kind: "chapter", draft, oncreated })}
+        draftMoves.askChapter(draft, oncreated)}
       {creatingDraft}
       readOnly={vaultReadOnly}
       {chapterList}
@@ -2933,21 +2838,11 @@
       {docOpener}
       {storyHref}
       {writingBack}
-      moveDraft={(draft: DraftRef) =>
-        (draftDialog = {
-          kind: "move",
-          draft,
-          thenChapter: false,
-          onchanged: null,
-        })}
-      draftToChapter={(
-        draft: DraftRef,
-        independent: boolean,
-        oncreated: () => void,
-      ) =>
-        (draftDialog = independent
-          ? { kind: "move", draft, thenChapter: true, onchanged: null }
-          : { kind: "chapter", draft, oncreated })}
+      moveDraft={(draft: DraftRef) => draftMoves.askMove(draft)}
+      draftToChapter={(draft: DraftRef, independent: boolean) =>
+        independent
+          ? draftMoves.askMove(draft, true)
+          : draftMoves.askChapter(draft)}
       {notice}
       onacknowledge={dismissNotice}
     />

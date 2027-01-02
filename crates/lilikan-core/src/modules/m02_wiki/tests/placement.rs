@@ -225,6 +225,7 @@ impl Shelf {
                 volume_id: volume,
                 context_id: None,
                 mode: Some(mode),
+                hide_turns: None,
             },
             NOW,
             HOOKS,
@@ -683,6 +684,7 @@ fn a_foreign_profile_stops_the_volume_operation() {
         volume_id: two,
         context_id: None,
         mode: Some(VolumeDeleteMode::MoveToStory),
+        hide_turns: None,
     };
     assert_eq!(
         code(lib_volume_delete_with_hooks(
@@ -737,6 +739,7 @@ fn each_round_returns_its_own_profiles() {
         op_id: OpId::new(),
         object_id: two.0,
         undo_of_op_id: Some(restored),
+        hide_turns: None,
     };
     let editor = Editor::new(shelf.vault.clone());
     vault_archive(&shelf.vault, &editor, request, NOW, HOOKS, &[]).unwrap();

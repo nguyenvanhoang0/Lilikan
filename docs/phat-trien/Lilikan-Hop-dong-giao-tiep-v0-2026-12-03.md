@@ -123,7 +123,7 @@ Hành vi chốt trong v1:
 
 - `find_by_name` so khớp toàn chuỗi bằng `bo_dau` (không dấu), `exact` cho biết khớp đúng dấu; tiêu đề hồ sơ tính là tên vai `primary`; chỉ tên đã xác nhận.
 - `narrative_units`: Chương theo `sort_key` trong nhánh; cảnh theo vị trí chữ của neo Bản văn phần đầu; Chương chưa chia cảnh là một đơn vị; cảnh chưa có bản văn đứng sau, theo `plan_sort_key` (quyết định 26/11).
-- `scene_times`: giờ cuối trống lấy giờ đầu của cảnh liền sau theo thứ tự kể (`end_inferred = true`), chỉ khi cảnh đó đã gắn giờ đầu, cùng dòng, không sớm hơn (hồi tưởng) và cách không quá `gap_threshold_min` của Truyện; không thì `null` và Lịch gửi việc `scene_missing_time`. Lịch đã bỏ thì `calendar_id = null`, `calendar_link_hidden = true`, giá trị gốc giữ.
+- `scene_times`: giờ cuối trống lấy giờ đầu của cảnh liền sau theo thứ tự kể (`end_inferred = true`), chỉ khi cảnh đó đã gắn giờ đầu, cùng dòng, không sớm hơn (hồi tưởng) và cách không quá `gap_threshold_min` của Truyện; không thì `null` và **không** gửi việc (chủ dự án chốt 2/1; `scene_missing_time` chỉ dành cho cảnh chưa có giờ đầu). Lịch đã bỏ thì `calendar_id = null`, `calendar_link_hidden = true`, giá trị gốc giữ.
 
 ## 7. Bộ kiểm `kiem_hop_dong.py`
 

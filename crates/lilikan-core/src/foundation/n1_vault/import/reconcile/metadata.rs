@@ -110,7 +110,7 @@ fn address(record: &Value) -> Option<Address<'_>> {
 
 impl<'a> Reconciliation<'a> {
     /// Mục mà tác giả thấy: Chương chứa Doc, hoặc chính bản thảo.
-    pub(super) fn item_of(&self, doc: Uuid) -> Uuid {
+    pub(in crate::foundation::n1_vault::import) fn item_of(&self, doc: Uuid) -> Uuid {
         self.chapters.get(&doc).copied().unwrap_or(doc)
     }
 

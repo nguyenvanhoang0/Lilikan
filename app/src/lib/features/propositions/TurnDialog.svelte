@@ -10,16 +10,21 @@
   import Picker from "../../ui/overlay/Picker.svelte";
   import {
     answerText,
+    chapterLabel,
     peopleGroups,
     personName,
     placeOption,
-    placeOptions,
+    turnPlaces,
   } from "./labels";
-  import type {
-    Board,
-    PropositionView,
-    Reaction,
-    TurnFields,
+  import SharedProfiles from "./SharedProfiles.svelte";
+  import { message } from "../../workspace/idea-writes";
+  import {
+    isBeforeStart,
+    type Board,
+    type CopyProfile,
+    type PropositionView,
+    type Reaction,
+    type TurnFields,
   } from "./propositions";
 
   interface Props {
@@ -27,7 +32,9 @@
     board: Board;
     proposition: PropositionView;
     byChapter: boolean;
-    onsave: (fields: TurnFields) => void;
+    // Chờ lõi trả lời; lỗi thì hộp ở lại với đủ điều đã nhập.
+    onsave: (fields: TurnFields) => Promise<void>;
+    oncopyprofile?: CopyProfile;
   }
 
   let {
@@ -36,6 +43,7 @@
     proposition,
     byChapter,
     onsave,
+    oncopyprofile,
   }: Props = $props();
 
   type Kind = "witness" | "say" | "pretend";
@@ -44,7 +52,7 @@
   const REACTIONS: readonly Reaction[] = ["believe", "doubt", "disbelieve"];
 
   const draft = untrack(() => proposition.draft);
-  const places = untrack(() => placeOptions(board.scenes, byChapter, "last"));
+  const places = untrack(() => turnPlaces(board, proposition, byChapter));
 
   let kind = $state<Kind>(
     draft?.kind === "witness" || draft?.kind === "pretend" ? draft.kind : "say",
@@ -75,12 +83,35 @@
       : "",
   );
   let impliesOpen = $state(false);
+  let saving = $state(false);
+  let failure = $state("");
   let impliedId = $state("");
   let impliedAnswer = $state("");
 
   const scene = $derived(
     board.scenes.find(({ scene_id }) => scene_id === sceneId),
   );
+  const start = $derived(
+    board.scenes.find(
+      ({ scene_id }) => scene_id === proposition.start_scene_id,
+    ),
+  );
+  const early = $derived(
+    isBeforeStart(board.scenes, sceneId, proposition.start_scene_id, byChapter),
+  );
+  // Timeline tắt mà Chương có việc gắn cảnh: việc gắn cả Chương sẽ đứng trước cảnh đầu khi bật lại.
+  const mixed = $derived(
+    byChapter &&
+      proposition.turns.some(
+        ({ turn_id, scene_id }) =>
+          scene_id === sceneId && proposition.held_scenes?.has(turn_id),
+      ),
+  );
+  let form = $state<HTMLElement>();
+  // Hộp vừa mở đưa focus vào nút ×, bấm Enter là đóng ngay (HD-204): chuyển sang «Loại».
+  $effect(() => {
+    if (open) form?.querySelector<HTMLElement>('[role="radio"]')?.focus();
+  });
   const answers = $derived(
     [false, true].flatMap((negated) =>
       proposition.answers.map(({ answer_id }) => ({
@@ -118,10 +149,10 @@
     ].filter((field) => typeof field === "string" && field !== ""),
   );
 
-  function submit(): void {
-    if (missing.length > 0) return;
+  async function submit(): Promise<void> {
+    if (missing.length > 0 || early || saving) return;
     const negated = answer.startsWith(NEGATED);
-    onsave({
+    const fields: TurnFields = {
       scene_id: sceneId,
       kind,
       from: kind === "witness" ? [] : [...from],
@@ -140,12 +171,26 @@
         kind === "say" && impliedId
           ? { proposition_id: impliedId, answer_id: impliedAnswer }
           : null,
-    });
+    };
+    saving = true;
+    failure = "";
+    try {
+      await onsave(fields);
+    } catch (cause) {
+      failure = message(cause);
+    } finally {
+      saving = false;
+    }
   }
 </script>
 
-<Dialog bind:open title={t("propositions.new_turn.title")} size="preview">
-  <div class="form">
+<Dialog
+  bind:open
+  title={t("propositions.new_turn.title")}
+  size="preview"
+  busy={saving}
+>
+  <div class="form" bind:this={form}>
     <div class="line">
       <span class="label">{t("propositions.new_turn.kind")}</span>
       <SegmentedControl
@@ -167,6 +212,18 @@
       options={places}
       bind:value={sceneId}
     />
+    {#if early && start}
+      <p role="status" data-before-start>
+        {t("propositions.new_turn.before_start", {
+          chapter: chapterLabel(start),
+        })}
+      </p>
+    {/if}
+    {#if mixed}
+      <p role="status" data-whole-note>
+        {t("propositions.new_turn.whole_note")}
+      </p>
+    {/if}
     {#if kind !== "witness"}
       <Picker
         label={t(
@@ -191,6 +248,13 @@
       multiple
       bind:value={to}
     />
+    {#if oncopyprofile}
+      <SharedProfiles
+        profiles={board.shared_people ?? []}
+        oncopy={oncopyprofile}
+        oncopied={(person: string) => (to = [...to, person])}
+      />
+    {/if}
     {#if kind !== "witness"}
       <Dropdown
         label={t("propositions.new_turn.answer")}
@@ -260,6 +324,7 @@
       {/if}
     </p>
   </div>
+  {#if failure}<p class="failure" role="alert">{failure}</p>{/if}
   {#snippet footer()}
     <Button
       label={t("propositions.new_turn.cancel")}
@@ -268,13 +333,19 @@
     <Button
       label={t("propositions.new_turn.save")}
       variant="primary"
-      disabled={missing.length > 0}
-      onclick={submit}
+      disabled={missing.length > 0 || early}
+      busy={saving}
+      onclick={() => void submit()}
     />
   {/snippet}
 </Dialog>
 
 <style>
+  .failure {
+    margin: var(--space-3) 0 0;
+    color: var(--color-error-text);
+  }
+
   .form {
     display: flex;
     flex-direction: column;

@@ -2,20 +2,20 @@
 
 - **Tạo lúc** 2027-01-01 12:33 (UTC+07:00)
 - **Ảnh hưởng đến** Hành trình viết, thanh trạng thái.
-- **Bản sửa của** Không có. Tách 1/1 từ [P-F51](P-F51-muc-tieu-theo-ky.md) ([#1714](https://github.com/nguyenvanhoang0/Lilikan/pull/1714)) để phần đã xong của phiếu đó được duyệt trước. MD-112. TL sửa 1/1 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1230.md). TL sửa 2/1 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0930.md). TL sửa 2/1 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0830.md).
+- **Bản sửa của** Không có. Tách 1/1 từ [P-F51](P-F51-muc-tieu-theo-ky.md) ([#1714](https://github.com/nguyenvanhoang0/Lilikan/pull/1714)) để phần đã xong của phiếu đó được duyệt trước. MD-112. TL sửa 1/1 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1230.md). TL sửa 2/1 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0930.md). TL sửa 2/1 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0830.md). [đối chiếu mục đích 2/1 11:17](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-02/1117-muc-tieu-hanh-trinh.md), MD-426.
 
 - **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-F51](P-F51-muc-tieu-theo-ky.md) đã gộp #1714); **Mở khóa** —
 
 ## Mục lục đọc
 
-**3 mục · khoảng 4.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G93`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 4.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G93`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/thiet-ke/van-ban/A27-Muc-tieu-theo-ky.md` | dòng 1–207 | 1–207 | 3.406 |
 | 2 | `app/src/lib/features/journey/goals.ts` | dòng 1–76 | 1–76 | 412 |
-| 3 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 269–281 | 269–281 | 398 |
+| 3 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 269–281 | 269–281 | 461 |
 
 ## Mục tiêu
 
@@ -42,6 +42,7 @@ Tác giả có ba việc song song: «3.000 tiếng mỗi tuần» cho mọi Tru
 | 9 | Gửi lại cùng `op_id`; kho chỉ đọc; Hành trình viết tắt | một lượt; mờ kèm lý do; khối báo tắt chung |
 | 10 | Thay mục tiêu khi kho bận hai lần liền: cả hai mục tiêu cùng còn, câu «Kho đang bận» không có «Thử lại» (duyệt #1714) | lỗi thử lại được thì có «Thử lại» ngay trong hộp |
 | 11 | Chỉ có nháp rời, chưa có Truyện ([P-F61](P-F61-soan-thao-mo-khi-chua-co-chuong.md) ca 10) | «Mục tiêu viết…» hiện; mục tiêu tính cho mọi Truyện |
+| 12 | Sang tuần mới: «Tuần này 0 trên 3.000», không nơi nào nói tuần trước viết 3.100 là đạt (MD-426) | mỗi mục tiêu có hàng ô của A27 cho các kỳ gần đây: tám tuần, hoặc mười bốn ngày, sáu tháng; đủ các cách hiện của A27, theo chỉ tiêu của lúc đó. Lõi trả được tiến độ của bất cứ ngày nào |
 
 ## Phạm vi sửa
 
@@ -52,7 +53,7 @@ Tác giả có ba việc song song: «3.000 tiếng mỗi tuần» cho mọi Tru
 - Hiện cho mọi người ở mục «Mục tiêu» của tab Hành trình viết: công cụ này không có mức Nâng cao để bật. A27 vẽ theo mức: ghi Chỗ lệch.
 - Không câu chê, không màu đỏ, không đếm chuỗi bị đứt.
 - Ca 6: `jour_goal_list` không cho biết Truyện đã cất hay xóa; lấy từ danh sách Truyện của Thư viện, kể cả ở Lưu trữ.
-- Hộp đặt nhanh của P-F51 giữ nguyên; Truyện có hơn một mục tiêu thì hộp có nút mở mục «Mục tiêu» (`onlist`, nay chưa nơi nào nối), và dòng ở tab hiện mục ghim đầu của Truyện đó; «Thêm mục tiêu» mở hộp đầy đủ.
+- Hộp đặt nhanh của P-F51 giữ nguyên, sau phần sửa của [P-U13](P-U13-muc-tieu-viet-dung-truyen.md); Truyện có hơn một mục tiêu thì hộp có nút mở mục «Mục tiêu» (`onlist`, nay chưa nơi nào nối), và dòng ở tab hiện mục ghim đầu của Truyện đó; «Thêm mục tiêu» mở hộp đầy đủ.
 - Ít nhất một ca so cầu mẫu với lõi thật, dùng lại `app/tests/fixtures/p-f51/`.
 
 ## Miền hỗ trợ
