@@ -14,8 +14,8 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `tools/ci_scope.sh` | dòng 1–150 | 1–150 | 936 |
-| 2 | `.github/workflows/kiem.yml` | dòng 266–337 | 266–337 | 370 |
+| 1 | `tools/ci_scope.sh` | dòng 1–150 | 1–150 | 937 |
+| 2 | `.github/workflows/kiem.yml` | dòng 266–337 | 266–337 | 352 |
 | 3 | `tools/test_ci_scope.py` | dòng 1–60 | 1–60 | 186 |
 
 ## Mục tiêu
@@ -107,7 +107,7 @@ Xóa ca vì chưa từng đỏ.
 
 Đã đọc 3/3. Đọc thêm: phần còn lại của `kiem.yml` và `tools/test_ci_scope.py`, `shell/registry.ts`.
 
-**Trạng thái:** xong cả hai phần, bộ chọn **đã bật** (`ENABLED = True` ở `tools/ci_specs.py`) theo Quyết định TL trên #1922. Đã lấy `main` mới, ghi nhóm cho 5 tệp thử mới, thêm nhóm cho 3 tệp có ca sang màn khác, gắn `@lap` cho 6 ca lặp mới. Vòng 1: sửa cách đọc chú thích và khóa chữ ghép; trên 168 PR đếm lại, số PR mỗi loại không đổi.
+**Trạng thái:** xong cả hai phần, bộ chọn **đã bật** (`ENABLED = True` ở `tools/ci_specs.py`) theo Quyết định TL trên #1922. Vòng 1: sửa cách đọc chú thích và khóa chữ ghép; trên 168 PR đếm lại, số PR mỗi loại không đổi. Sau đó lấy `main` (đợt #1963): ghi nhóm cho 3 tệp thử mới, thêm nhóm cho `studio-story-tabs`, gắn `@lap` cho 1 ca.
 
 **Chạy thử, 147 lượt PR có job Giao diện đỏ từ 22/12:** 131 vẫn đỏ, 16 lọt, cả 16 không do mã của PR:
 
@@ -123,9 +123,9 @@ Xóa ca vì chưa từng đỏ.
 | D, bỏ ca lặp | 98 | 79 |
 | Chạy đủ cả ca lặp | 32 | 83 |
 
-Tổng 14.490 còn 10.838 phút, bớt 25%. Ca lặp: 170 trên 3.854 ca, khoảng 3,7 phút.
+Tổng 14.490 còn 10.838 phút, bớt 25%. Ca lặp: 171 trên 3.919 ca, khoảng 3,7 phút.
 
-**Số ca:** nhánh 3.854, `main` 3.854 (`--list`, 139 tệp); loại D chạy 3.684.
+**Số ca:** nhánh 3.919, `main` 3.919, cùng tên ca (`--list`, 142 tệp); loại D chạy 3.748.
 
 **Năm tệp làm nhiều PR thành loại D nhất.** Đếm lại trên 168 PR phiếu gộp từ 29/12 có chạm `app/`, 104 PR loại D; một PR có thể tính ở nhiều tệp:
 

@@ -480,7 +480,7 @@ test.describe("goal dialog", () => {
     await expect(opener(page)).toBeFocused();
     await expect(frame(page)).toContainText("1.000 tiếng");
     await undo(page).click();
-    await expect(frame(page)).toContainText("chưa có mục tiêu ngày");
+    await expect(frame(page)).toContainText("chưa có mục tiêu");
   });
 
   test("with one it schedules the change for tomorrow", async ({ page }) => {
@@ -502,7 +502,7 @@ test.describe("goal dialog", () => {
     await expect(dialog(page)).toContainText("Đã hẹn 1.200 từ 24/11.");
 
     await button(dialog(page), "Bỏ mục tiêu").click();
-    await expect(frame(page)).toContainText("chưa có mục tiêu ngày");
+    await expect(frame(page)).toContainText("45 phút mỗi ngày");
     await undo(page).click();
     await opener(page).click();
     await expect(field(page)).toHaveValue("1.200");

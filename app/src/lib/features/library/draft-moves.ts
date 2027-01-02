@@ -14,7 +14,7 @@ import {
   placeIndex,
   volumeOrderPlace,
   type Place,
-} from "../structure/renumber";
+} from "../../workspace/chapter-place";
 import type { ChapterPlace } from "./library-adapter";
 
 export interface DraftRef {

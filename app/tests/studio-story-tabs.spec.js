@@ -1,4 +1,4 @@
-// nhóm: studio-tabs, journey, translation-terms
+// nhóm: studio-tabs, journey, translation-terms, toolset, command-palette
 // Hành trình viết và Thuật ngữ bản dịch là tab trong Soạn thảo (phiếu P-E99).
 import { expect, test } from "@playwright/test";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
@@ -412,6 +412,154 @@ test("case 9: back to writing shows the frame being edited and keeps the tab", a
   await button(panel(page), "Quay lại vùng viết").click();
   await expect(writing(page)).toBeFocused();
   await expect(tabs(page)).toHaveCount(2);
+});
+
+// HD-421, HD-423 (P-F51): nút mục tiêu cùng hàng với các mục, sát mép phải, lề trên 12 px; chữ trong tab cỡ nội dung.
+test("the goal button shares the row of the journey sections", async ({
+  page,
+}) => {
+  await openChapter(page);
+  await openFromPlus(page, JOURNEY);
+  const goal = button(panel(page), "Mục tiêu viết…");
+  await expect(goal).toBeEnabled();
+  const root = panel(page).locator(".page").first();
+  const [box, sections, frame] = await Promise.all(
+    [goal, panel(page).getByRole("tab", { name: "Phiên" }), root].map((item) =>
+      item.boundingBox(),
+    ),
+  );
+  expect(box.y - frame.y).toBeCloseTo(12, 0);
+  expect(box.y).toBeLessThan(sections.y + sections.height);
+  expect(sections.y).toBeLessThan(box.y + box.height);
+  expect(frame.x + frame.width - box.x - box.width).toBeCloseTo(32, 0);
+  await expect(root).toHaveCSS(
+    "font-size",
+    await page.evaluate(() => {
+      const probe = globalThis.document.createElement("div");
+      probe.style.fontSize = "var(--font-size-body)";
+      globalThis.document.body.append(probe);
+      const size = globalThis.getComputedStyle(probe).fontSize;
+      probe.remove();
+      return size;
+    }),
+  );
+});
+
+// Nghiệm thu P-F51, HD-418: từ vùng viết có hai lối mở thẳng hộp «Mục tiêu viết…».
+for (const way of ["menu", "palette"])
+  test(`the goal dialog opens from the writing area by ${way}`, async ({
+    page,
+  }) => {
+    await openChapter(page);
+    if (way === "menu") {
+      await button(page, "Lệnh của tài liệu").click();
+      await page
+        .getByRole("menuitem", { name: "Mục tiêu viết…", exact: true })
+        .click();
+    } else {
+      await openPalette(page, "muc tieu");
+      await expect(
+        page.locator("dialog[open] [role=option]").first(),
+      ).toContainText("Mục tiêu viết…");
+      await page.keyboard.press("Enter");
+    }
+    const dialog = page.getByRole("dialog", { name: "Mục tiêu viết" });
+    await expect(dialog.getByLabel("Số tiếng mỗi ngày")).toBeFocused();
+    await expect(activeTab(page)).toHaveAccessibleName(JOURNEY);
+    // Đóng rồi sang tab khác và quay lại thì hộp không tự mở nữa.
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    await strip(page).getByRole("tab").first().click();
+    await strip(page).getByRole("tab", { name: JOURNEY, exact: true }).click();
+    await expect(journeyScope(page)).toBeVisible();
+    await expect(dialog).toHaveCount(0);
+  });
+
+// Nghiệm thu P-F51, Hợp đồng: danh sách Phiên đọc lại mỗi lần tab hiện ra, kể cả trong cùng ngày.
+test("the session list is read again when the journey tab comes back", async ({
+  page,
+}) => {
+  await openChapter(page);
+  await openFromPlus(page, JOURNEY);
+  await expect(journeyScope(page)).toBeVisible();
+  const reads = () =>
+    page.evaluate(
+      () =>
+        globalThis.lilikanSample.calls.filter(
+          ({ command }) => command === "jourSessionList",
+        ).length,
+    );
+  const before = await reads();
+  await strip(page).getByRole("tab").first().click();
+  await expect(writing(page)).toBeVisible();
+  await strip(page).getByRole("tab", { name: JOURNEY, exact: true }).click();
+  await expect.poll(reads).toBeGreaterThan(before);
+});
+
+// Duyệt vòng 1 #1714: số của mục tiêu đọc lại cùng lúc với danh sách Phiên, không đứng ở số cũ.
+test("the goal line is read again when the journey tab comes back", async ({
+  page,
+}) => {
+  await openChapter(page);
+  await openFromPlus(page, JOURNEY);
+  await button(panel(page), "Mục tiêu viết…").click();
+  await button(page.getByRole("dialog"), "Lưu").click();
+  const line = panel(page).getByText("Hôm nay 0 trên 800 tiếng");
+  await expect(line).toBeVisible();
+  await strip(page).getByRole("tab").first().click();
+  await expect(writing(page)).toBeVisible();
+  const before = await count(page, "jourGoalProgressGet");
+  await strip(page).getByRole("tab", { name: JOURNEY, exact: true }).click();
+  await expect.poll(() => count(page, "jourGoalProgressGet")).toBe(before + 1);
+  await expect(line).toBeVisible();
+});
+
+for (const [what, command] of [
+  ["goals", "jourGoalList"],
+  ["the journal", "jourMilestoneList"],
+])
+  test(`a goal dialog asked for while ${what} cannot be read does not open later by itself`, async ({
+    page,
+  }) => {
+    await openChapter(page);
+    await ipc(page).fail(
+      command,
+      (await count(page, command)) + 1,
+      "db.integrity",
+    );
+    await button(page, "Lệnh của tài liệu").click();
+    await page
+      .getByRole("menuitem", { name: "Mục tiêu viết…", exact: true })
+      .click();
+    await expect(panel(page).getByRole("alert")).toBeVisible();
+    await button(panel(page), "Thử lại").click();
+    await expect(button(panel(page), "Mục tiêu viết…")).toBeEnabled();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await button(panel(page), "Mục tiêu viết…").click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+  });
+
+// Nghiệm thu P-F51, phần 2 ca 4.
+test("turning the journey tool off says the journal is still written", async ({
+  page,
+}) => {
+  await page.goto("/#/p/toolset?scope=new-story");
+  const note = page.getByText("Nhật ký vẫn được ghi.", { exact: false });
+  const tool = page.getByRole("switch", {
+    name: "Hành trình viết",
+    exact: true,
+  });
+  const preview = page.locator("dialog[open]");
+  // Cấu hình mẫu tắt sẵn: bật thì không có câu này, tắt mới có.
+  await tool.click();
+  await expect(preview).toBeVisible();
+  await expect(note).toHaveCount(0);
+  await button(preview, "Áp thay đổi").click();
+  await expect(preview).toHaveCount(0);
+  await tool.click();
+  await expect(note).toBeVisible();
+  await page.getByRole("link", { name: "Mở Cài đặt › Dữ liệu" }).click();
+  await expect(page).toHaveURL(/#\/settings\/data$/);
 });
 
 test("P-F79 a read-only vault says so once, above the tabs, for both pages", async ({

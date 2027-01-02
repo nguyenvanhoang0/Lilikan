@@ -119,13 +119,13 @@ test("the four sections come in order and list rows with their counts", async ({
     "Độ dài câu và đoạn",
     "Từ khóa Wiki",
   ]);
-  // Cụm từ đứng trước, rồi tới từ (phiếu P-F79).
+  // Cụm từ đứng trước (phiếu P-F79), rồi tới từ, lặp sát nhau hơn thì đứng trên (phiếu P-G95).
   const words = [
     "“như người đang” × 2",
-    "“gió” × 5",
     "“tre” × 4",
     "“nhìn” × 4",
     "“bỗng” × 3",
+    "“gió” × 5",
     "“lặng” × 3",
   ];
   await expect(rowTitles(page, "repeat")).toHaveText(words);
@@ -148,8 +148,8 @@ test("the four sections come in order and list rows with their counts", async ({
   );
 
   await addSixthWord(page);
-  // Cùng ba lần thì từ gặp trước đứng trước.
-  const shown = [...words.slice(0, 4), "“quạ” × 3", "“bỗng” × 3"];
+  // «quạ» sát nhau nhất nên đứng đầu nhóm từ, dù chỉ ba lần.
+  const shown = [words[0], "“quạ” × 3", ...words.slice(1, 5)];
   await expect(rowTitles(page, "repeat")).toHaveText(shown);
   await button(section(page, "repeat"), "Xem thêm 1").click();
   await expect(rowTitles(page, "repeat")).toHaveText([...shown, "“lặng” × 3"]);
@@ -346,7 +346,7 @@ test("the scope question closes with Escape and works by keyboard", async ({
   await page.keyboard.press("Tab");
   await page.keyboard.press("Enter");
   // Dòng thế chỗ nhận focus.
-  await expect(go(section(page, "repeat"), "“tre” × 4")).toBeFocused();
+  await expect(go(section(page, "repeat"), "“lặng” × 3")).toBeFocused();
 });
 
 test("long sentences and paragraphs are dismissed on the spot", async ({
@@ -414,11 +414,20 @@ test("sections can be reordered and hidden for this session", async ({
   expect(await sectionIds(page)).toEqual(["totals", "wiki", "length"]);
 });
 
-test("a standalone draft has no story scope, wiki or review work", async ({
+test("a standalone draft has no story scope, name to link or review work", async ({
   page,
 }) => {
   await open(page, "doc=draft");
-  expect(await sectionIds(page)).toEqual(["totals", "repeat", "length"]);
+  // Tên lấy từ hồ sơ Dùng chung (phiếu P-G95).
+  expect(await sectionIds(page)).toEqual([
+    "totals",
+    "repeat",
+    "length",
+    "wiki",
+  ]);
+  await expect(rowTitles(page, "wiki")).toHaveText([
+    "Ông Sáu · 1 chỗ khớp tên",
+  ]);
   await button(checks(page), "Bỏ qua “đò” × 3").click();
   await expect(checks(page).getByRole("group").getByRole("button")).toHaveText([
     "Chỗ này",
