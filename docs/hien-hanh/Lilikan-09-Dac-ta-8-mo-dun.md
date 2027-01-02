@@ -1252,7 +1252,7 @@ Số phiên bản chạy riêng trong mỗi Doc. **EN v2** có thể dịch từ
 
 **Tạo phiên bản mới** dùng bản đang chọn hoặc một mốc cũ làm nguồn. Khi tác giả chọn lùi về v3 để viết tiếp, lần sửa được lưu thành công tạo v5 từ đúng mốc nguồn, chẳng hạn v3.2. Viết tiếp mở v5. Bản chính chỉ đổi khi tác giả xác nhận **Đặt làm bản chính**. Xem các [đích mở tài liệu](#dich-mo-tai-lieu).
 
-**Cần rà** xét chênh lệch với mốc nguồn thực sự đã chọn cho bản dịch. Tạo bản làm việc hoặc đổi bản chính có thể gợi ý xem lại nguồn. Đổi liên kết nguồn cần tác giả xác nhận. Các phiên bản cũ và mốc đã rà, xuất hoặc đăng vẫn mở đúng nội dung đã tham chiếu sau khi rút gọn lịch sử.
+**Cần rà** xét chênh lệch với mốc nguồn thực sự đã chọn cho bản dịch. Trạng thái so với **bản chính**; đổi bản chính sang bản có chữ khác mốc nguồn thì bản dịch thành Cần rà (P-K33, 2/1). Đổi liên kết nguồn cần tác giả xác nhận. Các phiên bản cũ và mốc đã rà, xuất hoặc đăng vẫn mở đúng nội dung đã tham chiếu sau khi rút gọn lịch sử.
 
 Nếu một chương hoặc bản thảo được chuyển quyển hay chuyển vị trí, bản dịch vẫn liên kết theo định danh. Khi phiên bản nguồn tạm thời không mở được, giữ bản dịch và báo **Thiếu bản nguồn**. Nếu bản chính mới có nội dung khác, giữ cả hai mốc để tác giả quyết định cập nhật bản dịch sang bản nào.
 
