@@ -1,6 +1,5 @@
 // Gỡ và lấy lại lượt đưa ý ở cầu mẫu (phiếu P-K50). Nguồn mẫu nằm ở `wikiSources`, nên lượt đã gỡ
 // được cất riêng kèm hồ sơ của nó để lấy lại đúng dòng.
-import type { AppError } from "../types/gen/AppError";
 import type { WikiCitationIdea } from "../types/gen/WikiCitationIdea";
 import type { WikiCitationListRes } from "../types/gen/WikiCitationListRes";
 import type { WikiProfileGetRes } from "../types/gen/WikiProfileGetRes";
@@ -17,9 +16,9 @@ interface Host {
     wikiRemovedIdeas?: SampleRemovedIdea[];
   };
   readonly wikiOff: boolean;
-  profile(id: string): WikiProfileGetRes | undefined;
-  write<T>(opId: string, run: () => T): Promise<T>;
-  fail(code: AppError["code"]): never;
+  readonly profile: (id: string) => WikiProfileGetRes | undefined;
+  readonly write: <T>(opId: string, run: () => T) => Promise<T>;
+  readonly fail: typeof import("./sample-commands").fail;
 }
 
 export function sampleWikiAdoptions(

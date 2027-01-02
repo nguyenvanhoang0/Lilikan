@@ -49,9 +49,9 @@
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -64,4 +64,15 @@ Nút trên màn ([P-E46](P-E46-dua-y-vao-wiki-tren-man.md)).
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 2/2 mục phiếu, 12/12 bước bắt đầu, 1/1 Rust. Đọc thêm: `citations.rs`, `citations/reader.rs` (khuôn gỡ nguồn), `m02_wiki/package/` và `n1_vault/import/apply/children.rs` (ca 7: ai quyết trạng thái gỡ), P-E46 (bên dùng).
+- **Đã xong** `wiki_idea_adoption_remove`, `wiki_idea_adoption_restore`; `wiki_idea_adoption_list`, `wiki_citation_list` và `wiki.v1.idea_adoptions` bỏ lượt đã gỡ; migration `0009_go_luot_dua_y.sql` thêm cột `removed_utc_ms`; hai lệnh ở cầu mẫu.
+- **Cách làm** Hàng và neo ở lại, chỉ ghi giờ gỡ, nên chỗ trích vẫn đi theo chữ trong lúc gỡ. Mỗi lượt phát một `wiki.profile_changed` có sẵn, không thêm loại sự kiện.
+- **Nhập gói** Gói mang cả lượt đã gỡ. Hai bên khác nhau ở trạng thái gỡ thì lượt nhập hỏi ở hồ sơ; lấy ý mà giữ hồ sơ thì lượt đã gỡ không sống lại. Hồ sơ đã gộp thì theo hồ sơ hiện hành.
+- **Ngoài Phạm vi sửa** `docs/phat-trien/hop-dong/doc/wiki.v1.toml` (một câu và một cột nguồn của `idea_adoptions`, vì phương thức đọc cột mới); `crates/lilikan-core/tests/wiki_placed_package.rs` (ca 7 cần cả M1 lẫn M2).
+- **Điểm nối** Màn P-E46 gửi `context_id` của Truyện đang mở, hoặc của Thư viện. Lượt đã gỡ hay đã lấy lại từ trước trả kết quả như cũ, không ghi gì.
+- **Còn mở** Số 0008 để cho PR #1966. Bản app cũ đọc gói mới không biết cột này nên vẫn hiện lượt đã gỡ.
+- **Tiêu hao** 1 phiên. Không có số đo hạn mức.
+- **Câu hỏi cho TL** (đã chọn cách hẹp nhất, không chặn)
+  1. Phiếu không nói `context_id` là nơi của ý hay nơi tác giả đang đứng. Đã chọn nơi đang đứng, vì hồ sơ Dùng chung hiện nguồn của mọi Truyện. Wiki phải bật ở đó và ở phạm vi của hồ sơ; nơi không thấy hồ sơ trả `input.invalid`.
+  2. Lượt đã gỡ không còn tính là chỗ đang dùng hồ sơ, nên Hoàn tác tạo hồ sơ ở lượt duyệt cất được hồ sơ đó.
+- **Câu hỏi cho chủ dự án** Không có.

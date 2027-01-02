@@ -3331,7 +3331,7 @@ export function sampleCommands(
     ...sampleWikiAdoptions({
       state,
       wikiOff: options.wikiOff === true,
-      profile: wiki.get,
+      profile: (id) => wiki.get(id),
       write: writeOnce,
       fail,
     }),

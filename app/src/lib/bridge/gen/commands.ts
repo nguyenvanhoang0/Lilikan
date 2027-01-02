@@ -637,6 +637,10 @@ import type { WikiIdeaAdoptReq } from "../../types/gen/WikiIdeaAdoptReq";
 import type { WikiIdeaAdoptRes } from "../../types/gen/WikiIdeaAdoptRes";
 import type { WikiIdeaAdoptionListReq } from "../../types/gen/WikiIdeaAdoptionListReq";
 import type { WikiIdeaAdoptionListRes } from "../../types/gen/WikiIdeaAdoptionListRes";
+import type { WikiIdeaAdoptionRemoveReq } from "../../types/gen/WikiIdeaAdoptionRemoveReq";
+import type { WikiIdeaAdoptionRemoveRes } from "../../types/gen/WikiIdeaAdoptionRemoveRes";
+import type { WikiIdeaAdoptionRestoreReq } from "../../types/gen/WikiIdeaAdoptionRestoreReq";
+import type { WikiIdeaAdoptionRestoreRes } from "../../types/gen/WikiIdeaAdoptionRestoreRes";
 import type { WikiMergeListReq } from "../../types/gen/WikiMergeListReq";
 import type { WikiMergeListRes } from "../../types/gen/WikiMergeListRes";
 import type { WikiMergePreviewReq } from "../../types/gen/WikiMergePreviewReq";
@@ -715,10 +719,6 @@ type VaultFolderPickReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderPickRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderShowReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderShowRes = unknown; // Chờ ts-rs sinh kiểu.
-type WikiIdeaAdoptionRemoveReq = unknown; // Chờ ts-rs sinh kiểu.
-type WikiIdeaAdoptionRemoveRes = unknown; // Chờ ts-rs sinh kiểu.
-type WikiIdeaAdoptionRestoreReq = unknown; // Chờ ts-rs sinh kiểu.
-type WikiIdeaAdoptionRestoreRes = unknown; // Chờ ts-rs sinh kiểu.
 
 function isFieldError(field: unknown): field is FieldError {
   return (
