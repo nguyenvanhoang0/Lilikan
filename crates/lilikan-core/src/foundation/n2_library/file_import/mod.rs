@@ -133,7 +133,7 @@ pub struct FileImportEdit {
     pub title: Option<String>,
     pub kind: Option<FileImportKind>,
     pub selected: Option<bool>,
-    /// Gộp vào mục ngay trước, dòng tên của mục này thành đoạn chữ. Mục trước đã bỏ chọn, hay ở
+    /// Gộp vào mục ngay trước theo thứ tự đã xếp, dòng tên của mục này thành đoạn chữ. Mục trước đã bỏ chọn, hay ở
     /// Quyển khác, thì `input.invalid`.
     pub merge_into_previous: bool,
 }
@@ -195,6 +195,13 @@ pub struct VaultFileImportReq {
     /// Bỏ cấp Quyển của tệp.
     pub skip_volumes: bool,
     pub edits: Vec<FileImportEdit>,
+    /// Thứ tự tác giả xếp lại: đủ mọi vị trí trong `chapters`, mỗi vị trí một lần. Trống là giữ thứ
+    /// tự của bản xem trước. Còn cấp Quyển thì mục chỉ đổi chỗ trong Quyển của nó.
+    #[serde(default)]
+    pub order: Vec<u32>,
+    /// Tên Quyển tác giả sửa, đúng thứ tự `volumes`; `null` là giữ tên trong tệp. Trống là không sửa.
+    #[serde(default)]
+    pub volume_titles: Vec<Option<String>>,
     pub destination: FileImportDestination,
 }
 

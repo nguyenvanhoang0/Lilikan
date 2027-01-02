@@ -10,8 +10,8 @@ use crate::{
     common::error::AppError,
     foundation::{
         n1_vault::manuscript::{
-            Manuscript, ManuscriptFormat, Split, merged_content, read_hashed_manuscript_file,
-            split_files_by,
+            Manuscript, ManuscriptFormat, Split, SplitChapter, merged_content,
+            read_hashed_manuscript_file, split_files_by,
         },
         n2_library::update::{TITLE_LIMIT, checked_title, invalid_field},
         n4_versions::{ContentBlob, PackedBlob},
@@ -112,15 +112,16 @@ impl Batch {
         if items.is_empty() {
             return Err(invalid_field("edits"));
         }
-        let volumes = split.volumes.iter().enumerate().filter(|_| keep_volumes);
+        let titles = volume_titles(&split, &request.volume_titles)?;
+        let volumes = titles.into_iter().enumerate().filter(|_| keep_volumes);
         let volumes = volumes
-            .map(|(index, volume)| {
+            .map(|(index, title)| {
                 let had_chapters = split
                     .chapters
                     .iter()
                     .any(|chapter| chapter.volume == Some(index));
                 let kept = !had_chapters || items.iter().any(|item| item.volume == Some(index));
-                kept.then(|| limited(volume.title.as_deref().unwrap_or_default()))
+                kept.then_some(title)
             })
             .collect();
         Ok(Prepared {
@@ -161,10 +162,11 @@ fn groups(
             return Err(invalid_field("edits"));
         }
     }
+    let order = chapter_order(split, &request.order, keep_volumes)?;
     let mut groups: Vec<Group> = Vec::new();
     // Mục liền trước có được chọn không: gộp vào mục đã bỏ là mất chữ mà không báo.
     let mut target = None;
-    for (index, chapter) in split.chapters.iter().enumerate() {
+    for (index, chapter) in order {
         let edit = edits.get(&index);
         let selected = edit
             .and_then(|edit| edit.selected)
@@ -194,6 +196,51 @@ fn groups(
         });
     }
     Ok(groups)
+}
+
+fn volume_titles(split: &Split, edited: &[Option<String>]) -> Result<Vec<String>, AppError> {
+    if !edited.is_empty() && edited.len() != split.volumes.len() {
+        return Err(invalid_field("volume_titles"));
+    }
+    let volumes = split.volumes.iter().enumerate();
+    volumes
+        .map(|(index, volume)| match edited.get(index) {
+            Some(Some(title)) => checked_title(title),
+            _ => Ok(limited(volume.title.as_deref().unwrap_or_default())),
+        })
+        .collect()
+}
+
+// Các mục theo thứ tự tác giả xếp. Còn cấp Quyển mà hai Quyển xen nhau thì số Chương không còn theo
+// thứ tự Quyển, nên từ chối.
+fn chapter_order<'a>(
+    split: &'a Split,
+    order: &[u32],
+    keep_volumes: bool,
+) -> Result<Vec<(usize, &'a SplitChapter)>, AppError> {
+    let listed = split.chapters.iter().enumerate();
+    if order.is_empty() {
+        return Ok(listed.collect());
+    }
+    let mut seen = vec![false; split.chapters.len()];
+    let mut ordered = Vec::with_capacity(order.len());
+    for index in order {
+        let index = *index as usize;
+        match (seen.get_mut(index), split.chapters.get(index)) {
+            (Some(seen @ false), Some(chapter)) => {
+                *seen = true;
+                ordered.push((index, chapter));
+            }
+            _ => return Err(invalid_field("order")),
+        }
+    }
+    let volumes = ordered.iter().map(|(_, chapter)| chapter.volume);
+    if ordered.len() != split.chapters.len()
+        || (keep_volumes && !volumes.eq(listed.map(|(_, chapter)| chapter.volume)))
+    {
+        return Err(invalid_field("order"));
+    }
+    Ok(ordered)
 }
 
 // Tên lấy từ tệp hay tên tệp có thể mang ký tự điều khiển; đổi ra khoảng trắng như luật đặt tên đòi.

@@ -134,16 +134,31 @@ fn bracketed<'a>(label: Label<'a>, tail: &'a str) -> Option<Label<'a>> {
     accepted.then_some(Label { title, ..label })
 }
 
-/// Tên của Chương không số khi đứng riêng một dòng, ở dạng chữ thường.
-pub(super) fn unnumbered_name(text: &str) -> Option<&'static str> {
+/// Chỗ của một tệp không số trong lượt nhiều tệp, theo tên của Chương không số.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum UnnumberedPlace {
+    Opening,
+    Closing,
+}
+
+// Một danh sách cho cả dấu «không số» và chỗ xếp tệp, ở dạng chữ thường.
+const UNNUMBERED_NAMES: [(&str, UnnumberedPlace); 5] = [
+    ("mở đầu", UnnumberedPlace::Opening),
+    ("lời mở đầu", UnnumberedPlace::Opening),
+    ("tiền truyện", UnnumberedPlace::Opening),
+    ("vĩ thanh", UnnumberedPlace::Closing),
+    ("kết", UnnumberedPlace::Closing),
+];
+
+/// Chữ đứng riêng một dòng, hay cả tên tệp, là tên của Chương không số: tên ở dạng chữ
+/// thường và chỗ của nó. Chỉ khớp cả tên.
+pub(super) fn unnumbered_name(text: &str) -> Option<(&'static str, UnnumberedPlace)> {
     let text = text.trim();
     if text.len() > 32 {
         return None;
     }
     let text = text.to_lowercase();
-    ["mở đầu", "tiền truyện", "vĩ thanh", "kết"]
-        .into_iter()
-        .find(|name| *name == text)
+    UNNUMBERED_NAMES.into_iter().find(|(name, _)| *name == text)
 }
 
 fn keyword(text: &str) -> Option<(LabelKind, &str)> {

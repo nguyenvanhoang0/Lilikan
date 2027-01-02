@@ -83,6 +83,8 @@ impl Case {
             drop_blank_paragraphs: preview.drop_blank_paragraphs,
             skip_volumes: false,
             edits: Vec::new(),
+            order: Vec::new(),
+            volume_titles: Vec::new(),
             destination,
         }
     }
@@ -634,6 +636,76 @@ fn writes_what_the_author_changed() {
     let before = case.rows();
     assert_eq!(case.run(&request).unwrap_err().code, "input.invalid");
     assert_eq!(case.rows(), before);
+}
+
+// Nghiệm thu P-F66, ca 3b: «Lên một chỗ», «Xuống một chỗ» ở bản xem trước; gộp theo thứ tự đã xếp.
+#[test]
+fn writes_the_order_the_author_chose() {
+    let case = Case::new();
+    let paths = ["A.txt", "B.txt", "C.txt"].map(|name| case.file(name, &format!("Chữ {name}.")));
+    let mut request = case.request(&paths, new_story());
+    request.order = vec![2, 0, 1];
+    request.edits = vec![FileImportEdit {
+        merge_into_previous: true,
+        ..edit(0)
+    }];
+    let story_id = story_of(&case.run(&request).unwrap());
+    let titles = [(Some(1), "C".to_owned()), (Some(2), "B".to_owned())];
+    assert_eq!(case.titles(story_id), titles);
+    let merged = case.text(case.chapters(story_id)[0].doc_id.unwrap());
+    assert!(merged.find("C.txt") < merged.find("A.txt"), "{merged}");
+
+    let before = case.rows();
+    for order in [vec![0, 1], vec![0, 1, 1], vec![0, 1, 3], vec![0, 1, 2, 2]] {
+        request.op_id = OpId::new();
+        request.order = order;
+        let error = case.run(&request).unwrap_err();
+        assert_eq!(error.code, "input.invalid");
+        assert_eq!(error.fields.unwrap()[0].field, "order");
+    }
+    assert_eq!(case.rows(), before);
+}
+
+// Ca 3b: còn cấp Quyển thì mục chỉ đổi chỗ trong Quyển; bỏ cấp Quyển thì đổi được khắp lượt.
+#[test]
+fn keeps_every_chapter_in_its_volume_when_reordered() {
+    let case = Case::new();
+    let text = "# Quyển 1\n\n## Một\n\nA.\n\n## Hai\n\nB.\n\n# Quyển 2\n\n## Ba\n\nC.\n";
+    let mut request = case.request(&[case.file("Sách.md", text)], new_story());
+    request.order = vec![1, 0, 2];
+    let story_id = story_of(&case.run(&request).unwrap());
+    let titles = |story_id| -> Vec<String> {
+        let chapters = case.titles(story_id).into_iter();
+        chapters.map(|(_, title)| title).collect()
+    };
+    assert_eq!(titles(story_id), ["Hai", "Một", "Ba"]);
+
+    request.op_id = OpId::new();
+    request.order = vec![2, 0, 1];
+    assert_eq!(case.run(&request).unwrap_err().code, "input.invalid");
+    request.op_id = OpId::new();
+    request.skip_volumes = true;
+    let story_id = story_of(&case.run(&request).unwrap());
+    assert_eq!(titles(story_id), ["Ba", "Một", "Hai"]);
+}
+
+// Nghiệm thu P-F66, ca 2d: hai tệp, mỗi tệp một Quyển; tên Quyển sửa ở bản xem trước được ghi cùng lượt.
+#[test]
+fn writes_the_volume_titles_the_author_changed() {
+    let case = Case::new();
+    let text = "# Chương 1\n\nA.\n\n# Chương 2\n\nB.\n";
+    let paths = ["1 Mùa mưa.md", "2 Mùa nắng.md"].map(|name| case.file(name, text));
+    let mut request = case.request(&paths, new_story());
+    request.volume_titles = vec![None, Some("Mùa gặt".into())];
+    let story_id = story_of(&case.run(&request).unwrap());
+    let story = lib_story_get(case.vault(), LibStoryGetReq { story_id }).unwrap();
+    let titles: Vec<_> = story.volumes.iter().map(|volume| &volume.title).collect();
+    assert_eq!(titles, ["1 Mùa mưa", "Mùa gặt"]);
+
+    request.op_id = OpId::new();
+    request.volume_titles = vec![None];
+    let error = case.run(&request).unwrap_err();
+    assert_eq!(error.fields.unwrap()[0].field, "volume_titles");
 }
 
 // Nghiệm thu P-G35, ca 5c: đổi ô dòng trống rồi nhập, kho giống bản xem trước.

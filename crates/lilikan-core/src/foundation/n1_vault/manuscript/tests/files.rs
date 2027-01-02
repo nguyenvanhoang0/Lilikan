@@ -122,6 +122,79 @@ fn files_named_as_unnumbered_chapters_take_no_number() {
     }
 }
 
+// Nghiệm thu P-F66, ca 3b: trong mười hai tệp, «Mở đầu» đứng đầu, «Vĩ thanh» đứng cuối, cả hai không
+// số, nên Chương 1 vẫn là Chương 1. Tên chỉ khớp một phần thì đứng sau tệp có số như tệp thường.
+#[test]
+fn opening_and_closing_files_frame_the_numbered_ones() {
+    let mut files: Vec<_> = ["Vĩ thanh", "Kết bạn", "Mở đầu"]
+        .map(|stem| named(stem, "Mưa."))
+        .into();
+    files.extend(
+        (1..=9)
+            .rev()
+            .map(|number| named(&format!("Chương {number}"), "Nắng.")),
+    );
+    let split = split_files(&files).unwrap();
+    let shown: Vec<_> = split
+        .chapters
+        .iter()
+        .map(|chapter| {
+            let stem = files[chapter.file].stem.as_str();
+            (stem, chapter.title.as_deref(), chapter.unnumbered)
+        })
+        .collect();
+    assert_eq!(shown[0], ("Mở đầu", Some("Mở đầu"), true));
+    assert_eq!(shown[1], ("Chương 1", None, false));
+    assert_eq!(shown[9], ("Chương 9", None, false));
+    assert_eq!(shown[10], ("Kết bạn", Some("Kết bạn"), false));
+    assert_eq!(shown[11], ("Vĩ thanh", Some("Vĩ thanh"), true));
+}
+
+// Ca 3b: mọi tên của danh sách, kể cả tên tệp gõ hoa hay ghi dấu tách rời như macOS.
+#[test]
+fn every_unnumbered_name_has_its_place() {
+    for (stem, first) in [
+        ("Mở đầu", true),
+        ("LỜI MỞ ĐẦU", true),
+        ("Lời mơ\u{309} đâ\u{300}u", true),
+        ("Tiền truyện", true),
+        ("Kết", false),
+        ("vĩ thanh", false),
+    ] {
+        let files = [
+            named("Ghi chú", "Ba."),
+            named(stem, "Mưa."),
+            named("2 - Hai", "Hai."),
+            named("1 - Một", "Một."),
+        ];
+        let split = split_files(&files).unwrap();
+        let order: Vec<_> = split.chapters.iter().map(|chapter| chapter.file).collect();
+        let expected = if first { [1, 3, 2, 0] } else { [3, 2, 0, 1] };
+        assert_eq!(order, expected, "{stem}");
+        let marked: Vec<_> = split.chapters.iter().filter(|c| c.unnumbered).collect();
+        assert_eq!(marked.len(), 1, "{stem}");
+        assert_eq!(marked[0].file, 1, "{stem}");
+    }
+}
+
+// Ca 3b: tên viết trong tệp được giữ, tệp vẫn không số; không tệp nào có số thì không đặt dấu.
+#[test]
+fn unnumbered_files_keep_the_title_written_inside() {
+    let opening = || named("Mở đầu", "# Đêm trước\n\nMưa.");
+    let split = split_files(&[named("Chương 1", "Một."), opening()]).unwrap();
+    let first = &split.chapters[0];
+    assert_eq!(
+        (first.file, first.title.as_deref(), first.unnumbered),
+        (1, Some("Đêm trước"), true)
+    );
+    let numbered = named("Mở đầu", "# Chương 5: Đêm trước\n\nMưa.");
+    let split = split_files(&[named("Chương 1", "Một."), numbered]).unwrap();
+    assert!(!split.chapters[0].unnumbered);
+    let split = split_files(&[named("Bến sớm", "Một."), named("Mở đầu", "Mưa.")]).unwrap();
+    assert_eq!(split.chapters[0].title.as_deref(), Some("Mở đầu"));
+    assert!(split.chapters.iter().all(|chapter| !chapter.unnumbered));
+}
+
 // Chữ trần của `w:t` trong thân tệp, lấy thẳng từ XML mà không qua bộ đọc.
 fn raw_text(docx: &[u8]) -> String {
     let mut archive = zip::ZipArchive::new(Cursor::new(docx)).unwrap();
