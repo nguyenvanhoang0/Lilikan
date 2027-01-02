@@ -9,6 +9,7 @@ import type { ReviewCount } from "../../types/gen/ReviewCount";
 import type { ScopeTarget } from "../../types/gen/ScopeTarget";
 import type { StoryId } from "../../types/gen/StoryId";
 import type { VaultArchiveListRes } from "../../types/gen/VaultArchiveListRes";
+import { readShelfStories } from "../../workspace/shelf-pages";
 import { ALL, FREE, type ArchiveFilter, type StoryRef } from "./archive";
 import { KIND_TOOLS, vaultRow, type VaultRow } from "./vault-rows";
 
@@ -49,23 +50,17 @@ export interface Listing {
 }
 
 export async function readPlaces(app: AppCommands): Promise<ArchivePlaces> {
-  const stories: StoryRef[] = [];
-  for (;;) {
-    const res = await app.libShelfList({
-      offset: stories.length,
-      limit: null,
-      sort: "title_asc",
-      title_filter: null,
-    });
-    stories.push(
-      ...res.stories.map(({ story_id, title }) => ({
-        id: story_id,
-        title: title.trim() || t("library.story.untitled"),
-      })),
-    );
-    if (res.stories.length === 0 || stories.length >= res.total_stories)
-      return { library_id: res.library_id, stories };
-  }
+  const { library_id, stories } = await readShelfStories(
+    (req) => app.libShelfList(req),
+    "title_asc",
+  );
+  return {
+    library_id,
+    stories: stories.map(({ story_id, title }) => ({
+      id: story_id,
+      title: title.trim() || t("library.story.untitled"),
+    })),
+  };
 }
 
 const sum = (counts: readonly ReviewCount[], kind: string = ALL) =>

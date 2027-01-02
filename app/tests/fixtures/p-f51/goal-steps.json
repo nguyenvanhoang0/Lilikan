@@ -1,0 +1,351 @@
+{
+  "steps": [
+    {
+      "command": "jour_goal_create",
+      "req": {
+        "op_id": "@week",
+        "start_day": "2026-12-18",
+        "scope": {
+          "story": "@story"
+        },
+        "measure": "words",
+        "period": "week",
+        "target": 3000.0,
+        "pin": false
+      }
+    },
+    {
+      "command": "jour_goal_progress_get",
+      "req": {
+        "goal_id": "@week",
+        "day": "2026-12-18",
+        "tz_offset_min": 420
+      },
+      "expect": {
+        "start_day": "2026-12-14",
+        "end_day": "2026-12-20",
+        "target": 1286.0,
+        "days": [
+          {
+            "day": "2026-12-18",
+            "segment_target": 3000.0,
+            "value": 0.0,
+            "status": "measured"
+          },
+          {
+            "day": "2026-12-19",
+            "segment_target": 3000.0,
+            "value": 0.0,
+            "status": "measured"
+          },
+          {
+            "day": "2026-12-20",
+            "segment_target": 3000.0,
+            "value": 0.0,
+            "status": "measured"
+          }
+        ]
+      }
+    },
+    {
+      "command": "jour_goal_progress_get",
+      "req": {
+        "goal_id": "@week",
+        "day": "2026-12-22",
+        "tz_offset_min": 420
+      },
+      "expect": {
+        "start_day": "2026-12-21",
+        "end_day": "2026-12-27",
+        "target": 3000.0,
+        "days": [
+          {
+            "day": "2026-12-21",
+            "segment_target": 3000.0,
+            "value": 0.0,
+            "status": "measured"
+          },
+          {
+            "day": "2026-12-22",
+            "segment_target": 3000.0,
+            "value": 0.0,
+            "status": "measured"
+          },
+          {
+            "day": "2026-12-23",
+            "segment_target": 3000.0,
+            "value": 0.0,
+            "status": "measured"
+          },
+          {
+            "day": "2026-12-24",
+            "segment_target": 3000.0,
+            "value": 0.0,
+            "status": "measured"
+          },
+          {
+            "day": "2026-12-25",
+            "segment_target": 3000.0,
+            "value": 0.0,
+            "status": "measured"
+          },
+          {
+            "day": "2026-12-26",
+            "segment_target": 3000.0,
+            "value": 0.0,
+            "status": "measured"
+          },
+          {
+            "day": "2026-12-27",
+            "segment_target": 3000.0,
+            "value": 0.0,
+            "status": "measured"
+          }
+        ]
+      }
+    },
+    {
+      "command": "jour_goal_paused_set",
+      "req": {
+        "op_id": "@pause",
+        "goal_id": "@week",
+        "today": "2026-12-22",
+        "paused": true
+      }
+    },
+    {
+      "command": "jour_goal_paused_set",
+      "req": {
+        "op_id": "@resume",
+        "goal_id": "@week",
+        "today": "2026-12-25",
+        "paused": false
+      }
+    },
+    {
+      "command": "jour_goal_progress_get",
+      "req": {
+        "goal_id": "@week",
+        "day": "2026-12-25",
+        "tz_offset_min": 420
+      },
+      "expect": {
+        "start_day": "2026-12-21",
+        "end_day": "2026-12-27",
+        "target": 1715.0,
+        "days": [
+          {
+            "day": "2026-12-21",
+            "segment_target": 3000.0,
+            "value": 0.0,
+            "status": "measured"
+          },
+          {
+            "day": "2026-12-22",
+            "segment_target": 3000.0,
+            "value": null,
+            "status": "paused"
+          },
+          {
+            "day": "2026-12-23",
+            "segment_target": 3000.0,
+            "value": null,
+            "status": "paused"
+          },
+          {
+            "day": "2026-12-24",
+            "segment_target": 3000.0,
+            "value": null,
+            "status": "paused"
+          },
+          {
+            "day": "2026-12-25",
+            "segment_target": 3000.0,
+            "value": 0.0,
+            "status": "measured"
+          },
+          {
+            "day": "2026-12-26",
+            "segment_target": 3000.0,
+            "value": 0.0,
+            "status": "measured"
+          },
+          {
+            "day": "2026-12-27",
+            "segment_target": 3000.0,
+            "value": 0.0,
+            "status": "measured"
+          }
+        ]
+      }
+    },
+    {
+      "command": "jour_goal_target_set",
+      "req": {
+        "op_id": "@change",
+        "goal_id": "@week",
+        "today": "2026-12-25",
+        "effective_day": null,
+        "target": 2000.0
+      }
+    },
+    {
+      "command": "jour_goal_progress_get",
+      "req": {
+        "goal_id": "@week",
+        "day": "2026-12-25",
+        "tz_offset_min": 420
+      },
+      "expect": {
+        "start_day": "2026-12-21",
+        "end_day": "2026-12-27",
+        "target": 1715.0,
+        "days": [
+          {
+            "day": "2026-12-21",
+            "segment_target": 3000.0,
+            "value": 0.0,
+            "status": "measured"
+          },
+          {
+            "day": "2026-12-22",
+            "segment_target": 3000.0,
+            "value": null,
+            "status": "paused"
+          },
+          {
+            "day": "2026-12-23",
+            "segment_target": 3000.0,
+            "value": null,
+            "status": "paused"
+          },
+          {
+            "day": "2026-12-24",
+            "segment_target": 3000.0,
+            "value": null,
+            "status": "paused"
+          },
+          {
+            "day": "2026-12-25",
+            "segment_target": 3000.0,
+            "value": 0.0,
+            "status": "measured"
+          },
+          {
+            "day": "2026-12-26",
+            "segment_target": 3000.0,
+            "value": 0.0,
+            "status": "measured"
+          },
+          {
+            "day": "2026-12-27",
+            "segment_target": 3000.0,
+            "value": 0.0,
+            "status": "measured"
+          }
+        ]
+      }
+    },
+    {
+      "command": "jour_goal_progress_get",
+      "req": {
+        "goal_id": "@week",
+        "day": "2026-12-28",
+        "tz_offset_min": 420
+      },
+      "expect": {
+        "start_day": "2026-12-28",
+        "end_day": "2027-01-03",
+        "target": 2000.0,
+        "days": [
+          {
+            "day": "2026-12-28",
+            "segment_target": 2000.0,
+            "value": 0.0,
+            "status": "measured"
+          },
+          {
+            "day": "2026-12-29",
+            "segment_target": 2000.0,
+            "value": 0.0,
+            "status": "measured"
+          },
+          {
+            "day": "2026-12-30",
+            "segment_target": 2000.0,
+            "value": 0.0,
+            "status": "measured"
+          },
+          {
+            "day": "2026-12-31",
+            "segment_target": 2000.0,
+            "value": 0.0,
+            "status": "measured"
+          },
+          {
+            "day": "2027-01-01",
+            "segment_target": 2000.0,
+            "value": 0.0,
+            "status": "measured"
+          },
+          {
+            "day": "2027-01-02",
+            "segment_target": 2000.0,
+            "value": 0.0,
+            "status": "measured"
+          },
+          {
+            "day": "2027-01-03",
+            "segment_target": 2000.0,
+            "value": 0.0,
+            "status": "measured"
+          }
+        ]
+      }
+    },
+    {
+      "command": "jour_goal_create",
+      "req": {
+        "op_id": "@minutes",
+        "start_day": "2026-12-18",
+        "scope": {
+          "story": "@story"
+        },
+        "measure": "minutes",
+        "period": "day",
+        "target": 60.0,
+        "pin": false
+      }
+    },
+    {
+      "command": "jour_goal_progress_get",
+      "req": {
+        "goal_id": "@minutes",
+        "day": "2026-12-18",
+        "tz_offset_min": 420
+      },
+      "expect": {
+        "start_day": "2026-12-18",
+        "end_day": "2026-12-18",
+        "target": 60.0,
+        "days": [
+          {
+            "day": "2026-12-18",
+            "segment_target": 60.0,
+            "value": 0.0,
+            "status": "measured"
+          }
+        ]
+      }
+    },
+    {
+      "command": "jour_goal_progress_get",
+      "req": {
+        "goal_id": "@nothing",
+        "day": "2026-12-18",
+        "tz_offset_min": 420
+      },
+      "error": "notfound.object"
+    }
+  ]
+}

@@ -64,7 +64,7 @@ Chưa viết: tối ưu theo số đo (10-8), vì phải có kết quả của P
 ## 4. Chờ chủ dự án chốt
 
 1. Bản đầu có gồm giao diện tiếng Anh, tìm trong mọi Truyện hay không. **Đã chốt 30/12 14:09:** bản đầu nhập được `.docx`, `.md`, `.txt` (P-G34, P-G35, P-F66); xuất Word làm sau bản beta, trước bản bán đầu, viết phiếu khi beta xong. **Phần còn lại, TL đề xuất 2/1 (chặn P-C30):** bản beta chỉ có tiếng Việt, chưa có ô tìm trong mọi Truyện; cả hai để sau beta.
-2. Cách phát hành: bộ cài có ký số hay không, có tự cập nhật hay không.
+2. Cách phát hành: bộ cài có ký số hay không, có tự cập nhật hay không. **Đã chốt 29/12 16:04:** bản thử chưa ký số, chưa tự cập nhật; ký trước khi phát hành công khai (P-C29).
 3. Cách chia đợt 6 ở mục 3 và thứ tự các nhóm.
 4. Thế nào là «đáp án mâu thuẫn» trong Mệnh đề (kiểm tra `prop.answer_conflict`).
 5. Xóa vĩnh viễn ở Lưu trữ: có trong bản đầu hay không. **TL đề xuất 2/1 (chặn P-C30):** không có ở bản beta; mục bỏ đi nằm ở Lưu trữ, không mất gì. Kèm theo đó, mức dừng phát hành beta: còn lỗi làm mất chữ, kho không mở được, hoặc bản sao lưu không phục hồi được, hoặc mất, sai dữ liệu đã ghi (Wiki, quan hệ, Timeline…) mà không Hoàn tác được thì chưa phát hành; lỗi chỉ hiện sai trên màn ghi vào danh sách đã biết.
@@ -77,7 +77,7 @@ Chưa viết: tối ưu theo số đo (10-8), vì phải có kết quả của P
 12. Đưa «Duyệt nhanh, vòng đời» của ý về mức Cơ bản không, vì Truyện mới nào cũng bật sẵn (P-F55). TL đề xuất có.
 13. Ghi lần đăng có lựa chọn «Chưa rõ bản» cho Chương đăng từ trước không, đổi chốt 22/12 (P-F57). **Đã chốt 31/12 10:05:** có.
 14. Bản đầu có ghi được nhiều nơi đăng cùng lúc không (P-F57). **Đã chốt 31/12 10:05:** có (P-G64); lịch đăng, gỡ và đăng lại vẫn để sau.
-15. Thuật ngữ do chính tác giả gõ có cần bấm Duyệt lần nữa không, đổi chốt 22/12 (A1.2 #110). TL đề xuất: hộp Thêm có «Thêm và duyệt» và «Để Đề xuất»; sửa ghi chú, hồ sơ thì giữ Đã duyệt.
+15. Thuật ngữ do chính tác giả gõ có cần bấm Duyệt lần nữa không, đổi chốt 22/12 (A1.2 #110). TL đề xuất: hộp Thêm có «Thêm và duyệt» và «Để Đề xuất»; sửa ghi chú, hồ sơ thì giữ Đã duyệt. **Đã chốt** ở câu 44.
 16. Bản đầu có xuất được cả Truyện theo bản dịch không. TL đề xuất có: ô «Ngôn ngữ» ở hộp Xuất, Chương chưa dịch thì nêu tên và bỏ qua.
 17. **Đã chốt 30/12 14:09:** lấy lại Quyển vừa cất thì hồ sơ, ý, cảnh dự kiến về lại Quyển (P-G33).
 18. **Đã chốt 30/12 15:41:** cảnh chưa ghi giờ vẫn là việc trong Cần xử lý khi bật Thời gian thế giới hoặc Lịch; tắt thì không. Bật rồi thì chỉ tính cảnh viết từ lúc bật, phần trước chỉ vào khi tác giả bấm quét (P-G39, P-E40).

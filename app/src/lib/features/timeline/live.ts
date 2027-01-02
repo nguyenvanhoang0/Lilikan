@@ -8,11 +8,8 @@ import type { StoryId } from "../../types/gen/StoryId";
 import type { TlNarrativeListRes } from "../../types/gen/TlNarrativeListRes";
 import type { TlPlannedScene } from "../../types/gen/TlPlannedScene";
 import type { TlViewGetRes } from "../../types/gen/TlViewGetRes";
-import type { ToastRequest } from "../../shell/toast";
-import type { OpId } from "../../types/gen/OpId";
 import type { VolumeId } from "../../types/gen/VolumeId";
-import type { WriteSteps } from "./pending-write";
-import type { Board, BoardChapter, SceneFields, TabPlace } from "./timeline";
+import type { Board, BoardChapter, TabPlace } from "./timeline";
 
 export type TimelineSource = Pick<
   AppCommands,
@@ -23,61 +20,6 @@ export type TimelineSource = Pick<
   | "tlTimelineAllList"
   | "tlViewGet"
 >;
-
-// Phần gửi lượt ghi cảnh, dùng chung cho tab Timeline và cột Timeline của Soạn thảo (phiếu P-F14).
-export interface SceneWriterHost {
-  readonly app: Pick<
-    AppCommands,
-    "tlSceneUpdate" | "tlSceneArchive" | "tlSceneRestore"
-  >;
-  // Lượt ghi hoặc Hoàn tác vừa lỗi.
-  readonly onfailed?: (cause: unknown) => void;
-  readonly notify: (request: ToastRequest) => void;
-  readonly reload: () => Promise<void>;
-  // Hoàn tác xong thì nút vừa bấm đã mất: đưa focus về cảnh.
-  readonly reveal?: (sceneId: string) => void;
-}
-
-export interface UndoOptions {
-  // Chạy khi đã hoàn tác và đọc lại xong.
-  readonly after?: () => void;
-  // Câu báo khi hoàn tác lỗi; thiếu thì theo mã lỗi.
-  readonly say?: (cause: unknown) => string;
-}
-
-export interface SceneKey {
-  readonly context_id: ContextId;
-  readonly scene_id: string;
-}
-
-export interface SceneWriter {
-  // Lượt trước chưa rõ kết quả thì được gửi lại nguyên vẹn trước khi nội dung mới thành một lượt sửa. `target` là hộp
-  // đang ghi: hộp khác thì không nối vào lượt cũ.
-  readonly write: <C, R>(
-    target: string,
-    content: C,
-    steps: WriteSteps<C, R>,
-  ) => Promise<R>;
-  // Lượt mà sửa tiếp cũng là chính lệnh ghi đè đó.
-  readonly overwrite: <C>(
-    target: string,
-    content: C,
-    run: (op: OpId, content: C) => Promise<unknown>,
-  ) => Promise<unknown>;
-  readonly undoable: (
-    message: string,
-    undo: (op: OpId) => Promise<unknown>,
-    options?: UndoOptions,
-  ) => void;
-  // Bỏ lượt chưa có kết quả.
-  readonly forget: () => void;
-  readonly saveScene: (
-    scene: SceneKey,
-    fields: SceneFields,
-    before: SceneFields,
-  ) => Promise<void>;
-  readonly archiveScene: (scene: SceneKey, name: string) => Promise<void>;
-}
 
 export interface OpenTimeline {
   readonly context_id: ContextId;

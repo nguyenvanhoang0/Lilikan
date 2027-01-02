@@ -41,7 +41,7 @@ Trong Chương 12, «Ông Sáu» đã xác nhận có gạch liền; đưa con t
 
 ## Phạm vi sửa
 
-`app/src/lib/editor/` (lớp hiển thị, không ghi vào nội dung Doc), `app/src/lib/features/wiki-links/` (mới), `app/src/lib/features/command-palette/` (ca 7, nguồn của «@»), `app/src/lib/features/wiki-browse/` (chỉ dời hàm), `app/src/lib/workspace/` (chỗ nhận hàm), `app/src/app/DocPane.svelte` (chỉ chỗ gắn), `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không sửa lõi.
+`docs/phat-trien/sqlite/tu_xung_ho.json` (mới), `tools/gen_ts.py` nếu cần sinh cho giao diện; `app/src/lib/editor/` (lớp hiển thị, không ghi vào nội dung Doc), `app/src/lib/features/wiki-links/` (mới), `app/src/lib/features/command-palette/` (ca 7, nguồn của «@»), `app/src/lib/features/wiki-browse/` (chỉ dời hàm), `app/src/lib/workspace/` (chỗ nhận hàm), `app/src/app/DocPane.svelte` (chỉ chỗ gắn), `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không sửa lõi.
 
 ## Hợp đồng
 
@@ -54,7 +54,7 @@ Trong Chương 12, «Ông Sáu» đã xác nhận có gạch liền; đưa con t
 - **Gửi liên kết trên bản vừa lưu:** chọn hồ sơ xong thì chờ lượt lưu của khung, lấy mốc vừa lưu và tính lại vị trí rồi mới gửi. Vị trí theo ký tự Unicode như P-E45 bàn giao, không theo vị trí của trình soạn.
 - Hai nét khác nhau rõ; nhãn đọc rõ cho trình đọc màn hình. Ctrl+K giữ nghĩa Liên kết.
 - **Tên mất chỗ:** không có nút, không có con số ở khung bài. Chỗ mới của cùng tên vốn được hỏi ở cột Duyệt Wiki ([P-E48](P-E48-man-duyet-wiki-sau-chuong.md)). Bỏ hẳn một cảnh 14 tên là sửa bình thường, không phải lỗi phải báo. Lõi giữ neo cũ như nay, chữ trở về thì liên kết trở về.
-- Ctrl+Shift+K lưu chữ đang gõ xong mới hỏi `wiki_candidate_list`: mốc cũ bị từ chối. Danh sách từ thường và từ xưng hô đặt ở **một** tệp dữ liệu; [P-E48](P-E48-man-duyet-wiki-sau-chuong.md) đọc lại đúng tệp đó.
+- Ctrl+Shift+K lưu chữ đang gõ xong mới hỏi `wiki_candidate_list`: mốc cũ bị từ chối. Danh sách từ thường và từ xưng hô đặt ở **một** tệp dữ liệu `docs/phat-trien/sqlite/tu_xung_ho.json` (giao diện và lõi cùng nhúng, như `bo_dau_mau.json`); [P-E48](P-E48-man-duyet-wiki-sau-chuong.md) đọc lại đúng tệp đó.
 - Wiki tắt: không gạch, không gọi lệnh.
 - Đang ghép Telex, VNI ở trong tên: không vẽ lại giữa chừng.
 - **Thẻ xem nhanh** mở khi rê chuột hay khi con trỏ đứng trong tên; có «Mở hồ sơ», «Đổi hồ sơ…», «Bỏ liên kết». Bấm một lần chỉ đặt con trỏ, như chữ thường (A23 cho bấm là mở hồ sơ: ghi Chỗ lệch). Lấy chữ bằng `wiki_profile_get`, nhớ theo hồ sơ: từ tóm tắt của hồ sơ, trống thì dòng đầu của bài ở Tổng quan ([P-K18](P-K18-tom-tat-va-truong-goi-y.md)).

@@ -1,8 +1,8 @@
 // Bản mẫu của `ver_compare`: ghép theo ID và vị trí như `n4_versions/compare.rs` (phiếu P-B82), chưa có bước ghép theo chữ (P-G18). Màn thật không dùng tệp này.
-import type { ParagraphChange } from "../../types/gen/ParagraphChange";
-import type { VerCompareRes } from "../../types/gen/VerCompareRes";
-import type { JsonValue } from "../../types/gen/serde_json/JsonValue";
-import { asObject, blocksOf } from "./compare";
+import type { ParagraphChange } from "../types/gen/ParagraphChange";
+import type { VerCompareRes } from "../types/gen/VerCompareRes";
+import type { JsonValue } from "../types/gen/serde_json/JsonValue";
+import { asObject, blocksOf } from "../text/doc-blocks";
 
 const paragraphsOf = (content: JsonValue): JsonValue[] =>
   blocksOf(content).flatMap(({ node, position }) =>
