@@ -95,6 +95,7 @@ import {
   restoreSample,
   sampleRevision,
   savedContent,
+  savedVersion,
   saveVersion,
   renameSampleVersion,
   setSampleMain,
@@ -1817,6 +1818,19 @@ export function sampleCommands(
                 ? "no"
                 : "yes";
             },
+            (chapter_id, revision_id) => {
+              const doc = docOf(chapter_id);
+              const saved = doc && savedVersion(doc, revision_id);
+              if (!saved) return undefined;
+              const { revision, version } = saved;
+              return {
+                ready_saved_utc_ms: revision.saved_utc_ms,
+                ready_version_no: version.version_no,
+                ...(version.label === null
+                  ? {}
+                  : { ready_version_label: version.label }),
+              };
+            },
           ),
         };
       }),
@@ -3382,7 +3396,12 @@ export function sampleCommands(
           { file_name, size_bytes: SAMPLE_PACKAGE_BYTES },
           path,
         );
-        return { status: "accepted" as const, job_id: req.op_id, path };
+        return {
+          status: "accepted" as const,
+          job_id: req.op_id,
+          path,
+          replace_existing: existed,
+        };
       });
     },
     vaultJobFolderShow: (req) =>

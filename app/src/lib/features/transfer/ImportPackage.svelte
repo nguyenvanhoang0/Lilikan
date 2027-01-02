@@ -345,6 +345,11 @@
               </li>
             {/each}
           </ul>
+          {#if preview.newer_unreadable}
+            <div class="notice" role="note">
+              {t("transfer.import.newer_unreadable_folder")}
+            </div>
+          {/if}
           {@render partial(preview.unsupported)}
           {#if preview.other_library}
             <div class="notice" role="note">

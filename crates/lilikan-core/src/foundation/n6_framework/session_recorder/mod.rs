@@ -532,6 +532,16 @@ pub(in crate::foundation) fn keep_recording_off(
     super::configuration::turn_recording_off(vault, &scopes, now)
 }
 
+/// Như `keep_recording_off`, với nhật ký của kho đã đóng hay đã hỏng: đóng kho khép khoảng tắt ghi, nên khoảng
+/// khép mà sau đó chưa ghi gì nữa vẫn là đang tắt (P-C50). Bật lại rồi chưa làm gì thì cũng ra tắt.
+pub(in crate::foundation) fn keep_last_recording_choice(
+    vault: &Vault,
+    now: crate::common::UtcMs,
+) -> Result<(), AppError> {
+    let scopes = storage::last_recording_off(vault)?;
+    super::configuration::turn_recording_off(vault, &scopes, now)
+}
+
 impl<'a> SessionRecorder<'a> {
     /// Khép các phiên và khoảng chưa đo còn mở từ lần mở kho trước.
     /// Lỗi ghi dùng mã của Vault.

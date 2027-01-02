@@ -93,7 +93,7 @@ test("case 1, 7: Progress opens the exact published text beside the chapter, com
   await expect(page.getByText(`v1 · đã đăng ${today()}`).first()).toBeVisible();
   // Địa chỉ là của Chương: tải lại không mở lại bản cũ.
   expect(await page.evaluate(() => globalThis.location.hash)).toBe(chapter);
-  await button(page, "So sánh với bản đang viết").click();
+  await button(page, "So với bản đang viết").click();
   await expect(revision(page).filter({ hasText: "Hai." })).toHaveCount(1);
   await button(page, "Đóng so sánh").first().click();
   await expect(writing(page)).toHaveText("Một. Hai.");

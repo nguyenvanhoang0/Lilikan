@@ -1,6 +1,8 @@
 // Chữ dựng từ dữ liệu của màn nhập gói và xuất Markdown (phiếu P-B85).
 import { t } from "../../i18n/translate";
 import messages from "../../i18n/vi.json";
+import type { AppError } from "../../types/gen/AppError";
+import { unsupportedParts } from "../settings/backup-text";
 import own from "./vi.json";
 import {
   takenKinds,
@@ -69,6 +71,15 @@ export function packageDone({ files, size_bytes = 0 }: ExportResult): string {
     file: files[0] ?? "",
     size: fileSize(size_bytes),
   });
+}
+
+// Câu riêng của lượt xuất gói; `null` thì dùng bảng lỗi chung (phiếu P-C50).
+export function packageError(error: AppError): string | null {
+  if (error.code === "input.too_large") return t("transfer.package.too_large");
+  const parts = unsupportedParts(error);
+  return parts !== null && parts.length > 0
+    ? t("transfer.package.missing_part", { parts: parts.join(", ") })
+    : null;
 }
 
 // Loại mới của lõi mà màn chưa có tên thì gọi chung.

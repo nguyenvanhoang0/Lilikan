@@ -90,6 +90,18 @@ let discardAskedBy: WritingSession | null = null;
 let screensAsked: { readonly dropSession: boolean } | null = null;
 // Tác giả đã chọn bỏ phần của các màn khác trong lượt đóng này: không hỏi lại chúng.
 let screensDropped = false;
+// Việc nền mà đóng cửa sổ sẽ cắt ngang (xuất gói, P-C50). `running` trả `null` khi chắc chắn không có việc nào.
+export interface ClosingWork {
+  readonly running: () => Promise<boolean> | null;
+  // Mở hộp hỏi, hoặc đưa focus về hộp khi nó đang mở.
+  readonly ask: () => void;
+  readonly stop: () => Promise<void>;
+}
+let closingWork: ClosingWork | null = null;
+// Hộp hỏi dừng việc đang mở; và tác giả đã chọn dừng trong lượt đóng này. Việc chỉ bị dừng ở bước cuối, khi cửa sổ
+// chắc chắn đóng.
+let workAsked = false;
+let stopsWork = false;
 // Mở hộp hỏi chung, hoặc đưa focus về hộp khi nó đang mở.
 let askAboutScreens: (() => void) | null = null;
 // Khung đang giữ quyền viết tiếp sau khi thao tác đóng bị hủy.
@@ -137,6 +149,14 @@ export function onScreensAsked(ask: () => void): () => void {
   };
 }
 
+// Màn có việc nền không được cắt ngang đăng ký ở đây.
+export function onWorkAsked(work: ClosingWork): () => void {
+  closingWork = work;
+  return () => {
+    if (closingWork === work) closingWork = null;
+  };
+}
+
 // Bố cục Soạn thảo (P-E68): lỗi ghi không giữ cửa sổ lại, nên không đi qua các màn đã đăng ký lưu.
 export function onWindowClosing(write: () => Promise<void>): () => void {
   lastWrite = write;
@@ -166,6 +186,8 @@ function cancelClose(): void {
   discardAskedBy = null;
   screensAsked = null;
   screensDropped = false;
+  workAsked = false;
+  stopsWork = false;
   windowClosing = false;
 }
 
@@ -181,6 +203,10 @@ function runClose(run: () => Promise<boolean>): Promise<boolean> {
 // trước đã bị hủy vì lưu lỗi và phần đang sửa vẫn chưa lưu được thì hỏi tác giả thay vì chốt lại. Hộp hỏi đang
 // mở thì không bắt đầu lượt chờ mới, chỉ đưa focus về hộp (P-B13, bất biến 3).
 export function requestWindowClose(): Promise<boolean> {
+  if (workAsked) {
+    closingWork?.ask();
+    return Promise.resolve(false);
+  }
   if (screensAsked !== null) {
     askAboutScreens?.();
     return Promise.resolve(false);
@@ -192,10 +218,25 @@ export function requestWindowClose(): Promise<boolean> {
   return runClose(closeWindow);
 }
 
-// Thứ tự khi đóng (P-E60, bất biến 4): các màn đã đăng ký, hỏi nếu cần, rồi mới khép hoặc bỏ phiên viết.
+// Tác giả chọn dừng việc nền rồi đóng: đi tiếp lượt đóng, việc dừng ở bước cuối. `true` là được hủy cửa sổ.
+export function stopWorkAndClose(): Promise<boolean> {
+  if (!workAsked) return Promise.resolve(false);
+  workAsked = false;
+  stopsWork = true;
+  return runClose(closeWindow);
+}
+
+// Thứ tự khi đóng (P-E60, bất biến 4): hỏi về việc nền (P-C50), các màn đã đăng ký, hỏi nếu cần, rồi mới khép hoặc bỏ phiên viết.
 async function closeWindow(): Promise<boolean> {
   const generation = closeGeneration;
   windowClosing = true;
+  const working = stopsWork ? null : (closingWork?.running() ?? null);
+  if (working !== null && (await working)) {
+    if (generation !== closeGeneration) return false;
+    workAsked = true;
+    closingWork?.ask();
+    return false;
+  }
   if (hasPendingSaves() && !(await settleScreens(generation, false)))
     return false;
   return endAndMeasure(generation);
@@ -242,6 +283,9 @@ function dropAndMeasure(generation: number): Promise<boolean> {
 
 async function measure(generation: number): Promise<boolean> {
   await Promise.all([sendPendingMeasures(), sendPendingMarks(), lastWrite?.()]);
+  // Quá hạn thì vẫn đóng: tệp tạm còn lại được dọn ở lần mở sau.
+  if (stopsWork && closingWork !== null && generation === closeGeneration)
+    await withDeadline(closingWork.stop());
   // Giữ trạng thái đang đóng: cửa sổ sắp bị hủy, trừ khi thao tác đóng đã bị hủy trong lúc chờ (P-B13).
   return generation === closeGeneration;
 }

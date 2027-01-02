@@ -10,7 +10,8 @@
     "answer": {
       "status": "accepted",
       "job_id": "$first",
-      "path": "$path"
+      "path": "$path",
+      "replace_existing": false
     }
   },
   {
@@ -39,7 +40,8 @@
     "answer": {
       "status": "accepted",
       "job_id": "$first",
-      "path": "$path"
+      "path": "$path",
+      "replace_existing": false
     }
   },
   {
@@ -53,7 +55,8 @@
     "answer": {
       "status": "accepted",
       "job_id": "$second",
-      "path": "$path"
+      "path": "$path",
+      "replace_existing": false
     }
   },
   {
@@ -97,7 +100,8 @@
     "answer": {
       "status": "accepted",
       "job_id": "$third",
-      "path": "$path"
+      "path": "$path",
+      "replace_existing": true
     }
   },
   {

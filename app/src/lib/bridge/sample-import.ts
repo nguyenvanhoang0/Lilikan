@@ -61,6 +61,7 @@ export function sampleImportPreview(
     conflicts: [],
     story_copy_blocked: null,
     other_library: false,
+    newer_unreadable: false,
     job_id: req.op_id,
     scope: { kind: "story", id: story?.story_id ?? "" },
     snapshot_commit_seq: 355,

@@ -377,8 +377,9 @@ struct BatchMark {
 }
 
 /// Hàng của lượt kèm trạng thái. Nhãn đặt sau xét theo giờ trước, trùng giờ mới xét `rowid`, vì sau phục hồi
-/// `rowid` không còn là thứ tự ghi. Nhãn đã hoàn tác hay thu hồi không còn hiệu lực nên không cản. Hàng hết
-/// hiệu lực vì bị thay thì hàng thay nó mang đúng giờ thu hồi; không có hàng đó là đã hoàn tác riêng.
+/// `rowid` không còn là thứ tự ghi. Nhãn đã hoàn tác hay thu hồi không còn hiệu lực nên không cản, kể cả khi
+/// chính nó đã thay hàng này (P-C50). Hàng hết hiệu lực vì bị thay thì hàng thay nó mang đúng giờ thu hồi;
+/// không có hàng đó là đã hoàn tác riêng.
 fn batch_marks(conn: &Connection, batch_id: Uuid) -> Result<Vec<BatchMark>, AppError> {
     let language = primary_sql(&mark_language_sql("mark"));
     let other = primary_sql(&mark_language_sql("later"));
@@ -388,14 +389,17 @@ fn batch_marks(conn: &Connection, batch_id: Uuid) -> Result<Vec<BatchMark>, AppE
                     EXISTS (
                         SELECT 1 FROM work_progress later
                         WHERE later.context_id = mark.context_id AND later.chapter_id = mark.chapter_id
-                          AND later.progress_id <> mark.progress_id
                           AND later.stage_code IN ('planned', 'writing', 'draft_done', 'edited')
-                          AND CASE WHEN mark.revoked_utc_ms IS NULL
-                              THEN later.revoked_utc_ms IS NULL
-                                   AND (later.confirmed_utc_ms, later.rowid) > (mark.confirmed_utc_ms, mark.rowid)
-                              ELSE later.stage_code = mark.stage_code
-                                   AND later.confirmed_utc_ms = mark.revoked_utc_ms END
+                          AND later.revoked_utc_ms IS NULL
+                          AND (later.confirmed_utc_ms, later.rowid) > (mark.confirmed_utc_ms, mark.rowid)
                           AND {other} = {language})
+                    AND (mark.revoked_utc_ms IS NULL OR EXISTS (
+                        SELECT 1 FROM work_progress later
+                        WHERE later.context_id = mark.context_id AND later.chapter_id = mark.chapter_id
+                          AND later.progress_id <> mark.progress_id
+                          AND later.stage_code = mark.stage_code
+                          AND later.confirmed_utc_ms = mark.revoked_utc_ms
+                          AND {other} = {language}))
              FROM work_progress mark WHERE mark.batch_id = ?1 ORDER BY mark.rowid"
         ))?
         .query_map([batch_id.as_bytes()], |row| {

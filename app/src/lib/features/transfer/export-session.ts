@@ -40,6 +40,8 @@ interface Run {
   // Nơi lưu của việc: thư mục đã gửi, hoặc tệp gói mà hộp lưu của lõi trả về.
   target: string;
   jobId: string | null;
+  // Tác giả đã đồng ý thay tệp ở `target`, ở hộp của app hay hộp lưu của Windows.
+  replaces: boolean;
   // Chưa biết lượt gửi tới đâu: gửi lại phải dùng `op_id` cũ (MHT-06).
   unanswered: boolean;
   cancelling: boolean;
@@ -84,12 +86,18 @@ function packageRequest(storyId: string): Request {
   };
 }
 
-// Lượt gửi lại. Gói đã được lõi nhận thì gửi đúng tệp đã chọn, không mở lại hộp lưu.
-function resent({ request, target }: Run, changes: Changes): Request {
+// Lượt gửi lại. Gói đã được lõi nhận thì gửi đúng tệp đã chọn kèm lời đồng ý thay, không mở lại hộp lưu và không hỏi
+// lại (phiếu P-C50).
+function resent({ request, target, replaces }: Run, changes: Changes): Request {
   return request.kind === "package"
     ? {
         kind: "package",
-        req: { ...request.req, path: target || null, ...changes },
+        req: {
+          ...request.req,
+          path: target || null,
+          replace_existing: replaces,
+          ...changes,
+        },
       }
     : { kind: "markdown", req: { ...request.req, ...changes } };
 }
@@ -99,6 +107,8 @@ export class ExportSession {
   #current: ExportState;
   #run: Run | null = null;
   #picking = false;
+  // Lượt xuất gói mà lõi đã nhận và chưa biết kết cục. Đổi kho thì thẻ mất nhưng lõi vẫn ghi tiếp (phiếu P-C50).
+  #packageJob: string | null = null;
   #notify: () => void = () => undefined;
   readonly #subscribe = createSubscriber((update) => {
     this.#notify = update;
@@ -197,6 +207,33 @@ export class ExportSession {
     }
     // Đang thôi hỏi tiến độ thì phải hỏi tiếp mới biết việc đã dừng.
     if (!this.#stale(run)) this.#checkAgain();
+  }
+
+  get hasPackage(): boolean {
+    return this.#packageJob !== null;
+  }
+
+  // Cửa sổ sắp đóng: còn gói đang ghi dở hay không. Hỏi lõi vì việc của kho trước không còn ai theo dõi.
+  async packageRunning(): Promise<boolean> {
+    const jobId = this.#packageJob;
+    if (jobId === null) return false;
+    const running = await this.#app.vaultJobStatus({ job_id: jobId }).then(
+      ({ phase }) => phase === "queued" || phase === "running",
+      // Không hỏi được thì không giữ cửa sổ: tệp tạm được dọn ở lần mở sau.
+      () => false,
+    );
+    if (!running && this.#packageJob === jobId) this.#packageJob = null;
+    return running;
+  }
+
+  // Dừng lượt đang ghi rồi chờ lõi dọn xong tệp tạm.
+  async stopPackage(): Promise<void> {
+    const jobId = this.#packageJob;
+    if (jobId === null) return;
+    await this.#app
+      .vaultJobCancel({ job_id: jobId, op_id: newOpId() })
+      .catch(() => undefined);
+    while (await this.packageRunning()) await this.#pause();
   }
 
   async pickDirectory(): Promise<void> {
@@ -298,6 +335,7 @@ export class ExportSession {
           ? request.req.path
           : request.req.directory) ?? "",
       jobId: null,
+      replaces: request.req.replace_existing,
       unanswered: false,
       cancelling: false,
     };
@@ -316,7 +354,7 @@ export class ExportSession {
     try {
       const submission =
         request.kind === "package"
-          ? await this.#app.vaultPackageExport(request.req)
+          ? await this.#sendPackage(run, request.req)
           : await this.#app.vaultExport(request.req);
       if (this.#stale(run)) return;
       if (submission.status === "cancelled") {
@@ -325,8 +363,6 @@ export class ExportSession {
         return;
       }
       run.jobId = submission.job_id;
-      if ("path" in submission && typeof submission.path === "string")
-        run.target = submission.path;
       if (run.cancelling) {
         run.cancelling = false;
         await this.cancel();
@@ -339,6 +375,17 @@ export class ExportSession {
       const { job } = this.#live();
       if (job) this.#update({ job: { ...job, phase: "failed", error } });
     }
+  }
+
+  // Nhớ tệp mà hộp lưu trả về, và việc đang ghi kể cả khi thẻ của nó đã mất.
+  async #sendPackage(run: Run, req: VaultPackageExportReq) {
+    const submission = await this.#app.vaultPackageExport(req);
+    if (submission.status === "accepted") {
+      run.target = submission.path;
+      run.replaces = submission.replace_existing;
+      this.#packageJob = submission.job_id;
+    }
+    return submission;
   }
 
   // Hỏi tiến độ theo `[goi] chu_ky_hoi_tien_do` tới khi việc kết thúc, kể cả khi màn đã đóng. Lượt hỏi lỗi không
@@ -365,6 +412,7 @@ export class ExportSession {
       if (this.#stale(run) || job === null) return;
       const { phase, item_count, error } = status;
       const active = phase === "queued" || phase === "running";
+      if (!active && this.#packageJob === jobId) this.#packageJob = null;
       this.#patchJob({
         phase,
         item_count,

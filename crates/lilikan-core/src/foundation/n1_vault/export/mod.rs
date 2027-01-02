@@ -7,7 +7,7 @@ mod package_archive;
 mod snapshot;
 mod tree;
 
-pub use package_archive::{PackageExport, PackageExportRequest};
+pub use package_archive::{PackageExport, PackageExportRequest, temporary_name};
 
 use std::{
     num::NonZeroU32,

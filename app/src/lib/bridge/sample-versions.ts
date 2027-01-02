@@ -356,6 +356,16 @@ export const savedContent = (
   revisionId: string,
 ): JsonValue | undefined => bookOf(doc).contents[revisionId];
 
+// Giờ lưu, số và tên phiên bản của một bản đã lưu, trống khi bản đó không còn.
+export function savedVersion(doc: VersionedDoc, revisionId: string) {
+  const { versions, revisions } = bookOf(doc).list;
+  const revision = revisions.find((item) => item.revision_id === revisionId);
+  const version = versions.find(
+    (item) => item.version_id === revision?.version_id,
+  );
+  return revision && version ? { revision, version } : undefined;
+}
+
 export function sampleRevision(
   doc: VersionedDoc,
   revisionId: string,

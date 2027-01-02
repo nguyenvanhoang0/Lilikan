@@ -297,7 +297,26 @@
           aria-current={current || undefined}
           onkeydown={(event) => onrowkey(event, version)}
         >
-          <div class="head">
+          <!-- Nút ⋯ nổi ở góc phải dòng tên, nên dòng nhãn bên dưới vẫn dùng trọn bề rộng; đang đổi tên thì nó theo nhãn
+               xuống dòng dưới, nhường trọn dòng cho ô (HD-530, HD-532). -->
+          <div class="head" class:renaming={renaming === id}>
+            {#if menuOf(version).length > 0}
+              <span class="menu">
+                <MenuButton
+                  items={menuOf(version)}
+                  label={t("versions.panel.menu", {
+                    version: versionNumber(version),
+                  })}
+                  variant="quiet"
+                  onselect={(item) =>
+                    void (item === "rename"
+                      ? startRename(version)
+                      : followLast(id))}
+                >
+                  ⋯
+                </MenuButton>
+              </span>
+            {/if}
             {#if renaming === id}
               <input
                 data-rename
@@ -323,21 +342,6 @@
             {/if}
             {#if current}
               <span class="tag">{t("versions.panel.working")}</span>
-            {/if}
-            {#if menuOf(version).length > 0}
-              <MenuButton
-                items={menuOf(version)}
-                label={t("versions.panel.menu", {
-                  version: versionNumber(version),
-                })}
-                variant="quiet"
-                onselect={(item) =>
-                  void (item === "rename"
-                    ? startRename(version)
-                    : followLast(id))}
-              >
-                ⋯
-              </MenuButton>
             {/if}
           </div>
           <small>
@@ -553,16 +557,38 @@
   }
 
   .head {
+    display: flow-root;
+  }
+
+  /* Nút cao hơn dòng tên; phần thừa không được lấn vào dòng nhãn. */
+  .menu {
+    float: inline-end;
+    margin-block-end: calc(-1 * var(--space-2));
+    margin-inline-start: var(--space-2);
+  }
+
+  .renaming {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0 var(--space-2);
+    gap: var(--space-1) 0;
+  }
+
+  .renaming .menu {
+    order: 1;
+    margin-block-end: 0;
+    margin-inline-start: auto;
   }
 
   /* Nút ⋯ không làm hàng tên cao thêm. */
   .head :global(.trigger) {
     block-size: var(--space-5);
-    margin-inline-start: auto;
+  }
+
+  /* Cộng với dấu cách giữa các phần là khoảng `--space-2`. */
+  b,
+  .tag {
+    margin-inline-end: var(--space-1);
   }
 
   b {
@@ -571,7 +597,8 @@
   }
 
   input {
-    flex: 1;
+    box-sizing: border-box;
+    flex: 1 0 100%;
     min-inline-size: 0;
     padding: 0 var(--space-1);
     border: var(--border-width) solid var(--color-control-line);
@@ -605,6 +632,7 @@
 
   /* A24 `.vtag`. */
   .tag {
+    display: inline-block;
     padding: 0 var(--space-2);
     border-radius: var(--radius-pill);
     background: var(--color-selected);

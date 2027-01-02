@@ -8,7 +8,13 @@ use super::super::{
     file_errors::{sharing_violation, wait_while_busy, with_file_retry},
     storage::{DbFile, Vault, WorkspaceHealth},
 };
-use crate::common::{clock::Clock, error::AppError};
+use crate::{
+    common::{clock::Clock, error::AppError},
+    foundation::n6_framework::{
+        configuration::{MachineSettings, cfg_machine_settings_restore},
+        session_recorder::keep_last_recording_choice,
+    },
+};
 
 /// Bản làm việc ở `directory` có hỏng hay mất thật không. Chưa đọc được thì trả `op.timeout`, kho đang được
 /// tiến trình khác giữ trả `vault.locked`: hai trường hợp đó không được coi là hỏng (P-G11, ca 3, 6b).
@@ -68,4 +74,13 @@ pub fn carry_journal(from: &Path, to: &Path, clock: &dyn Clock) -> Result<bool, 
         with_file_retry(clock, || fs::rename(staged(suffix), to.join(name(suffix))))?;
     }
     Ok(true)
+}
+
+/// Kho hỏng mất luôn bản chép thiết lập mà nhật ký của máy còn: «Ghi hoạt động» lấy theo nhật ký đó, bỏ lựa chọn
+/// mà lượt dựng đã lấy từ nhật ký của gói (P-C50). Gọi sau `carry_journal`, khi kho ở `directory` đang đóng.
+pub fn recording_from_journal(directory: &Path) -> Result<(), AppError> {
+    let vault = Vault::open(directory)?;
+    let now = vault.utc_now_ms()?;
+    cfg_machine_settings_restore(&vault, &MachineSettings::default(), now)?;
+    keep_last_recording_choice(&vault, now)
 }

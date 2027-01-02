@@ -5,4 +5,8 @@ export type VaultImportPackage = {
 /**
  * Gửi lại ở `package_path` để xem trước gói này.
  */
-path: string, scope: VaultPackageScope, story_title: string | null, published_utc_ms: number, };
+path: string, scope: VaultPackageScope, story_title: string | null, published_utc_ms: number, 
+/**
+ * Còn bản mới hơn của cùng phạm vi nhưng không đọc được (P-C50).
+ */
+newer_unreadable: boolean, };

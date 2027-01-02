@@ -24,6 +24,7 @@ use crate::{
             preview_take_over, undo_take_over,
         },
         definition::{NewDefinition, ValueKind, create_definition},
+        lifecycle::list_merges,
         list_profiles,
         profile::restore_profile,
         scope::{reference_profile, unreference_profile},
@@ -571,6 +572,47 @@ fn undo_needs_a_recorded_take_over_and_a_usable_shared_profile() {
     assert!(case.dir.workspace().execute(forget, []).unwrap() > 0);
     let before = case.everything();
     refused(&case, case.undo(own), &before);
+}
+
+// Nghiệm thu P-C50, hàng 7: chỗ của lượt gộp cũ đã sang bản riêng thì lượt đó không báo hoàn tác được. Hoàn tác
+// bản riêng trước thì lượt gộp gỡ lại được.
+#[test]
+fn a_merge_whose_places_were_taken_over_cannot_be_undone() {
+    let case = Case::new();
+    let (old, shared) = (case.shared("Sáu đò"), case.shared(SAU));
+    let hanh = case.profile("Hạnh");
+    case.father(case.story, hanh, old);
+    let merge = merge_profiles(&case.vault, OpId::new(), old, shared, 5).unwrap();
+    let can_undo = || {
+        let merges = list_merges(&case.vault, shared).unwrap();
+        assert_eq!(merges.len(), 1);
+        (merges[0].can_undo, merges[0].blocked_by)
+    };
+    assert_eq!(can_undo(), (true, None));
+
+    let own = case.take_over(shared).id;
+    assert_eq!(case.fathers(hanh), [own]);
+    assert_eq!(can_undo(), (false, None));
+    let before = case.everything();
+    refused(&case, undo_merge(&case.vault, merge, 25), &before);
+
+    case.undo(own).unwrap();
+    assert_eq!(can_undo(), (true, None));
+    undo_merge(&case.vault, merge, 31).unwrap();
+    assert_eq!(case.fathers(hanh), [old]);
+}
+
+// Nghiệm thu P-C50, hàng 7b: Truyện chưa dùng hồ sơ Dùng chung (ca 7b của P-G82) thì lượt nối lại không tự từ
+// chối hồ sơ ở Lưu trữ; lượt hoàn tác phải tự xét.
+#[test]
+fn an_unused_shared_profile_in_the_archive_refuses_the_undo() {
+    let case = Case::new();
+    let shared = case.shared(SAU);
+    let report = case.take_over(shared);
+    assert_eq!(report.moved, Some(uses(0, 0)));
+    case.archive(shared);
+    let before = case.everything();
+    refused(&case, case.undo(report.id), &before);
 }
 
 // Kề ca 9: bản riêng đã vào Lưu trữ hay đã vào một lượt gộp thì không tự tháo ra.

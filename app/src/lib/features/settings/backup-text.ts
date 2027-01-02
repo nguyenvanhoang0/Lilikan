@@ -107,16 +107,15 @@ function tableModule(tableName: string): string | undefined {
   )?.[1];
 }
 
-function unreadableMessage(error: AppError): {
-  message: string;
-  closeOnly: boolean;
-} | null {
+// Tên các phần làm hỏng cả lượt vì bản này chưa đóng gói được; `null` là lỗi khác. Màn xuất gói có câu riêng cho cùng
+// lỗi này (phiếu P-C50).
+export function unsupportedParts(error: AppError): readonly string[] | null {
   if (error.code !== "io.unreadable" || !error.fields?.length) return null;
-  let closeOnly = false;
+  let unsupported = false;
   const labels: string[] = [];
   for (const { field, reason_key } of error.fields) {
     if (!NO_RETRY_UNREADABLE_REASONS.has(reason_key)) continue;
-    closeOnly = true;
+    unsupported = true;
     const code =
       reason_key === "missing_codec"
         ? field
@@ -126,7 +125,15 @@ function unreadableMessage(error: AppError): {
     const label = code === undefined ? undefined : moduleLabel(code);
     if (label !== undefined && !labels.includes(label)) labels.push(label);
   }
-  if (!closeOnly) return null;
+  return unsupported ? labels : null;
+}
+
+function unreadableMessage(error: AppError): {
+  message: string;
+  closeOnly: boolean;
+} | null {
+  const labels = unsupportedParts(error);
+  if (labels === null) return null;
   return {
     closeOnly: true,
     message:

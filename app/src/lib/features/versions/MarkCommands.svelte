@@ -4,6 +4,7 @@
   import { t } from "../../i18n/translate";
   import type { DocTarget } from "../../types/gen/DocTarget";
   import Button from "../../ui/basic/Button.svelte";
+  import { iconTip } from "../../ui/overlay/icon-tip.svelte";
   import { studioContext } from "../../workspace/studio-context";
   import CreateVersionDialog from "./CreateVersionDialog.svelte";
   import { liveVersions } from "./live-versions.svelte";
@@ -19,13 +20,15 @@
 
   let { target, revisionId, name, opener }: Props = $props();
 
-  const reasonId = $props.id();
   const studio = studioContext();
   const book = liveVersions();
   const list = $derived(book.listOf(target));
   const version = $derived(list && versionOf(list, opener.versionId));
   const gone = $derived(book.gone.has(revisionId));
   const writable = $derived(!book.writing && book.canWrite(target) && !gone);
+  const reason = $derived(
+    writable || book.writing || gone ? "" : t("versions.mark.cannot_write"),
+  );
   let creating = $state(false);
   // Hộp chỉ dựng từ lần bấm đầu, để tên mốc không nằm thêm một chỗ trong khung.
   let asked = $state(false);
@@ -44,16 +47,14 @@
       onclick={() =>
         void book.compareMark(target, { revisionId, name, opener })}
     />
-    <span aria-describedby={writable ? undefined : reasonId} role="group">
+    <!-- Lý do chỉ ở chú giải: dải trên đầu trang đã nói kho chỉ đọc, thêm một dòng ở đây là bớt một dòng bài. -->
+    <span role="group" {@attach reason ? iconTip(reason) : undefined}>
       <Button
         label={t("versions.mark.create")}
         disabled={!writable}
         onclick={ask}
       />
     </span>
-    {#if !writable && !book.writing && !gone}
-      <small id={reasonId}>{t("versions.mark.cannot_write")}</small>
-    {/if}
   </div>
   {#if asked}
     <CreateVersionDialog
@@ -79,13 +80,17 @@
     flex: none;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-2);
-    padding: var(--space-2) var(--space-3);
+    gap: var(--space-1);
+    padding: var(--space-1) var(--space-3);
   }
 
-  small {
-    color: var(--color-text-muted);
-    font-size: var(--font-size-secondary);
-    line-height: var(--line-height-secondary);
+  /* Cùng cỡ với lệnh ở cột Phiên bản, để hai lệnh chung một dòng ở khung Phụ hẹp. */
+  .commands :global(button) {
+    padding-inline: var(--space-2);
+  }
+
+  /* Nút tắt nuốt sự kiện chuột, nên chú giải không hiện. */
+  span :global(button:disabled) {
+    pointer-events: none;
   }
 </style>

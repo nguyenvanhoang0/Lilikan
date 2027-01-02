@@ -522,3 +522,48 @@ test("the dialog fits a narrow window", async ({ page }) => {
     ),
   ).toBe(true);
 });
+
+test("P-C50 row 12: a quote style that fails after the dialog closed is told, with a retry", async ({
+  page,
+}) => {
+  await seed(page, ["main"]);
+  await visit(page, storyUrl(1));
+  await openSettings(page);
+  await ipc(page).fail("cfgScopeSet", undefined, "db.busy", { hold: true });
+  await style(page, "Thẳng").click();
+  await expect.poll(ipc(page).held).toHaveLength(1);
+  await page.keyboard.press("Escape");
+  await expect(dialog(page)).toHaveCount(0);
+  const [{ callNumber }] = await ipc(page).held();
+  await ipc(page).release("cfgScopeSet", callNumber);
+  await expect(toast(page)).toContainText(
+    "Chưa lưu được kiểu ngoặc kép của “Mùa gió chướng”.",
+  );
+  await button(toast(page), "Thử lại").click();
+  await expect.poll(() => writes(page)).toHaveLength(2);
+  const sent = await writes(page);
+  expect(sent[1]).toEqual(sent[0]);
+  await openSettings(page);
+  await expect(style(page, "Thẳng")).toBeChecked();
+});
+
+test("P-C50 row 12: a quote style that cannot be read is told, and read again on retry", async ({
+  page,
+}) => {
+  await seed(page, ["main"]);
+  await visit(page, storyUrl(1));
+  // Mở Chương đọc thiết lập vài lượt; lượt nào cũng lỗi cho tới khi tác giả bấm «Thử lại».
+  for (let turn = 0; turn < 20; turn += 1)
+    await ipc(page).fail("cfgScopeGet", undefined, "io.unreadable");
+  await go(page, docUrl(1, 1));
+  await expect(writing(page)).toBeVisible();
+  await expect(toast(page)).toContainText("nên khung viết dùng kiểu của máy.");
+  await page.evaluate(() => (window.lilikanSample.faults.length = 0));
+  const reads = async () =>
+    (await ipc(page).calls()).filter(({ command }) => command === "cfgScopeGet")
+      .length;
+  const before = await reads();
+  await button(toast(page), "Thử lại").click();
+  await expect.poll(reads).toBeGreaterThan(before);
+  await expect(toast(page)).toHaveCount(0);
+});

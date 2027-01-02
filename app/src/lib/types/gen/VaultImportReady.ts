@@ -14,7 +14,11 @@ export type VaultImportReady = {
 /**
  * Đường dẫn đã kiểm; `vault_import` nhận lại đúng đường dẫn này để không hỏi lần hai.
  */
-package_path: string, story_title: string | null, package_utc_ms: number, new_count: number, same_count: number, kind_counts: Array<ImportKindCount>, items: Array<ImportItem>, 
+package_path: string, story_title: string | null, package_utc_ms: number, 
+/**
+ * Thư mục vừa chọn còn bản mới hơn của Truyện này nhưng không đọc được (P-C50).
+ */
+newer_unreadable: boolean, new_count: number, same_count: number, kind_counts: Array<ImportKindCount>, items: Array<ImportItem>, 
 /**
  * Mục giống hệt, chỉ phải chọn khi mục ở `pulled_by` của nó được Sao chép.
  */

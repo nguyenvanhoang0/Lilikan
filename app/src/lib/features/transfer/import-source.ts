@@ -124,6 +124,7 @@ export function importPreview(ready: VaultImportReady): ImportPreview {
         ? { id: scope.id, title, blocked: copyReason(ready.story_copy_blocked) }
         : null,
     other_library: ready.other_library,
+    newer_unreadable: ready.newer_unreadable,
     unsupported: ready.unsupported_codecs.map(partName),
   };
 }
@@ -133,6 +134,7 @@ export function foundPackage({
   scope,
   story_title,
   published_utc_ms,
+  newer_unreadable,
 }: VaultImportPackage): FoundPackage {
   return {
     path,
@@ -143,6 +145,7 @@ export function foundPackage({
           ? t("transfer.import.found_library")
           : t("transfer.import.scope_draft"),
     published: publishedAt(published_utc_ms),
+    newer_unreadable,
   };
 }
 

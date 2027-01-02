@@ -47,6 +47,15 @@
       "order": [1, 0, 2]
     },
     {
+      "name": "03 up between two volumes with chapters",
+      "volumes": 3,
+      "places": [0, null, 1, 2],
+      "volume": 2,
+      "before": 1,
+      "volume_order": [0, 2, 1],
+      "order": [0, 1, 3, 2]
+    },
+    {
       "name": "03b every other volume empty",
       "volumes": 3,
       "places": [null, 2, null, 2],

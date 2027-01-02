@@ -6,6 +6,7 @@
   import { MAX_FIRST_CHAPTER } from "../../bridge/story-settings";
   import { QUOTE_STYLES, type QuoteStyle } from "../../editor/auto-pair";
   import { t } from "../../i18n/translate";
+  import { showToast } from "../../shell/toast";
   import type { StoryId } from "../../types/gen/StoryId";
   import Button from "../../ui/basic/Button.svelte";
   import ErrorState from "../../ui/basic/ErrorState.svelte";
@@ -34,7 +35,9 @@
 
   const props: Props = $props();
   // Cố định cho cả đời hộp: lượt ghi có thể kết thúc sau khi trang đã sang Truyện khác.
-  const { library, storyId, mainChapters } = untrack(() => ({ ...props }));
+  const { library, storyId, mainChapters, story } = untrack(() => ({
+    ...props,
+  }));
 
   let open = $state(true);
   let root: HTMLDivElement;
@@ -108,7 +111,17 @@
         // Đã chọn kiểu khác sau đó thì lỗi của lượt này không còn đáng nói.
         if (quoteTurn !== turn) return;
         quoteError = received;
+        if (!open) tellQuoteLost(style);
       }
+    });
+  }
+
+  // Hộp đã đóng trước khi lượt ghi báo lỗi: không còn chỗ nào trong hộp để nói (phiếu P-C50).
+  function tellQuoteLost(style: QuoteStyle): void {
+    showToast({
+      message: t("library.settings.quote_failed", { story }),
+      viewLabel: t("ui.basic.error_state.retry"),
+      onview: () => chooseQuote(style),
     });
   }
 
