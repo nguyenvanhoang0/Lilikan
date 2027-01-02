@@ -23,10 +23,8 @@
     moveError,
     shownName,
   } from "../timeline/labels";
-  import type { SceneWriter, SceneWriterHost } from "../timeline/live";
-  import { sceneWriter } from "../timeline/LiveTimeline.svelte";
+  import { sceneWriter, type SceneFields } from "../../workspace/scene-writer";
   import SceneDialog from "../timeline/SceneDialog.svelte";
-  import type { SceneFields } from "../timeline/timeline";
   import { toolHost } from "../tool-rail/context";
   import {
     chapterItem,
@@ -324,9 +322,7 @@
     };
   });
 
-  // ESLint không đọc được kiểu của hàm xuất từ tệp `.svelte` nên nêu lại ở đây.
-  const openWriter = sceneWriter as (host: SceneWriterHost) => SceneWriter;
-  const writer = openWriter({
+  const writer = sceneWriter({
     app,
     notify: showToast,
     reload: () => {

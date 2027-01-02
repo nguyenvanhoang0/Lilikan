@@ -174,7 +174,13 @@ export const COMMANDS: readonly PaletteCommand[] = [
     ["detach"],
     ["return_to_tab"],
   ]),
-  ...menu("story", { menuKey: "command_palette.menu.views" }, [["toolset"]]),
+  ...menu("story", { menuKey: "command_palette.menu.views" }, [
+    ["toolset"],
+    [
+      "goal",
+      { labelKey: "journey.goal.open", writes: true, writeScope: "vault" },
+    ],
+  ]),
   ...PLACES.map(({ name, titleKey, menuKey }) => ({
     code: `place.${name}`,
     ...openView(titleKey),

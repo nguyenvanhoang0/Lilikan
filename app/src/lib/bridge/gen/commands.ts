@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 55f7a7484bd66c74caab8ad247539e288912f092c4ecd29f7609c5735e5a2b73
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 90eb998c7805a793b9a7c37a6899e96483c588803de2362612e01e6048071f4f
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 71d0c748e9677299fff7e46f729b35aac3018015f607a26d8d337e790d6f014f
 
 import { invoke } from "@tauri-apps/api/core";
@@ -704,10 +704,6 @@ import type { WikiTextLinkListRes } from "../../types/gen/WikiTextLinkListRes";
 import type { WikiTextLinkRelinkReq } from "../../types/gen/WikiTextLinkRelinkReq";
 import type { WikiTextLinkRelinkRes } from "../../types/gen/WikiTextLinkRelinkRes";
 
-type CfgKitApplyReq = unknown; // Chờ ts-rs sinh kiểu.
-type CfgKitApplyRes = unknown; // Chờ ts-rs sinh kiểu.
-type CfgModuleSetReq = unknown; // Chờ ts-rs sinh kiểu.
-type CfgModuleSetRes = unknown; // Chờ ts-rs sinh kiểu.
 type EdNoteAddReq = unknown; // Chờ ts-rs sinh kiểu.
 type EdNoteAddRes = unknown; // Chờ ts-rs sinh kiểu.
 type LibImageReadRes = unknown; // Chờ ts-rs sinh kiểu.
@@ -717,6 +713,8 @@ type TlArcListReq = unknown; // Chờ ts-rs sinh kiểu.
 type TlArcListRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderPickReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderPickRes = unknown; // Chờ ts-rs sinh kiểu.
+type VaultFolderShowReq = unknown; // Chờ ts-rs sinh kiểu.
+type VaultFolderShowRes = unknown; // Chờ ts-rs sinh kiểu.
 
 function isFieldError(field: unknown): field is FieldError {
   return (
@@ -887,20 +885,12 @@ export function cfgIncidentGet(req: CfgIncidentGetReq): Promise<CfgIncidentGetRe
   return invoke<CfgIncidentGetRes>("cfg_incident_get", { req }).catch(throwAppError);
 }
 
-export function cfgKitApply(req: CfgKitApplyReq): Promise<CfgKitApplyRes> {
-  return invoke<CfgKitApplyRes>("cfg_kit_apply", { req }).catch(throwAppError);
-}
-
 export function cfgLocalGet(req: CfgLocalGetReq): Promise<CfgLocalGetRes> {
   return invoke<CfgLocalGetRes>("cfg_local_get", { req }).catch(throwAppError);
 }
 
 export function cfgLocalSet(req: CfgLocalSetReq): Promise<CfgLocalSetRes> {
   return invoke<CfgLocalSetRes>("cfg_local_set", { req }).catch(throwAppError);
-}
-
-export function cfgModuleSet(req: CfgModuleSetReq): Promise<CfgModuleSetRes> {
-  return invoke<CfgModuleSetRes>("cfg_module_set", { req }).catch(throwAppError);
 }
 
 export function cfgScopeGet(req: CfgScopeGetReq): Promise<CfgScopeGetRes> {
@@ -1897,6 +1887,10 @@ export function vaultFolderPick(req: VaultFolderPickReq): Promise<VaultFolderPic
 
 export function vaultFolderRelink(req: VaultFolderRelinkReq): Promise<VaultFolderRelinkRes> {
   return invoke<VaultFolderRelinkRes>("vault_folder_relink", { req }).catch(throwAppError);
+}
+
+export function vaultFolderShow(req: VaultFolderShowReq): Promise<VaultFolderShowRes> {
+  return invoke<VaultFolderShowRes>("vault_folder_show", { req }).catch(throwAppError);
 }
 
 export function vaultImport(req: VaultImportReq): Promise<VaultImportRes> {
