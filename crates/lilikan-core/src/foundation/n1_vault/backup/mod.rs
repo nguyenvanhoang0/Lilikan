@@ -32,7 +32,7 @@ pub(super) use publications::publish_rebuilt_library;
 pub(in crate::foundation::n1_vault) use publications::{
     BackupJournal, JOURNAL, backup_journal, published_with, sync_directory,
 };
-use publications::{Inventory, Source, Verified};
+use publications::{CheckRecord, Inventory, Source, Verified};
 use queue::{Queue, lock};
 pub use support::check_location;
 
@@ -150,7 +150,7 @@ pub enum BackupState {
     Failed,
 }
 
-/// Một thế hệ đã kiểm, dùng đúng mốc trong manifest để báo độ phủ.
+/// Một thế hệ đọc được kê khai, dùng đúng mốc trong manifest để báo độ phủ.
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
 pub struct BackupGeneration {
     /// ID thế hệ, giữ nguyên khi hòa giải hoặc gửi lại việc.
@@ -163,6 +163,14 @@ pub struct BackupGeneration {
     pub published_utc_ms: i64,
     /// Ảnh chụp SQLite của nhật ký đi kèm, theo tệp đang có trong thư mục.
     pub journal: GenerationJournal,
+    /// Đã có lượt đọc kiểm đủ nội dung. Chỉ đọc kê khai thì chưa (P-G59). Không ghi vào biên nhận: biên nhận
+    /// chỉ có ở bản vừa kiểm.
+    #[serde(skip_serializing, default = "checked_by_its_job")]
+    pub checked: bool,
+}
+
+fn checked_by_its_job() -> bool {
+    true
 }
 
 impl BackupGeneration {
@@ -184,12 +192,42 @@ pub struct BackupCoverage {
     pub policy_version: u32,
 }
 
-/// Các thế hệ hợp lệ theo thứ tự công bố. Phần tử cuối là thế hệ hiện hành.
+/// Vì sao một bản không dùng được.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum UnreadableReason {
+    /// Chưa đọc được tệp của bản đó, nên chưa biết nó còn tốt hay không. Không bao giờ dọn.
+    ReadFailed,
+    /// Đọc được mà nội dung sai.
+    Invalid,
+}
+
+/// Bản có thư mục ở nơi lưu mà không dùng được, theo kê khai hoặc theo lần kiểm gần nhất (P-G59).
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct UnreadableGeneration {
+    /// Số thế hệ, lấy từ tên thư mục nên luôn có.
+    pub number: u64,
+    /// Trống khi cả kê khai của bản cũng không đọc được.
+    pub published_utc_ms: Option<i64>,
+    pub reason: UnreadableReason,
+}
+
+/// Các thế hệ dùng được theo thứ tự công bố. Phần tử cuối là thế hệ hiện hành.
 #[derive(Clone, Debug)]
 pub struct BackupStatus {
     pub state: BackupState,
     pub generations: Vec<BackupGeneration>,
+    pub unreadable: Vec<UnreadableGeneration>,
     pub coverage: Option<BackupCoverage>,
+}
+
+/// Kết quả một lượt, để bên gọi biết có gì mới mà báo giao diện.
+#[derive(Debug)]
+pub struct BackupOutcome {
+    pub generation: BackupGeneration,
+    /// Có bản mới, không phải dùng lại bản cũ.
+    pub created: bool,
+    /// Các bản hỏng, không đọc được hay hỏng nhật ký khác với lượt trước.
+    pub problems_changed: bool,
 }
 
 /// Bộ điều phối của kho. Giữ đối tượng này cùng `Vault` trong suốt lần mở.
@@ -219,33 +257,25 @@ impl<'a> Backup<'a> {
         }
     }
 
-    /// Xác thực và hòa giải thế hệ đã công bố của phạm vi.
+    /// Trạng thái và danh sách của phạm vi, chỉ từ kê khai và kết quả kiểm của lượt sao lưu gần nhất (P-G59).
+    /// Không ghi, không dọn, không đổi chỉ dấu: việc đó của lượt sao lưu, sau khi đã kiểm đủ.
     /// Một lượt chụp đang chạy, của phạm vi này hay phạm vi khác, thì đọc kết quả đã chốt và không chờ lượt đó.
-    pub fn status(
-        &self,
-        req: &BackupRequest<'_>,
-        codecs: &CodecRegistry<'_>,
-    ) -> Result<BackupStatus, AppError> {
+    pub fn status(&self, req: &BackupRequest<'_>) -> Result<BackupStatus, AppError> {
         let source = support::source(self.vault, req.scope)?;
         let io = StagingIo(Some(self.clock));
         let root = support::root(io, &support::destination(io, req.destination)?, source)?;
-        let Some(_turn) = self.queue.wait_to_read(req.scope) else {
-            let publication = self.queue.publication(&root);
-            let cached = publication.read().unwrap_or_else(PoisonError::into_inner);
-            let running = lock(&self.queue.state).active == Some((req.scope, true));
-            if running && let Some(status) = cached.as_ref() {
-                return Ok(status.clone());
-            }
-            let inventory = publications::read_committed(self.vault, &root, source, codecs, io)?;
-            let state = if running {
-                BackupState::Running
-            } else {
-                self.settled_state(req, &inventory)?
-            };
-            return Ok(inventory.status(source, state));
+        let turn = self.queue.wait_to_read(req.scope);
+        // Giữ cho tới khi đọc xong, để lượt chụp không dọn bản đang đọc.
+        let publication = self.queue.publication(&root);
+        let _listing = publication.read().unwrap_or_else(PoisonError::into_inner);
+        let running = turn.is_none() && lock(&self.queue.state).active == Some((req.scope, true));
+        let inventory = publications::list_generations(self.vault, &root, source, io, running)?;
+        let state = if running {
+            BackupState::Running
+        } else {
+            self.settled_state(req, &inventory)?
         };
-        let inventory = self.recover(&root, source, codecs, io, |_| Ok(()))?;
-        Ok(inventory.status(source, self.settled_state(req, &inventory)?))
+        Ok(inventory.status(source, state))
     }
 
     /// Tên hiện tại của Truyện hoặc bản thảo độc lập; Toàn Thư viện không có tên nên trả rỗng.
@@ -327,6 +357,33 @@ impl<'a> Backup<'a> {
         })
     }
 
+    /// Như [`Backup::run`], kèm việc danh sách của phạm vi có khác lượt trước không.
+    pub fn run_with_outcome(
+        &self,
+        job_id: Uuid,
+        req: &BackupRequest<'_>,
+        codecs: &CodecRegistry<'_>,
+        cancel: &AtomicBool,
+    ) -> Result<BackupOutcome, AppError> {
+        // Nơi lưu không đọc được thì lượt chạy trả đúng lỗi đó.
+        let before = self.recorded_problems(req).unwrap_or_default();
+        let generation = self.run(job_id, req, codecs, cancel)?;
+        Ok(BackupOutcome {
+            created: generation.id == job_id,
+            problems_changed: before != self.recorded_problems(req)?,
+            generation,
+        })
+    }
+
+    fn recorded_problems(&self, req: &BackupRequest<'_>) -> Result<Vec<CheckRecord>, AppError> {
+        let source = support::source(self.vault, req.scope)?;
+        let io = StagingIo(Some(self.clock));
+        let root = support::root(io, &support::destination(io, req.destination)?, source)?;
+        let mut checks = publications::recorded_checks(self.vault, source, &root)?;
+        checks.retain(|check| !check.is_clean());
+        Ok(checks)
+    }
+
     /// Sau khi ca dùng lưu đã trả thành công mới chuyển việc cuối phiên qua hàng đợi của bên gọi.
     /// Lỗi lưu, gồm `db.disk_full`, giữ nguyên và không gọi lịch sao lưu.
     pub fn after_save<T>(
@@ -351,6 +408,7 @@ impl<'a> Backup<'a> {
         Ok(opened)
     }
 
+    /// Kiểm đủ các bản đã công bố rồi hòa giải chỉ dấu, độ phủ và dọn phần vượt hạn mức.
     fn recover(
         &self,
         root: &Path,
@@ -359,22 +417,14 @@ impl<'a> Backup<'a> {
         io: StagingIo<'_>,
         mut observe: impl FnMut(Boundary<'_>) -> Result<(), AppError>,
     ) -> Result<Inventory, AppError> {
-        let publication = self.queue.publication(root);
-        let mut cached = publication.write().unwrap_or_else(PoisonError::into_inner);
-        let writable = !self.vault.is_read_only();
-        let mut inventory =
-            publications::read_generations(root, source, codecs, io, writable, &mut || {
-                observe(Boundary::BeforeVerify)
-            })?;
+        let mut inventory = publications::scan(root, source, codecs, io, true, &mut || {
+            observe(Boundary::BeforeVerify)
+        })?;
         if let Some(current) = inventory.verified.last_mut() {
             current.load_marker(self.vault, io, root)?;
         }
-        if writable {
-            support::discard_journal_snapshot(self.vault.directory())?;
-            self.finalize(root, source, &mut inventory, io, &mut observe, &mut cached)?;
-        } else {
-            *cached = Some(inventory.status(source, BackupState::Running));
-        }
+        support::discard_journal_snapshot(self.vault.directory())?;
+        self.finalize(root, source, &mut inventory, io, &mut observe)?;
         Ok(inventory)
     }
 
@@ -385,20 +435,19 @@ impl<'a> Backup<'a> {
         inventory: &mut Inventory,
         io: StagingIo<'_>,
         observe: &mut Observe<'_>,
-        cached: &mut Option<BackupStatus>,
     ) -> Result<(), AppError> {
-        // Từ lúc đổi chỉ dấu, cache cũ có thể chứa tên sắp bị dọn.
-        *cached = None;
+        // Chờ lượt hỏi trạng thái đang đọc dở, và giữ lượt mới cho tới khi dọn xong.
+        let publication = self.queue.publication(root);
+        let _publishing = publication.write().unwrap_or_else(PoisonError::into_inner);
         if let Some(newest) = inventory.verified.last() {
             publications::update_pointer(root, io, newest.info.generation)?;
             publications::reconcile(self.vault, source, &inventory.verified)?;
-            let stale = publications::stale(io, root, source, inventory)?;
+            let stale = publications::stale(source, inventory)?;
             if !stale.is_empty() {
                 observe(Boundary::BeforePrune)?;
                 publications::prune(io, root, inventory, &stale)?;
             }
         }
-        *cached = Some(inventory.status(source, BackupState::Running));
         Ok(())
     }
 

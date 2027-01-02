@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Sao lưu tự động, Cài đặt, thanh trạng thái.
 - **Bản sửa của** Không có. [Kiểm định mã 31/12 7:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0748.md), mục 1, 2, 3. TL sửa 31/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0930.md). TL sửa 31/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1130.md). TL sửa 31/12 theo mô phỏng [#1760](https://github.com/nguyenvanhoang0/Lilikan/pull/1760). TL sửa 1/1 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0630.md). TL sửa 1/1 theo mô phỏng [#1957](https://github.com/nguyenvanhoang0/Lilikan/pull/1957). TL sửa 31/12 theo mô phỏng [#1957](https://github.com/nguyenvanhoang0/Lilikan/pull/1957). TL sửa 2/1 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0530.md).
 
-- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N7), Hợp đồng · **Mô phỏng** #1957 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N7), Hợp đồng · **Mô phỏng** #1957 đã duyệt 1/1 · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** —; **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 - **Gấp** (1/1): một bản sao lưu cũ không đọc được thì không tạo được bản mới; phải xong trước beta.
 
@@ -85,9 +85,9 @@ Bảy tệp ở lõi và `default_parameter` ở vỏ Tauri mỗi nơi tự nhú
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -102,4 +102,19 @@ Bảy tệp ở lõi và `default_parameter` ở vỏ Tauri mỗi nơi tự nhú
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 6/6, cộng bước `bat-dau`, `ma-rust`, `ma-ts`. Đọc thêm vì phiếu sửa chính các chỗ đó: phần còn lại của `backup/`, `reader.rs`, `jobs.rs`, `automatic.rs`, `manual.rs`, `SettingsPage`, `StudioStatus`, `StatusBar`.
+- **Đã xong** Một bản cũ không đọc được không còn chặn bản mới và không bao giờ bị dọn. Hỏi trạng thái chỉ đọc kê khai. Kết quả kiểm nằm ở khóa phụ `checks` của biên nhận. Lượt không có gì khác thì không báo; giao diện gom các lần báo liền nhau. Phần 2: `common/defaults.rs`, phiên bản định dạng gói chỉ đọc ở `package/manifest.rs`.
+- **Số đo** kho 2 triệu từ, 24 Truyện, 7 gói Toàn Thư viện, `--release` trên Linux. Một lần hỏi Toàn Thư viện: 162 MB, 1,58 giây → 1,1 MB, 11 ms. Hỏi đủ 24 Truyện: 38,6 MB, 357 ms → 21,0 MB, 205 ms.
+- **Kiểm** ở thân PR #1982. Người kiểm (Windows) còn chờ.
+- **Ngoài phạm vi ghi** `import/limits.rs` (đọc phiên bản gói ở một nơi), `m02_wiki/shared_stamp/tests.rs` (hai chỗ gọi `status`, nay bớt một tham số).
+- **Ca cũ đổi** 12 ca lõi của P-A16, P-G15, P-G65 từng nhờ lượt hỏi trạng thái để dọn và hòa giải, nay gọi thẳng phần đầu của lượt sao lưu; `c21` tiêm lỗi vào kê khai thay vì gói. Ba ca đổi kỳ vọng vì một bản không đọc được không còn làm dừng lượt (c20, hai ca `review_r2`).
+- **Sửa vòng 1 (2/1)** lấy `main`, sinh lại `gen/commands.ts`; Cài đặt nói thêm «Một bản cũ bị hỏng: 24/12» ở cùng dòng, thanh trạng thái không nói (TL câu 1). Ba ca giao diện đỏ trước khi sửa.
+- **Chỗ lệch bản sao** ba câu ghi chú không có trong bản sao; [nợ hình](../phat-trien/no-hinh/P-G59.md).
+- **Xung đột** #1667, #1734, #1814, #1931, #1960: bên gộp sau lấy `main`. `Backup::status` bớt tham số `codecs`, nên ca mới của các PR đó có thể phải sửa chỗ gọi.
+- **Tiêu hao** 1 phiên; hạn mức không đo được trong phiên này.
+
+**Câu hỏi cho TL**
+
+Ba câu đầu TL đã trả lời 2/1: bản hỏng nói ở Cài đặt (đã làm); mục «Sao lưu gần nhất» tắt thì không hiện; không thêm tham số. Còn một câu:
+
+4. Gói do bản Lilikan mới hơn tạo đang được lõi xếp là sai nội dung (có từ trước phiếu này), nên Cài đặt cũng ghi là «bị hỏng» và gói đó vẫn bị dọn. Chỉ gặp khi tác giả cài lùi bản. Có cần tách riêng ở phiếu sau không?

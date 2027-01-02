@@ -4,7 +4,7 @@
   import { scopeKey } from "../../bridge/backup-commands";
   import { t } from "../../i18n/translate";
   import Button from "../../ui/basic/Button.svelte";
-  import { backupDate } from "./backup-text";
+  import { backupDate, oldBackupsNote } from "./backup-text";
   import CoverageRow from "./CoverageRow.svelte";
   import { rowsInShort, type ScopeRow } from "./scope-rows";
   import StateMark from "./StateMark.svelte";
@@ -43,7 +43,12 @@
   {#each shown as row (scopeKey(row.scope))}
     <CoverageRow>
       <span role="cell"><strong title={row.title}>{row.title}</strong></span>
-      <span role="cell" class="when">{latest(row)}</span>
+      <span role="cell" class="when">
+        {latest(row)}
+        {#if oldBackupsNote(row.listing.unreadable)}
+          <small data-old-backups>{oldBackupsNote(row.listing.unreadable)}</small>
+        {/if}
+      </span>
       <span
         role="cell"
         class="state"
@@ -90,6 +95,11 @@
   .when {
     color: var(--color-text-muted);
     white-space: nowrap;
+  }
+  .when small {
+    display: block;
+    font-size: inherit;
+    white-space: normal;
   }
   .state {
     display: flex;

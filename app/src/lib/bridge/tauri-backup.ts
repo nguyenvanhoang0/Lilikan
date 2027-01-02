@@ -131,6 +131,7 @@ export function tauriBackup(context: TauriBackupContext): BackupSample {
         state: res.state,
         // P-A35 trả thế hệ từ cũ tới mới; giao diện chọn phần tử đầu làm bản mới nhất.
         generations: [...res.generations].reverse(),
+        unreadable: res.unreadable,
         coverage: res.coverage
           ? {
               generation_id: res.coverage.generation_id,

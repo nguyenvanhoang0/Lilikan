@@ -11,6 +11,7 @@ use lilikan_core::{
     common::id::{OpId, StoryId},
     foundation::{
         n1_vault::{
+            backup::{UnreadableGeneration, UnreadableReason},
             core_events::CoreEvent,
             opening::{VaultOpenReq, vault_open},
             package::{CaptureRequest, HistoryPolicy, PackageScope, capture_package},
@@ -23,7 +24,7 @@ use lilikan_core::{
 };
 use rusqlite::Connection;
 
-use super::*;
+use super::{manual::VaultBackupUnreadable, *};
 use crate::tests::{Harness, failure_codes, finish, with_recorder};
 
 const WAIT: Duration = Duration::from_secs(15);
@@ -382,4 +383,26 @@ fn fact_codec_is_registered_for_backup_and_restore() {
     ] {
         assert_eq!(result.unwrap_err().code, "input.invalid");
     }
+}
+
+// Nghiệm thu P-G59 ca 1, 3, 7: bản không dùng được đi ra giao diện đúng hình dạng mà `backup-b28.spec.js` đọc.
+#[test]
+fn unusable_packages_match_the_shared_sample() {
+    let sample: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../app/tests/fixtures/backup-unreadable.json"
+    ))
+    .unwrap();
+    let listed = [
+        (7, Some(1_766_574_000_000), UnreadableReason::ReadFailed),
+        (12, None, UnreadableReason::ReadFailed),
+        (13, Some(1_766_660_400_000), UnreadableReason::Invalid),
+    ]
+    .map(|(number, published_utc_ms, reason)| {
+        VaultBackupUnreadable::from(UnreadableGeneration {
+            number,
+            published_utc_ms,
+            reason,
+        })
+    });
+    assert_eq!(serde_json::to_value(listed).unwrap(), sample);
 }

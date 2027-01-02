@@ -3,6 +3,7 @@
 
 pub(crate) mod breakpoint;
 pub mod clock;
+pub mod defaults;
 pub mod error;
 pub(crate) mod file_ops;
 pub mod id;

@@ -477,6 +477,11 @@ fn closing_inside_the_journey_leaves_the_goal_to_the_next_opening() {
 fn leaving_the_journey_during_a_comparison_still_backs_up_the_goal() {
     // Nghiệm thu P-G65 ca 1b: lượt đang chạy đã chép xong nhật ký mới tới lúc mục tiêu được đặt.
     let (root, destination, desk) = overdue_with_journey();
+    // Lượt chỉ so mà không ra bản mới thì không báo, trừ khi nó vừa thấy một bản cũ hỏng (P-G59).
+    let listed = desk.list(json!({"kind": "library"}))["generations"].clone();
+    assert_eq!(listed.as_array().unwrap().len(), 2);
+    let older = Path::new(listed[0]["directory"].as_str().unwrap());
+    fs::write(older.join("publication.json"), "{}").unwrap();
     let held = desk.hold_after_next_scope();
     desk.report("left_journey");
     held.entered();

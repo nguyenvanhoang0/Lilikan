@@ -398,3 +398,42 @@ fn drives_are_compared_only_when_both_are_known() {
     #[cfg(not(windows))]
     assert_eq!(same_drive(root.path(), &destination), None);
 }
+
+// P-G59 ca 10, kề bên: vừa hết tạm dừng thì phải báo, kể cả khi lượt chạy tiếp chỉ dùng lại bản cũ.
+#[test]
+fn resuming_after_a_pause_is_announced_even_without_a_new_package() {
+    let (root, _) = root_with_backup();
+    let desk = Desk::open(root.path(), "vault");
+    let folder = root.path().join("vault");
+    desk.follow_vault();
+    let chapter = desk.write_and_leave();
+    let before = desk.list_story(&chapter.story)["generations"].clone();
+    assert_eq!(before.as_array().unwrap().len(), 1);
+
+    // Mốc của kho tăng mà Truyện không đổi, nên lượt kế chụp để so.
+    let session = desk.state().session().unwrap();
+    session
+        .vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute("UPDATE workspace_marks SET commit_seq = commit_seq + 1", [])?;
+            Ok(())
+        })
+        .unwrap();
+    session
+        .automatic
+        .note_session_end(serde_json::from_value(chapter.target.clone()).unwrap());
+    let held = desk.codec.hold_next();
+    desk.report("left_studio");
+    held.entered();
+    let away = root.path().join("rút");
+    fs::rename(&folder, &away).unwrap();
+    held.release();
+    desk.wait_idle();
+
+    fs::rename(&away, &folder).unwrap();
+    let changes = desk.changes();
+    desk.report("left_studio");
+    desk.wait_idle();
+    assert_eq!(desk.list_story(&chapter.story)["generations"], before);
+    assert_eq!(changes.load(Ordering::Acquire), 1);
+}

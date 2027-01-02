@@ -14,6 +14,7 @@ import type {
 } from "./backup-commands";
 import type { AppError } from "../types/gen/AppError";
 import type { OpId } from "../types/gen/OpId";
+import type { VaultBackupUnreadable } from "../types/gen/VaultBackupUnreadable";
 import type { VaultBackupUnavailable } from "../types/gen/VaultBackupUnavailable";
 import type { VaultCopyOf } from "../types/gen/VaultCopyOf";
 import type { VaultFolderBackup } from "../types/gen/VaultFolderBackup";
@@ -118,6 +119,7 @@ function error(
 const MISSING_BACKUP: BackupListing = {
   state: "pending",
   generations: [],
+  unreadable: [],
   coverage: null,
   failure: null,
 };
@@ -130,6 +132,8 @@ export interface SampleBackupRun {
   readonly error?: AppError | null;
   // Nơi lưu không còn đọc được: mất cả danh sách gói của mọi phạm vi.
   readonly unreadable?: boolean;
+  // Bản cũ mà lượt này không dùng được (P-G59). Vắng thì mọi bản đều đọc được.
+  readonly rejected?: VaultBackupUnreadable[];
 }
 
 interface SampleJob {
@@ -300,6 +304,7 @@ export function sampleBackup(
         ? { status: "present", through_utc_ms: published }
         : { status: "not_included" },
       published_utc_ms: published,
+      checked: true,
     };
   }
 
@@ -322,6 +327,7 @@ export function sampleBackup(
     return {
       state,
       generations,
+      unreadable: [],
       coverage: first
         ? { generation_id: first.id, commit_seq: first.commit_seq }
         : null,
@@ -826,6 +832,7 @@ export function sampleBackup(
       at = Date.now(),
       error: failed = null,
       unreadable = false,
+      rejected = [],
     }: SampleBackupRun) {
       const path = active().path ?? "";
       const listings =
@@ -840,16 +847,16 @@ export function sampleBackup(
           state: "failed",
         });
       else
-        listings.set(
-          key,
-          covered(
+        listings.set(key, {
+          ...covered(
             [
               generation(nextCommit(), at, `automatic-${key}-${at}`),
               ...original.generations,
             ],
             "up_to_date",
           ),
-        );
+          unreadable: rejected,
+        });
       destinations.set(path, listings);
       record(scope, title, failed);
     },

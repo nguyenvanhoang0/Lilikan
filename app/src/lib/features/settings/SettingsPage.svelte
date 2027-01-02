@@ -118,6 +118,7 @@
   const emptyListing: BackupListing = {
     state: "pending",
     generations: [],
+    unreadable: [],
     coverage: null,
     failure: null,
   };

@@ -36,6 +36,7 @@ pub use codecs::{
 };
 pub(super) use held::HeldSnapshot;
 pub use holds::{with_content_cleanup, with_unheld_asset};
+pub(super) use manifest::format_version;
 pub use manifest::{
     ExternalEndpoint, HistoryPolicy, PackageFile, PackageFileKind, PackageManifest, PackageScope,
 };

@@ -109,6 +109,8 @@ fn finds_generations_newest_first_with_active_story_counts() {
     // Biên nhận sao lưu nêu đường dẫn đã chuẩn hóa, còn lượt dò giữ đường dẫn tác giả chọn.
     let mut newest = found.generations[0].generation.clone();
     newest.directory = newest.directory.canonicalize().unwrap();
+    // Lượt dò chỉ đọc kê khai nên không nói gói đã kiểm (P-G59, bất biến 4).
+    assert!(!std::mem::replace(&mut newest.checked, true));
     assert_eq!(newest, third);
     assert!(!found.newer_unreadable && !found.other_vaults);
     assert_eq!(tree(&fixture.destination), before);

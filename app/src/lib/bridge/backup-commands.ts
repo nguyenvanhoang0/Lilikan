@@ -16,6 +16,7 @@ import type { AppError } from "../types/gen/AppError";
 import type { JournalRestore } from "../types/gen/JournalRestore";
 import type { OpId } from "../types/gen/OpId";
 import type { VaultBackupJournal } from "../types/gen/VaultBackupJournal";
+import type { VaultBackupUnreadable } from "../types/gen/VaultBackupUnreadable";
 import type { VaultBackupUnavailable } from "../types/gen/VaultBackupUnavailable";
 import type { VaultLaterWriting } from "../types/gen/VaultLaterWriting";
 
@@ -36,11 +37,15 @@ export interface BackupGeneration {
   published_utc_ms: number;
   // Truyện, bản thảo rời sao lưu sau thế hệ Toàn Thư viện này; vắng khi không có (P-G72).
   later?: VaultLaterWriting;
+  // Lượt sao lưu gần nhất đã kiểm đủ nội dung; sai thì mới chỉ đọc kê khai (P-G59).
+  checked: boolean;
 }
 
 export interface BackupListing {
   state: BackupState;
   generations: BackupGeneration[];
+  // Bản có ở nơi lưu mà không dùng được, không nằm trong `generations`.
+  unreadable: VaultBackupUnreadable[];
   coverage: { generation_id: string; commit_seq: number } | null;
   // Lỗi đầu tiên còn đúng ở nơi lưu đang dùng, có thể của phạm vi khác với phạm vi được hỏi.
   failure: BackupFailure | null;

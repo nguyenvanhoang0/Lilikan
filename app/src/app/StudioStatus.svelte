@@ -248,6 +248,15 @@
     return DAY.format(Date.now());
   });
   const backupAt = $derived(backup?.at ?? null);
+  const backupTime = $derived.by(() => {
+    if (backupAt === null) return null;
+    const day = DAY.format(backupAt);
+    const time = day === today ? CLOCK.format(backupAt) : day;
+    const note = backup?.note ?? null;
+    return note === null
+      ? time
+      : t("studio.status.backup_with_note", { time, note });
+  });
   const values = $derived<StatusValues>({
     writing: counts !== null,
     words: counts?.words ?? 0,
@@ -270,12 +279,7 @@
     editDoc,
     editTab,
     mainTab,
-    backupAt:
-      backupAt === null
-        ? null
-        : DAY.format(backupAt) === today
-          ? CLOCK.format(backupAt)
-          : DAY.format(backupAt),
+    backupAt: backupTime,
     backupEarlier: backupAt !== null && DAY.format(backupAt) !== today,
   });
 </script>

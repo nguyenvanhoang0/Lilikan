@@ -4,10 +4,13 @@ import type {
   BackupRecoverySource,
   BackupScope,
   BackupSettingsCommands,
+  BackupSettingsSource,
 } from "../lib/bridge/backup-commands";
+import { uncheckedNote } from "../lib/features/settings/backup-text";
 import type { RecoveryRun } from "../lib/features/settings/recovery-run.svelte";
 import { t } from "../lib/i18n/translate";
 import type { StatusItemId } from "../lib/features/resume/status";
+import { PARAMS } from "../lib/types/gen/params";
 import type { StoryId } from "../lib/types/gen/StoryId";
 
 export interface LastBackup {
@@ -16,6 +19,8 @@ export interface LastBackup {
   readonly failed: boolean;
   // Nơi lưu là thư mục kho và thư mục đó đang mất (P-E90).
   readonly paused: boolean;
+  // Câu về bản cũ chưa kiểm được của tài liệu đang viết và của Toàn Thư viện (P-G59).
+  readonly note: string | null;
 }
 
 export interface StudioStatusOptions {
@@ -56,6 +61,26 @@ export async function readLastBackup(
     at: scope === null || times.length === 0 ? null : Math.max(...times),
     failed: listings.some(({ failure }) => failure !== null),
     paused: listings.some(({ unavailable }) => unavailable === "missing"),
+    note: uncheckedNote(listings.flatMap(({ unreadable }) => unreadable)),
+  };
+}
+
+// Gọi `handler` một lần cho các lượt sao lưu kết thúc liền nhau: tạo bù 24 Truyện báo 24 lần, mà mỗi lần đọc lại là
+// một lượt hỏi cả Toàn Thư viện (P-G59, ca 9). Trả hàm gỡ.
+export function onBackupsSettled(
+  source: Pick<BackupSettingsSource, "onchanged">,
+  handler: () => void,
+): () => void {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const stop = source.onchanged(() => {
+    timer ??= setTimeout(() => {
+      timer = undefined;
+      handler();
+    }, PARAMS.goi.chu_ky_hoi_tien_do);
+  });
+  return () => {
+    clearTimeout(timer);
+    stop();
   };
 }
 
