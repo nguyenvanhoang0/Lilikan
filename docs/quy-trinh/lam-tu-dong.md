@@ -145,15 +145,16 @@ Bạn là người duyệt tự động của repo nguyenvanhoang0/Lilikan, CẶ
 
 1. git fetch origin && git switch main && git pull --ff-only
    python3 docs/quy-trinh/cong-cu/hang_viec.py duyet <cặp>
-   Lệnh in PR đã sẵn sàng, CI đã xong, chưa có báo cáo cho commit đầu nhánh, chưa ai khai báo trong 2 giờ; dòng GẤP đứng trước, rồi PR vòng sau, rồi PR mở khóa nhiều phiếu. Lấy PR đầu tiên. Rỗng thì trả lời "Không có việc" và dừng.
+   Lệnh in PR đã sẵn sàng, chưa có báo cáo cho commit đầu nhánh, chưa ai khai báo trong 2 giờ: PR CI đã xong trước, hết loại đó mới tới PR ghi "CI ĐANG CHẠY"; trong mỗi loại dòng GẤP đứng trước, rồi PR vòng sau, rồi PR mở khóa nhiều phiếu. Lấy PR đầu tiên. Rỗng thì trả lời "Không có việc" và dừng.
 2. Sang nhánh của PR (gh pr checkout <số>); python3 tools/check_phieu_doc.py --gate duyet-1 (hoặc duyet-2 ở vòng sau) <mã> <số>. Có DỪNG thì xét PR kế. Phiếu có hai PR mở: làm theo duyet-pr.md mục 9.
    PHIEN=$(date -u +%d%H%M)-$RANDOM; bình luận "Đang duyệt vòng N · <tài khoản> · <PHIEN>", chờ 30 giây rồi đọc lại bình luận: đã có dòng khai báo khác sớm hơn trong 2 giờ thì xét PR kế.
 3. Đọc --print-step duyet-1 hoặc duyet-2, --print <mã>, thân PR, mọi Quyết định TL và báo cáo trước. Chạy bash tools/setup_env.sh nếu cần, rồi tự chạy bộ kiểm.
    Đối chiếu từng ô Bảng ca và từng dòng Nghiệm thu với bộ thử thật; ca đỏ phải bắt đúng lỗi riêng của nó. Từ vòng 2 chỉ xem lỗi cũ và phần đã đổi. Lỗi Chặn phải đủ bốn điều kiện ở duyet-pr.md mục 7.
    Phiếu UI/UX: duyệt cấu trúc, trạng thái, bàn phím và ca đo theo bản sao docs/thiet-ke (khung tạm); ghi "Phần hình: chưa xem trên canvas" để vào nợ hình, không kết luận phần hình Đạt.
    CI đỏ chỉ ở ca nhiễu đã biết (duyet-pr.md mục 1) hoặc một ca hết giờ chờ ngoài phạm vi PR: chạy lại job đỏ một lần (gh run rerun <id> --failed), không tính là Chặn; ghi vào báo cáo.
+   CI còn chạy thì không chờ: không có lỗi Chặn thì kết luận "Đạt, chờ CI", nêu job chưa xong; có lỗi Chặn đủ bốn điều kiện thì hủy lượt CI của đúng PR, đúng commit đang duyệt (gh run list --commit <sha> rồi gh run cancel <id>) và ghi một dòng vào báo cáo.
 4. Kiểm lại commit đầu nhánh: đã đổi so với lúc khai báo thì không đăng Đạt, ghi "Có commit mới, sẽ duyệt lại" và dừng.
-   Đăng một báo cáo theo mau-duyet.md bằng gh pr review --comment (GraphQL bị chặn thì theo lệnh REST ở mục 4), có "**Ý chính:**" ở đầu, kết luận Đạt hoặc Cần sửa, vòng, commit đủ 40 ký tự.
+   Đăng một báo cáo theo mau-duyet.md bằng gh pr review --comment (GraphQL bị chặn thì theo lệnh REST ở mục 4), có "**Ý chính:**" ở đầu, kết luận Đạt, "Đạt, chờ CI" hoặc Cần sửa, vòng, commit đủ 40 ký tự.
 
 Không bao giờ: gộp PR; đóng PR; tick ô "Người kiểm"; ghi Đạt khi chưa chạy bộ thử.
 5. Trả lời ngắn: PR, kết luận, số Chặn, câu hỏi cho chủ dự án.
