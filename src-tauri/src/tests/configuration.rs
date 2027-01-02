@@ -304,36 +304,156 @@ fn cfg_tools_change_keeps_every_core_code() {
     );
 }
 
-/// Nghiệm thu P-E04 (P-C25 câu 1): Quyển ghim Quan hệ, Truyện về Viết tự do thì vẫn áp được và dòng Quyển nêu Wiki còn thiếu.
+/// Áp một thao tác công cụ với dấu vừa đọc.
+fn apply_tools(
+    app: &Harness,
+    target: &serde_json::Value,
+    edit: serde_json::Value,
+) -> serde_json::Value {
+    let stamp = app.call("cfg_tools_get", json!({ "target": target }))["stamp"].clone();
+    app.call(
+        "cfg_tools_change",
+        json!({ "op_id": op(), "target": target, "stamp": stamp,
+                "action": { "kind": "apply", "edit": edit } }),
+    )
+}
+
+/// Nghiệm thu P-E04 (P-C25 câu 1), đổi theo P-F62 hàng 9: dòng Quan hệ mà Quyển ghim từ bản trước vẫn nằm trong kho
+/// nhưng không dùng; Truyện về Viết tự do thì Quyển theo Truyện, và lượt ghi mới ở Quyển bị từ chối.
 #[test]
-fn cfg_tools_change_names_the_missing_root_of_a_volume() {
+fn cfg_tools_change_ignores_the_stored_relations_of_a_volume() {
     let root = tempfile::tempdir().unwrap();
     let (app, story, volume) = tools_vault(root.path());
-    let apply = |target: &serde_json::Value, edit: serde_json::Value| {
-        let stamp = app.call("cfg_tools_get", json!({ "target": target }))["stamp"].clone();
+    let id: Uuid = serde_json::from_value(volume["id"].clone()).unwrap();
+    let vault = app.state().session().unwrap().vault.clone();
+    vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "INSERT INTO module_preferences
+                     (target_id, target_kind, module_code, level, pinned, updated_utc_ms)
+                 VALUES (?1, 'volume', 'm03_rel', 'basic', 1, 1)",
+                [id.as_bytes()],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    let free = json!({ "kind": "kit", "base": "free", "packs": [] });
+    let done = apply_tools(&app, &story, free);
+    assert_eq!(done["volumes"], json!([]));
+    let read = app.call("cfg_tools_get", json!({ "target": volume }));
+    assert_eq!(read["own_modules"], json!([]));
+    assert_eq!(
+        read["configuration"]["features"]["wiki.rel"]["value"],
+        json!(false)
+    );
+    for module in ["m03_rel", "m05_cal", "m06_prop", "m07_moc", "m08_journey"] {
+        let edit = json!({ "kind": "switch", "module": module, "on": true });
+        let error = app
+            .invoke(
+                "cfg_tools_change",
+                json!({ "op_id": op(), "target": volume, "stamp": read["stamp"],
+                        "action": { "kind": "apply", "edit": edit } }),
+            )
+            .unwrap_err();
+        assert_eq!(error["code"], "input.invalid", "{module}");
+    }
+    let kept: i64 = vault
+        .read(DbFile::Workspace, |conn| {
+            Ok(conn.query_row(
+                "SELECT count(*) FROM module_preferences WHERE target_kind = 'volume'",
+                [],
+                |row| row.get(0),
+            )?)
+        })
+        .unwrap();
+    assert_eq!(kept, 1);
+}
+
+/// Nghiệm thu P-F62 hàng 4: áp gói trên Viết tự do rồi tạo được lịch; «Trinh thám» thì tạo được cả quan hệ.
+#[test]
+fn f62_each_pack_opens_the_calendar_and_relations_it_turns_on() {
+    for pack in ["tien", "mys", "fanf", "pov"] {
+        let root = tempfile::tempdir().unwrap();
+        let (app, story, _) = tools_vault(root.path());
+        let id = &story["id"];
+        let kit = json!({ "kind": "kit", "base": "free", "packs": [pack] });
+        apply_tools(&app, &story, kit);
         app.call(
-            "cfg_tools_change",
-            json!({ "op_id": op(), "target": target, "stamp": stamp,
-                    "action": { "kind": "apply", "edit": edit } }),
-        )
-    };
-    for on in [false, true] {
-        apply(
-            &volume,
-            json!({ "kind": "switch", "module": "m03_rel", "on": on }),
+            "cal_create",
+            json!({ "op_id": op(), "story_id": id, "template_code": "greg", "name": "Lịch", "anchor": 0 }),
+        );
+        if pack != "mys" {
+            continue;
+        }
+        app.call("rel_type_seed", json!({ "op_id": op(), "story_id": id }));
+        let person = |title: &str| {
+            app.call(
+                "wiki_profile_create",
+                json!({ "op_id": op(), "scope_id": id, "title": title, "type_codes": ["character"] }),
+            )["profile_id"]
+                .clone()
+        };
+        let (source, target) = (person("Lão Lục"), person("Hạnh"));
+        let types = app.call(
+            "rel_type_list",
+            json!({ "story_id": id, "include_removed": false }),
+        );
+        let context = app.call("lib_story_get", json!({ "story_id": id }))["context_id"].clone();
+        let kind = types["types"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|item| item["name"] == "bạn của")
+            .unwrap()["type_id"]
+            .clone();
+        app.call(
+            "rel_create",
+            json!({ "op_id": op(), "context_id": context, "type_id": kind, "source_id": source,
+                    "target_id": target, "variant": null, "note": null, "important": null, "spans": [] }),
         );
     }
-    let done = apply(
-        &story,
-        json!({ "kind": "kit", "base": "free", "packs": [] }),
+}
+
+/// Nghiệm thu P-F62 hàng 5: Truyện tắt Timeline, riêng Quyển 2 bật. Ghi cảnh được ở Quyển 2; ở Quyển 1 và thêm Arc thì
+/// lõi từ chối, nên màn để mờ. Hồi quy, xanh trên mã cũ: phần đỏ của hàng này nằm ở giao diện.
+#[test]
+fn f62_scenes_follow_the_volume_and_arcs_follow_the_story() {
+    let root = tempfile::tempdir().unwrap();
+    let (app, story, first) = tools_vault(root.path());
+    let id = &story["id"];
+    let context = app.call("lib_story_get", json!({ "story_id": id }))["context_id"].clone();
+    let scene = |volume: &serde_json::Value| {
+        json!({ "op_id": op(), "context_id": context, "timeline_name": "Mùa gió chướng",
+                "fields": { "title": "Trả kiếm" },
+                "position": { "volume_id": volume, "before_scene_id": null } })
+    };
+    // Quyển 1 có cảnh: Quyển còn trống thì lượt tạo Quyển sau dùng lại nó.
+    app.call("tl_scene_create", scene(&first["id"]));
+    let second = app.call(
+        "lib_volume_create",
+        json!({ "op_id": op(), "story_id": id }),
+    )["volume_id"]
+        .clone();
+    assert_ne!(second, first["id"]);
+    let timeline = |on: bool| json!({ "kind": "switch", "module": "m04_tl", "on": on });
+    apply_tools(&app, &story, timeline(false));
+    apply_tools(
+        &app,
+        &json!({ "kind": "volume", "id": second }),
+        timeline(true),
     );
-    let after = &done["volumes"][0]["after"];
-    assert_eq!(done["volumes"][0]["volume_id"], volume["id"]);
-    assert_eq!(after["modules"]["m03_rel"], "basic");
-    assert_eq!(
-        after["missing_dependencies"]["m03_rel"],
-        json!(["m02_wiki"])
-    );
+    app.call("tl_scene_create", scene(&second));
+    let refused = app
+        .invoke("tl_scene_create", scene(&first["id"]))
+        .unwrap_err();
+    assert_eq!(refused["code"], "module.off");
+    let refused = app
+        .invoke(
+            "tl_arc_create",
+            json!({ "op_id": op(), "context_id": context, "title": "Arc", "color": null }),
+        )
+        .unwrap_err();
+    assert_eq!(refused["code"], "module.off");
 }
 
 #[test]

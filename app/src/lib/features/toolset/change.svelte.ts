@@ -39,6 +39,8 @@ export class ToolsetChange {
   stale = $state(false);
   applying = $state(false);
   applyError = $state.raw<unknown>(null);
+  // Gói vừa thêm có Hành trình viết mà Thư viện đang tắt: bật kèm hay không. `null` là lượt này không hỏi.
+  journey = $state<boolean | null>(null);
 
   readonly #commands: ToolsetCommands;
   #place: EditPlace | undefined;
@@ -52,8 +54,9 @@ export class ToolsetChange {
     this.#commands = commands;
   }
 
-  ask(edit: ToolEdit, place: EditPlace): void {
+  ask(edit: ToolEdit, place: EditPlace, journey: boolean | null = null): void {
     this.edit = edit;
+    this.journey = journey;
     this.#opId = newOpId();
     this.#uncertain = false;
     this.applyError = null;
@@ -75,7 +78,10 @@ export class ToolsetChange {
         op_id: this.#opId,
         target: place.target,
         stamp: null,
-        action: { kind: "preview", edit: coreEdit(edit, place.kit) },
+        action: {
+          kind: "preview",
+          edit: coreEdit(edit, place.kit, this.journey === true),
+        },
       });
       read = { status: "ready", result };
     } catch (error) {
@@ -84,6 +90,13 @@ export class ToolsetChange {
     if (turn !== this.#turn) return;
     this.read = read;
     this.stale = read.status === "ready" && read.result.stamp !== place.stamp;
+  }
+
+  // Đổi dòng Hành trình viết là một yêu cầu khác, nên có mã riêng.
+  setJourney(on: boolean): void {
+    this.journey = on;
+    this.#opId = newOpId();
+    void this.preview();
   }
 
   // Tải lại cấu hình mà lỗi thì chưa có gì để xem trước.
@@ -118,7 +131,10 @@ export class ToolsetChange {
         op_id: opId,
         target: place.target,
         stamp: read.result.stamp,
-        action: { kind: "apply", edit: coreEdit(edit, place.kit) },
+        action: {
+          kind: "apply",
+          edit: coreEdit(edit, place.kit, this.journey === true),
+        },
       });
       this.#uncertain = false;
       await settle();

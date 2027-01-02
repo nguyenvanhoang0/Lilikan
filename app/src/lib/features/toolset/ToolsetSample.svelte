@@ -58,21 +58,20 @@
       : ((requested === "volume" ? SAMPLE_VOLUMES[0]?.id : undefined) ??
           STORY_SCOPE),
   );
-  // Lối «Xem cách bật gắn cảnh…» của cột Timeline là lối duy nhất mở đúng dòng Timeline (A22 §7).
-  const fromScene = $derived(params.get("focus") === "m04_tl");
-  const backTo = $derived.by(() => {
-    if (scope === NEW_STORY_SCOPE) return t("toolset.page.back_settings");
-    return fromScene ? t("toolset.page.back_timeline") : SAMPLE_STORY.title;
-  });
+  const backTo = $derived(
+    scope === NEW_STORY_SCOPE
+      ? t("toolset.page.back_settings")
+      : SAMPLE_STORY.title,
+  );
 
-  // `?case=stale`: nơi khác bật Hành trình viết ở Truyện này ngay trước khi hộp xem trước đầu tiên mở.
+  // `?case=stale`: nơi khác bật Tiến độ ở Truyện này ngay trước khi hộp xem trước đầu tiên mở.
   let outside = untrack(() => params.get("case") === "stale");
   const opened: ToolsetCommands = {
     ...commands,
     cfgToolsChange: (req) => {
       if (outside) {
         outside = false;
-        applyToStory({ kind: "switch", module: "m08_journey", on: true });
+        applyToStory({ kind: "switch", module: "m09_pub", on: true });
       }
       return commands.cfgToolsChange(req);
     },
@@ -87,7 +86,6 @@
     initialScope={scope}
     situation={viewState(params)}
     focusModule={params.get("focus")}
-    {fromScene}
     {backTo}
     {onback}
   />

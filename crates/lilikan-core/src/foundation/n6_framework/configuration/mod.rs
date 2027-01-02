@@ -2,6 +2,7 @@
 
 mod catalog;
 mod kit;
+mod library_tools;
 mod local;
 mod machine;
 mod module;
@@ -46,8 +47,8 @@ pub(in crate::foundation) use setting::set_scope_setting;
 pub use setting::{CfgScopeSetReq, CfgScopeSetRes, cfg_scope_set};
 
 pub use tools::{
-    AppliedKit, ChangeToolsReq, ChangeToolsRes, ReadToolsRes, ToolsAction, ToolsEdit, ToolsState,
-    ToolsTarget, VolumeTools, change_tools, read_tools,
+    AppliedKit, ChangeToolsReq, ChangeToolsRes, ReadToolsRes, ReceivedKit, ToolsAction, ToolsEdit,
+    ToolsState, ToolsTarget, VolumeTools, change_tools, read_tools,
 };
 
 /// Đích thiết lập được xác định bằng ID của đối tượng trong kho.

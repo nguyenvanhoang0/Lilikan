@@ -149,7 +149,7 @@ fn records_sessions_without_spans_or_counts_in_two_docs_while_journey_is_off() {
         &session.vault,
         CfgModuleSetReq {
             op_id: OpId::new(),
-            target: ScopeTarget::Story(story_id(&story)),
+            target: ScopeTarget::Library(session.library_id().unwrap()),
             change: ModuleChange::Module {
                 module_code: "m08_journey".into(),
                 level: Selection::Explicit(ModuleLevel::Off),

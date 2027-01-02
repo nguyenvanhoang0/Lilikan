@@ -9,8 +9,10 @@ use serde_json::Value;
 use super::{
     Kit, ScopeTarget,
     catalog::Catalog,
+    library_tools::{journey_after, write_library_changes},
     module::{LEVEL_CHANGED, append_level_change},
     received::bump_defaults_version,
+    scope::ScopePath,
     tool_edit::{OpenRoots, ToolScope},
     tool_rows::{RowChange, ToolRows, kit_by_id, write_changes},
     tools::{ChangeToolsRes, result},
@@ -62,6 +64,9 @@ pub(super) struct Turn {
     pub(super) items: Vec<RowChange>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(super) kit: Option<KitStep>,
+    /// Dòng Hành trình viết của Thư viện đổi cùng lượt áp ở Truyện.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub(super) library: Vec<RowChange>,
     /// Mô-đun gốc đã thiếu sẵn trước lượt này.
     #[serde(default, skip_serializing_if = "OpenRoots::is_empty")]
     pub(super) open_roots: OpenRoots,
@@ -115,6 +120,7 @@ impl Turn {
         Self {
             op_id,
             items: Vec::new(),
+            library: Vec::new(),
             kit: Some(KitStep {
                 old: previous,
                 new: Some(op_id),
@@ -129,6 +135,12 @@ impl Turn {
             op_id,
             items: self
                 .items
+                .iter()
+                .cloned()
+                .map(RowChange::reversed)
+                .collect(),
+            library: self
+                .library
                 .iter()
                 .cloned()
                 .map(RowChange::reversed)
@@ -149,8 +161,12 @@ impl Turn {
         scope: &ToolScope<'_>,
         now: UtcMs,
     ) -> Result<(), AppError> {
-        if self.items.is_empty() && self.kit.is_none() {
+        if self.items.is_empty() && self.library.is_empty() && self.kit.is_none() {
             return Ok(());
+        }
+        // Sự kiện của Thư viện đứng trước sự kiện của lượt, để lúc hoàn tác biết lượt nào đến sau.
+        if !self.library.is_empty() {
+            write_library_changes(tx, scope.path, &self.library, now)?;
         }
         write_changes(tx, scope.target, &self.items, now)?;
         if let ScopeTarget::Library(library) = scope.target {
@@ -177,6 +193,9 @@ impl Turn {
         before.apply(&back.items);
         if let Some(step) = &back.kit {
             before.kit = step.load_new(scope.conn)?;
+        }
+        if !back.library.is_empty() {
+            before.journey = Some(journey_after(scope, &back.library)?);
         }
         result(scope, &before, &rows)
     }
@@ -313,6 +332,32 @@ pub(super) fn touched_later(
                         .is_some_and(|owner| manual_owners.contains(owner))
                 })
         }))
+}
+
+/// Như [`touched_later`] cho dòng Hành trình viết của Thư viện mà lượt ở Truyện đã đổi.
+pub(super) fn library_touched_later(
+    conn: &Connection,
+    catalog: &Catalog,
+    path: &ScopePath,
+    seq: i64,
+    turn: &Turn,
+) -> Result<bool, AppError> {
+    if turn.library.is_empty() {
+        return Ok(false);
+    }
+    let of_library = Turn {
+        items: turn.library.clone(),
+        library: Vec::new(),
+        kit: None,
+        ..turn.clone()
+    };
+    touched_later(
+        conn,
+        catalog,
+        ScopeTarget::Library(path.library),
+        seq,
+        &of_library,
+    )
 }
 
 pub(super) fn state_conflict(detail: &str) -> AppError {

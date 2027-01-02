@@ -535,9 +535,8 @@ test.describe("situations", () => {
 
   test("off hides every command", async ({ page }) => {
     await open(page, "state=off");
-    await expect(main(page)).toContainText("Timeline đang tắt ở Truyện này.");
-    await expect(main(page)).toContainText(
-      "Lệnh của Timeline đã ẩn. Bật lại trong Công cụ và kiểm tra.",
+    await expect(main(page).locator("[data-tool-off]")).toHaveText(
+      "Timeline đang tắt. Dữ liệu cũ vẫn giữ. Bật Timeline…",
     );
     await expect(frame(page).getByRole("button")).toHaveCount(0);
   });

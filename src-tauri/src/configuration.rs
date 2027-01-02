@@ -6,7 +6,8 @@ use lilikan_core::{
         id::{LibraryId, OpId, StoryId, VolumeId},
     },
     foundation::n6_framework::configuration::{
-        self, AppliedKit, ScopeTarget, ToolsAction, ToolsState, ToolsTarget, VolumeTools,
+        self, AppliedKit, ReceivedKit, ScopeTarget, ToolsAction, ToolsState, ToolsTarget,
+        VolumeTools,
     },
 };
 use serde::{Deserialize, Serialize};
@@ -148,6 +149,8 @@ pub(crate) struct CfgToolsGetRes {
     configuration: configuration::CfgScopeGetRes,
     /// Rỗng khi tác giả chưa áp bộ nào tại đúng phạm vi hỏi.
     kit: Option<AppliedKit>,
+    /// Bộ Truyện nhận lúc tạo; có khi Truyện chưa áp bộ nào.
+    received: Option<ReceivedKit>,
     own_modules: Vec<String>,
     stamp: String,
 }
@@ -162,6 +165,7 @@ pub(crate) fn cfg_tools_get(
     Ok(CfgToolsGetRes {
         configuration: read.configuration,
         kit: read.kit,
+        received: read.received,
         own_modules: read.own_modules,
         stamp: read.stamp,
     })

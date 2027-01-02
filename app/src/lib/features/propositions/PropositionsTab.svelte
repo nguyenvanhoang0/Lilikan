@@ -3,6 +3,8 @@
   import { tick, untrack } from "svelte";
   import { t } from "../../i18n/translate";
   import type { ViewState } from "../../shell/view-state";
+  import type { ToolOff } from "../../shell/tool-off";
+  import ToolOffNotice from "../../shell/ToolOffNotice.svelte";
   import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
   import Button from "../../ui/basic/Button.svelte";
   import EmptyState from "../../ui/basic/EmptyState.svelte";
@@ -50,8 +52,8 @@
     onclose: (id: string, place: ClosingPlace, kind: ClosingKind) => void;
     onreopen: (id: string) => void;
     onkeepclosed: (id: string) => void;
-    // Có thì hiện nút «Công cụ và kiểm tra» khi Mệnh đề tắt.
-    onopentools?: () => void;
+    // Chỗ tắt khi `situation` là "off": chính Mệnh đề, hay Wiki mà Mệnh đề cần (phiếu P-F62).
+    off?: ToolOff;
     // Mệnh đề đang mở, và câu lọc: nơi gọi đọc thêm điều mà danh sách không có.
     onopened?: (id: string | null) => void;
     onfilter?: (filters: Filters) => void;
@@ -81,7 +83,7 @@
     onclose,
     onreopen,
     onkeepclosed,
-    onopentools,
+    off = { module: "m06_prop", story: null },
     onopened,
     onfilter,
     savedView = null,
@@ -223,25 +225,10 @@
 
 <div class="page" data-propositions bind:this={root}>
   {#if situation === "off" && readableOff && board.propositions.length > 0}
-    <div class="off" role="status" data-off-notice>
-      <b>{t("propositions.off.title")}</b>
-      <span>{t("propositions.off.read_only")}</span>
-      {#if onopentools}
-        <Button label={t("propositions.off.open")} onclick={onopentools} />
-      {/if}
-    </div>
+    <ToolOffNotice {off} note={t("shell.tool_off.data_kept")} />
     {@render content()}
   {:else if situation === "off"}
-    <EmptyState
-      title={t("propositions.off.title")}
-      description={t("propositions.off.hint")}
-    >
-      {#snippet actions()}
-        {#if onopentools}
-          <Button label={t("propositions.off.open")} onclick={onopentools} />
-        {/if}
-      {/snippet}
-    </EmptyState>
+    <ToolOffNotice {off} note={t("shell.tool_off.data_kept")} />
   {:else}
     {@render content()}
   {/if}
@@ -264,6 +251,7 @@
           proposition={opened}
           {byChapter}
           {writable}
+          off={situation === "off"}
           {markedTurn}
           onaddturn={(fields: TurnFields) =>
             onaddturn(opened.proposition_id, fields)}
@@ -291,13 +279,15 @@
         <h1 tabindex="-1">{t("propositions.title")}</h1>
         <p>{t("propositions.lead")}</p>
       </div>
-      <Button
-        label={t("propositions.add.title")}
-        icon={plus}
-        variant={board.propositions.length ? "secondary" : "primary"}
-        disabled={!writable}
-        onclick={openDialog}
-      />
+      {#if situation !== "off"}
+        <Button
+          label={t("propositions.add.title")}
+          icon={plus}
+          variant={board.propositions.length ? "secondary" : "primary"}
+          disabled={!writable}
+          onclick={openDialog}
+        />
+      {/if}
     </header>
     <ViewStateNotice state={situation} />
     {#if loading}
@@ -359,19 +349,6 @@
     gap: var(--space-3);
     min-inline-size: 0;
     padding: var(--space-5);
-  }
-
-  .off {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
-    padding: var(--space-3);
-    border: var(--border-width) solid var(--color-line);
-    border-radius: var(--radius-control);
-    background: var(--color-chrome);
-    font-size: var(--font-size-secondary);
-    line-height: var(--line-height-secondary);
   }
 
   header {

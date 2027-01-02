@@ -29,5 +29,8 @@
   "tool_rail.resize": "Đổi bề rộng cột công cụ",
   "tool_rail.sample.editor": "Vùng viết mẫu",
   "tool_rail.sample.heading": "Chương 12 · Cầu Bến Gió",
-  "tool_rail.sample.title": "Soạn thảo mẫu có cột công cụ"
+  "tool_rail.sample.title": "Soạn thảo mẫu có cột công cụ",
+  "tool_rail.toolset": "Bộ công cụ…",
+  "tool_rail.toolset.blocked": "Bản thảo này chưa thuộc Truyện nào",
+  "tool_rail.toolset.short": "Công cụ"
 }

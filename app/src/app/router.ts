@@ -19,7 +19,8 @@ export type Route =
   | { page: "library" }
   | { page: "search" }
   // `group`: nhóm mở sẵn; thiếu thì giữ nhóm đang chọn.
-  | { page: "settings"; group?: SettingsGroup }
+  // `setting`: dòng cần đứng sẵn trong nhóm Công cụ (phiếu P-F62).
+  | { page: "settings"; group?: SettingsGroup; setting?: string }
   // `tab`: màn đang mở trong hàng tab (phiếu P-F18), thiếu là «Quyển và Chương». `lenient`: tới bằng địa chỉ cũ
   // `#/p/<id>?story=`, Truyện không còn thì về Thư viện thay vì hiện lỗi.
   | { page: "story"; storyId: StoryId; tab?: string; lenient?: true }
@@ -35,7 +36,7 @@ export type Route =
   | { page: "not_found" };
 
 // Nhóm của Cài đặt có địa chỉ riêng.
-const SETTINGS_GROUPS = ["look", "keys", "data", "help"] as const;
+const SETTINGS_GROUPS = ["look", "tools", "keys", "data", "help"] as const;
 export type SettingsGroup = (typeof SETTINGS_GROUPS)[number];
 
 const VAULT_STATUS_PATH = "vault-status";
@@ -75,6 +76,10 @@ export function parseRoute(hash: string): Route {
     const place = parseRoute(path.slice(0, mark));
     const query = new URLSearchParams(path.slice(mark + 1));
     if (place.page === "studio") return withSaved(place.target, query);
+    if (place.page === "settings") {
+      const setting = query.get("setting");
+      return setting === null ? place : { ...place, setting };
+    }
     if (place.page !== "story") return { page: "not_found" };
     const tab = query.get("tab");
     return isStoryTab(tab) ? { ...place, tab } : place;
@@ -167,7 +172,11 @@ export function routeHref(route: Route): string {
     case "search":
       return "#/search";
     case "settings":
-      return route.group ? `#/settings/${route.group}` : "#/settings";
+      return `#/settings${route.group ? `/${route.group}` : ""}${
+        route.setting === undefined
+          ? ""
+          : `?${new URLSearchParams({ setting: route.setting }).toString()}`
+      }`;
     case "story":
       return `#/story/${encodeURIComponent(route.storyId)}${route.tab === undefined ? "" : `?tab=${route.tab}`}`;
     case "volume":

@@ -8,7 +8,9 @@ use super::{
     ModuleLevel, ScopeTarget,
     catalog::{Catalog, FeatureTier, invalid},
     kit::Kit,
-    scope::{ScopePath, selections_at},
+    library_tools::{JOURNEY, JOURNEY_FEATURE, journey_changes, journey_on},
+    received::received_kit,
+    scope::{ScopePath, received_at, selections_at},
     tool_rows::{Choice, Draft, ToolRows},
     tools::{ToolsEdit, ToolsState, ToolsTarget},
 };
@@ -59,7 +61,7 @@ impl ToolScope<'_> {
             }
             state.features.insert(key.clone(), enabled);
         }
-        for (code, roots) in open_roots(self.catalog, &state) {
+        for (code, roots) in open_roots(self.catalog, at, &state) {
             state.missing_dependencies.insert(code, roots);
         }
         Ok(state)
@@ -81,8 +83,7 @@ impl ToolScope<'_> {
             ToolsEdit::Switch { module, on: true } => {
                 if !is_on(&self.state(rows)?, module) {
                     let basic = features_at(self.catalog, module, FeatureTier::Basic).collect();
-                    self.choose(&mut next, module, &basic);
-                    self.enable_roots(&mut next, module)?;
+                    self.choose(&mut next, module, &basic, &BTreeSet::new())?;
                 }
             }
             ToolsEdit::Level { module, level } => {
@@ -99,11 +100,16 @@ impl ToolScope<'_> {
                     chosen.extend(features_at(self.catalog, module, FeatureTier::Basic));
                 }
                 if *level == ModuleLevel::Adv {
+                    // Phần Cơ bản mà bộ không có cũng bật theo, trừ phần có nguồn đã tắt riêng.
+                    let turned_off = self.turned_off(rows)?;
+                    chosen.extend(
+                        features_at(self.catalog, module, FeatureTier::Basic)
+                            .filter(|key| !turned_off.contains(*key)),
+                    );
                     chosen.extend(features_at(self.catalog, module, FeatureTier::Adv));
                 }
                 if chosen != current {
-                    self.choose(&mut next, module, &chosen);
-                    self.enable_roots(&mut next, module)?;
+                    self.choose(&mut next, module, &chosen, &current)?;
                 }
             }
             ToolsEdit::Reset { module } => {
@@ -121,34 +127,138 @@ impl ToolScope<'_> {
                     kit.manual.retain(|key, _| !owned(key));
                 }
             }
-            ToolsEdit::Kit { base, packs } => {
-                next.kit = Some(Kit {
+            ToolsEdit::Kit {
+                base,
+                packs,
+                keep_received,
+                library_journey,
+            } => {
+                let mut kit = Kit {
                     base: base.clone(),
                     packs: packs.clone(),
-                    manual: next.kit.take().map(|kit| kit.manual).unwrap_or_default(),
+                    manual: BTreeMap::new(),
                     policy: None,
-                });
+                    features: None,
+                }
+                .sealed(self.catalog)?;
+                kit.manual = match next.kit.take() {
+                    Some(previous) => previous.manual,
+                    None if *keep_received => self.received_choices(&kit)?,
+                    None => BTreeMap::new(),
+                };
+                next.kit = Some(kit);
+                if *library_journey {
+                    match self.target {
+                        ScopeTarget::Library(_) => next.apply(&journey_changes(&next, true)),
+                        _ if !journey_on(self.conn, self.catalog, self.path.library)? => {
+                            next.journey = Some(true);
+                        }
+                        _ => {}
+                    }
+                }
             }
         }
         self.fill_roots(&mut next)?;
         Ok(next)
     }
 
-    /// Ghim đúng tập tính năng đã chọn: mức ghim bật mọi tính năng tới mức đó, dòng riêng tắt phần không chọn.
-    fn choose(&self, rows: &mut ToolRows, module: &str, chosen: &BTreeSet<&str>) {
+    /// Phần Truyện đã nhận lúc tạo mà `kit` không cho đúng như vậy, để thêm gói thì giữ nguyên phần đang có.
+    fn received_choices(&self, kit: &Kit) -> Result<BTreeMap<String, bool>, AppError> {
+        let ScopeTarget::Story(story) = self.target else {
+            return Ok(BTreeMap::new());
+        };
+        let received = received_at(self.conn, self.catalog, self.path.library, story, None)?;
+        let received_as = received_kit(self.conn, story, &received)?;
+        // Phần của gói tác giả vừa bỏ thì bỏ theo gói.
+        let removed: BTreeSet<&String> = received_as
+            .iter()
+            .flat_map(|named| &named.packs)
+            .filter(|pack| !kit.packs.contains(pack))
+            .filter_map(|pack| self.catalog.kit_packs.get(pack))
+            .flat_map(|pack| &pack.features)
+            .collect();
+        let named = match received_as {
+            Some(named) => named.layer(self.catalog)?.0,
+            None => BTreeMap::new(),
+        };
+        let (layer, _) = kit.layer(self.catalog)?;
+        let mut choices = BTreeMap::new();
+        for (key, feature) in &self.catalog.features {
+            if feature.tier == FeatureTier::Core || key == JOURNEY_FEATURE {
+                continue;
+            }
+            let module_off = received
+                .module_choices
+                .get(&feature.owner)
+                .is_some_and(|choice| choice.value.level() == ModuleLevel::Off);
+            let value = received.features.get(key).map(|entry| entry.value);
+            // Trước P-F62 «Bật» ghi dòng tắt cho cả phần Nâng cao chưa bộ nào bật; dòng đó không phải tác giả tắt.
+            let turned_off = module_off
+                || value == Some(false)
+                    && (feature.tier == FeatureTier::Basic || named.contains_key(key));
+            if value == Some(true) && !module_off {
+                if !layer.contains_key(key) && !removed.contains(key) {
+                    choices.insert(key.clone(), true);
+                }
+            } else if turned_off && layer.contains_key(key) {
+                choices.insert(key.clone(), false);
+            }
+        }
+        Ok(choices)
+    }
+
+    /// Tính năng có một nguồn đặt thẳng là tắt, trong khi mô-đun của nó đang bật.
+    fn turned_off(&self, rows: &ToolRows) -> Result<BTreeSet<String>, AppError> {
+        let draft = Draft {
+            target: self.target,
+            rows,
+        };
+        let selections =
+            selections_at(self.conn, self.catalog, self.path, self.target, Some(draft))?;
+        let on = self.state(rows)?;
+        Ok(selections
+            .features
+            .into_iter()
+            .filter(|(key, entry)| {
+                !entry.value
+                    && self
+                        .catalog
+                        .features
+                        .get(key)
+                        .is_some_and(|feature| is_on(&on, &feature.owner))
+            })
+            .map(|(key, _)| key)
+            .collect())
+    }
+
+    /// Ghim đúng tập tính năng đã chọn rồi bật các mô-đun cần có. Mức ghim bật mọi tính năng tới mức đó, nên phần
+    /// không chọn mà đang bật, trước hay sau khi ghim, thì có dòng tắt riêng. Phần chưa nguồn nào bật không có dòng,
+    /// để gói thêm sau vẫn bật được nó.
+    fn choose(
+        &self,
+        rows: &mut ToolRows,
+        module: &str,
+        chosen: &BTreeSet<&str>,
+        current: &BTreeSet<&str>,
+    ) -> Result<(), AppError> {
         let level = chosen
             .iter()
             .map(|key| self.catalog.features[*key].tier.minimum_level())
             .max()
             .unwrap_or(ModuleLevel::Off);
         pin(rows, module, level);
+        for key in chosen {
+            drop_pinned_feature(rows, key);
+        }
+        self.enable_roots(rows, module)?;
+        let state = self.state(rows)?;
         for (key, _) in module_features(self.catalog, module) {
-            if chosen.contains(key) {
-                drop_pinned_feature(rows, key);
-            } else {
+            let on = current.contains(key) || state.features.get(key) == Some(&true);
+            if on && !chosen.contains(key) {
                 rows.features.insert(key.to_owned(), Choice::pinned(false));
             }
         }
+        Ok(())
     }
 
     /// Bật các mô-đun mà `module` cần, chỉ bằng dòng ở đích.
@@ -173,7 +283,7 @@ impl ToolScope<'_> {
     fn fill_roots(&self, rows: &mut ToolRows) -> Result<(), AppError> {
         // Mỗi vòng bật ít nhất một mô-đun gốc, nên số vòng không quá số mô-đun.
         for _ in self.catalog.modules() {
-            let open = open_roots(self.catalog, &self.state(rows)?);
+            let open = open_roots(self.catalog, self.target, &self.state(rows)?);
             let Some(root) = open.values().flatten().next() else {
                 return Ok(());
             };
@@ -201,7 +311,7 @@ pub(super) fn validate(
     edit: &ToolsEdit,
 ) -> Result<(), AppError> {
     let module = match edit {
-        ToolsEdit::Kit { base, packs } => {
+        ToolsEdit::Kit { base, packs, .. } => {
             if matches!(target, ToolsTarget::Volume(_)) {
                 return Err(invalid("edit", "A volume follows the kit of its story"));
             }
@@ -210,6 +320,7 @@ pub(super) fn validate(
                 packs: packs.clone(),
                 manual: BTreeMap::new(),
                 policy: None,
+                features: None,
             }
             .validate(catalog);
         }
@@ -219,6 +330,12 @@ pub(super) fn validate(
     };
     if !catalog.contains_module(module) {
         return Err(invalid("module", "Unknown optional module"));
+    }
+    if !Catalog::is_chosen_at(module, target.kind()) {
+        return Err(invalid(
+            "module",
+            "This tool has no choice of its own at this scope",
+        ));
     }
     match edit {
         ToolsEdit::Level {
@@ -238,11 +355,12 @@ pub(super) fn validate(
     }
 }
 
-/// Mô-đun gốc đang tắt mà mô-đun cần nó vẫn có tính năng bật.
-pub(super) fn open_roots(catalog: &Catalog, state: &ToolsState) -> OpenRoots {
+/// Mô-đun gốc đang tắt mà mô-đun cần nó vẫn có tính năng bật. Công cụ theo cả Truyện không cần gốc ở Quyển.
+pub(super) fn open_roots(catalog: &Catalog, at: ScopeTarget, state: &ToolsState) -> OpenRoots {
     catalog
         .dependencies
         .iter()
+        .filter(|(code, _)| Catalog::is_chosen_at(code, at.kind()))
         .filter(|(code, _)| is_on(state, code))
         .filter_map(|(code, roots)| {
             let open: Vec<_> = roots
@@ -274,7 +392,8 @@ pub(super) fn own_modules(catalog: &Catalog, rows: &ToolRows) -> Vec<String> {
         .map(|feature| &feature.owner);
     let own: BTreeSet<&String> = pinned
         .chain(owners)
-        .filter(|code| catalog.contains_module(code))
+        // Công tắc của Thư viện không phải một mục tự chỉnh của mặc định.
+        .filter(|code| catalog.contains_module(code) && code.as_str() != JOURNEY)
         .collect();
     own.into_iter().cloned().collect()
 }

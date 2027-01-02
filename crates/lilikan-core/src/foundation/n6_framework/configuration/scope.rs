@@ -10,8 +10,9 @@ use uuid::Uuid;
 
 use super::{
     ModuleLevel, RuleLevel, ScopeTarget,
-    catalog::{Catalog, FeatureTier, catalog, invalid},
+    catalog::{Catalog, FeatureTier, STORY_WIDE, catalog, invalid},
     kit::Kit,
+    library_tools::{JOURNEY_FEATURE, LOOSE_DRAFTS, journey_on, set_journey, use_library_tools},
     local::{JOURNAL_ENABLED, LocalSettingSource, read_journal_setting, stored_on_machine},
     module::{ModuleAvailability, ModulePreference, ScopeLayer, resolve_scope},
     received::{DEFAULTS_VERSION, read_received},
@@ -193,7 +194,8 @@ impl Selections {
                 .settings
                 .scope
                 .iter()
-                .filter(|(key, _)| key.as_str() != DEFAULTS_VERSION)
+                // Hai khóa chỉ của Thư viện: Truyện không nhận và không chụp.
+                .filter(|(key, _)| ![DEFAULTS_VERSION, LOOSE_DRAFTS].contains(&key.as_str()))
                 .map(|(key, setting)| {
                     (
                         key.clone(),
@@ -255,13 +257,33 @@ impl Selections {
     }
 }
 
-/// Đọc giá trị hiệu lực. Đích sai loại trả `input.invalid`, thiếu hoặc lưu trữ trả `notfound.*`.
+/// Đọc giá trị hiệu lực. Ở Thư viện là công cụ của chính Thư viện, không phải mặc định cho Truyện mới;
+/// mặc định đọc bằng `read_tools`. Đích sai loại trả `input.invalid`, thiếu hoặc lưu trữ trả `notfound.*`.
 pub fn cfg_scope_get(vault: &Vault, req: CfgScopeGetReq) -> Result<CfgScopeGetRes, AppError> {
     let catalog = catalog()?;
     vault.read(DbFile::Workspace, |conn| {
         let path = scope_path(conn, req.target)?;
-        scope_configuration(conn, catalog, &path, req.target, None)
+        let mut result = tools_in_use(conn, catalog, &path, req.target)?.effective(catalog);
+        result.settings.insert(
+            JOURNAL_ENABLED.into(),
+            read_journal_setting(conn, req.target, &path)?,
+        );
+        Ok(result)
     })
+}
+
+/// Công cụ đang dùng được tại một phạm vi.
+fn tools_in_use(
+    conn: &Connection,
+    catalog: &Catalog,
+    path: &ScopePath,
+    target: ScopeTarget,
+) -> Result<Selections, AppError> {
+    let mut selections = selections_at(conn, catalog, path, target, None)?;
+    if matches!(target, ScopeTarget::Library(_)) {
+        use_library_tools(conn, catalog, path, &mut selections)?;
+    }
+    Ok(selections)
 }
 
 /// Đọc khả dụng tính năng từ cùng kết nối với thao tác của bên gọi.
@@ -272,7 +294,7 @@ pub(crate) fn read_scope_features(
 ) -> Result<BTreeMap<String, Effective<bool>>, AppError> {
     let catalog = catalog()?;
     let path = scope_path(conn, target)?;
-    Ok(selections_at(conn, catalog, &path, target, None)?
+    Ok(tools_in_use(conn, catalog, &path, target)?
         .effective(catalog)
         .features)
 }
@@ -355,17 +377,36 @@ pub(super) fn scope_configuration(
     Ok(result)
 }
 
-pub(super) fn selections_at(
+/// Cấu hình một Truyện nhận từ Thư viện, chưa tính lựa chọn nào đặt ở Truyện.
+pub(super) fn received_at(
     conn: &Connection,
     catalog: &Catalog,
-    path: &ScopePath,
-    target: ScopeTarget,
+    library: LibraryId,
+    story: StoryId,
     draft: Option<Draft<'_>>,
 ) -> Result<Selections, AppError> {
-    let rows_at = |scope: ScopeTarget| match draft {
+    let mut selections = starting_selections(conn, catalog)?;
+    // Truyện cũ chưa có bộ đã nhận vẫn đọc được mặc định Thư viện.
+    if !read_received(conn, &mut selections, catalog, story)? {
+        let library = ScopeTarget::Library(library);
+        selections.apply_scope(conn, catalog, library, rows_at(conn, library, draft)?)?;
+    }
+    Ok(selections)
+}
+
+fn rows_at(
+    conn: &Connection,
+    scope: ScopeTarget,
+    draft: Option<Draft<'_>>,
+) -> Result<ToolRows, AppError> {
+    match draft {
         Some(draft) if draft.target == scope => Ok(draft.rows.clone()),
         _ => ToolRows::load(conn, scope),
-    };
+    }
+}
+
+/// Mặc định của danh mục, cùng khóa mà máy này thay.
+fn starting_selections(conn: &Connection, catalog: &Catalog) -> Result<Selections, AppError> {
     let mut selections = Selections::defaults(catalog);
     // Khóa này có ở cả máy lẫn Truyện (P-G69): máy thay mặc định danh mục, nên Truyện mới chụp được kiểu của máy
     // và Truyện chưa đặt gì vẫn theo máy.
@@ -377,27 +418,98 @@ pub(super) fn selections_at(
             ScopeSource::Local(LocalSettingSource::Library),
         );
     }
-    if let Some(story) = path.story {
-        // Truyện cũ chưa có bộ đã nhận vẫn đọc được mặc định Thư viện.
-        if !read_received(conn, &mut selections, catalog, story)? {
-            let library = ScopeTarget::Library(path.library);
-            selections.apply_scope(conn, catalog, library, rows_at(library)?)?;
-        }
-        let story = ScopeTarget::Story(story);
-        let rows = rows_at(story)?;
-        if rows.kit.is_some() {
-            // Cách viết áp ở Truyện thay hẳn phần tính năng và mức đã nhận (17 §4.1). Thiết lập khác giữ nguyên.
-            selections.module_choices.clear();
-            selections.features.clear();
-        }
-        selections.apply_scope(conn, catalog, story, rows)?;
-        if matches!(target, ScopeTarget::Volume(_)) {
-            selections.apply_scope(conn, catalog, target, rows_at(target)?)?;
-        }
-    } else {
-        selections.apply_library(conn, catalog, target, rows_at(target)?)?;
-    }
     Ok(selections)
+}
+
+pub(super) fn selections_at(
+    conn: &Connection,
+    catalog: &Catalog,
+    path: &ScopePath,
+    target: ScopeTarget,
+    draft: Option<Draft<'_>>,
+) -> Result<Selections, AppError> {
+    let Some(story) = path.story else {
+        let mut selections = starting_selections(conn, catalog)?;
+        selections.apply_library(conn, catalog, target, rows_at(conn, target, draft)?)?;
+        let journey = selections
+            .features
+            .get(JOURNEY_FEATURE)
+            .is_some_and(|entry| entry.value);
+        set_journey(&mut selections, path.library, journey);
+        return Ok(selections);
+    };
+    let mut selections = received_at(conn, catalog, path.library, story, draft)?;
+    let story = ScopeTarget::Story(story);
+    let rows = rows_at(conn, story, draft)?;
+    if rows.kit.is_some() {
+        // Cách viết áp ở Truyện thay hẳn phần tính năng và mức đã nhận (17 §4.1). Thiết lập khác giữ nguyên.
+        selections.module_choices.clear();
+        selections.features.clear();
+    }
+    selections.apply_scope(conn, catalog, story, rows)?;
+    if matches!(target, ScopeTarget::Volume(_)) {
+        let of_story = StoryWide::take(&selections, catalog);
+        selections.apply_scope(conn, catalog, target, rows_at(conn, target, draft)?)?;
+        of_story.put(&mut selections);
+    }
+    let journey = match draft.and_then(|draft| draft.rows.journey) {
+        Some(enabled) => enabled,
+        None => journey_on(conn, catalog, path.library)?,
+    };
+    set_journey(&mut selections, path.library, journey);
+    Ok(selections)
+}
+
+/// Bốn công cụ chạy theo cả Truyện: Quyển giữ nguyên kết quả của Truyện, kể cả khi Quyển tắt Wiki hay Timeline.
+struct StoryWide {
+    // Mã mô-đun, mức, và mô-đun gốc còn thiếu.
+    levels: Vec<(&'static str, Option<Effective<ModuleLevel>>)>,
+    missing: Vec<(&'static str, Option<Vec<String>>)>,
+    features: Vec<(String, Option<Effective<bool>>)>,
+}
+
+impl StoryWide {
+    fn take(selections: &Selections, catalog: &Catalog) -> Self {
+        let availability = &selections.availability;
+        Self {
+            levels: STORY_WIDE
+                .map(|code| (code, availability.modules.get(code).cloned()))
+                .into(),
+            missing: STORY_WIDE
+                .map(|code| (code, availability.missing_dependencies.get(code).cloned()))
+                .into(),
+            features: catalog
+                .features
+                .iter()
+                .filter(|(_, feature)| STORY_WIDE.contains(&feature.owner.as_str()))
+                .map(|(key, _)| (key.clone(), selections.features.get(key).cloned()))
+                .collect(),
+        }
+    }
+
+    fn put(self, selections: &mut Selections) {
+        let availability = &mut selections.availability;
+        for (code, level) in self.levels {
+            put(&mut availability.modules, code, level);
+        }
+        for (code, missing) in self.missing {
+            put(&mut availability.missing_dependencies, code, missing);
+        }
+        for (key, choice) in self.features {
+            put(&mut selections.features, &key, choice);
+        }
+    }
+}
+
+fn put<T>(entries: &mut BTreeMap<String, T>, key: &str, value: Option<T>) {
+    match value {
+        Some(value) => {
+            entries.insert(key.to_owned(), value);
+        }
+        None => {
+            entries.remove(key);
+        }
+    }
 }
 
 impl Selections {
@@ -421,7 +533,7 @@ impl Selections {
         self.apply_layer(conn, catalog, target, rows, false)
     }
 
-    fn resolve(&mut self, catalog: &Catalog, layer: ScopeLayer, source: ScopeSource) {
+    pub(super) fn resolve(&mut self, catalog: &Catalog, layer: ScopeLayer, source: ScopeSource) {
         self.availability = resolve_scope(
             catalog,
             &mut self.module_choices,

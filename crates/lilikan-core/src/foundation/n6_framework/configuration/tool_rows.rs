@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 
 use super::{
     ModuleLevel, ScopeTarget,
-    catalog::Catalog,
+    catalog::{Catalog, catalog},
     kit::{Kit, current_kit},
     scope::decode,
 };
@@ -35,6 +35,9 @@ pub(super) struct ToolRows {
     pub(super) modules: BTreeMap<String, Choice<ModuleLevel>>,
     pub(super) features: BTreeMap<String, Choice<bool>>,
     pub(super) kit: Option<Kit>,
+    /// Hành trình viết của Thư viện sau lượt áp ở Truyện. Vắng thì đọc ở kho.
+    #[serde(skip)]
+    pub(super) journey: Option<bool>,
 }
 
 /// Dòng dùng thay dòng đã lưu tại `target` khi giải cấu hình.
@@ -134,7 +137,23 @@ impl RowChange {
 }
 
 impl ToolRows {
+    /// Chỉ lấy dòng của công cụ có lựa chọn riêng ở đích. Dòng cũ của công cụ khác vẫn nằm trong kho, không dùng.
     pub(super) fn load(conn: &Connection, target: ScopeTarget) -> Result<Self, AppError> {
+        let catalog = catalog()?;
+        let mut rows = Self::stored(conn, target)?;
+        let kind = target.kind();
+        rows.modules
+            .retain(|module, _| Catalog::is_chosen_at(module, kind));
+        rows.features
+            .retain(|key, _| catalog.is_feature_chosen_at(key, kind));
+        if let Some(kit) = &mut rows.kit {
+            kit.manual
+                .retain(|key, _| catalog.is_feature_chosen_at(key, kind));
+        }
+        Ok(rows)
+    }
+
+    fn stored(conn: &Connection, target: ScopeTarget) -> Result<Self, AppError> {
         let id = target.id();
         let args = params![id.as_bytes(), target.kind()];
         let mut result = Self {
@@ -184,11 +203,11 @@ impl ToolRows {
         modules.chain(features).collect()
     }
 
-    pub(super) fn same_kit(&self, other: &Self) -> bool {
+    pub(super) fn same_kit(&self, other: &Self, catalog: &Catalog) -> Result<bool, AppError> {
         match (&self.kit, &other.kit) {
-            (Some(kit), Some(other)) => kit.same_selection(other),
-            (None, None) => true,
-            _ => false,
+            (Some(kit), Some(other)) => kit.same_selection(other, catalog),
+            (None, None) => Ok(true),
+            _ => Ok(false),
         }
     }
 

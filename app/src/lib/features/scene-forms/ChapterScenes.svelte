@@ -8,10 +8,13 @@
   import { t } from "../../i18n/translate";
   import type { FeatureViewProps } from "../../shell/registry";
   import { showToast } from "../../shell/toast";
+  import { volumeTurnedOff, type ToolOff } from "../../shell/tool-off";
   import type { Chapter } from "../../types/gen/Chapter";
   import type { ChapterId } from "../../types/gen/ChapterId";
   import type { DocTarget } from "../../types/gen/DocTarget";
   import type { OpId } from "../../types/gen/OpId";
+  import type { StoryId } from "../../types/gen/StoryId";
+  import type { VolumeId } from "../../types/gen/VolumeId";
   import { ERROR_CODE } from "../../types/gen/codes";
   import ErrorState from "../../ui/basic/ErrorState.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
@@ -187,6 +190,42 @@
             ? "read_only"
             : "normal",
   );
+  // Timeline tắt ở riêng Quyển này hay ở cả Truyện, để lối bật mở đúng phạm vi.
+  const offPlace = $derived(
+    situation === "off" && home.place?.story_id
+      ? JSON.stringify([home.place.story_id, chapter?.volume_id ?? null])
+      : null,
+  );
+  let off = $state.raw<ToolOff>();
+  $effect(() => {
+    if (offPlace === null) return;
+    const [story, volume] = JSON.parse(offPlace) as [StoryId, VolumeId | null];
+    let active = true;
+    void volumeTurnedOff(app.features, story, volume, "tl.lin").then(
+      (inVolume) => {
+        if (!active) return;
+        const index = home.volumes.findIndex((v) => v.volume_id === volume);
+        const title = home.volumes[index]?.title;
+        const number = index + 1;
+        off = {
+          module: "m04_tl",
+          story,
+          volume:
+            inVolume && volume !== null
+              ? {
+                  id: volume,
+                  name: title
+                    ? t("library.story.volume_full", { number, title })
+                    : t("library.story.volume_full_untitled", { number }),
+                }
+              : undefined,
+        };
+      },
+    );
+    return () => {
+      active = false;
+    };
+  });
   const plannedLabel = $derived(
     chapter === null
       ? undefined
@@ -602,6 +641,7 @@
       showNotice={false}
       scenes={scenes ?? []}
       {situation}
+      {off}
       picked={book.picked?.key ?? null}
       {gaps}
       paragraphCount={paragraphs?.ids.length}

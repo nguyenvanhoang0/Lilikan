@@ -58,14 +58,15 @@ function book(...edits) {
   });
   const read = (scope) => tools.get(toolset.targetOf(scope, "story-1"));
   const send = (scope, kind, edit) => {
-    const { kit, stamp } = read(scope);
+    const shown = read(scope);
+    const { stamp } = shown;
     return tools.change({
       op_id: `op-${(ops += 1)}`,
       target: toolset.targetOf(scope, "story-1"),
       stamp,
       action: {
         kind,
-        edit: toolset.coreEdit(edit, toolset.kitAt(scope, kit)),
+        edit: toolset.coreEdit(edit, toolset.kitAt(scope, shown)),
       },
     });
   };
@@ -73,7 +74,8 @@ function book(...edits) {
     read,
     look: (scope, edit) =>
       preview.previewLines(scope, edit, send(scope, "preview", edit)),
-    state: (id, scope = "story") => toolset.readStates(read(scope)).get(id),
+    state: (id, scope = "story") =>
+      toolset.readStates(read(scope), toolset.isVolume(scope)).get(id),
     apply(scope, ...list) {
       for (const edit of list) send(scope, "apply", edit);
       return own;
@@ -153,8 +155,35 @@ test("a_kit_choice_keeps_the_other_half", () => {
     toolset.coreEdit(packs("his"), { base: "plan", packs: ["mys"] }),
     { kind: "kit", base: "plan", packs: ["his"] },
   );
-  // Truyện chưa áp bộ nào thì chưa có cách viết; mặc định cho Truyện mới thì theo danh mục.
-  assert.equal(toolset.kitAt("story", null).base, null);
+  // Hàng 8: Truyện chưa áp bộ nào thì thêm gói trên bộ đã nhận; bộ không tên thì giữ phần đang có trên «Tự chọn từ đầu».
+  const received = (kit) =>
+    toolset.kitAt("story", { kit: null, received: kit });
+  assert.deepEqual(
+    toolset.coreEdit(packs("his"), received({ base: "mix", packs: [] })),
+    { kind: "kit", base: "mix", packs: ["his"], keep_received: true },
+  );
+  assert.deepEqual(
+    toolset.coreEdit(
+      packs("serial"),
+      received({ base: null, packs: [] }),
+      true,
+    ),
+    {
+      kind: "kit",
+      base: "none",
+      packs: ["serial"],
+      keep_received: true,
+      library_journey: true,
+    },
+  );
+  assert.equal(
+    labels.kitSummary(received({ base: "mix", packs: [] })),
+    "Kết hợp · theo mặc định",
+  );
+  assert.equal(
+    labels.kitSummary(received({ base: null, packs: [] })),
+    "Tự chỉnh",
+  );
   assert.equal(toolset.kitAt("new-story", null).base, generated.newStoryBase);
 });
 
@@ -166,7 +195,9 @@ test("an_own_choice_survives_a_new_style_and_blocks_what_needs_it", () => {
     brief(plan).filter((line) => line.startsWith("blocked")),
     [`blocked ${REL}`, `blocked ${MOC}`],
   );
-  assert.ok(brief(plan).includes(`level ${TL}`));
+  // Phần Nâng cao của Timeline chưa có trong bản này nên không phải một lần đổi mức (hàng 1).
+  assert.ok(!brief(plan).some((line) => line.endsWith(TL)));
+  assert.ok(plan.waiting.includes("tl.multi"));
   assert.ok(brief(plan).includes("on m05_cal"));
   story.apply("story", base("plan"), reset(WIKI));
   for (const id of [WIKI, REL, MOC])
@@ -199,23 +230,87 @@ test("a_pack_that_changes_no_module_says_so_and_one_that_adds_a_feature_names_it
   assert.deepEqual(story.look("story", packs("short")), {
     unchanged: true,
     lines: [],
+    waiting: [],
   });
-  assert.deepEqual(
-    story
-      .look("story", packs("his"))
-      .lines.find(({ kind }) => kind === "features"),
-    { kind: "features", module: WIKI, added: ["wiki.cite"], removed: [] },
+  const free = book(base("free"), on(WIKI), on(REL));
+  free.apply("story", { kind: "level", module: "m10_tr", level: "adv" });
+  const back = free.look("story", level("m10_tr", "basic"));
+  assert.deepEqual(back.lines[0], {
+    kind: "level",
+    module: "m10_tr",
+    from: "adv",
+    to: "basic",
+    added: [],
+    removed: ["lang.term"],
+  });
+  // Hàng 2: đổi mức nêu tên phần bớt.
+  assert.equal(
+    texts(back)[0],
+    "Đối chiếu bản dịch: Nâng cao → Cơ bản, bớt Thuật ngữ, tên đa ngôn ngữ.",
   );
+});
+
+test("parts_this_build_does_not_have_never_raise_the_level", () => {
+  // Hàng 1: áp gói «Tiên hiệp» thì Quan hệ, Dữ kiện theo mốc vẫn là Cơ bản, kèm phần đã chọn trước.
+  const story = book(base("free"));
+  const look = story.look("story", packs("tien"));
+  assert.deepEqual(look.waiting.toSorted(), [
+    "search.state",
+    "tl.warp",
+    "wiki.relx",
+  ]);
+  story.apply("story", packs("tien"));
+  assert.equal(story.state(REL).mode, "basic");
+  assert.deepEqual(story.state(REL).waiting, ["wiki.relx"]);
+  assert.equal(story.state(MOC).mode, "basic");
+  const parts = Object.fromEntries(
+    catalog.modules.map((module) => [module.id, toolset.advancedPart(module)]),
+  );
+  assert.deepEqual(parts, {
+    m01_idea: "ready",
+    m02_wiki: "waiting",
+    m03_rel: "waiting",
+    m06_prop: "none",
+    m04_tl: "waiting",
+    m05_cal: "waiting",
+    m07_moc: "waiting",
+    m08_journey: "none",
+    m09_pub: "waiting",
+    m10_tr: "ready",
+  });
+});
+
+test("every_pack_says_what_it_adds", () => {
+  const described = Object.fromEntries(
+    catalog.packs.map((pack) => [pack.key, labels.packDescription(pack)]),
+  );
+  assert.equal(
+    described.tien,
+    "Thêm Wiki, Quan hệ và thế giới, Timeline, Lịch và thời gian thế giới và Dữ kiện theo mốc. Chưa có trong bản này: Quan hệ nâng cao, Thời gian đặc biệt và Tìm trạng thái theo mốc.",
+  );
+  assert.equal(described.short, "Không thêm công cụ; hợp với Viết tự do.");
+  assert.equal(described.life, "Thêm Wiki và Hành trình viết.");
+});
+
+test("a_kit_whose_content_moved_can_be_applied_again", () => {
+  // Hàng 20b: bộ đã áp giữ danh sách của nó; khác danh mục đang chạy thì màn mời áp lại.
+  const kit = { apply_id: "op", base: "free", packs: [] };
+  const at = (features) =>
+    toolset.kitAt("story", { kit: { ...kit, features }, received: null })
+      .outdated;
+  assert.equal(at(["idea.quick"]), true);
+  assert.equal(at(["idea.quick", "idea.review"]), false);
+  assert.equal(at(null), false);
 });
 
 test("a_volume_apart_from_the_story_is_named_and_one_that_follows_is_not", () => {
   const story = book(base("free"), packs("life"));
-  story.apply(VOLUME, on(REL), level(TL, "adv"));
-  assert.equal(story.state(REL).mode, "off");
-  assert.equal(story.state(REL, VOLUME).mode, "basic");
-  assert.deepEqual(brief(story.look("story", off("m08_journey"))), [
-    "off m08_journey",
-    `volume ${REL} ${VOLUME}`,
+  story.apply(VOLUME, off(WIKI), on(TL));
+  assert.equal(story.state(WIKI).mode, "basic");
+  assert.equal(story.state(WIKI, VOLUME).mode, "off");
+  assert.deepEqual(brief(story.look("story", off("m01_idea"))), [
+    "off m01_idea",
+    `volume ${WIKI} ${VOLUME}`,
     `volume ${TL} ${VOLUME}`,
     "data",
   ]);
@@ -226,35 +321,17 @@ test("a_volume_apart_from_the_story_is_named_and_one_that_follows_is_not", () =>
   ]);
 });
 
-test("a_volume_that_keeps_relations_says_wiki_is_missing", () => {
-  const story = book();
-  story.apply(VOLUME, off(REL), on(REL));
-  const free = story.look("story", base("free"));
-  assert.ok(
-    texts(free).includes(
-      "Quyển 2 vẫn dùng Quan hệ và thế giới Cơ bản, còn thiếu Wiki.",
-    ),
-    texts(free).join("\n"),
-  );
-  // Mở xem Quyển sau đó: kết quả đọc của lõi không nêu, màn suy từ danh mục.
-  story.apply("story", base("free"));
-  assert.deepEqual(story.read(VOLUME).configuration.missing_dependencies, {});
-  assert.deepEqual(story.state(REL, VOLUME), {
-    mode: "basic",
-    features: ["wiki.rel", "wiki.stat"],
-    missing: [WIKI],
-  });
-});
-
-test("a_volume_follows_the_core_on_wiki_and_relations", () => {
-  const story = book(base("free"), on(REL));
-  story.apply(VOLUME, off(REL));
-  assert.equal(story.state(WIKI, VOLUME).mode, "basic");
-  story.apply(VOLUME, reset(REL));
-  story.apply("story", off(WIKI));
-  story.apply(VOLUME, on(WIKI));
-  assert.equal(story.state(WIKI, VOLUME).mode, "basic");
-  assert.equal(story.state(REL, VOLUME).mode, "off");
+test("tools_of_the_whole_story_keep_its_level_in_a_volume", () => {
+  // Hàng 9, 15: tắt Wiki, Timeline ở Quyển không báo Quan hệ, Lịch… tắt theo.
+  const story = book(base("plan"));
+  const look = story.look(VOLUME, off(WIKI));
+  assert.deepEqual(brief(look), [`off ${WIKI}`, "story", "data"]);
+  story.apply(VOLUME, off(WIKI), off(TL));
+  for (const id of [REL, "m05_cal", MOC]) {
+    assert.deepEqual(story.state(id, VOLUME), story.state(id), id);
+    assert.throws(() => story.apply(VOLUME, off(id)), /input\.invalid/);
+  }
+  assert.deepEqual(story.read(VOLUME).own_modules, [WIKI, TL]);
 });
 
 test("defaults_for_new_stories_have_no_data_to_keep_and_leave_the_story", () => {

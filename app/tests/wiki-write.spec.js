@@ -541,12 +541,16 @@ test("says Wiki is off when only the lookup knows it", async ({ page }) => {
 
 test("explains a story whose Wiki is off", async ({ page }) => {
   const ipc = await open(page, "/?wiki=off#/p/wiki-new");
-  await expect(page.getByText("Tính năng này đang tắt ở đây.")).toBeVisible();
+  await expect(page.locator('[data-tool-off="m02_wiki"]')).toContainText(
+    "Wiki đang tắt ở Truyện này. Hồ sơ vẫn nằm trong kho.",
+  );
   await nameBox(page).fill("Triều");
   await nameBox(page).press("Enter");
   expect(await sent(ipc, "wikiProfileCreate")).toHaveLength(0);
   await page.goto(profileUrl(HANH, "?wiki=off"));
-  await expect(page.getByText("Tính năng này đang tắt ở đây.")).toBeVisible();
+  await expect(page.locator('[data-tool-off="m02_wiki"]')).toContainText(
+    "Wiki đang tắt ở Truyện này. Hồ sơ vẫn nằm trong kho.",
+  );
   await button(page, "Lệnh của hồ sơ").click();
   for (const item of await page.getByRole("menuitem").all())
     await expect(item).toBeDisabled();

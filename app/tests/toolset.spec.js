@@ -8,7 +8,9 @@ const REL = "Quan hệ và thế giới";
 const TL = "Timeline";
 const PROP = "Mệnh đề";
 const MOC = "Dữ kiện theo mốc";
+const IDEA = "Ý tưởng";
 const MYS = "Trinh thám, Bí ẩn, Kinh dị";
+const TIEN = "Tiên hiệp, Tu chân, Võ hiệp";
 
 const row = (page, name) =>
   page
@@ -91,13 +93,14 @@ test("choose a way of writing, back out of turning Wiki off, then set volume 2 a
 
   await scope(page, "Quyển 2").click();
   await expect(row(page, TL)).toContainText("Theo Truyện");
-  await level(page, TL, "Nâng cao").click();
+  await toggle(page, TL).click();
   await expect(lines(page)).toHaveText([
-    /^Đổi\s*Timeline: Cơ bản → Nâng cao\.$/,
+    /^Tắt\s*Timeline\.$/,
     /^Giữ\s*Cấu hình của Truyện «Mùa gió chướng»\.$/,
+    /^Giữ\s*Dữ liệu đã ghi vẫn ở trong Kho, bật lại là thấy\.$/,
   ]);
   await apply(page);
-  await expect(level(page, TL, "Nâng cao")).toBeChecked();
+  await expectOff(page, [TL]);
   await expect(row(page, TL)).toContainText("Khác Truyện");
   await expect(row(page, WIKI)).toContainText("Theo Truyện");
   const follow = row(page, TL).getByRole("button", { name: "Theo Truyện" });
@@ -108,7 +111,7 @@ test("choose a way of writing, back out of turning Wiki off, then set volume 2 a
   await toggle(page, "Ý tưởng").click();
   await expect(lines(page)).toContainText([
     "Ý tưởng.",
-    "Quyển 2 vẫn dùng Timeline Nâng cao.",
+    "Quyển 2 vẫn tắt Timeline.",
     "Dữ liệu đã ghi",
   ]);
   await page.keyboard.press("Escape");
@@ -164,20 +167,53 @@ test("an own choice outlives a new way of writing and has its own reset", async 
   await expect(page.getByRole("button", { name: "Đặt lại" })).toHaveCount(0);
 });
 
-test("a pack that only brings advanced relations still has a basic level", async ({
+// P-F62 hàng 1, 2: phần chưa có trong bản này không nâng mức, được nêu ở xem trước và ở hàng.
+test("parts this build does not have are named and never raise the level", async ({
   page,
 }) => {
   await open(page);
-  await choosePack(page, MYS);
-  await expect(dialog(page)).toContainText(`Thêm gói ${MYS}`);
+  await choosePack(page, TIEN);
+  await expect(dialog(page).locator("[data-waiting]")).toHaveText(
+    "Chưa có trong bản này: Quan hệ nâng cao, Thời gian đặc biệt và Tìm trạng thái theo mốc.",
+  );
   await apply(page);
   await expect(packs(page)).toBeFocused();
-  await expect(packs(page)).toContainText(MYS);
-  await expect(level(page, REL, "Nâng cao")).toBeChecked();
-  await level(page, REL, "Cơ bản").click();
-  await apply(page);
-  await expectOn(page, [REL]);
-  await expect(level(page, REL, "Cơ bản")).toBeChecked();
+  for (const name of [REL, MOC]) {
+    await expect(level(page, name, "Cơ bản")).toBeChecked();
+    await expect(level(page, name, "Nâng cao")).toBeDisabled();
+    await expect(row(page, name)).toContainText(
+      "Nâng cao chưa có trong bản này.",
+    );
+  }
+  await expect(row(page, REL).locator("[data-waiting]")).toHaveText(
+    "Đã chọn trước: Quan hệ nâng cao, sẽ chạy khi có.",
+  );
+  // Công cụ có phần Nâng cao thật vẫn đổi mức được, và xem trước nêu tên phần bớt.
+  await level(page, "Ý tưởng", "Cơ bản").click();
+  await expect(lines(page).first()).toHaveText(
+    /^Đổi\s*Ý tưởng: Nâng cao → Cơ bản, bớt Duyệt nhanh, vòng đời\.$/,
+  );
+});
+
+// Hàng 3, 3b.
+test("the pack list says what each pack adds, and two tools say what they are for", async ({
+  page,
+}) => {
+  await open(page);
+  await expect(row(page, PROP)).toContainText(
+    "Ai biết, ai tin sai, ai nói dối về một điều, và độc giả biết từ Chương nào.",
+  );
+  await expect(row(page, MOC)).toContainText(
+    "Nhân vật ở đâu, bị thương gì, đang giữ món gì ở từng Chương.",
+  );
+  await packs(page).click();
+  await expect(page.getByRole("option", { name: TIEN })).toContainText(
+    "Thêm Wiki, Quan hệ và thế giới, Timeline",
+  );
+  await expect(
+    page.getByRole("option", { name: "Truyện ngắn, Tản văn" }),
+  ).toContainText("Không thêm công cụ; hợp với Viết tự do.");
+  await expect(page.getByRole("option")).toHaveCount(13);
 });
 
 test("turning Wiki off with three modules on it goes and comes back in one step", async ({
@@ -210,51 +246,37 @@ test("a pack that changes no tool says so and can still be added", async ({
   await expect(packs(page)).toContainText("Truyện ngắn, Tản văn");
 });
 
-test("a volume loses its own tool when the story turns the root off", async ({
+// Hàng 9, 15.
+test("tools of the whole story are locked in a volume and never counted as its own", async ({
   page,
 }) => {
   await open(page);
+  await chooseBase(page, "Lập kế hoạch");
+  await apply(page);
+  await scope(page, "Quyển 2").click();
+  for (const name of [REL, "Lịch và thời gian thế giới", PROP, MOC]) {
+    await expect(row(page, name)).toContainText("Theo cả Truyện");
+    await expect(toggle(page, name)).toHaveCount(0);
+  }
   await toggle(page, WIKI).click();
-  await apply(page);
-  await scope(page, "Quyển 2").click();
-  await toggle(page, REL).click();
-  await apply(page);
-  await scope(page, "Truyện").click();
-  await expectOff(page, [REL]);
-  await toggle(page, WIKI).click();
-  await expect(lines(page)).toContainText([
-    "Wiki.",
-    "Quan hệ và thế giới ở Quyển 2, vì cần Wiki.",
-    "Dữ liệu đã ghi",
+  await expect(lines(page)).toHaveText([
+    /^Tắt\s*Wiki\.$/,
+    /^Giữ\s*Cấu hình của Truyện «Mùa gió chướng»\.$/,
+    /^Giữ\s*Dữ liệu đã ghi/,
   ]);
   await apply(page);
-  await scope(page, "Quyển 2").click();
-  await expectOff(page, [WIKI, REL]);
-  await expect(row(page, REL)).toContainText("Cần Wiki, bạn đã tắt.");
-});
+  await toggle(page, TL).click();
+  await apply(page);
+  await expect(page.getByText("Khác Truyện", { exact: true })).toHaveCount(2);
+  await expect(page.getByText(/, 2 mục đổi riêng\./)).toBeVisible();
+  await expect(row(page, REL).locator("[data-mode]")).toHaveText("Cơ bản");
+  await expect(row(page, REL)).not.toContainText("Cần Wiki");
 
-test("a volume that drops a tool keeps the root the story brought along", async ({
-  page,
-}) => {
-  await open(page);
-  await toggle(page, REL).click();
-  await apply(page);
-  await toggle(page, REL).click();
-  await expect(lines(page).filter({ hasText: /^Tắt/ })).toHaveText([
-    /^Tắt\s*Quan hệ và thế giới\.$/,
-  ]);
-  await inDialog(page, "Hủy").click();
-
-  await scope(page, "Quyển 2").click();
-  await toggle(page, REL).click();
-  await expect(lines(page).filter({ hasText: /^Tắt/ })).toHaveText([
-    /^Tắt\s*Quan hệ và thế giới\.$/,
-  ]);
-  await apply(page);
-  await expectOn(page, [WIKI]);
-  await expectOff(page, [REL]);
-  await expect(row(page, WIKI)).toContainText("Theo Truyện");
-  await expect(row(page, REL)).toContainText("Khác Truyện");
+  // «Đổi ở Truyện» sang phạm vi Truyện, đứng đúng hàng.
+  await row(page, REL).getByRole("button", { name: "Đổi ở Truyện" }).click();
+  await expect(scope(page, "Truyện")).toBeChecked();
+  await expect(row(page, REL)).toBeFocused();
+  await expectOn(page, [REL]);
 });
 
 test("defaults for new stories leave the story alone", async ({ page }) => {
@@ -295,17 +317,17 @@ test("backing out leaves the switch, the level and both choices as applied", asy
   await expectOn(page, [TL]);
   await expect(toggle(page, TL)).toBeFocused();
 
-  await level(page, TL, "Cơ bản").focus();
-  await page.keyboard.press("ArrowRight");
-  await expect(dialog(page)).toContainText("Timeline · Nâng cao");
+  await level(page, IDEA, "Nâng cao").focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect(dialog(page)).toContainText("Ý tưởng · Cơ bản");
   await page.keyboard.press("Escape");
-  await expect(level(page, TL, "Cơ bản")).toBeChecked();
-  await expect(level(page, TL, "Nâng cao")).not.toBeChecked();
-  await expect(level(page, TL, "Nâng cao")).toBeFocused();
+  await expect(level(page, IDEA, "Nâng cao")).toBeChecked();
+  await expect(level(page, IDEA, "Cơ bản")).not.toBeChecked();
+  await expect(level(page, IDEA, "Cơ bản")).toBeFocused();
   // Bấm lại đúng mức vừa hủy vẫn mở xem trước.
-  await level(page, TL, "Nâng cao").click();
+  await level(page, IDEA, "Cơ bản").click();
   await inDialog(page, "Hủy").click();
-  await expect(level(page, TL, "Cơ bản")).toBeChecked();
+  await expect(level(page, IDEA, "Nâng cao")).toBeChecked();
 
   await chooseBase(page, "Lập kế hoạch");
   await inDialog(page, "Hủy").click();
@@ -324,12 +346,10 @@ test("a module without advanced features has that level greyed out with a note",
   page,
 }) => {
   await open(page);
-  await toggle(page, "Hành trình viết").click();
+  await toggle(page, PROP).click();
   await apply(page);
-  await expect(level(page, "Hành trình viết", "Nâng cao")).toBeDisabled();
-  await expect(row(page, "Hành trình viết")).toContainText(
-    "Chỉ có mức Cơ bản.",
-  );
+  await expect(level(page, PROP, "Nâng cao")).toBeDisabled();
+  await expect(row(page, PROP)).toContainText("Chỉ có mức Cơ bản.");
 });
 
 test("settings changed elsewhere must be reloaded before applying", async ({
@@ -339,11 +359,13 @@ test("settings changed elsewhere must be reloaded before applying", async ({
   await toggle(page, WIKI).click();
   await expect(dialog(page)).toContainText("Cấu hình đã thay đổi.");
   await expect(inDialog(page, "Áp thay đổi")).toBeDisabled();
+  // Hàng 16b: việc phải làm nhận focus ngay.
+  await expect(inDialog(page, "Tải lại")).toBeFocused();
   await inDialog(page, "Tải lại").click();
   await expect(inDialog(page, "Tải lại")).toHaveCount(0);
   await expect(dialog(page).locator("[data-preview]")).toBeFocused();
   await apply(page);
-  await expectOn(page, [WIKI, "Hành trình viết"]);
+  await expectOn(page, [WIKI, "Tiến độ và đăng kỳ"]);
 });
 
 test("opening from another tool marks and focuses its row", async ({
@@ -354,35 +376,9 @@ test("opening from another tool marks and focuses its row", async ({
   await expect(row(page, TL)).toHaveClass(/marked/);
   await expect(page.locator("li.marked")).toHaveCount(1);
   await expect(page.getByText(/^Mục đổi riêng ở Quyển ghi/)).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: "Cột Timeline" }),
-  ).toBeVisible();
   // Cách viết và gói là của Truyện.
   await expect(base(page)).toBeDisabled();
   await expect(packs(page)).toBeDisabled();
-});
-
-test("the reminder for linking scenes stays until volume 2 has the level", async ({
-  page,
-}) => {
-  await open(page, "?scope=volume&focus=m04_tl");
-  const hint = page.getByText(
-    "Gắn cảnh cần Timeline ở mức Nâng cao cho Quyển 2. Đổi mức ở dòng được đánh dấu.",
-  );
-  await expect(hint).toBeVisible();
-  await toggle(page, TL).click();
-  await apply(page);
-  await expect(hint).toBeVisible();
-  await scope(page, "Truyện").click();
-  await expect(hint).toHaveCount(0);
-  await scope(page, "Quyển 2").click();
-  await level(page, TL, "Nâng cao").click();
-  await apply(page);
-  await expect(hint).toHaveCount(0);
-
-  await open(page, "?scope=volume&focus=m02_wiki");
-  await expect(row(page, WIKI)).toHaveClass(/marked/);
-  await expect(hint).toHaveCount(0);
 });
 
 test("the way back is named after where the page was opened", async ({
@@ -469,7 +465,7 @@ test("ten tools fit at 1440 × 900 within 1000 px, and nothing overflows at 1100
   await choosePack(page, MYS);
   await apply(page);
   await scope(page, "Quyển 2").click();
-  await level(page, TL, "Cơ bản").click();
+  await toggle(page, TL).click();
   await apply(page);
   await scrollPageTo(page, 0);
   const rows = page.locator("[data-module]");

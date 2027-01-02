@@ -23,7 +23,7 @@ const MOVED_TEXT: &str = "vệt chuyển";
 const SHARED_TITLE: &str = "dấu chung";
 
 pub(super) struct StoryContext {
-    story: StoryId,
+    pub(super) story: StoryId,
     pub(super) context: ContextId,
 }
 

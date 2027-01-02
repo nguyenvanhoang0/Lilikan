@@ -7,6 +7,8 @@
   import { appCommands } from "../../bridge/app-commands";
   import { isAppError } from "../../bridge/gen/commands";
   import { t } from "../../i18n/translate";
+  import { toolOffText, type ToolOff } from "../../shell/tool-off";
+  import ToolOffNotice from "../../shell/ToolOffNotice.svelte";
   import type { FeatureViewProps } from "../../shell/registry";
   import { showToast, type ToastRequest } from "../../shell/toast";
   import type { IdeaCursor } from "../../types/gen/IdeaCursor";
@@ -35,7 +37,6 @@
   import { readShelfStories } from "../../workspace/shelf-pages";
   import CaptureField from "./CaptureField.svelte";
   import { SCOPE_FILTERS, type ScopeFilter } from "./ideas";
-  import OffNotice from "./OffNotice.svelte";
 
   // eslint-disable-next-line no-empty-pattern -- Cột không dùng tham số của tuyến.
   let {}: FeatureViewProps = $props();
@@ -73,6 +74,10 @@
   const place = $derived(watch.place);
   const readOnly = $derived(api.readOnly());
   const off = $derived(watch.enabled === false);
+  const ideaOff = $derived<ToolOff>({
+    module: "m01_idea",
+    story: place?.story_id ?? null,
+  });
   // Bản thảo không thuộc Truyện thì không có «Trong Truyện này».
   const filters = $derived(
     SCOPE_FILTERS.filter(
@@ -316,7 +321,7 @@
 
 <div class="panel" bind:this={root}>
   {#if off}
-    <OffNotice />
+    <ToolOffNotice off={ideaOff} note={t("shell.tool_off.data_kept")} />
   {:else}
     <CaptureField
       capture={book.panel}
@@ -387,7 +392,7 @@
               {
                 id: "attach",
                 label: t("idea_capture.panel.attach"),
-                detail: off ? t("loi.module.off") : undefined,
+                detail: off ? toolOffText(ideaOff) : undefined,
                 disabled: readOnly || !watch.enabled,
               },
             ]}

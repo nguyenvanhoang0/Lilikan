@@ -8,7 +8,8 @@ use serde_json::json;
 
 use super::{
     RuleLevel, ScopeTarget,
-    catalog::{Catalog, FeatureTier, catalog, invalid},
+    catalog::{Catalog, FeatureTier, KitLayer, catalog, invalid},
+    library_tools::keep_library_tools,
     module::append_level_change,
     received::bump_defaults_version,
     scope::{CfgScopeGetRes, decode, scope_configuration, scope_path},
@@ -29,6 +30,9 @@ pub struct Kit {
     pub manual: BTreeMap<String, bool>,
     #[serde(rename = "pol")]
     pub policy: Option<RuleLevel>,
+    /// Tính năng của cách viết và gói lúc áp (P-F62). Vắng ở lượt cũ: đọc theo danh mục.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub features: Option<Vec<String>>,
 }
 
 /// Xem trước, áp, hoặc hoàn tác lượt đang áp tại đích.
@@ -73,7 +77,7 @@ pub fn cfg_kit_apply(
             kit.validate(catalog)?;
             let path = scope_path(conn, target)?;
             let mut rows = ToolRows::load(conn, target)?;
-            rows.kit = Some(merge_manual(kit, rows.kit.as_ref()));
+            rows.kit = Some(merge_manual(kit, rows.kit.as_ref()).sealed(catalog)?);
             let draft = Draft {
                 target,
                 rows: &rows,
@@ -97,10 +101,17 @@ pub fn cfg_kit_apply(
                 }
                 let path = scope_path(tx, target)?;
                 let previous = current_kit(tx, target)?;
-                let kit = merge_manual(kit, previous.as_ref().map(|(_, kit)| kit));
+                let kit = merge_manual(kit, previous.as_ref().map(|(_, kit)| kit)).sealed(catalog)?;
+                if let ScopeTarget::Library(library) = target {
+                    keep_library_tools(tx, catalog, library, now)?;
+                }
+                let changed = match &previous {
+                    Some((_, previous)) => !previous.same_selection(&kit, catalog)?,
+                    None => true,
+                };
                 insert_kit(tx, target, apply_id, &kit, previous.as_ref().map(|entry| entry.0), now)?;
                 if let ScopeTarget::Library(library) = target
-                    && previous.is_none_or(|entry| !entry.1.same_selection(&kit))
+                    && changed
                 {
                     bump_defaults_version(tx, library, now)?;
                 }
@@ -122,11 +133,18 @@ pub fn cfg_kit_apply(
                 .filter(|entry| entry.0 == apply_id.to_bytes()) else {
                 return Err(AppError::new("conflict.state").with_detail("Kit application is not current"));
             };
+            if let ScopeTarget::Library(library) = target {
+                keep_library_tools(tx, catalog, library, now)?;
+            }
             mark_kit_undone(tx, apply_id, now)?;
-            if let ScopeTarget::Library(library) = target
-                && current_kit(tx, target)?.is_none_or(|entry| !entry.1.same_selection(&current))
-            {
-                bump_defaults_version(tx, library, now)?;
+            if let ScopeTarget::Library(library) = target {
+                let same = match current_kit(tx, target)? {
+                    Some((_, kit)) => kit.same_selection(&current, catalog)?,
+                    None => false,
+                };
+                if !same {
+                    bump_defaults_version(tx, library, now)?;
+                }
             }
             append_level_change(tx, &path, target, &payload, now)?;
             Ok(CfgKitApplyRes::Undone { apply_id })
@@ -203,15 +221,57 @@ impl Kit {
             packs: Vec::new(),
             manual: BTreeMap::new(),
             policy: None,
+            features: None,
         }
     }
 
-    pub(super) fn same_selection(&self, other: &Self) -> bool {
-        self.base == other.base
+    /// Cùng cách viết, gói, mục tự chỉnh và cùng danh sách tính năng đã áp.
+    pub(super) fn same_selection(&self, other: &Self, catalog: &Catalog) -> Result<bool, AppError> {
+        Ok(self.base == other.base
             && self.manual == other.manual
             && self.policy == other.policy
             && self.packs.iter().collect::<BTreeSet<_>>()
                 == other.packs.iter().collect::<BTreeSet<_>>()
+            && self.kit_features(catalog)? == other.kit_features(catalog)?)
+    }
+
+    /// Chụp nội dung bộ theo danh mục của bản app đang áp, để bản sau đổi bộ thì phạm vi này không đổi theo.
+    pub(super) fn sealed(mut self, catalog: &Catalog) -> Result<Self, AppError> {
+        self.features = None;
+        let features = self
+            .kit_features(catalog)?
+            .into_iter()
+            .map(str::to_owned)
+            .collect();
+        self.features = Some(features);
+        Ok(self)
+    }
+
+    /// Lớp của cách viết rồi tới các gói. Mã lạ trong kho trả `db.integrity`.
+    fn layers<'a>(&self, catalog: &'a Catalog) -> Result<Vec<&'a KitLayer>, AppError> {
+        let base = catalog
+            .kit_bases
+            .get(&self.base)
+            .ok_or_else(|| AppError::new("db.integrity").with_detail("Unknown stored kit base"))?;
+        let mut layers = vec![base];
+        for pack in &self.packs {
+            layers.push(catalog.kit_packs.get(pack).ok_or_else(|| {
+                AppError::new("db.integrity").with_detail("Unknown stored kit pack")
+            })?);
+        }
+        Ok(layers)
+    }
+
+    fn kit_features<'a>(&'a self, catalog: &'a Catalog) -> Result<BTreeSet<&'a str>, AppError> {
+        Ok(match &self.features {
+            Some(features) => features.iter().map(String::as_str).collect(),
+            None => self
+                .layers(catalog)?
+                .into_iter()
+                .flat_map(|layer| &layer.features)
+                .map(String::as_str)
+                .collect(),
+        })
     }
 
     pub(super) fn validate(&self, catalog: &Catalog) -> Result<(), AppError> {
@@ -241,23 +301,17 @@ impl Kit {
         &self,
         catalog: &Catalog,
     ) -> Result<(BTreeMap<String, bool>, RuleLevel), AppError> {
-        let base = catalog
-            .kit_bases
-            .get(&self.base)
-            .ok_or_else(|| AppError::new("db.integrity").with_detail("Unknown stored kit base"))?;
-        let mut features: BTreeMap<_, _> = base
-            .features
-            .iter()
-            .map(|key| (key.as_str(), true))
+        let policy = self
+            .layers(catalog)?
+            .into_iter()
+            .map(|layer| layer.policy)
+            .max()
+            .unwrap_or(RuleLevel::Off);
+        let mut features: BTreeMap<_, _> = self
+            .kit_features(catalog)?
+            .into_iter()
+            .map(|key| (key, true))
             .collect();
-        let mut policy = base.policy;
-        for pack in &self.packs {
-            let pack = catalog.kit_packs.get(pack).ok_or_else(|| {
-                AppError::new("db.integrity").with_detail("Unknown stored kit pack")
-            })?;
-            features.extend(pack.features.iter().map(|key| (key.as_str(), true)));
-            policy = policy.max(pack.policy);
-        }
         features.extend(
             self.manual
                 .iter()

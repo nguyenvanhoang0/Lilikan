@@ -7,7 +7,7 @@ const SAMPLE_KEY = "lilikan.sample";
 // Rời trang thì Soạn thảo còn lưu lần cuối, nên kho đã sửa chỉ đặt vào lúc trang mới nạp.
 const PATCH_KEY = "lilikan.sample.patch";
 const FAULTS_KEY = "lilikan.sample.faults";
-const OFF = "Tính năng này đang tắt";
+const OFF = "Timeline đang tắt ở Truyện này.";
 const LINES = ["Đoạn một.", "Hạnh bước lên cầu.", "Gió thổi.", "Trời mưa."];
 
 test.beforeEach(async ({ page }) => {
@@ -485,7 +485,7 @@ test("a chapter whose volume went to the archive says so and offers no command",
   await expect(addPlan(page)).toBeEnabled();
 });
 
-test("with Timeline off the scenes stay, the column is dim and the bar has no scene command", async ({
+test("with Timeline off the scenes stay, and neither the column nor the bar has a command that writes", async ({
   page,
 }) => {
   await openChapter(page);
@@ -495,7 +495,7 @@ test("with Timeline off the scenes stay, the column is dim and the bar has no sc
   await tool(page).click();
   await expect(panel(page)).toContainText(OFF);
   await expect(scenes(page)).toHaveCount(1);
-  await expect(addPlan(page)).toBeDisabled();
+  await expect(addPlan(page)).toHaveCount(0);
   await select(page, [1, 0], [1, null]);
   await expect(button(bar(page), "Đậm")).toBeVisible();
   await expect(openBar(page)).toHaveCount(0);

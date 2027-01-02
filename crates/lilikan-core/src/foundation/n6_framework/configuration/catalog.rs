@@ -5,7 +5,7 @@ use std::{collections::BTreeMap, sync::OnceLock};
 use serde::Deserialize;
 use serde_json::Value;
 
-use super::{ModuleLevel, RuleLevel};
+use super::{ModuleLevel, RuleLevel, library_tools::JOURNEY};
 use crate::common::error::{AppError, FieldError};
 
 #[derive(Deserialize)]
@@ -28,7 +28,25 @@ pub(super) struct Catalog {
     pub(super) new_story_kit: NewStoryKit,
 }
 
+/// Công cụ chỉ chạy theo cả Truyện: mã của chúng xét công tắc ở Truyện, nên Quyển không có giá trị riêng (P-F62).
+pub(super) const STORY_WIDE: [&str; 4] = ["m03_rel", "m05_cal", "m06_prop", "m07_moc"];
+
 impl Catalog {
+    /// Mô-đun có lựa chọn riêng ở loại phạm vi này. Hành trình viết chỉ có ở Thư viện.
+    pub(super) fn is_chosen_at(module: &str, target_kind: &str) -> bool {
+        match target_kind {
+            "library" => true,
+            "volume" => module != JOURNEY && !STORY_WIDE.contains(&module),
+            _ => module != JOURNEY,
+        }
+    }
+
+    pub(super) fn is_feature_chosen_at(&self, key: &str, target_kind: &str) -> bool {
+        self.features
+            .get(key)
+            .is_none_or(|feature| Self::is_chosen_at(&feature.owner, target_kind))
+    }
+
     pub(super) fn modules(&self) -> impl Iterator<Item = &String> {
         self.parts.keys().filter(|code| code.starts_with('m'))
     }

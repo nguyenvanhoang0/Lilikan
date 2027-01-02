@@ -31,6 +31,8 @@
       readonly move?: (() => void) | null;
     };
     onarcs?: () => void;
+    // Arc chưa dùng được vì Timeline chỉ bật ở vài Quyển.
+    arcsOff?: boolean;
   }
 
   let {
@@ -45,6 +47,7 @@
     onarchive,
     order,
     onarcs,
+    arcsOff = false,
   }: Props = $props();
 
   let row = $state<HTMLElement>();
@@ -93,6 +96,8 @@
           {
             id: "arcs",
             label: t("timeline.scene.arcs"),
+            detail: arcsOff ? t("timeline.off.arcs") : undefined,
+            disabled: arcsOff,
             separatorBefore: !order,
           },
         ]

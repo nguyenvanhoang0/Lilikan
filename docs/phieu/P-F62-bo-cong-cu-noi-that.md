@@ -4,20 +4,20 @@
 - **Ảnh hưởng đến** Bộ công cụ, trang Truyện, trang Quyển.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 10:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1016-bo-cong-cu.md), MD-133 đến MD-136; TL gom một phiếu để chỉ chạy CI một lần. TL đã đọc danh mục: `tien`, `mys`, `fanf`, `pov` có `tl.world` mà thiếu `tl.cal`. TL sửa 30/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1130.md). TL sửa 30/12 theo [đối chiếu giao diện 11:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1111-timeline.md). Chủ dự án chốt 30/12 14:09 theo đề xuất. Chủ dự án báo và chốt 30/12 21:20–21:22: Timeline tắt trông như app lỗi, không thấy chỗ bật. TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md). TL sửa 30/12 theo [đối chiếu giao diện 22:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2210-bo-cong-cu.md). TL sửa 31/12 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2330.md). TL sửa 31/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0230.md). TL sửa 31/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0630.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 11:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1116-bo-cong-cu.md), MD-260 đến MD-264. TL sửa 31/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1230.md). Chủ dự án chốt 31/12 16:06 (câu 41): mặc định cho Truyện mới không đổi công cụ của Thư viện. TL sửa 31/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/1630.md). TL sửa 31/12 theo [đối chiếu mục đích 31/12 17:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/1711-hoc-cach-dung.md), MD-287. TL sửa 31/12 theo [đối chiếu giao diện 31/12 18:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/1810-wiki-danh-sach.md), HD-378. TL sửa 1/1 theo mô phỏng [#1729](https://github.com/nguyenvanhoang0/Lilikan/pull/1729). TL sửa 1/1 theo mô phỏng [#1739](https://github.com/nguyenvanhoang0/Lilikan/pull/1739). Hàng 12d từ [đối chiếu mục đích 1/1 12:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/1212-bo-cong-cu.md) (MD-358). Chủ dự án chốt 1/1 15:11: câu 57 (hàng 11d). TL sửa 1/1 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/1530.md). TL sửa 1/1 theo [đối chiếu giao diện 1/1 17:08](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/1708-bo-cong-cu.md). TL thêm hàng 13b ngày 1/1 theo [đối chiếu giao diện 1/1 21:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-01/2111-cai-dat.md). [đối chiếu mục đích 2/1 14:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-02/1414-bo-cong-cu.md), MD-436 đến MD-439; [đối chiếu giao diện 2/1 14:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2027-01-02/1413-menh-de.md), HD-563. TL sửa 2/1 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/1530.md), mục 1, 2, 3. Chủ dự án chốt 2/1 17:16. (câu 67)
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N6), Hợp đồng, UI/UX · **Mô phỏng** #1739 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N6), Hợp đồng, UI/UX · **Mô phỏng** #1739 đã duyệt 1/1 · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-E04](P-E04-noi-bo-cong-cu.md) đã gộp #1246); **Mở khóa** —
 
 ## Mục lục đọc
 
-**6 mục · khoảng 2.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F62`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**6 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F62`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 90–120 | 90–120 | 522 |
-| 2 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 250–282 | 250–282 | 503 |
+| 1 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 90–120 | 90–120 | 495 |
+| 2 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 250–282 | 250–282 | 491 |
 | 3 | `docs/thiet-ke/van-ban/A22-Cong-cu-va-Cai-dat.md` | dòng 25–45 | 25–45 | 130 |
-| 4 | `app/src/lib/features/tool-rail/ToolRail.svelte` | dòng 27–71 | 27–71 | 217 |
-| 5 | `app/src/lib/features/scene-forms/ScenePanel.svelte` | dòng 154–266 | 154–266 | 293 |
+| 4 | `app/src/lib/features/tool-rail/ToolRail.svelte` | dòng 27–71 | 27–71 | 222 |
+| 5 | `app/src/lib/features/scene-forms/ScenePanel.svelte` | dòng 154–266 | 154–266 | 320 |
 | 6 | `docs/thiet-ke/van-ban/A22-Cong-cu-va-Cai-dat.md` | dòng 290–335 | 290–335 | 788 |
 
 ## Mục tiêu
@@ -110,9 +110,9 @@ Viết tiên hiệp, chọn gói «Tiên hiệp»: danh sách ghi gói này thê
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -126,4 +126,27 @@ Làm chính các tính năng còn thiếu.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc:** 6/6.
+- **Phần chính:** công cụ của Thư viện tách khỏi mặc định (`library_tools.rs`); dấu `chua_co`; khối chung `ToolOffNotice`; quay lại đúng liên kết (`return-focus.ts`); nhóm Công cụ ở Cài đặt.
+- **Hàng 17, 18:** Truyện chỉ lưu tên bộ nhận nội dung mới của bộ; mục tự tắt vẫn tắt. Truyện mới ghi Ý tưởng «Nâng cao».
+- **Hàng 20:** tên bộ Truyện nhận lúc tạo nằm ở `story_received_defaults`, khóa `cfg.received_kit`.
+- **Hàng 9b:** lõi cũng từ chối ghi Hành trình viết ở Truyện, Quyển.
+- **Đổi kỳ vọng ca cũ:**
+  - Phiếu cho phép: `configuration/tests.rs`, `tests/kits.rs`, `tools.rs`, `new_story.rs`, `new_story/reuse.rs`, `scope_set.rs`; `rebuild/tests/restore/library.rs`; `src-tauri/src/tests/configuration.rs`; `cfg_tools_cases.json`.
+  - Ngoài danh sách, vì Thư viện luôn bật bốn công cụ nên phải tắt ở Truyện: năm ca `n5_search`, ba ca M1 (`tests.rs`, `m17.rs`), một ca M2 (`attribute_definitions.rs`). Ở `src-tauri`: `activity.rs`, `journal.rs`, `story_archive.rs` ghi Hành trình viết ở Thư viện; `idea.rs` tắt riêng vòng đời.
+  - `app/tests/`: ca báo «đang tắt».
+- **Ngoài phạm vi:** `app/router.ts`, `app/return-focus.ts`, `app/SettingsTools.svelte` (theo luật ranh giới), `shell/registry.ts`, `shell/FeatureFrame.svelte` (nút về ghi tên nơi sẽ về), `lib/i18n/vi.json`; `features/archive/vault-list.ts` (Thư viện hết công tắc Mệnh đề nên mục bị ẩn) và `vi.json` của nó.
+- **Còn mở:** Quan hệ, Thuật ngữ, Lịch, Tiến độ, Dữ kiện theo mốc, chỗ dùng hồ sơ ngoài phạm vi nên còn câu báo tắt riêng; cần phiếu nối vào khối chung.
+- **Câu hỏi:** giữ tên khóa `cfg.received_kit`? Dòng tắt do «Về Cơ bản» trước phiếu này để lại trông như mục tự tắt nên giữ nguyên; có cần gỡ?
+- **Người kiểm (Windows):** các chỗ ở [nợ hình](../phat-trien/no-hinh/P-F62.md).
+- **Kiểm:** mọi lệnh ở `AGENTS.md`; Rust khoảng 6.650 ca, Playwright 3.999, Node 817; `tool-places.spec.js` 10/10. Ba ca `p_c13_*` cần chạy không có quyền root.
+- **Tiêu hao:** một phiên.
+
+**Chỗ lệch bản sao**
+
+| Khối | Bản sao | Mã | Vì sao |
+|---|---|---|---|
+| A22 mục 1, dải «Gắn cảnh cần Timeline Nâng cao» | có | bỏ | hàng 12e: Cơ bản đã đủ |
+| A22 mục 2, Cài đặt | không có nhóm Công cụ | có | chủ dự án 30/12 21:22 |
+| A10, Cách viết | vòng đời của ý không bật sẵn | bật ở ba cách viết | hàng 17 |
+| A22, hàng Hành trình viết ở Truyện | công tắc | khóa, kèm nút bật cho cả Thư viện | hàng 9b |

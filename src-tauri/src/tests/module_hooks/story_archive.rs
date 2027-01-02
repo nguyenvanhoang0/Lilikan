@@ -41,6 +41,10 @@ impl Shelf {
                 json!({"kind":"library","id":library}),
                 json!({"kind":"story","id":story}),
             ] {
+                // Hành trình viết chỉ có công tắc ở Thư viện (P-F62 hàng 9b).
+                if module == "m08_journey" && target["kind"] == "story" {
+                    continue;
+                }
                 let request = json!({"op_id":op(),"target":target,
                     "change":{"kind":"module","module_code":module,"level":level}});
                 let request = serde_json::from_value(request).unwrap();

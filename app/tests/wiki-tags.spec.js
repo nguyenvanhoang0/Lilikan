@@ -360,7 +360,7 @@ for (const [query, reason] of [
     "?vault=read-only",
     "Kho đang mở chỉ đọc. Bạn vẫn xem được nhưng chưa sửa được.",
   ],
-  ["?wiki=off", "Tính năng này đang tắt ở đây."],
+  ["?wiki=off", "Wiki đang tắt ở Truyện này."],
 ])
   test(`keeps reading but blocks writing with ${query}`, async ({ page }) => {
     // Ca 10.

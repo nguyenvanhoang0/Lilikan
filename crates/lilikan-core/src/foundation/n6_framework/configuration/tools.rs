@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use rusqlite::Connection;
+use rusqlite::{Connection, Transaction};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use ts_rs::TS;
@@ -11,10 +11,16 @@ use super::{
     ModuleLevel, ScopeTarget,
     catalog::{Catalog, FeatureTier, catalog, invalid},
     kit::{current_kit, insert_kit, mark_kit_undone},
-    scope::{CfgScopeGetRes, ScopePath, library_id, scope_configuration, scope_path},
+    library_tools::{
+        journey_after, journey_changes, journey_on, keep_library_tools, with_journey_pinned,
+    },
+    received::received_kit,
+    scope::{CfgScopeGetRes, ScopePath, library_id, received_at, scope_configuration, scope_path},
     tool_edit::{ToolScope, open_roots, own_modules, validate},
-    tool_history::{KitStep, Turn, is_undone, state_conflict, touched_later},
-    tool_rows::ToolRows,
+    tool_history::{
+        KitStep, Turn, is_undone, library_touched_later, state_conflict, touched_later,
+    },
+    tool_rows::{RowChange, ToolRows},
 };
 use crate::{
     common::{
@@ -47,7 +53,18 @@ pub enum ToolsEdit {
     /// Bỏ mọi lựa chọn riêng của mô-đun tại phạm vi.
     Reset { module: String },
     /// Đổi cách viết và gói, giữ mục tự chỉnh. Không dùng ở Quyển.
-    Kit { base: String, packs: Vec<String> },
+    Kit {
+        base: String,
+        packs: Vec<String>,
+        /// Truyện chưa áp bộ nào: giữ phần đang có từ mặc định lúc tạo, chỉ thêm phần của bộ này.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        #[ts(as = "Option<bool>", optional)]
+        keep_received: bool,
+        /// Bật luôn Hành trình viết cho cả Thư viện, trong cùng một giao dịch và một Hoàn tác.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        #[ts(as = "Option<bool>", optional)]
+        library_journey: bool,
+    },
 }
 
 /// Xem trước không ghi; áp cần dấu đã xem; hoàn tác trả đúng các dòng của lượt `op_id`.
@@ -107,6 +124,16 @@ pub struct AppliedKit {
     pub apply_id: OpId,
     pub base: String,
     pub packs: Vec<String>,
+    /// Tính năng của bộ lúc áp. Rỗng ở lượt áp trước P-F62: bộ đó đọc theo danh mục.
+    pub features: Option<Vec<String>>,
+}
+
+/// Cách viết và gói Truyện nhận từ mặc định lúc tạo. `base` rỗng khi không khớp cách viết nào.
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize, Serialize, TS)]
+#[ts(export)]
+pub struct ReceivedKit {
+    pub base: Option<String>,
+    pub packs: Vec<String>,
 }
 
 /// Cấu hình hiệu lực kèm bộ đang áp và các mô-đun có lựa chọn riêng tại phạm vi.
@@ -114,6 +141,8 @@ pub struct AppliedKit {
 pub struct ReadToolsRes {
     pub configuration: CfgScopeGetRes,
     pub kit: Option<AppliedKit>,
+    /// Có ở Truyện chưa áp bộ nào.
+    pub received: Option<ReceivedKit>,
     pub own_modules: Vec<String>,
     pub stamp: String,
 }
@@ -125,13 +154,25 @@ pub fn read_tools(vault: &Vault, target: ToolsTarget) -> Result<ReadToolsRes, Ap
         let target = target.resolve(conn)?;
         let path = scope_path(conn, target)?;
         let rows = ToolRows::load(conn, target)?;
+        let received = match target {
+            ScopeTarget::Story(story) if rows.kit.is_none() => {
+                let received = received_at(conn, catalog, path.library, story, None)?;
+                let kit = received_kit(conn, story, &received)?;
+                let (base, packs) =
+                    kit.map_or((None, Vec::new()), |kit| (Some(kit.base), kit.packs));
+                Some(ReceivedKit { base, packs })
+            }
+            _ => None,
+        };
         Ok(ReadToolsRes {
             configuration: scope_configuration(conn, catalog, &path, target, None)?,
             kit: current_kit(conn, target)?.map(|(apply_id, kit)| AppliedKit {
                 apply_id: OpId::from_bytes(apply_id),
                 base: kit.base,
                 packs: kit.packs,
+                features: kit.features,
             }),
+            received,
             own_modules: own_modules(catalog, &rows),
             stamp: stamp(conn, catalog, &path, target)?,
         })
@@ -165,7 +206,7 @@ pub fn change_tools(
                     path: &path,
                     target,
                 };
-                let rows = ToolRows::load(conn, target)?;
+                let rows = scope.rows()?;
                 let next = scope.edited(&rows, &edit)?;
                 result(&scope, &rows, &next)
             })
@@ -189,11 +230,23 @@ pub fn change_tools(
                     return Err(AppError::new("conflict.stale")
                         .with_detail("Tool configuration changed after the preview"));
                 }
-                let rows = ToolRows::load(tx, target)?;
+                let rows = scope.rows()?;
                 let next = scope.edited(&rows, &edit)?;
                 let items = rows.changes_to(&next);
+                let library = match next.journey {
+                    Some(enabled) => {
+                        let library = ScopeTarget::Library(path.library);
+                        journey_changes(&ToolRows::load(tx, library)?, enabled)
+                    }
+                    None => Vec::new(),
+                };
+                let same_kit = rows.same_kit(&next, catalog)?;
+                if !same_kit || !items.is_empty() {
+                    scope.keep_library_tools(tx, now)?;
+                }
+                let before = scope.rows_before(&rows, &library)?;
                 let mut kit = None;
-                if let Some(chosen) = next.kit.as_ref().filter(|_| !rows.same_kit(&next)) {
+                if let Some(chosen) = next.kit.as_ref().filter(|_| !same_kit) {
                     let previous = current_kit(tx, target)?.map(|(id, _)| id);
                     insert_kit(tx, target, op_id, chosen, previous, now)?;
                     kit = Some(KitStep {
@@ -203,13 +256,14 @@ pub fn change_tools(
                 }
                 let turn = Turn {
                     op_id,
-                    open_roots: open_roots(catalog, &scope.state(&rows)?),
+                    open_roots: open_roots(catalog, target, &scope.state(&rows)?),
                     items,
+                    library,
                     kit,
                     undo_of: None,
                 };
                 turn.commit(tx, &scope, now)?;
-                result(&scope, &rows, &ToolRows::load(tx, target)?)
+                result(&scope, &before, &ToolRows::load(tx, target)?)
             })
         }
         ToolsAction::Undo { op_id: undone } => vault.write(DbFile::Workspace, |tx| {
@@ -230,12 +284,17 @@ pub fn change_tools(
             }
             let (seq, turn) = Turn::find_event(tx, target, undone)?
                 .ok_or_else(|| AppError::new("notfound.object"))?;
-            if turn.undo_of.is_some() || touched_later(tx, catalog, target, seq, &turn)? {
+            if turn.undo_of.is_some()
+                || touched_later(tx, catalog, target, seq, &turn)?
+                || library_touched_later(tx, catalog, &path, seq, &turn)?
+            {
                 return Err(state_conflict("Later changes touch the same tool rows"));
             }
             let back = turn.reversed(op_id, undone);
             let current = current_kit(tx, target)?.map(|(id, _)| OpId::from_bytes(id));
+            let library = ToolRows::load(tx, ScopeTarget::Library(path.library))?;
             if !rows.matches(&turn.items)
+                || !library.matches(&turn.library)
                 || back.kit.as_ref().is_some_and(|step| step.old != current)
             {
                 return Err(state_conflict(
@@ -247,9 +306,15 @@ pub fn change_tools(
             if let Some(step) = &back.kit {
                 next.kit = step.load_new(tx)?;
             }
+            if !back.library.is_empty() {
+                next.journey = Some(journey_after(&scope, &back.library)?);
+            }
             // Mô-đun gốc đã thiếu trước lượt cũ, hoặc đang thiếu sẵn, thì không do lượt hoàn tác này.
-            let known = [&turn.open_roots, &open_roots(catalog, &scope.state(&rows)?)];
-            let open = open_roots(catalog, &scope.state(&next)?);
+            let known = [
+                &turn.open_roots,
+                &open_roots(catalog, target, &scope.state(&rows)?),
+            ];
+            let open = open_roots(catalog, target, &scope.state(&next)?);
             if open.iter().any(|(code, roots)| {
                 roots.iter().any(|root| {
                     !known
@@ -259,16 +324,54 @@ pub fn change_tools(
             }) {
                 return Err(state_conflict("Undo would leave a module without its root"));
             }
+            scope.keep_library_tools(tx, now)?;
+            let before = scope.rows_before(&rows, &back.library)?;
             if back.kit.is_some() {
                 mark_kit_undone(tx, undone, now)?;
             }
             back.commit(tx, &scope, now)?;
-            result(&scope, &rows, &ToolRows::load(tx, target)?)
+            result(&scope, &before, &ToolRows::load(tx, target)?)
         }),
     }
 }
 
+impl ToolScope<'_> {
+    /// Các dòng trước lượt đổi. Ở Thư viện, Hành trình viết đã ghim nên đổi bộ không kéo theo nó.
+    fn rows(&self) -> Result<ToolRows, AppError> {
+        let rows = ToolRows::load(self.conn, self.target)?;
+        match self.target {
+            ScopeTarget::Library(_) => with_journey_pinned(self.catalog, &rows),
+            _ => Ok(rows),
+        }
+    }
+
+    /// Ghim hai công tắc của Thư viện trước khi mặc định cho Truyện mới đổi. Gọi trước mọi lượt ghi bộ.
+    fn keep_library_tools(&self, tx: &Transaction<'_>, now: UtcMs) -> Result<(), AppError> {
+        match self.target {
+            ScopeTarget::Library(library) => keep_library_tools(tx, self.catalog, library, now),
+            _ => Ok(()),
+        }
+    }
+
+    /// `rows` để tính kết quả trước lượt sau khi đã ghi: giữ Hành trình viết cũ của Thư viện nếu lượt đổi nó.
+    fn rows_before(&self, rows: &ToolRows, library: &[RowChange]) -> Result<ToolRows, AppError> {
+        let mut before = rows.clone();
+        if !library.is_empty() {
+            before.journey = Some(journey_on(self.conn, self.catalog, self.path.library)?);
+        }
+        Ok(before)
+    }
+}
+
 impl ToolsTarget {
+    pub(super) fn kind(self) -> &'static str {
+        match self {
+            Self::Library => "library",
+            Self::Story(_) => "story",
+            Self::Volume(_) => "volume",
+        }
+    }
+
     fn resolve(self, conn: &Connection) -> Result<ScopeTarget, AppError> {
         Ok(match self {
             Self::Library => ScopeTarget::Library(library_id(conn)?),

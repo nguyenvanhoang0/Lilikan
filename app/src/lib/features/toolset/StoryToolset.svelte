@@ -13,13 +13,12 @@
   import ToolsetHeader from "./ToolsetHeader.svelte";
   import ToolsetScreen from "./ToolsetScreen.svelte";
 
-  let { params, onback }: FeatureViewProps = $props();
+  let { params, backTo: opener, onback }: FeatureViewProps = $props();
 
   const app = appCommands();
   const storyId = $derived(params.get("story") as StoryId | null);
   const requested = $derived(params.get("scope"));
   const focus = $derived(params.get("focus"));
-  const fromScene = $derived(focus === "m04_tl");
 
   let story = $state.raw<LibStoryGetRes | null>(null);
   let error = $state.raw<unknown>(null);
@@ -81,12 +80,16 @@
       return NEW_STORY_SCOPE;
     return volumes.find(({ id }) => id === requested)?.id ?? STORY_SCOPE;
   });
-  const backTo = $derived.by(() => {
-    if (storyId === null) return t("toolset.page.back_library");
-    if (fromScene) return t("toolset.page.back_timeline");
-    // Chưa đọc được tên Truyện, kể cả khi Truyện đã mất, thì nút về vẫn có nhãn.
-    return title || t("toolset.page.back");
-  });
+  // Chưa đọc được tên Truyện, kể cả khi Truyện đã mất, thì nút về vẫn có nhãn.
+  const backTo = $derived(
+    opener ??
+      (storyId === null
+        ? t("toolset.page.back_library")
+        : title || t("toolset.page.back")),
+  );
+  const allFeaturesHref = $derived(
+    `#/p/feature-library${storyId === null ? "" : `?${new URLSearchParams({ story: storyId }).toString()}`}`,
+  );
 </script>
 
 <div bind:this={root}>
@@ -114,9 +117,15 @@
         initialScope={scope}
         situation={app.readOnly() ? "read_only" : "normal"}
         focusModule={focus}
-        {fromScene}
         {backTo}
+        {allFeaturesHref}
         onchanged={() => app.features.invalidate()}
+        onjourney={() =>
+          app.navigate({
+            page: "settings",
+            group: "tools",
+            setting: "journey",
+          })}
         {onback}
       />
     {/key}

@@ -17,7 +17,14 @@ import {
   type EditorFontSize,
 } from "../../ui/token/appearance";
 
-export const GROUPS = ["look", "write", "keys", "data", "help"] as const;
+export const GROUPS = [
+  "look",
+  "write",
+  "tools",
+  "keys",
+  "data",
+  "help",
+] as const;
 export type Group = (typeof GROUPS)[number];
 
 export const NAV_POSITIONS = ["left", "right", "top"] as const;
@@ -62,6 +69,8 @@ export interface SettingEntry {
   readonly group: Group;
   readonly labelKey: string;
   readonly id?: string;
+  // Các chữ hay gõ mà tên không có.
+  readonly wordsKey?: string;
 }
 
 // Trang mà một mục Trợ giúp mở được. `keys`, `data` là nhóm của Cài đặt.
@@ -123,6 +132,10 @@ export const SETTING_ENTRIES: readonly SettingEntry[] = [
     labelKey: "settings_writing.chapter_length.label",
   },
   row("write", "restore_tabs"),
+  ...["new_story", "journey", "loose_drafts"].map((id) => ({
+    ...row("tools", id),
+    wordsKey: "settings_general.tools.words",
+  })),
   { group: "keys", id: "filter", labelKey: "settings_general.group.keys" },
   { group: "data", labelKey: "settings_general.group.data" },
   row("help", "guide"),
@@ -141,7 +154,13 @@ export function findSettings(
   const needle = foldVi(query.trim());
   return SETTING_ENTRIES.filter((entry) =>
     foldVi(
-      `${label(entry.labelKey)} ${label(`settings_general.group.${entry.group}`)}`,
+      [
+        entry.labelKey,
+        `settings_general.group.${entry.group}`,
+        ...(entry.wordsKey ? [entry.wordsKey] : []),
+      ]
+        .map(label)
+        .join(" "),
     ).includes(needle),
   );
 }

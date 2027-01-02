@@ -64,6 +64,8 @@ struct Workspace {
     search: OnceLock<SearchIndex>,
     library: LibraryId,
     context: ContextId,
+    // Nơi bật tắt mô-đun của `context`.
+    tools: ScopeTarget,
 }
 
 impl Workspace {
@@ -96,7 +98,17 @@ impl Workspace {
             search: OnceLock::new(),
             library,
             context,
+            tools: ScopeTarget::Library(library),
         }
+    }
+
+    /// Như [`Self::new`] với ngữ cảnh của một Truyện: Wiki của Thư viện luôn bật (P-F62 hàng 11).
+    fn in_story() -> Self {
+        let mut workspace = Self::new();
+        let scopes::StoryContext { story, context } = scopes::StoryContext::new(&workspace);
+        workspace.context = context;
+        workspace.tools = ScopeTarget::Story(story);
+        workspace
     }
 
     fn vault(&self) -> &Vault {
@@ -542,7 +554,7 @@ fn finds_saved_passages_with_and_without_accents() {
 #[test]
 fn hides_disabled_module_sources_and_keeps_their_postings() {
     // Nghiệm thu P-C04: tắt rồi bật Wiki lọc nguồn theo cấu hình N6, giữ chỉ mục.
-    let workspace = Workspace::new();
+    let workspace = Workspace::in_story();
     workspace.update();
     let object = Uuid::new_v4();
     let posting = workspace.vault().write(DbFile::Index, |tx| {
@@ -566,7 +578,7 @@ fn hides_disabled_module_sources_and_keeps_their_postings() {
             workspace.vault(),
             CfgModuleSetReq {
                 op_id: OpId::new(),
-                target: ScopeTarget::Library(workspace.library),
+                target: workspace.tools,
                 change: ModuleChange::Module {
                     module_code: "m02_wiki".into(),
                     level: level.into(),

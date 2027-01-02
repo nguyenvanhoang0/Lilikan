@@ -3,25 +3,30 @@
   Chỉ nhận dữ liệu và hàm xử lý qua props. Mỗi lần bấm mở xem trước cho đúng thay đổi đó; áp rồi mới đổi.
 -->
 <script lang="ts">
-  import { tick } from "svelte";
+  import { tick, untrack } from "svelte";
   import { t } from "../../i18n/translate";
   import type { ViewState } from "../../shell/view-state";
   import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
   import type { CfgToolsGetRes } from "../../types/gen/CfgToolsGetRes";
   import ErrorState from "../../ui/basic/ErrorState.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
+  import Button from "../../ui/basic/Button.svelte";
   import SegmentedControl from "../../ui/basic/SegmentedControl.svelte";
   import { usesDropdown } from "../../ui/overlay/choice";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
+  import { isComposing } from "../../ui/overlay/keyboard";
   import Picker from "../../ui/overlay/Picker.svelte";
-  import { CATALOG } from "./catalog";
+  import { bringsJourney, CATALOG, isStoryWide, JOURNEY } from "./catalog";
   import type { ToolsetChange } from "./change.svelte";
   import {
+    baseLabel,
     baseName,
     editTitle,
+    featureNames,
     kitSummary,
     lineLabel,
     lineText,
+    packDescription,
     packGroupName,
     packName,
     type VolumeOption,
@@ -31,6 +36,7 @@
   import ToolRow from "./ToolRow.svelte";
   import ToolsetHeader from "./ToolsetHeader.svelte";
   import {
+    isVolume,
     kitAt,
     NEW_STORY_SCOPE,
     readStates,
@@ -56,17 +62,20 @@
     error: unknown;
     // Mô-đun cần đánh dấu khi mở từ một công cụ khác.
     focusModule: string | null;
-    // Mở từ «Xem cách bật gắn cảnh…» ở cột Timeline: nhắc mức cần cho tới khi Quyển đạt mức đó.
-    fromScene: boolean;
     // Tên nơi đã mở màn, là nhãn của nút về.
     backTo: string;
+    // Địa chỉ của «Thư viện chức năng»; màn mẫu không có.
+    allFeaturesHref?: string;
     onscope: (scope: ToolScope) => void;
     onretry: () => void;
-    onask: (edit: ToolEdit) => void;
+    // `journey`: gói vừa thêm có Hành trình viết mà Thư viện đang tắt, và dòng bật kèm đánh dấu sẵn hay không.
+    onask: (edit: ToolEdit, journey: boolean | null) => void;
     onreload: () => Promise<void>;
     // `title` là tên của thay đổi, để thông báo. Trả `true` khi đã áp.
     onapply: (title: string) => Promise<boolean>;
     oncancel: () => void;
+    // Mở công tắc Hành trình viết của cả Thư viện.
+    onjourney?: () => void;
     onback: () => void;
   }
 
@@ -81,14 +90,15 @@
     situation,
     error,
     focusModule,
-    fromScene,
     backTo,
+    allFeaturesHref,
     onscope,
     onretry,
     onask,
     onreload,
     onapply,
     oncancel,
+    onjourney,
     onback,
   }: Props = $props();
 
@@ -100,28 +110,43 @@
   const loading = $derived(
     situation === "loading" || (tools === null && error === null),
   );
-  // Đang đọc phạm vi mới thì hàng còn là của phạm vi cũ, nên chưa cho đổi.
+  // Đang đọc phạm vi vừa chọn: đầu trang theo phạm vi mới, danh sách của phạm vi cũ thì cất đi.
+  const switching = $derived(scope !== shownScope && error === null);
+  let slow = $state(false);
+  $effect(() => {
+    if (!switching) return;
+    const timer = globalThis.setTimeout(() => (slow = true), 200);
+    return () => {
+      globalThis.clearTimeout(timer);
+      slow = false;
+    };
+  });
   const readOnly = $derived(
-    situation === "read_only" ||
-      situation === "busy" ||
-      situation === "locked" ||
-      scope !== shownScope,
+    situation === "read_only" || situation === "busy" || situation === "locked",
   );
-  const newStory = $derived(shownScope === NEW_STORY_SCOPE);
-  const volume = $derived(volumes.find(({ id }) => id === shownScope));
+  const newStory = $derived(scope === NEW_STORY_SCOPE);
+  const volume = $derived(volumes.find(({ id }) => id === scope));
   // Quyển dùng cách viết và gói của Truyện.
-  const kit = $derived(kitAt(shownScope, (storyTools ?? tools)?.kit ?? null));
+  const kit = $derived(kitAt(shownScope, storyTools ?? tools));
   const own = $derived(tools?.own_modules ?? []);
-  const states = $derived(tools ? readStates(tools) : undefined);
+  const states = $derived(
+    tools ? readStates(tools, isVolume(shownScope)) : undefined,
+  );
   const storyStates = $derived(storyTools ? readStates(storyTools) : undefined);
-  const sceneHint = $derived(
-    fromScene && volume && states?.get("m04_tl")?.mode !== "adv"
-      ? t("toolset.page.scene_hint", { volume: volume.title })
-      : undefined,
+  // Mặc định cho Truyện mới không đổi Hành trình viết của Thư viện, nên không có dòng đó.
+  const modules = $derived(
+    CATALOG.modules.filter(
+      ({ id }) => id !== JOURNEY || shownScope !== NEW_STORY_SCOPE,
+    ),
   );
   const onCount = $derived(
-    [...(states?.values() ?? [])].filter(({ mode }) => mode !== "off").length,
+    modules.filter(({ id }) => (states?.get(id)?.mode ?? "off") !== "off")
+      .length,
   );
+  const follows = (id: string): "story" | "library" | undefined => {
+    if (id === JOURNEY) return "library";
+    return volume && isStoryWide(id) ? "story" : undefined;
+  };
 
   const scopeOptions = $derived([
     { value: STORY_SCOPE, label: t("toolset.page.scope_story") },
@@ -129,19 +154,31 @@
     { value: NEW_STORY_SCOPE, label: t("toolset.page.new_story") },
   ]);
   const baseOptions = $derived([
-    ...(kit.base === null
-      ? [{ value: "", label: t("toolset.page.base_received") }]
-      : []),
-    ...CATALOG.bases.map(({ key }) => ({ value: key, label: baseName(key) })),
+    ...(kit.base === null ? [{ value: "", label: baseLabel(kit) }] : []),
+    ...CATALOG.bases.map(({ key }) => ({
+      value: key,
+      label: key === kit.base ? baseLabel(kit) : baseName(key),
+    })),
   ]);
   const packGroups = CATALOG.packGroups.map(({ key }) => ({
     title: packGroupName(key),
     options: CATALOG.packs
       .filter(({ group }) => group === key)
-      .map((pack) => ({ value: pack.key, label: packName(pack.key) })),
+      .map((pack) => ({
+        value: pack.key,
+        label: packName(pack.key),
+        description: packDescription(pack),
+      })),
   }));
 
   const summary = $derived.by(() => {
+    // Chưa đọc được cấu hình của phạm vi này thì chỉ ghi tên, không ghi cách viết của nơi khác.
+    if (switching || error !== null) {
+      const title = storyTitle ?? "";
+      if (volume)
+        return t("toolset.page.volume_only", { volume: volume.title, title });
+      return newStory || !title ? "" : t("toolset.page.story_only", { title });
+    }
     const text = kitSummary(kit);
     if (newStory) return t("toolset.page.new_story_text", { kit: text });
     const title = storyTitle ?? "";
@@ -179,25 +216,52 @@
       ? own.includes(id) || states?.get(id)?.mode !== storyStates.get(id)?.mode
       : undefined;
 
+  function askPack(packs: string[]): void {
+    // Ở Truyện thì đánh dấu sẵn; mặc định cho Truyện mới không đổi công cụ của Thư viện trừ khi tác giả đánh dấu.
+    const offers =
+      bringsJourney(kit.packs, packs) && states?.get(JOURNEY)?.mode === "off";
+    onask({ kind: "packs", packs }, offers ? !newStory : null);
+  }
+
   const rowOf = (id: string) =>
     list?.querySelector<HTMLElement>(`[data-module="${id}"]`);
 
-  // Danh sách hiện sau lần đọc đầu; chỉ đưa focus tới hàng cần xem một lần.
-  let pointed = false;
+  // Danh sách hiện sau mỗi lần đọc một phạm vi; chỉ đưa focus tới hàng cần xem một lần.
+  let pointTo = untrack(() => focusModule);
   $effect(() => {
-    if (!list || pointed || focusModule === null) return;
-    pointed = true;
-    const target = rowOf(focusModule);
+    if (!list || pointTo === null) return;
+    const target = rowOf(pointTo);
+    pointTo = null;
     target?.focus();
     target?.scrollIntoView({ block: "nearest" });
   });
+
+  function follow(id: string): void {
+    if (id === JOURNEY) onjourney?.();
+    else {
+      pointTo = id;
+      onscope(STORY_SCOPE);
+    }
+  }
+
+  // Esc là «Quay lại», khi không hộp hay menu nào mở và không đang ghép chữ. Lớp nổi nhận Esc trước thì đã đánh dấu
+  // sự kiện.
+  function onkeydown(event: KeyboardEvent): void {
+    if (event.key !== "Escape" || event.defaultPrevented || isComposing(event))
+      return;
+    const page = globalThis.document;
+    if (page.querySelector("dialog[open], :popover-open:not([data-icon-tip])"))
+      return;
+    event.preventDefault();
+    onback();
+  }
 
   // Bộ chọn gói vẫn mở sau mỗi lần bấm. Đóng nó và trả focus về nút trước, để hộp xem trước đóng thì còn chỗ về.
   async function askPacks(packs: string[]): Promise<void> {
     packsOpen = false;
     await tick();
     packField?.querySelector("button")?.focus();
-    onask({ kind: "packs", packs });
+    askPack(packs);
   }
 
   // Đọc được thì khối lỗi mất cùng nút vừa bấm.
@@ -214,6 +278,8 @@
     if (target?.kind === "reset") rowOf(target.module)?.focus();
   }
 </script>
+
+<svelte:window {onkeydown} />
 
 <div class="page">
   <ToolsetHeader
@@ -238,21 +304,26 @@
             onchange={onscope}
           />
         {:else}
-          <SegmentedControl
-            label={t("toolset.page.scope")}
-            options={scopeOptions}
-            value={scope}
-            onchange={onscope}
-          />
+          <span class="scope">
+            <span class="note" aria-hidden="true">
+              {t("toolset.page.scope")}
+            </span>
+            <SegmentedControl
+              label={t("toolset.page.scope")}
+              options={scopeOptions}
+              value={scope}
+              onchange={onscope}
+            />
+          </span>
         {/if}
       {/if}
-      {#if error === null}
+      {#if error === null && !switching}
         <Dropdown
           label={t("toolset.page.base")}
           options={baseOptions}
           disabled={readOnly || volume !== undefined}
           bind:value={
-            () => kit.base ?? "", (base) => onask({ kind: "base", base })
+            () => kit.base ?? "", (base) => onask({ kind: "base", base }, null)
           }
         />
         <span bind:this={packField}>
@@ -261,7 +332,7 @@
             label={t("toolset.page.packs")}
             unit={t("toolset.page.pack_unit")}
             groups={packGroups}
-            disabled={readOnly || volume !== undefined || kit.base === null}
+            disabled={readOnly || volume !== undefined}
             bind:open={packsOpen}
             bind:value={
               () => [...kit.packs], (packs: string[]) => void askPacks(packs)
@@ -270,33 +341,38 @@
         </span>
         {#if volume}
           <p class="note">{t("toolset.page.volume_note")}</p>
-        {:else if kit.base === null}
-          <p class="note">{t("toolset.page.packs_need_base")}</p>
+        {:else if kit.outdated && kit.base !== null}
+          {@const base = kit.base}
+          <div class="outdated">
+            <p class="note">{t("toolset.page.kit_outdated")}</p>
+            <Button
+              label={t("toolset.page.kit_outdated_action")}
+              disabled={readOnly}
+              onclick={() => onask({ kind: "base", base }, null)}
+            />
+          </div>
         {/if}
       {/if}
     </div>
     {#if error !== null}
       <ErrorState {error} onretry={retry} />
+      <p class="note">{t("toolset.page.nothing_changed")}</p>
+    {:else if switching}
+      <div aria-busy="true" data-scope-loading>
+        {#if slow}<LoadingState />{/if}
+      </div>
     {:else}
-      {#if sceneHint}
-        <div class="hint" role="status">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 4 2.5 20h19L12 4ZM12 10v4M12 17h.01" />
-          </svg>
-          <span>{sceneHint}</span>
-        </div>
-      {/if}
       <h2>
         {t("toolset.list.title")}
         <small>
           {t("toolset.list.count", {
             on: onCount,
-            total: CATALOG.modules.length,
+            total: modules.length,
           })}
         </small>
       </h2>
       <ul aria-label={t("toolset.list.title")} bind:this={list}>
-        {#each CATALOG.modules as module (module.id)}
+        {#each modules as module (module.id)}
           {@const state = states?.get(module.id)}
           {#if state}
             <ToolRow
@@ -307,11 +383,19 @@
               pending={pendingLevel(module.id)}
               {readOnly}
               marked={module.id === focusModule}
-              onedit={onask}
+              follows={follows(module.id)}
+              onfollow={() => follow(module.id)}
+              onedit={(edit: ToolEdit) => onask(edit, null)}
             />
           {/if}
         {/each}
       </ul>
+      {#if allFeaturesHref}
+        <p class="note">
+          {t("toolset.page.all_features_lead")}
+          <a href={allFeaturesHref}>{t("toolset.page.all_features")}</a>
+        </p>
+      {/if}
     {/if}
   {/if}
 </div>
@@ -323,9 +407,11 @@
     ? t("toolset.page.new_story")
     : (volume?.title ?? storyTitle ?? "")}
   {lines}
-  stillRecording={preview?.lines.some(
-    (line) => line.kind === "off" && line.module === "m08_journey",
-  ) ?? false}
+  waiting={preview && preview.waiting.length > 0
+    ? t("toolset.preview.waiting", { names: featureNames(preview.waiting) })
+    : undefined}
+  journey={change.journey}
+  onjourney={(on: boolean) => change.setJourney(on)}
   unchanged={preview?.unchanged ?? false}
   loading={change.open && change.read.status === "loading"}
   failure={change.read.status === "failed"
@@ -349,32 +435,21 @@
     max-inline-size: var(--page-width);
   }
 
-  svg {
-    flex: none;
-    inline-size: var(--space-4);
-    block-size: var(--space-4);
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.7;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-
-  .hint {
+  .scope,
+  .outdated {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-3);
-    padding: var(--space-2) var(--space-3);
-    border: var(--border-width) solid
-      color-mix(in srgb, var(--color-warm) 28%, transparent);
-    border-radius: var(--radius-control);
-    background: color-mix(in srgb, var(--color-warm) 10%, var(--color-paper));
-    font-size: var(--font-size-secondary);
-    line-height: var(--line-height-secondary);
+    gap: var(--space-2);
   }
 
-  .hint svg {
-    color: var(--color-warm);
+  a {
+    color: var(--color-accent);
+  }
+
+  a:focus-visible {
+    border-radius: var(--radius-control);
+    outline: var(--focus-ring-width) solid var(--color-focus);
   }
 
   .note {

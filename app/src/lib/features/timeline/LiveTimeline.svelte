@@ -588,6 +588,16 @@
     }
   }
 
+  function openTools(): void {
+    const storyId = opened?.story_id;
+    if (!storyId) return;
+    app.navigate({
+      page: "feature",
+      id: "toolset",
+      params: new URLSearchParams({ story: storyId, focus: "m04_tl" }),
+    });
+  }
+
   // Bỏ hộp sau một lượt lỗi: lõi có thể đã ghi, nên đọc lại.
   function abandon(): void {
     forget();
@@ -615,6 +625,10 @@
   {situation}
   readError={error ? readError : undefined}
   readableWhenOff
+  off={{ module: "m04_tl", story: opened?.story_id ?? null }}
+  arcsOff={opened?.arcsEnabled === false}
+  lockedPlaces={opened?.lockedPlaces}
+  onopentools={opened?.story_id ? openTools : undefined}
   {place}
   onopen={onopendoc
     ? (chapter: BoardChapter, scene: TlNarrativeScene | null, here: TabPlace) =>

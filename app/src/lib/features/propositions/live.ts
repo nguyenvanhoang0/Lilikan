@@ -47,6 +47,7 @@ export interface Opened {
   readonly byChapter: boolean;
   // Mệnh đề đang bật. Tắt thì lõi vẫn cho đọc, chỉ từ chối ghi.
   readonly enabled: boolean;
+  readonly wikiOn: boolean;
   readonly board: Board;
   // Bản ghi đóng như lõi trả, để Hoàn tác gửi lại nguyên vẹn.
   readonly closings: Map<string, PropClosingRecord | null>;
@@ -134,6 +135,7 @@ export async function readBoard(
     chapters: narrative.chapters,
     byChapter,
     enabled: tools["wiki.prof"] && tools["wiki.prop"],
+    wikiOn: tools["wiki.prof"],
     board: {
       people: own.filter(({ types }) => types.includes(CHARACTER)).map(person),
       profiles: own.map(person),

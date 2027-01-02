@@ -379,6 +379,20 @@ fn preserves_disabled_feature() {
     assert_eq!(err["code"], "module.off");
     assert_eq!(err["detail"], "idea.quick");
     let (_root, a, s) = setup(ModuleLevel::Basic);
+    // Cách viết mặc định có sẵn vòng đời của ý (P-F62 hàng 17).
+    cfg_module_set(
+        &a.state().session().unwrap().vault,
+        CfgModuleSetReq {
+            op_id: OpId::new(),
+            target: ScopeTarget::Story(StoryId(s)),
+            change: ModuleChange::Feature {
+                feature_key: "idea.review".into(),
+                enabled: false.into(),
+            },
+        },
+        utc_now_ms().unwrap(),
+    )
+    .unwrap();
     let err = a
         .invoke(
             "idea_lifecycle_set",

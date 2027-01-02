@@ -8,7 +8,7 @@ const DRAFT = "Bản thảo độc lập không thuộc Truyện nào nên chưa
 const NO_CHAPTER =
   "Truyện chưa có Chương. Thêm cảnh dự kiến để lập kế hoạch trước.";
 const READ_ONLY = "Kho đang mở chỉ đọc. Bạn vẫn xem được nhưng chưa sửa được.";
-const OFF = "Tính năng này đang tắt ở đây.";
+const OFF = "Timeline đang tắt.";
 
 const frame = (page) => page.locator("[data-feature-frame]");
 const editor = (page) => page.getByRole("textbox", { name: "Vùng viết" });
@@ -452,8 +452,8 @@ test.describe("situations", () => {
     ).toBeVisible();
   });
 
-  // Cột vẫn cho xem cảnh đã có, chỉ mờ lệnh ghi (P-B48).
-  test("off dims every Timeline command and keeps the scenes", async ({
+  // Cột vẫn cho xem cảnh đã có, không có nút ghi (P-B48, P-F62 hàng 12).
+  test("off removes every Timeline command and keeps the scenes", async ({
     page,
   }) => {
     await open(page, PAGE, "state=off");
@@ -461,7 +461,7 @@ test.describe("situations", () => {
     await expect(panel(page).getByRole("listitem").first()).toBeVisible();
     await expect(
       panel(page).getByRole("button", { name: "Cảnh dự kiến", exact: true }),
-    ).toBeDisabled();
+    ).toHaveCount(0);
     await selectParagraph(page, 1);
     expect(await barNames(page)).toEqual(["Đậm", "Nghiêng", "Ngoặc"]);
     await open(page, "timelines-sample", "state=off");

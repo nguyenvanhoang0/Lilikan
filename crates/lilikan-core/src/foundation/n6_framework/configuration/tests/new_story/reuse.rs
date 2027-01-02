@@ -65,10 +65,14 @@ fn refresh(replay: bool) {
     apply(fresh.vault(), fresh.library, kit("free", &[]));
     add(&fresh, OpId(id.0));
     let target = ScopeTarget::Story(id);
-    assert_eq!(
-        get_scope(t.vault(), target),
-        get_scope(fresh.vault(), target)
-    );
+    // Hành trình viết mang nguồn là Thư viện, mà hai kho có ID Thư viện khác nhau (P-F62).
+    let read = |vault| {
+        let mut scope = get_scope(vault, target);
+        scope.modules.remove("m08_journey");
+        scope.features.remove("jour.goal");
+        scope
+    };
+    assert_eq!(read(t.vault()), read(fresh.vault()));
     assert_eq!(rows(&t, id), rows(&fresh, id));
     if replay {
         edit(&t, "UPDATE stories SET title='A'");
@@ -172,7 +176,7 @@ fn set(t: &NewVault, target: ScopeTarget, change: ModuleChange) {
 // Ca 3. Mỗi loại lựa chọn đứng một mình.
 #[test]
 fn module() {
-    protected(|t, s| write_module(t.vault(), s, "m08_journey", ModuleLevel::Basic))
+    protected(|t, s| write_module(t.vault(), s, "m09_pub", ModuleLevel::Basic))
 }
 #[test]
 fn feature() {
@@ -227,12 +231,12 @@ fn undone() {
 fn inherited() {
     let t = NewVault::new();
     let target = t.story();
-    write_module(t.vault(), target, "m08_journey", ModuleLevel::Basic);
+    write_module(t.vault(), target, "m09_pub", ModuleLevel::Basic);
     set(
         &t,
         target,
         ModuleChange::Module {
-            module_code: "m08_journey".into(),
+            module_code: "m09_pub".into(),
             level: Selection::Inherited(InheritedChoice::Inherit),
         },
     );

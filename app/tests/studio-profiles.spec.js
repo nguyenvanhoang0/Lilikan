@@ -525,7 +525,9 @@ test("case 10b: turning the wiki off leaves the open frame saying so, the text u
   await openBeside(page, "@ông sáu", "Ông Sáu");
   await toggleTool(page, "Wiki");
   await expect(cells(page)).toHaveCount(2);
-  await expect(side(page, "Ông Sáu")).toContainText("Wiki đang tắt.");
+  await expect(side(page, "Ông Sáu")).toContainText(
+    "Wiki đang tắt ở Truyện này. Hồ sơ vẫn nằm trong kho.",
+  );
   await expect(side(page, "Ông Sáu")).not.toContainText("Nâu sẫm");
   await openPalette(page, "@ông sáu");
   await expect(rows(page)).toHaveCount(0);

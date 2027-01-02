@@ -6,6 +6,7 @@
   import { tagKey } from "../../bridge/tag-key";
   import { t } from "../../i18n/translate";
   import type { FeatureViewProps } from "../../shell/registry";
+  import { toolOffText, type ToolOff } from "../../shell/tool-off";
   import type { StoryId } from "../../types/gen/StoryId";
   import type { MenuItem } from "../../ui/overlay/menu";
   import ArchiveDialog from "./ArchiveDialog.svelte";
@@ -76,6 +77,11 @@
   const merger = $derived(read && new ProfileMerger(commands, read.profile));
 
   const story = $derived(beside?.story ?? null);
+  // Nơi xét Wiki của hồ sơ này, như `readFeatures`.
+  const wikiOffAt = $derived<ToolOff>({
+    module: "m02_wiki",
+    story: read?.profile.shared ? story : (read?.profile.scope_id ?? story),
+  });
   // Hồ sơ Dùng chung đọc cạnh bài thì theo Truyện đang viết, mở thành trang thì theo Thư viện.
   async function readFeatures(
     { profile: { scope_id, shared } }: ReadProfile,
@@ -245,7 +251,7 @@
       blocked: commands.readOnly()
         ? t("loi.vault.read_only")
         : wikiOff
-          ? t("loi.module.off")
+          ? toolOffText(wikiOffAt)
           : undefined,
       onadd: (name) => writer.attachTag(name),
       oncreate: () => {
@@ -326,7 +332,7 @@
       blocked={commands.readOnly()
         ? t("loi.vault.read_only")
         : wikiOff
-          ? t("loi.module.off")
+          ? toolOffText(wikiOffAt)
           : read.profile.archived
             ? t("wiki_browse.archived")
             : undefined}
@@ -381,7 +387,7 @@
       ? editHrefOf(read.profile.id)
       : undefined}
     tags={tagRow}
-    note={wikiOff ? t("loi.module.off") : undefined}
+    off={wikiOff || hidden ? wikiOffAt : undefined}
     focusTitle={beside === undefined || followed}
     oncommand={beside ? undefined : run}
     lines={beside ? undefined : lines}

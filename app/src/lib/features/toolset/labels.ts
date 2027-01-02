@@ -1,5 +1,6 @@
 // Chữ của bộ công cụ (phiếu P-B84, P-E04; A22 mục 1).
 import { t } from "../../i18n/translate";
+import { packContent, type ToolKit } from "./catalog";
 import type { PreviewLine } from "./preview";
 import {
   isVolume,
@@ -28,15 +29,32 @@ export const packGroupName = (key: string): string =>
 export const moduleNames = (ids: readonly string[]): string =>
   LISTS.format(ids.map(moduleName));
 
-const featureNames = (keys: readonly string[]): string =>
+export const featureNames = (keys: readonly string[]): string =>
   LISTS.format(keys.map((key) => t(`toolset.feature.${key}`)));
 
-// «Kết hợp», «Kết hợp + Trinh thám…», hoặc «Theo mặc định lúc tạo Truyện».
-export const kitSummary = ({ base, packs }: KitChoice): string =>
-  [
-    base === null ? t("toolset.page.base_received") : baseName(base),
-    ...packs.map(packName),
-  ].join(" + ");
+// «Kết hợp · theo mặc định» khi Truyện chưa áp bộ nào; «Tự chỉnh» khi bộ đã nhận không khớp cách viết nào.
+export const baseLabel = ({ base, received }: KitChoice): string => {
+  if (base === null) return t("toolset.page.base_custom");
+  const name = baseName(base);
+  return received ? t("toolset.page.base_received", { name }) : name;
+};
+
+// «Kết hợp», «Kết hợp + Trinh thám…».
+export const kitSummary = (kit: KitChoice): string =>
+  [baseLabel(kit), ...kit.packs.map(packName)].join(" + ");
+
+// «Thêm Wiki và Timeline. Chưa có trong bản này: Canon nguồn.»
+export function packDescription(pack: ToolKit): string {
+  const { modules, missing } = packContent(pack);
+  if (modules.length === 0) return t("toolset.pack.nothing");
+  const adds = t("toolset.pack.adds", { names: moduleNames(modules) });
+  return missing.length === 0
+    ? adds
+    : t("toolset.pack.adds_waiting", {
+        adds,
+        names: featureNames(missing),
+      });
+}
 
 export function editTitle(
   kit: KitChoice,
@@ -104,12 +122,28 @@ export function lineText(
             roots: moduleNames(line.missing),
           })
         : t("toolset.line.off", { name });
-    case "level":
-      return t("toolset.line.level", {
+    case "level": {
+      const change = {
         name,
         from: modeName(line.from),
         to: modeName(line.to),
-      });
+        added: featureNames(line.added),
+        removed: featureNames(line.removed),
+      };
+      if (line.added.length === 0)
+        return t(
+          line.removed.length === 0
+            ? "toolset.line.level"
+            : "toolset.line.level_removed",
+          change,
+        );
+      return t(
+        line.removed.length === 0
+          ? "toolset.line.level_added"
+          : "toolset.line.level_swapped",
+        change,
+      );
+    }
     case "features": {
       const added = featureNames(line.added);
       const removed = featureNames(line.removed);
@@ -125,14 +159,10 @@ export function lineText(
     case "volume": {
       const place = { volume: volume ?? "", name: plain };
       if (line.mode === "off") return t("toolset.line.volume_off", place);
-      const level = modeName(line.mode);
-      return line.missing.length > 0
-        ? t("toolset.line.volume_missing", {
-            ...place,
-            level,
-            roots: moduleNames(line.missing),
-          })
-        : t("toolset.line.volume", { ...place, level });
+      return t("toolset.line.volume", {
+        ...place,
+        level: modeName(line.mode),
+      });
     }
   }
 }

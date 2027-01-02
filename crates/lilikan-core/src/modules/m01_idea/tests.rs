@@ -26,7 +26,9 @@ use crate::{
             SearchScope, SearchTarget, run_search_index, search_query, search_status,
             start_search_rebuild,
         },
-        n6_framework::configuration::{CfgModuleSetReq, ModuleChange, ScopeTarget, cfg_module_set},
+        n6_framework::configuration::{
+            CfgModuleSetReq, ModuleChange, ModuleLevel, ScopeTarget, cfg_module_set,
+        },
     },
 };
 
@@ -717,7 +719,25 @@ fn disabled_quick_ideas_preserve_title_body_and_tag_search() {
         .unwrap()
         .unwrap();
     for enabled in [true, false, true] {
-        set_quick(&vault, ScopeTarget::Story(story), enabled);
+        // Cách viết mặc định có sẵn `idea.review` (P-F62 hàng 17), nên tắt cả công cụ chứ không riêng ghi nhanh.
+        let level = if enabled {
+            ModuleLevel::Basic
+        } else {
+            ModuleLevel::Off
+        };
+        cfg_module_set(
+            &vault,
+            CfgModuleSetReq {
+                op_id: OpId::new(),
+                target: ScopeTarget::Story(story),
+                change: ModuleChange::Module {
+                    module_code: "m01_idea".into(),
+                    level: level.into(),
+                },
+            },
+            NOW,
+        )
+        .unwrap();
         catch_up(&index);
         for term in ["tieu de", "chau mai", "manh moi"] {
             let matches = search_ideas(&vault, page(story.0), term).unwrap();

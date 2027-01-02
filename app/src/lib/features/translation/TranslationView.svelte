@@ -6,9 +6,9 @@
   import type { DocContent } from "../../editor/create-editor";
   import { t } from "../../i18n/translate";
   import type { ViewState } from "../../shell/view-state";
+  import ToolOffNotice from "../../shell/ToolOffNotice.svelte";
   import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
   import Button from "../../ui/basic/Button.svelte";
-  import EmptyState from "../../ui/basic/EmptyState.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
   import { nextIndex } from "../../ui/basic/roving";
   import Dialog from "../../ui/overlay/Dialog.svelte";
@@ -175,7 +175,12 @@
 
 <div class="view">
   {#if situation === "off"}
-    <EmptyState title={t("loi.module.off")} />
+    <div class="notice">
+      <ToolOffNotice
+        off={{ module: "m10_tr", story: null }}
+        note={t("shell.tool_off.data_kept")}
+      />
+    </div>
   {:else if situation === "loading"}
     <LoadingState />
   {:else if situation === "busy"}

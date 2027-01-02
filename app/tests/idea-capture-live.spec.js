@@ -380,7 +380,11 @@ test("the feature off hides the box and dims attaching, the list stays", async (
   await page.goto(`/?ideas=off${hash}`);
   await expect(writing(page)).toBeVisible();
   await openPanel(page);
-  await expect(panel(page)).toContainText("Ý tưởng đang tắt ở phạm vi này.");
+  // P-F62 hàng 12: khối chung, kèm lối bật đúng dòng.
+  await expect(panel(page)).toContainText("Ý tưởng đang tắt ở Truyện này.");
+  await expect(
+    panel(page).getByRole("link", { name: "Bật Ý tưởng…" }),
+  ).toHaveAttribute("href", /#\/p\/toolset\?story=.+&focus=m01_idea$/);
   await expect(cards(page)).toHaveCount(1);
   await expect(field(panel(page))).toHaveCount(0);
   await button(cards(page), `Lệnh của ý «${LINE}»`).click();

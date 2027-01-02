@@ -28,6 +28,16 @@ m05_cal = ["m04_tl"]
 m06_prop = ["m02_wiki"]
 m07_moc = ["m02_wiki", "m04_tl"]
 
+[tinh_nang_can]
+# Tính năng → tính năng phải bật cùng. Mọi cách viết, gói có cột trái thì phải có cột phải (P-F62); kiem_tra.py kiểm.
+"tl.world" = ["tl.cal"]
+"tl.calx" = ["tl.cal"]
+"tl.warp" = ["tl.cal"]
+"wiki.relx" = ["wiki.rel"]
+"wiki.place" = ["wiki.rel"]
+"lang.term" = ["lang.pair"]
+"jour.sched" = ["lib.pub"]
+
 [kind]
 # objects.kind → bảng chi tiết và chủ
 library = { bang = "scopes", chu = "n2" }
@@ -86,6 +96,8 @@ pub_target = { bang = "pub_targets", chu = "m09_pub" }
 
 [feature]
 # feature_key (A10) → mô-đun sở hữu, mức; dùng ở feature_overrides, bộ công cụ, thống kê dùng chức năng
+# chua_co = true: bản này chưa có màn hay lệnh nào cho tính năng đó; bộ công cụ vẫn lưu lựa chọn, màn không tính vào mức (P-F62).
+# Phiếu nào làm xong tính năng thì bỏ dấu ở đây; Truyện đã chọn trước thì tính năng chạy ngay.
 "lib.core" = { chu = "n2", muc = "core", ten = "Truyện, Quyển, Chương, nháp" }
 "lib.stat" = { chu = "n2", muc = "adv", ten = "Bảng chỉ số tác phẩm" }
 "ed.core" = { chu = "n3", muc = "core", ten = "Một khung có tab, chế độ tập trung" }
@@ -96,28 +108,28 @@ pub_target = { bang = "pub_targets", chu = "m09_pub" }
 "idea.quick" = { chu = "m01_idea", muc = "basic", ten = "Ghi nhanh, gắn thẻ" }
 "idea.review" = { chu = "m01_idea", muc = "adv", ten = "Duyệt nhanh, vòng đời" }
 "wiki.prof" = { chu = "m02_wiki", muc = "basic", ten = "Hồ sơ, mục chọn theo nhãn, hồ sơ Dùng chung" }
-"wiki.cite" = { chu = "m02_wiki", muc = "basic", ten = "Nguồn tư liệu, trích dẫn" }
-"wiki.canon" = { chu = "m02_wiki", muc = "adv", ten = "Canon nguồn" }
+"wiki.cite" = { chu = "m02_wiki", muc = "basic", chua_co = true, ten = "Nguồn tư liệu, trích dẫn" }
+"wiki.canon" = { chu = "m02_wiki", muc = "adv", chua_co = true, ten = "Canon nguồn" }
 "wiki.rel" = { chu = "m03_rel", muc = "basic", ten = "Quan hệ trực tiếp, gia phả" }
-"wiki.relx" = { chu = "m03_rel", muc = "adv", ten = "Quan hệ nâng cao" }
-"wiki.place" = { chu = "m03_rel", muc = "adv", ten = "Nơi chốn: cai quản, đường đi" }
+"wiki.relx" = { chu = "m03_rel", muc = "adv", chua_co = true, ten = "Quan hệ nâng cao" }
+"wiki.place" = { chu = "m03_rel", muc = "adv", chua_co = true, ten = "Nơi chốn: cai quản, đường đi" }
 "wiki.stat" = { chu = "m03_rel", muc = "basic", ten = "Hệ cấp bậc, cây kỹ năng, chỉ số" }
 "tl.lin" = { chu = "m04_tl", muc = "basic", ten = "Cảnh theo Chương, Arc" }
-"tl.multi" = { chu = "m04_tl", muc = "adv", ten = "Làn góc nhìn, đa tuyến" }
-"tl.series" = { chu = "m04_tl", muc = "adv", ten = "Xuyên Quyển, phân bổ" }
-"search.scene" = { chu = "m04_tl", muc = "adv", ten = "Tìm cảnh" }
+"tl.multi" = { chu = "m04_tl", muc = "adv", chua_co = true, ten = "Làn góc nhìn, đa tuyến" }
+"tl.series" = { chu = "m04_tl", muc = "adv", chua_co = true, ten = "Xuyên Quyển, phân bổ" }
+"search.scene" = { chu = "m04_tl", muc = "adv", chua_co = true, ten = "Tìm cảnh" }
 "tl.world" = { chu = "m05_cal", muc = "basic", ten = "Thời gian thế giới, hồi tưởng" }
 "tl.cal" = { chu = "m05_cal", muc = "basic", ten = "Lịch hư cấu" }
-"tl.calx" = { chu = "m05_cal", muc = "adv", ten = "Nhiều lịch, sự kiện lặp" }
-"tl.warp" = { chu = "m05_cal", muc = "adv", ten = "Thời gian đặc biệt" }
+"tl.calx" = { chu = "m05_cal", muc = "adv", chua_co = true, ten = "Nhiều lịch, sự kiện lặp" }
+"tl.warp" = { chu = "m05_cal", muc = "adv", chua_co = true, ten = "Thời gian đặc biệt" }
 "wiki.prop" = { chu = "m06_prop", muc = "basic", ten = "Mệnh đề, lượt, đáp án" }
 "wiki.time" = { chu = "m07_moc", muc = "basic", ten = "Hồ sơ tại Chương N" }
-"moc.know" = { chu = "m07_moc", muc = "adv", ten = "Ai biết, ai tin sai" }
-"tl.clue" = { chu = "m07_moc", muc = "adv", ten = "Manh mối và trình tự tiết lộ" }
-"search.state" = { chu = "m07_moc", muc = "adv", ten = "Tìm trạng thái theo mốc" }
+"moc.know" = { chu = "m07_moc", muc = "adv", chua_co = true, ten = "Ai biết, ai tin sai" }
+"tl.clue" = { chu = "m07_moc", muc = "adv", chua_co = true, ten = "Manh mối và trình tự tiết lộ" }
+"search.state" = { chu = "m07_moc", muc = "adv", chua_co = true, ten = "Tìm trạng thái theo mốc" }
 "jour.goal" = { chu = "m08_journey", muc = "basic", ten = "Mục tiêu, phiên viết" }
 "lib.pub" = { chu = "m09_pub", muc = "basic", ten = "Tiến độ và lần đăng" }
-"jour.sched" = { chu = "m09_pub", muc = "adv", ten = "Lịch đăng" }
+"jour.sched" = { chu = "m09_pub", muc = "adv", chua_co = true, ten = "Lịch đăng" }
 "lang.pair" = { chu = "m10_tr", muc = "basic", ten = "Bản dịch song song" }
 "lang.term" = { chu = "m10_tr", muc = "adv", ten = "Thuật ngữ, tên đa ngôn ngữ" }
 
@@ -256,9 +268,9 @@ rule_hit = { chu = "*", ten = "Vi phạm quy tắc kiểm tra (mã quy tắc tro
 
 [kit_base]
 # bo_cong_cu.schema.json base: cách viết. Chép từ bảng A10 trên canvas (03/12): tính năng bật sẵn và mức kiểm tra gợi ý
-free = { ten = "Viết tự do", tinh_nang = ["idea.quick"], kiem_tra = "off" }
-mix = { ten = "Kết hợp", tinh_nang = ["idea.quick", "wiki.prof", "wiki.rel", "tl.lin"], kiem_tra = "record" }
-plan = { ten = "Lập kế hoạch", tinh_nang = ["idea.quick", "idea.review", "wiki.prof", "wiki.time", "wiki.rel", "wiki.relx", "tl.lin", "tl.world", "tl.multi", "tl.cal"], kiem_tra = "record" }
+free = { ten = "Viết tự do", tinh_nang = ["idea.quick", "idea.review"], kiem_tra = "off" }
+mix = { ten = "Kết hợp", tinh_nang = ["idea.quick", "idea.review", "wiki.prof", "wiki.rel", "wiki.stat", "tl.lin"], kiem_tra = "record" }
+plan = { ten = "Lập kế hoạch", tinh_nang = ["idea.quick", "idea.review", "wiki.prof", "wiki.time", "wiki.rel", "wiki.stat", "wiki.relx", "tl.lin", "tl.world", "tl.multi", "tl.cal"], kiem_tra = "record" }
 none = { ten = "Tự chọn từ đầu", tinh_nang = [], kiem_tra = "off" }
 
 [kit_new_story]
@@ -272,15 +284,15 @@ pub = "Phát hành, ngôn ngữ"
 
 [kit_pack]
 # bo_cong_cu.schema.json packs: gói xếp lớp. Chép từ bảng A10 trên canvas (03/12); gộp tính năng các gói, mức kiểm tra lấy mức cao nhất
-fan = { nhom = "genre", ten = "Huyền huyễn, Fantasy, Khoa học viễn tưởng", tinh_nang = ["wiki.prof", "wiki.time", "wiki.rel", "wiki.place", "tl.lin", "tl.world", "tl.cal", "search.state"], kiem_tra = "record" }
-tien = { nhom = "genre", ten = "Tiên hiệp, Tu chân, Võ hiệp", tinh_nang = ["wiki.prof", "wiki.time", "wiki.stat", "wiki.rel", "wiki.relx", "tl.lin", "tl.world", "tl.warp", "search.state"], kiem_tra = "record" }
-mys = { nhom = "genre", ten = "Trinh thám, Bí ẩn, Kinh dị", tinh_nang = ["wiki.prof", "wiki.prop", "wiki.time", "moc.know", "wiki.relx", "tl.lin", "tl.world", "tl.clue", "search.scene"], kiem_tra = "warn" }
-rom = { nhom = "genre", ten = "Ngôn tình, Tình cảm", tinh_nang = ["wiki.prof", "wiki.time", "wiki.rel", "moc.know", "tl.lin"], kiem_tra = "record" }
+fan = { nhom = "genre", ten = "Huyền huyễn, Fantasy, Khoa học viễn tưởng", tinh_nang = ["wiki.prof", "wiki.time", "wiki.rel", "wiki.stat", "wiki.place", "tl.lin", "tl.world", "tl.cal", "search.state"], kiem_tra = "record" }
+tien = { nhom = "genre", ten = "Tiên hiệp, Tu chân, Võ hiệp", tinh_nang = ["wiki.prof", "wiki.time", "wiki.stat", "wiki.rel", "wiki.relx", "tl.lin", "tl.world", "tl.cal", "tl.warp", "search.state"], kiem_tra = "record" }
+mys = { nhom = "genre", ten = "Trinh thám, Bí ẩn, Kinh dị", tinh_nang = ["wiki.prof", "wiki.prop", "wiki.time", "moc.know", "wiki.rel", "wiki.stat", "wiki.relx", "tl.lin", "tl.world", "tl.cal", "tl.clue", "search.scene"], kiem_tra = "warn" }
+rom = { nhom = "genre", ten = "Ngôn tình, Tình cảm", tinh_nang = ["wiki.prof", "wiki.time", "wiki.rel", "wiki.stat", "moc.know", "tl.lin"], kiem_tra = "record" }
 rpg = { nhom = "genre", ten = "LitRPG, Hệ thống, Game", tinh_nang = ["wiki.prof", "wiki.time", "wiki.stat", "wiki.rel", "wiki.relx", "tl.lin", "search.state"], kiem_tra = "warn" }
-his = { nhom = "genre", ten = "Lịch sử, Dã sử", tinh_nang = ["wiki.prof", "wiki.cite", "wiki.rel", "tl.lin", "tl.world", "tl.cal", "tl.calx"], kiem_tra = "record" }
-fanf = { nhom = "genre", ten = "Đồng nhân, Fanfiction", tinh_nang = ["wiki.prof", "wiki.canon", "tl.lin", "tl.world"], kiem_tra = "record" }
+his = { nhom = "genre", ten = "Lịch sử, Dã sử", tinh_nang = ["wiki.prof", "wiki.cite", "wiki.rel", "wiki.stat", "tl.lin", "tl.world", "tl.cal", "tl.calx"], kiem_tra = "record" }
+fanf = { nhom = "genre", ten = "Đồng nhân, Fanfiction", tinh_nang = ["wiki.prof", "wiki.canon", "tl.lin", "tl.world", "tl.cal"], kiem_tra = "record" }
 life = { nhom = "genre", ten = "Đời thường, Hiện đại, Học đường", tinh_nang = ["wiki.prof", "jour.goal"], kiem_tra = "off" }
-pov = { nhom = "form", ten = "Đa tuyến, Đa góc nhìn, Phi tuyến", tinh_nang = ["tl.lin", "tl.world", "tl.multi", "ed.multi", "search.scene"], kiem_tra = "record" }
+pov = { nhom = "form", ten = "Đa tuyến, Đa góc nhìn, Phi tuyến", tinh_nang = ["tl.lin", "tl.world", "tl.cal", "tl.multi", "ed.multi", "search.scene"], kiem_tra = "record" }
 series = { nhom = "form", ten = "Series nhiều Quyển", tinh_nang = ["wiki.prof", "wiki.canon", "tl.lin", "tl.series"], kiem_tra = "record" }
 short = { nhom = "form", ten = "Truyện ngắn, Tản văn", tinh_nang = [], kiem_tra = "off" }
 serial = { nhom = "pub", ten = "Đăng kỳ, Web novel", tinh_nang = ["lib.pub", "jour.goal", "jour.sched"], kiem_tra = "warn" }
@@ -289,6 +301,7 @@ trans = { nhom = "pub", ten = "Dịch, Song ngữ", tinh_nang = ["lang.pair", "l
 [setting.scope]
 # scope_settings.setting_key (Thư viện → Truyện → Quyển, thiếu là kế thừa). kieu: bool, enum, string, uuid, int
 "lang.default" = { chu = "n3", kieu = "string", mac_dinh = "vi", ten = "Ngôn ngữ mặc định của Doc mới (BCP 47)" }
+"lang.loose_drafts" = { chu = "m10_tr", kieu = "bool", mac_dinh = false, ten = "Dịch bản thảo ngoài Truyện (chỉ ở Thư viện; kho cũ chưa có dòng thì theo gói Dịch ở mặc định, P-F62)" }
 "ver.main_auto" = { chu = "n4", kieu = "bool", mac_dinh = true, ten = "Bản chính tự động theo lần ghi nội dung mới nhất" }
 "cfg.defaults_version" = { chu = "n6", kieu = "int", mac_dinh = 0, ten = "Số lần đổi mặc định Truyện mới (nội bộ, chỉ ở Thư viện, không hiện trong cài đặt)" }
 "check.background" = { chu = "n6", kieu = "enum", mac_dinh = "gradual", chon = ["gradual", "selected", "changes_only", "off"], ten = "Cách rà khi bật Nâng cao" }

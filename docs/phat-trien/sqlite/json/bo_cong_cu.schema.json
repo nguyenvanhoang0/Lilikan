@@ -33,6 +33,14 @@
       },
       "description": "Tự chỉnh theo feature_key"
     },
+    "features": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true,
+      "description": "Tính năng của cách viết và gói lúc áp, theo feature_key (P-F62). Vắng ở lượt cũ: đọc theo danh mục"
+    },
     "pol": {
       "enum": [
         null,

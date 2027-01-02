@@ -69,6 +69,13 @@
     color: var(--color-text);
   }
 
+  button[aria-disabled="true"] {
+    background: transparent;
+    color: var(--color-text-muted);
+    opacity: 0.5;
+    cursor: default;
+  }
+
   button[aria-pressed="true"] {
     background: var(--color-accent);
     color: var(--color-on-accent);

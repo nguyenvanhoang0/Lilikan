@@ -8,7 +8,10 @@ use lilikan_core::{
 };
 use uuid::Uuid;
 
-use super::*;
+use super::{
+    super::journal::{Story, story_id},
+    *,
+};
 
 /// Bài của một hồ sơ mới trong phạm vi, dạng đích cho `ed_doc_open`.
 fn profile_body(app: &Harness, scope: Uuid) -> Value {

@@ -4,6 +4,7 @@
   import { tick } from "svelte";
   import { t } from "../../i18n/translate";
   import type { ViewState } from "../../shell/view-state";
+  import ToolOffNotice from "../../shell/ToolOffNotice.svelte";
   import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
   import Button from "../../ui/basic/Button.svelte";
   import EmptyState from "../../ui/basic/EmptyState.svelte";
@@ -135,7 +136,7 @@
     {t("scene_forms.timelines.title")}
   </h2>
   {#if situation === "off"}
-    <p class="message" role="status">{t("loi.module.off")}</p>
+    <ToolOffNotice off={{ module: "m04_tl", story: null }} />
   {:else}
     <ListReader
       {view}

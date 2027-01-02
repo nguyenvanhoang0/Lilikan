@@ -41,6 +41,8 @@
     proposition: PropositionView;
     byChapter: boolean;
     writable: boolean;
+    // Công cụ đang tắt thì không có nút thêm (P-F62 hàng 12).
+    off?: boolean;
     // Lượt có đáp án xung đột cần tô.
     markedTurn: string | null;
     onaddturn: (fields: TurnFields) => Promise<string>;
@@ -62,6 +64,7 @@
     proposition,
     byChapter,
     writable,
+    off = false,
     markedTurn,
     onaddturn,
     onremoveturn,
@@ -453,16 +456,18 @@
           onplace={actions && placeTurn}
         >
           {#snippet add()}
-            <span data-add-turn>
-              <Button
-                label={t("propositions.new_turn.add")}
-                disabled={!writable}
-                onclick={() => {
-                  dialogKey += 1;
-                  dialogOpen = true;
-                }}
-              />
-            </span>
+            {#if !off}
+              <span data-add-turn>
+                <Button
+                  label={t("propositions.new_turn.add")}
+                  disabled={!writable}
+                  onclick={() => {
+                    dialogKey += 1;
+                    dialogOpen = true;
+                  }}
+                />
+              </span>
+            {/if}
           {/snippet}
         </TurnList>
       </div>

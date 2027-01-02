@@ -75,11 +75,9 @@ test("open from the story, turn a tool on, change the way of writing, and keep i
   await expect(
     page.getByRole("heading", { name: "Bộ công cụ", exact: true }),
   ).toBeVisible();
-  await expect(base(page)).toContainText("Theo mặc định lúc tạo Truyện");
-  await expect(page.getByRole("button", { name: /^Gói/ })).toBeDisabled();
-  await expect(
-    page.getByText("Chọn một cách viết rồi mới thêm được gói."),
-  ).toBeVisible();
+  // P-F62 hàng 8: gọi tên bộ đã nhận và thêm gói được ngay.
+  await expect(base(page)).toContainText("Kết hợp · theo mặc định");
+  await expect(page.getByRole("button", { name: /^Gói/ })).toBeEnabled();
   const four = ["Ý tưởng", WIKI, REL, TL];
   await expectOnly(page, four);
 
@@ -108,8 +106,8 @@ test("open from the story, turn a tool on, change the way of writing, and keep i
     /Lịch và thời gian thế giới/,
     /Dữ kiện theo mốc/,
   ]);
-  await expect(lines(page).filter({ hasText: "→ Nâng cao" })).not.toHaveCount(
-    0,
+  await expect(dialog(page).locator("[data-waiting]")).toContainText(
+    "Chưa có trong bản này:",
   );
   await apply(page);
   expect((await sent(page, "apply")).at(-1).action.edit).toEqual({
@@ -142,13 +140,14 @@ test("free writing leaves only ideas, and undo brings the four tools back", asyn
   await expect(row(page, TL)).toContainText("Theo Truyện");
   await undo(page);
   await expect(toast(page)).toContainText("Đã hoàn tác: Cách viết Viết tự do.");
-  await expectOnly(page, ["Ý tưởng", WIKI, REL, TL]);
+  await expectOnly(page, ["Ý tưởng", WIKI, TL]);
+  await expect(row(page, REL).locator("[data-mode]")).toHaveText("Cơ bản");
   const [turn] = await sent(page, "apply");
   expect(await sent(page, "undo")).toMatchObject([
     { target: story, action: { op_id: turn.op_id } },
   ]);
   await scope(page, "Truyện").first().click();
-  await expect(base(page)).toContainText("Theo mặc định lúc tạo Truyện");
+  await expect(base(page)).toContainText("Kết hợp · theo mặc định");
 });
 
 test("cancel after turning Wiki off writes nothing", async ({ page }) => {
@@ -165,26 +164,24 @@ test("cancel after turning Wiki off writes nothing", async ({ page }) => {
   expect(await sent(page, "apply")).toEqual([]);
 });
 
-test("a volume keeps relations while the story goes free, and says Wiki is missing", async ({
+test("a volume keeps its own Wiki while the story goes free", async ({
   page,
 }) => {
   await open(page);
   await scope(page, /^Quyển 1/).click();
   for (const _ of ["off", "on"]) {
-    await toggle(page, REL).click();
+    await toggle(page, WIKI).click();
     await apply(page);
   }
   expect((await sent(page, "apply")).at(-1).target).toEqual(volume);
   await scope(page, "Truyện").first().click();
   await expect(base(page)).toBeEnabled();
   await chooseBase(page, "Viết tự do");
-  await expect(lines(page)).toContainText([
-    /Quyển 1 · Quyển 2 vẫn dùng Quan hệ và thế giới Cơ bản, còn thiếu Wiki\./,
-  ]);
+  await expect(lines(page)).toContainText([/Quyển 1 · Quyển 2 vẫn dùng Wiki/]);
   await apply(page);
   await scope(page, /^Quyển 1/).click();
-  await expect(row(page, REL)).toContainText("Còn thiếu Wiki.");
-  await expect(toggle(page, REL)).toBeChecked();
+  await expect(toggle(page, WIKI)).toBeChecked();
+  await expect(row(page, REL)).toContainText("Theo cả Truyện");
 });
 
 test("a volume goes back to the story", async ({ page }) => {

@@ -102,11 +102,11 @@ test("undo_brings_back_only_its_own_rows_and_can_be_sent_twice", () => {
   const mixed = on("story");
   const turn = apply("story", kit("free"));
   assert.deepEqual(on("story"), free);
-  apply("story", toggle("m08_journey", true));
+  apply("story", toggle("m09_pub", true));
   const undone = undo("story", turn.op_id);
   assert.deepEqual(
     on("story"),
-    [...mixed, "jour.goal"].toSorted(byCatalog(tools)),
+    [...mixed, "lib.pub"].toSorted(byCatalog(tools)),
   );
   // Lõi đã làm mà kết quả mất: gửi lại đúng yêu cầu thì được trả lời như lần đầu.
   const { stamp: _, ...first } = undone;

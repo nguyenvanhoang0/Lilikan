@@ -4,6 +4,8 @@
   import { t } from "../../i18n/translate";
   import { pageScroller } from "../../shell/scroll-pane";
   import type { ViewState } from "../../shell/view-state";
+  import type { ToolOff } from "../../shell/tool-off";
+  import ToolOffNotice from "../../shell/ToolOffNotice.svelte";
   import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
   import type { TlArc } from "../../types/gen/TlArc";
   import type { TlArcTarget } from "../../types/gen/TlArcTarget";
@@ -101,7 +103,13 @@
     onabandon?: () => void;
     // Timeline tắt vẫn xem được, chỉ mờ lệnh ghi (phiếu P-E19); thiếu thì che cả bảng.
     readableWhenOff?: boolean;
-    // Có thì hiện nút «Công cụ và kiểm tra» khi Timeline tắt.
+    // Timeline tắt ở đâu, khi `situation` là "off".
+    off?: ToolOff;
+    // Chỉ bật ở vài Quyển: Arc thuộc cả Truyện nên còn mờ (phiếu P-F62).
+    arcsOff?: boolean;
+    // Quyển đang tắt Timeline thì chỉ xem; `null` là nơi không thuộc Quyển nào.
+    lockedPlaces?: ReadonlySet<string | null>;
+    // Mở Bộ công cụ của Truyện.
     onopentools?: () => void;
     // Lần đọc đầu lỗi: câu lỗi và «Thử lại» đứng ở chỗ danh sách (phiếu P-F78).
     readError?: Snippet;
@@ -122,6 +130,9 @@
     place = null,
     onabandon,
     readableWhenOff = false,
+    off = { module: "m04_tl", story: null },
+    arcsOff = false,
+    lockedPlaces = new Set(),
     onopentools,
     readError,
   }: Props = $props();
@@ -169,6 +180,8 @@
 
   const covered = $derived(situation === "off" && !readableWhenOff);
   const writable = $derived(canWrite(situation));
+  const canWriteIn = (volume: string | null): boolean =>
+    writable && !lockedPlaces.has(volume);
   const loading = $derived(situation === "loading");
   // Chưa đọc xong thì lấy câu chữ của Timeline của Truyện, là chỗ mở thường gặp.
   const inStory = $derived(!board || board.timeline.kind === "story");
@@ -222,6 +235,16 @@
         ]
       : [],
   );
+  // Nơi nhận được cảnh: bỏ Quyển đang tắt Timeline.
+  const openPlaces = $derived(
+    places.filter(
+      ({ value }) => !lockedPlaces.has(value === UNALLOCATED ? null : value),
+    ),
+  );
+  const addable = $derived(
+    writable &&
+      (places.length > 0 ? openPlaces.length > 0 : !lockedPlaces.has(null)),
+  );
   const arcMark = $derived(
     currentArc
       ? t("timeline.arc.mark", { name: shownName(currentArc.title) })
@@ -234,6 +257,15 @@
           {
             id: "map",
             label: t(mapOpen ? "timeline.map.hide" : "timeline.map.show"),
+          },
+        ]
+      : []),
+    ...(onopentools
+      ? [
+          {
+            id: "tools",
+            label: t("timeline.menu.tools"),
+            separatorBefore: true,
           },
         ]
       : []),
@@ -284,6 +316,7 @@
 
   function selectMenu(id: string): void {
     if (id === "map") mapOpen = !mapOpen;
+    else if (id === "tools") onopentools?.();
     else void openArcs();
   }
 
@@ -424,7 +457,9 @@
         step,
         ({ scene_id }) => !kept || kept.has(scene_id),
       );
-    return to ? () => void move(scene, to) : undefined;
+    return to && canWriteIn(to.volume_id)
+      ? () => void move(scene, to)
+      : undefined;
   };
 
   function orderOf(scene: BoardScene) {
@@ -451,7 +486,7 @@
   // Các nơi khác nơi cảnh đang đứng.
   const otherPlaces = $derived.by(() => {
     const here = board && chosen && placeOfScene(board, chosen.scene_id);
-    return places.filter(
+    return openPlaces.filter(
       ({ value }) => !here || value !== (here.volume_id ?? UNALLOCATED),
     );
   });
@@ -622,21 +657,12 @@
     {:else if !board}
       <EmptyState title={t("timeline.missing")} />
     {:else if covered}
-      <EmptyState
-        title={t("timeline.off.title")}
-        description={t("timeline.off.hint")}
-      >
-        {#snippet actions()}
-          {#if onopentools}
-            <Button label={t("timeline.off.open")} onclick={onopentools} />
-          {/if}
-        {/snippet}
-      </EmptyState>
+      <ToolOffNotice {off} note={t("shell.tool_off.data_kept")} />
     {:else}
       {@render toolbar(board)}
       <ViewStateNotice state={situation} />
       {#if situation === "off"}
-        <p class="notice" role="status">{t("loi.module.off")}</p>
+        <ToolOffNotice {off} note={t("shell.tool_off.data_kept")} />
       {/if}
       {#if hasChapters}
         <ChapterMap
@@ -650,7 +676,7 @@
       {#if loading}
         {@render skeletons()}
       {:else}
-        {#if !hasScenes(board)}
+        {#if !hasScenes(board) && situation !== "off"}
           <EmptyState
             title={t("timeline.empty.title")}
             description={t(
@@ -679,7 +705,8 @@
       {scope}
       selected={currentArc?.arc_id ?? null}
       bind:query={arcQuery}
-      {writable}
+      writable={writable && !arcsOff}
+      off={arcsOff && situation !== "off"}
       only={onlyArc}
       ononly={(on: boolean) => (onlyArc = on)}
       type={sceneType}
@@ -710,7 +737,9 @@
         {!shown || inStory ? t("timeline.title") : shown.timeline.name}
       </h1>
     </div>
-    <span data-add-scene>{@render addScene("secondary")}</span>
+    {#if situation !== "off"}
+      <span data-add-scene>{@render addScene("secondary")}</span>
+    {/if}
     <span data-timeline-menu>
       <MoreButton
         label={t("timeline.menu.label")}
@@ -740,12 +769,16 @@
     label={t(inStory ? "timeline.scene.add" : "timeline.scene.add_here")}
     icon={plus}
     {variant}
-    disabled={!writable}
+    disabled={!addable}
     onclick={() => openScene(null)}
   />
 {/snippet}
 
-{#snippet sceneRow(scene: BoardScene, chapter: BoardChapter | null)}
+{#snippet sceneRow(
+  scene: BoardScene,
+  chapter: BoardChapter | null,
+  writable: boolean,
+)}
   <SceneRow
     {scene}
     name={chapter && isWritten(scene)
@@ -765,6 +798,7 @@
     order={orderOf(scene)}
     onarcs={onmemberarcs &&
       (() => openMemberArcs({ scene: scene.scene_id }, shownName(scene.title)))}
+    {arcsOff}
   />
 {/snippet}
 
@@ -774,6 +808,15 @@
       <h2>
         {group.kind === "volume" ? group.title : t("timeline.unallocated")}
       </h2>
+      {#if situation !== "off" && lockedPlaces.has(group.volume_id)}
+        <p class="locked" data-group-off>
+          {t(
+            group.volume_id === null
+              ? "timeline.off.outside"
+              : "timeline.off.volume",
+          )}
+        </p>
+      {/if}
     {/if}
     <ul>
       {#each group.chapters as chapter (chapter.chapter_id)}
@@ -812,7 +855,7 @@
                   name: chapterLabel(chapter),
                 })}
                 items={[{ id: "arcs", label: t("timeline.scene.arcs") }]}
-                disabled={!writable}
+                disabled={!writable || arcsOff}
                 onselect={() =>
                   openMemberArcs(
                     { chapter: chapter.chapter_id },
@@ -823,11 +866,11 @@
           </span>
         </li>
         {#each chapter.scenes as scene (scene.scene_id)}
-          {@render sceneRow(scene, chapter)}
+          {@render sceneRow(scene, chapter, canWriteIn(group.volume_id))}
         {/each}
       {/each}
       {#each group.scenes as scene (scene.scene_id)}
-        {@render sceneRow(scene, null)}
+        {@render sceneRow(scene, null, canWriteIn(group.volume_id))}
       {/each}
     </ul>
   </section>
@@ -842,8 +885,10 @@
       {busy}
       error={failure}
       newTitle={inStory ? undefined : t("timeline.scene.new_title_here")}
-      places={editedScene ? [] : places}
-      place={volumeOf(lastPlace) ?? UNALLOCATED}
+      places={editedScene ? [] : openPlaces}
+      place={(
+        openPlaces.find(({ value }) => value === lastPlace) ?? openPlaces[0]
+      )?.value ?? UNALLOCATED}
       onsave={(fields: SceneFields, place: string) =>
         void saveScene(fields, place)}
     />
@@ -931,14 +976,9 @@
     padding: var(--space-5);
   }
 
-  /* Cùng khung với `ViewStateNotice`, vốn chưa có câu cho tính năng tắt. */
-  .notice {
+  .locked {
     margin: 0;
-    padding: var(--space-2) var(--space-3);
-    border: var(--border-width) solid
-      color-mix(in srgb, var(--color-warm) 28%, transparent);
-    border-radius: var(--radius-control);
-    background: color-mix(in srgb, var(--color-warm) 10%, var(--color-paper));
+    color: var(--color-text-muted);
     font-size: var(--font-size-secondary);
     line-height: var(--line-height-secondary);
   }

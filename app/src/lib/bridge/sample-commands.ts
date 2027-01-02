@@ -144,7 +144,12 @@ import { DEFAULT_SHELF_PAGE_SIZE } from "../workspace/shelf-pages";
 import { SAMPLE_WORKSPACE } from "../samples/workspace";
 import type { WikiCitationListRes } from "../types/gen/WikiCitationListRes";
 import type { WikiProfileGetRes } from "../types/gen/WikiProfileGetRes";
-import { emptyTools, sampleTools, type SampleToolsState } from "./sample-tools";
+import {
+  emptyTools,
+  LOOSE_DRAFTS,
+  sampleTools,
+  type SampleToolsState,
+} from "./sample-tools";
 import {
   emptyStorySettings,
   refusedField,
@@ -768,6 +773,7 @@ export function sampleCommands(
     storyOf,
     volumesOf: (story) =>
       findStory(story).volumes.map(({ volume_id }) => volume_id),
+    journey: true,
   });
   const settings = sampleStorySettings(
     (state.storySettings ??= emptyStorySettings()),
@@ -777,7 +783,6 @@ export function sampleCommands(
   // Cầu mẫu mở sẵn mục tiêu, tiến độ (và thuật ngữ khi `?terms`) để các màn đó xem được ngay. Truyện đã chỉnh ở
   // Bộ công cụ thì theo đúng Bộ công cụ.
   const opened = [
-    "jour.goal",
     "lib.pub",
     ...(options.propositionsOff === true ? [] : ["wiki.prop"]),
     ...(options.terms === undefined ? [] : ["lang.term"]),
@@ -3394,7 +3399,12 @@ export function sampleCommands(
         );
         const source = { kind: "catalog" as const };
         const features = { ...configuration.features };
-        if (!tools.touched(target))
+        // Ở Thư viện là công cụ của chính Thư viện, không phải mặc định cho Truyện mới (P-F62).
+        const library = target.kind === "library" ? tools.library() : null;
+        if (library)
+          for (const [key, value] of Object.entries(library.features))
+            features[key] = { value, source };
+        else if (!tools.touched(target))
           for (const key of opened) features[key] = { value: true, source };
         // Tính năng của phần nền không thuộc mô-đun nào nên Bộ công cụ không có.
         for (const key of ["lib.core", "ed.core", "ver.core", "search.all"])
@@ -3415,11 +3425,25 @@ export function sampleCommands(
           settings: {
             ...configuration.settings,
             ...settings.all(storyOf(target)),
+            ...(library && {
+              [LOOSE_DRAFTS]: { value: library.looseDrafts, source },
+            }),
           },
         } satisfies CfgScopeGetRes;
       }),
-    cfgScopeSet: (req) =>
-      attempt(() => {
+    cfgScopeSet: (req) => {
+      if (req.target.kind === "library" && req.key === LOOSE_DRAFTS)
+        return attempt(() => {
+          const on = req.value;
+          if (typeof on !== "boolean") return failField("value");
+          if (options.readOnly) fail("vault.read_only");
+          tools.setLooseDrafts(on);
+          return {
+            value: on,
+            source: { kind: "scope" as const, target: req.target },
+          } satisfies CfgScopeSetRes;
+        });
+      return attempt(() => {
         const field = refusedField(req);
         if (field) failField(field);
         if (options.readOnly) fail("vault.read_only");
@@ -3431,7 +3455,8 @@ export function sampleCommands(
             placeChapters(storyId, chaptersOf(storyId));
           return settings.effective(storyId, req.key);
         }),
-      ),
+      );
+    },
     vaultChapterMarkdownGet: (req) =>
       attempt(() => {
         const doc = findDoc({
