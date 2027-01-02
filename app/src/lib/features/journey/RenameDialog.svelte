@@ -63,6 +63,7 @@
         label={t("journey.rename.label")}
         bind:value
         disabled={unsure}
+        readonly={busy}
       />
     </div>
     {#if problem}<p class="problem" role="alert">{problem.message}</p>{/if}

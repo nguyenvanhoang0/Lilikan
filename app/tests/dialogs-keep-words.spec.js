@@ -391,6 +391,83 @@ test("case 1: a milestone that fails stays in its form, and its new name in its 
   await expect(button(page, "Lệnh cho cột mốc Xong Quyển 2")).toBeVisible();
 });
 
+// Ô của từng hộp, nút gửi và lệnh của nó.
+const SENDING = {
+  "a new version": async (page) => {
+    await openCreateVersion(page);
+    return {
+      fields: [
+        box(page).getByLabel(/^Tên cho v2/),
+        box(page).getByLabel(/^Tên cho v1/),
+      ],
+      submit: button(box(page), "Tạo phiên bản"),
+      command: "verCreate",
+    };
+  },
+  "a goal": async (page) => {
+    await visit(page, `#/p/journey?story=${STORY}`);
+    await button(page, "Mục tiêu viết…").click();
+    const field = box(page).getByLabel("Số tiếng mỗi ngày");
+    await field.fill("1.200");
+    return {
+      fields: [field],
+      submit: button(box(page), "Lưu"),
+      command: "jourGoalCreate",
+    };
+  },
+  "a new milestone": async (page) => {
+    await openMilestones(page);
+    const field = page.getByLabel("Tên cột mốc");
+    await field.fill("Xong Quyển 1");
+    return {
+      fields: [field],
+      submit: button(page, "Lưu cột mốc"),
+      command: "jourMilestoneCreate",
+    };
+  },
+  "the new name of a milestone": async (page) => {
+    await openMilestones(page);
+    await page.getByLabel("Tên cột mốc").fill("Xong Quyển 1");
+    await button(page, "Lưu cột mốc").click();
+    await button(page, "Lệnh cho cột mốc Xong Quyển 1").click();
+    await page.getByRole("menuitem", { name: "Đổi tên…" }).click();
+    const field = box(page).getByRole("textbox", { name: "Tên", exact: true });
+    await field.fill("Xong Quyển 2");
+    return {
+      fields: [field],
+      submit: button(box(page), "Lưu tên"),
+      command: "jourMilestoneRename",
+    };
+  },
+};
+
+for (const [name, open] of Object.entries(SENDING))
+  test(`case 1: ${name} takes no more words while it is written, and takes them again after a refusal`, async ({
+    page,
+  }) => {
+    const { fields, submit, command } = await open(page);
+    await ipc(page).fail(command, 1, "input.invalid", { hold: true });
+    const shown = await Promise.all(fields.map((field) => field.inputValue()));
+    await fields[0].press("Enter");
+    await held(page).toHaveLength(1);
+    // Con trỏ vẫn ở ô vừa gõ; phím gõ lúc này không được hiện ra rồi mất.
+    await expect(fields[0]).toBeFocused();
+    for (const [at, field] of fields.entries()) {
+      await field.press("End");
+      await page.keyboard.type("9");
+      await expect(field).toHaveValue(shown[at]);
+    }
+    await ipc(page).release(command, 1);
+    await expect(submit.or(button(page, "Thử lại"))).toBeEnabled();
+    for (const field of fields) {
+      await expect(field).toBeEditable();
+      await field.press("End");
+      await page.keyboard.type("9");
+    }
+    for (const [at, field] of fields.entries())
+      await expect(field).toHaveValue(`${shown[at]}9`);
+  });
+
 // ---------- ca 2: con trỏ về đúng chỗ ----------
 
 const LEAVE_IDEA = {
@@ -625,6 +702,45 @@ test("case 3: staying in the Studio after a failed save also leaves one step bac
   await page.evaluate(() => window.lilikanSample.faults.splice(0));
   await page.evaluate(() => history.back());
   await expect(page.locator(".ProseMirror")).toHaveCount(0);
+});
+
+// Lúc địa chỉ thứ nhất được xét thì lịch sử đã đứng ở địa chỉ thứ hai. Hai màn của mỗi cặp có cùng `routeHref`.
+const goTwice = (page, first, second) =>
+  page.evaluate(
+    (addresses) => {
+      for (const address of addresses) location.hash = address;
+    },
+    [first, second],
+  );
+
+test("case 3: of two address changes in a row the second one is shown", async ({
+  page,
+}) => {
+  await page.goto("/#/settings");
+  await expect(heading(page, "Cài đặt")).toBeVisible();
+  await goTwice(page, "#/library", "#/p/khong-co");
+  await expect(heading(page, "Không có trang này")).toBeVisible();
+
+  await go(page, "#/settings");
+  await expect(heading(page, "Cài đặt")).toBeVisible();
+  await goTwice(page, "#/p/khong-co", "#/library");
+  await expect(library(page)).toBeVisible();
+});
+
+test("case 3: of two address changes in a row to one chapter the saved text is still opened", async ({
+  page,
+}) => {
+  await openChapter(page);
+  const chapter = await hash(page);
+  await go(page, "#/library");
+  await expect(library(page)).toBeVisible();
+  await goTwice(
+    page,
+    chapter,
+    `${chapter}?revision=${crypto.randomUUID()}&version=1`,
+  );
+  await expect(paper(page)).toBeVisible();
+  await expect(page.getByText("Không còn mốc này.").first()).toBeVisible();
 });
 
 // ---------- ca 4: các hộp còn lại qua cổng chờ lưu ----------

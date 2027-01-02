@@ -126,11 +126,13 @@
         label={t("versions.create.name", { next })}
         bind:value={name}
         disabled={locked}
+        readonly={sending}
       />
       <TextField
         label={t("versions.create.kept_name", { kept })}
         bind:value={keptName}
         disabled={locked}
+        readonly={sending}
       />
       {#if problem}<p class="problem" role="alert">{problem.message}</p>{/if}
     </div>

@@ -282,6 +282,7 @@
               })
             : problem?.message}
           disabled={readonly || retry}
+          readonly={sending}
           oninput={() => {
             invalid = false;
             problem = null;

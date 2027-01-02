@@ -395,6 +395,7 @@
         label={t("journey.milestones.name")}
         bind:value={name}
         disabled={unsure}
+        readonly={busy}
         error={blank ? t("journey.milestones.blank") : undefined}
         oninput={() => {
           blank = false;

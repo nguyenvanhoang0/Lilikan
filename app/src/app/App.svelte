@@ -1542,10 +1542,13 @@
       return;
     }
     const next = parseRoute(hash);
-    // Vừa về lại mục của màn đang hiện: không rời đi đâu.
+    // Vừa về lại mục của màn đang hiện: không rời đi đâu. `routeHref` gộp trang không có vào Thư viện và bỏ bản đã lưu,
+    // nên xét riêng hai điều đó: đổi địa chỉ hai lần liền thì lượt sau cũng tới khi lịch sử đã đứng ở mục của nó.
     if (
       leavingTo === null &&
       historyKey() === shownEntry &&
+      next.page === route.page &&
+      !(next.page === "studio" && next.saved) &&
       routeHref(next) === routeHref(route)
     )
       return;

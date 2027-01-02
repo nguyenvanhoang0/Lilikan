@@ -10,13 +10,13 @@
 
 ## Mục lục đọc
 
-**4 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F95`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 1.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F95`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/ui/overlay/modal.ts` | dòng 1–60 | 1–60 | 371 |
-| 2 | `app/src/lib/features/versions/CreateVersionDialog.svelte` | dòng 1–70 | 1–70 | 334 |
-| 3 | `app/src/lib/features/journey/GoalDialog.svelte` | dòng 1–60 | 1–60 | 234 |
+| 1 | `app/src/lib/ui/overlay/modal.ts` | dòng 1–60 | 1–60 | 383 |
+| 2 | `app/src/lib/features/versions/CreateVersionDialog.svelte` | dòng 1–70 | 1–70 | 368 |
+| 3 | `app/src/lib/features/journey/GoalDialog.svelte` | dòng 1–60 | 1–60 | 261 |
 | 4 | `docs/phieu/P-F25-hop-nhap-con-lai-qua-cong-cho.md` | dòng 24–60 | 24–60 | 697 |
 
 ## Mục tiêu
@@ -73,20 +73,20 @@ Gõ tên cho một phiên bản, bấm lưu, ổ vừa bị rút: hộp còn ngu
 
 ## Bàn giao
 
-- **Trạng thái:** đủ các ca của Bảng ca, kể cả 1d. Đã đọc 4/4. Đọc thêm `live-versions.svelte.ts`, `version-writer.ts`, `App.svelte` (đổi màn), `EditableTitle.svelte` vì phải nối vào đó.
+- **Trạng thái:** đủ các ca của Bảng ca, kể cả 1d. Đã đọc 4/4.
 - **Đã làm**
   - Tạo phiên bản, Mục tiêu viết: gửi khi hộp còn mở, lỗi và «Thử lại» trong hộp. Chưa rõ đã ghi chưa thì ô khóa và gửi lại đúng lượt cũ.
-  - Cột mốc: `MilestoneList`, `RenameDialog`, `write-problem.ts` chép nguyên từ P-F49 (#1876, ca 14) để không có hai cách làm.
   - `ModalFocus` nhớ con trỏ của ô nhập; `LeaveQuestion` bỏ phần tự làm.
-  - Chọn «Ở lại» thì lịch sử về đúng mục cũ (`returnTo` ở `router.ts`), không viết đè địa chỉ.
-  - Cổng chờ lưu nối ở `ProfileDialog`, `FormDialog`, `UsageDialog` (prop `dirty`), hộp tag, Cảnh, Timeline mới, trang Tạo hồ sơ. Ô đổi tên ở hàng phiên bản đăng ký như `EditableTitle`.
-- **Kiểm:** `dialogs-keep-words.spec.js`, 45 ca, chạy lặp 10/10. Trên mã cũ 31 đỏ, 14 hồi quy (đóng hộp bằng Esc, Enter; 2b; 2c; hộp để nguyên thì không hỏi; tên Chương của ca 2a).
-- **Ca cũ đổi kỳ vọng:** `versions-live` ca 8, 9 (lỗi nằm trong hộp), 12c (dải còn hiện khi Tập trung), «no frame takes the edit right» (hộp che nút nên gọi thẳng); `wiki-write` (mới gõ tên cũng được hỏi); `live-journey` P-E56 ca 7 (focus về hàng); `period-goal` «a refused archive during a switch» (lỗi trong hộp).
-- **Ngoài Phạm vi:** một thuộc tính `data-title-edit` ở `ui/basic/EditableTitle.svelte`, để ca 2a tìm lại nút tên.
-- **Đã lấy `main` có P-F51 (#1714):** hộp Mục tiêu viết giữ đủ phút, tuần, tạm dừng, hạn chờ của P-F51 và ở lại khi ghi lỗi theo ca 1, kể cả Tạm dừng, Tiếp tục. Đổi cách đo hay kỳ mà mục tiêu cũ không bỏ được: mục tiêu mới được bỏ như P-F51, nhưng hộp ở lại với điều đã nhập thay vì đóng rồi báo ở góc. Chỉ khi lượt bỏ đó cũng lỗi thì hộp mới đóng, thông báo có «Thử lại».
-- **Chạm:** #1876 ở `journey/` (ba tệp giống hệt; `Journal`, `JourneyPage`, `DailyGoal` xung đột). Bên gộp sau lấy `main`; ở `DailyGoal` giữ `submit`, `start`, `closed` của PR này.
+  - Chọn «Ở lại» thì lịch sử về đúng mục cũ (`returnTo` ở `router.ts`).
+  - Cổng chờ lưu nối ở `ProfileDialog`, `FormDialog`, `UsageDialog` (prop `dirty`), hộp tag, Cảnh, Timeline mới, trang Tạo hồ sơ, ô đổi tên ở hàng phiên bản.
+- **Sửa theo góp ý vòng 1:** đổi địa chỉ hai lần liền thì hiện màn sau, kể cả cùng Chương kèm bản đã lưu (hai ca «of two address changes…»); hộp đang gửi không nhận thêm chữ (bốn ca «takes no more words…»). Sáu ca đỏ trước bản sửa.
+- **Kiểm:** `dialogs-keep-words.spec.js`, 51 ca; ca mới chạy lặp 10/10. 45 ca đầu trên mã cũ: 31 đỏ, 14 hồi quy.
+- **Ca cũ đổi kỳ vọng:** `versions-live` ca 8, 9, 12c, «no frame takes the edit right»; `wiki-write` (mới gõ tên cũng được hỏi); `live-journey` P-E56 ca 7 (focus về hàng); `period-goal` «a refused archive during a switch» (lỗi trong hộp).
+- **Ngoài Phạm vi:** thuộc tính `data-title-edit` ở `EditableTitle.svelte` để ca 2a tìm nút tên; prop `readonly` ở `TextField.svelte` để khóa gõ mà con trỏ vẫn ở ô.
+- **Khác P-F51 (#1714):** đổi cách đo hay kỳ mà mục tiêu cũ không bỏ được thì hộp ở lại với điều đã nhập, thay vì đóng rồi báo ở góc.
+- **Chạm #1876** ở `journey/`: `write-problem.ts` như nhau, `MilestoneList`, `RenameDialog` khác một dòng `readonly`; `Journal`, `JourneyPage`, `DailyGoal` xung đột. Bên gộp sau lấy `main`; ở `DailyGoal` giữ `submit`, `start`, `closed` của PR này.
 - **Phần hình:** [P-F95](../phat-trien/no-hinh/P-F95.md).
-- **Tiêu hao:** hai phiên (phiên hai lấy `main`); không đo được % hạn mức.
+- **Tiêu hao:** ba phiên; không đo được % hạn mức.
 
 **Câu hỏi cho TL**
 
