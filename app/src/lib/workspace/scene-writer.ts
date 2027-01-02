@@ -120,7 +120,7 @@ export function sceneWriter({
     const op = newOpId();
     const onundo = () => {
       // Lõi im lặng thì nút không được mất hút: quá hạn cũng là lỗi thử lại được.
-      void answered(undo(op))
+      void answered("pending write", undo(op))
         .then(
           () => notify({ message: t("timeline.toast.undone") }),
           (cause: unknown) => {

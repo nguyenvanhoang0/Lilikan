@@ -1,8 +1,11 @@
 //! Nghiệm thu P-G19: đổi tên phiên bản và hoàn tác tạo phiên bản.
 
 use super::*;
-use crate::foundation::n2_library::{
-    LibChapterCreateReq, VaultArchivePreviewReq, lib_chapter_create, vault_archive_preview,
+use crate::foundation::{
+    n2_library::{
+        LibChapterCreateReq, VaultArchivePreviewReq, lib_chapter_create, vault_archive_preview,
+    },
+    n3_editor::{EdResumeGetReq, EdResumeSetReq, ResumePoint, ResumeScope},
 };
 
 fn rename_req(
@@ -217,6 +220,44 @@ fn undo_hides_the_version_and_never_reuses_its_number() {
         .unwrap();
     assert_eq!(pins, 0);
     assert_eq!(f.create(8).1.version_no, 4);
+}
+
+// Nghiệm thu P-F77 ca 9: điểm Viết tiếp đang ở v3 về đầu của v2, ở cả hai phạm vi.
+#[test]
+fn undo_moves_the_resume_points_back() {
+    let f = Fixture::new();
+    write_text(&f.editor, f.target, "Chữ của v1");
+    f.create(5);
+    let v2_tip = write_text(&f.editor, f.target, "Chữ của v2");
+    let v2 = opened(&f.editor, f.target).version_id;
+    let (_, v3) = f.create(6);
+    let point = ResumePoint {
+        target: f.target,
+        version_id: v3.version_id,
+        revision_id: opened(&f.editor, f.target).revision_id,
+        caret: None,
+        scroll_ratio: None,
+    };
+    let scopes = [ResumeScope::Doc(f.target), ResumeScope::Space];
+    for scope in scopes {
+        f.editor
+            .ed_resume_set(EdResumeSetReq {
+                op_id: OpId::new(),
+                workspace_key: "main".into(),
+                scope,
+                point: point.clone(),
+            })
+            .unwrap();
+    }
+    f.undo(v3.version_id, v2_tip).unwrap();
+    for scope in scopes {
+        let read = f.editor.ed_resume_get(EdResumeGetReq {
+            workspace_key: "main".into(),
+            scope,
+        });
+        let point = read.unwrap().point.unwrap();
+        assert_eq!((point.version_id, point.revision_id), (v2, v2_tip));
+    }
 }
 
 // Ca 1b: v3 tạo từ mốc cũ của v1, hoàn tác về đầu của v2 chứ không về nguồn.

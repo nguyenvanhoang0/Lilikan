@@ -14,6 +14,7 @@
   import AttachDialog from "./AttachDialog.svelte";
   import { message } from "./idea-editor.svelte";
   import type { AttachTarget, IdeaScope, IdeaUse, UseCode } from "./ideas";
+  import { withDeadline } from "../../bridge/deadline";
   import { PendingOp } from "../../bridge/pending-op";
   import UseList from "./UseList.svelte";
   import { noteOff, offerUndo } from "./undo";
@@ -114,11 +115,11 @@
     const ideaId = idea.id;
     try {
       await pending.run(key, send);
-      await reload(ideaId);
+      await withDeadline(reload(ideaId));
       await done?.();
     } catch (error) {
       noteOff(api, error);
-      await reload(ideaId);
+      await withDeadline(reload(ideaId));
       failure = {
         problem: message(error),
         retry: () => void write(key, send, done),
@@ -204,7 +205,7 @@
         `attach:${target_id}`,
         (op_id) => api.ideaUseAttach({ op_id, idea_id, target_id }),
       );
-      await reload(idea_id);
+      await withDeadline(reload(idea_id));
       if (created)
         return () =>
           offerUndo(
@@ -227,7 +228,7 @@
       };
     } catch (error) {
       noteOff(api, error);
-      await reload(idea_id);
+      await withDeadline(reload(idea_id));
       return message(error);
     }
   }

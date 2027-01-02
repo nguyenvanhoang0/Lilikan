@@ -23,7 +23,7 @@ export function keepChapterPlaces(
   { story: { story, context_id, volumes }, chapters }: StoryRead,
 ): void {
   const titles = new Map(volumes.map((item) => [item.volume_id, item.title]));
-  for (const { doc_id, chapter_id, volume_id, title } of chapters)
+  for (const { doc_id, chapter_id, chapter_no, volume_id, title } of chapters)
     if (doc_id !== null)
       places.set(placeKey({ context_id, doc_id }), {
         kind: "chapter",
@@ -34,5 +34,6 @@ export function keepChapterPlaces(
           volume_id === null ? null : (titles.get(volume_id) ?? null),
         chapter_id,
         title,
+        chapter_no,
       });
 }

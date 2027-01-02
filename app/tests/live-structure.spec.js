@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { PARAMS } from "../src/lib/types/gen/params.ts";
 import { pageTop } from "./support/page-scroll.js";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
 
@@ -543,6 +544,31 @@ test.describe("«+ Quyển mới…» in the move box", () => {
       await expect(toast(page)).toContainText("và bỏ Quyển 4 mới");
       expect(await stored(page)).toEqual(before);
     });
+
+  test("P-F77 row 8c3: a silent core frees the move dialog, and pressing again is the same move", async ({
+    page,
+  }) => {
+    await page.clock.install();
+    await seed(page, MIXED);
+    await open(page, volumeUrl(1));
+    await toNew(page);
+    await ipc(page).hold("libChapterMove", 1);
+    await submit(page);
+    await expect.poll(() => calls(page, "libChapterMove")).toHaveLength(1);
+    await page.clock.fastForward(PARAMS.luu.cho_ket_qua_toi_da);
+    await expect(inDialog(page, "Dời Chương")).toHaveAttribute(
+      "aria-busy",
+      "false",
+    );
+    await expect(dialog(page)).toContainText("mất quá nhiều thời gian");
+    await expect(inDialog(page, "Hủy")).toBeEnabled();
+    await submit(page);
+    await expect(dialog(page)).toHaveCount(0);
+    const moves = await calls(page, "libChapterMove");
+    expect(moves).toHaveLength(2);
+    expect(moves[1]).toEqual(moves[0]);
+    expect(await calls(page, "libVolumeCreate")).toHaveLength(1);
+  });
 
   test("a timed-out volume is not created twice", async ({ page }) => {
     await seed(page, MIXED);

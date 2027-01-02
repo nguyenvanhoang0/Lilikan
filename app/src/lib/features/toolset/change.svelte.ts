@@ -1,6 +1,8 @@
 // Một lần đổi công cụ ở hộp xem trước (phiếu P-E04): xem trước, tải lại khi cấu hình đã đổi, áp và gửi lại.
 import { newOpId, type WritingCommands } from "../../bridge/commands";
+import { answered } from "../../bridge/deadline";
 import { isAppError } from "../../bridge/gen/commands";
+import type { CfgToolsChangeReq } from "../../types/gen/CfgToolsChangeReq";
 import type { CfgToolsChangeRes } from "../../types/gen/CfgToolsChangeRes";
 import type { OpId } from "../../types/gen/OpId";
 import type { ToolsTarget } from "../../types/gen/ToolsTarget";
@@ -52,6 +54,11 @@ export class ToolsetChange {
     this.#commands = commands;
   }
 
+  // Lõi im lặng quá hạn chờ thì hộp báo lỗi, Hủy và gửi lại được (P-F77).
+  #send(req: CfgToolsChangeReq): Promise<CfgToolsChangeRes> {
+    return answered("cfgToolsChange", this.#commands.cfgToolsChange(req));
+  }
+
   ask(edit: ToolEdit, place: EditPlace): void {
     this.edit = edit;
     this.#opId = newOpId();
@@ -71,7 +78,7 @@ export class ToolsetChange {
     this.applyError = null;
     let read: PreviewRead;
     try {
-      const result = await this.#commands.cfgToolsChange({
+      const result = await this.#send({
         op_id: this.#opId,
         target: place.target,
         stamp: null,
@@ -114,7 +121,7 @@ export class ToolsetChange {
     this.applying = true;
     this.applyError = null;
     try {
-      await this.#commands.cfgToolsChange({
+      await this.#send({
         op_id: opId,
         target: place.target,
         stamp: read.result.stamp,

@@ -43,7 +43,6 @@ FEATURE_EXCEPTIONS = {
     ('features/settings-general/feature-library.ts', 'toolset'),
     ('features/settings-general/settings.ts', 'library'),
     ('features/settings-writing/LiveWritingSettings.svelte', 'settings-general'),
-    ('features/timeline/scene-moves.svelte.ts', 'scene-forms'),
     ('features/writing-checks/LiveWritingChecks.svelte', 'tool-rail'),
 }
 

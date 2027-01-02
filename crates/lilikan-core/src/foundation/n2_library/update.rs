@@ -1,7 +1,7 @@
 //! Sửa siêu dữ liệu Thư viện và đọc vị trí Doc.
 
 use super::{
-    Chapter, Story, Volume, chapter,
+    Chapter, Story, Volume, chapter, chapter_no_sql,
     storage::{require_active, require_volume, story_context},
     story,
 };
@@ -116,6 +116,9 @@ pub enum LibDocPlaceGetRes {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         #[ts(optional)]
         role_code: Option<String>,
+        /// Số của Chương như ở trang Truyện. Trống khi loại Chương không đánh số, hoặc Doc không phải Doc
+        /// chính của Chương.
+        chapter_no: Option<i64>,
     },
     Draft {
         story_id: Option<StoryId>,
@@ -436,6 +439,7 @@ pub(in crate::foundation) fn doc_place(
             chapter_id,
             title,
             role_code,
+            chapter_no: main_doc_chapter_no(conn, ctx, doc)?,
         })
     } else {
         Ok(LibDocPlaceGetRes::Draft {
@@ -446,6 +450,44 @@ pub(in crate::foundation) fn doc_place(
             title,
         })
     }
+}
+
+/// Số của Chương mà `doc` là Doc chính. Cùng điều kiện và cùng phép đánh số với `read_chapters`, nhưng chỉ trả
+/// một Chương, không dựng cả danh sách.
+fn main_doc_chapter_no(
+    conn: &Connection,
+    ctx: ContextId,
+    doc: DocId,
+) -> Result<Option<i64>, AppError> {
+    Ok(conn
+        .prepare_cached(concat!(
+            "SELECT numbered.chapter_no FROM (
+               SELECT c.chapter_id, ",
+            chapter_no_sql!("(SELECT scope_id FROM contexts WHERE context_id = ?1)"),
+            " AS chapter_no
+               FROM chapter_placements p
+               JOIN chapters c ON c.chapter_id = p.chapter_id
+               JOIN chapter_kinds k ON k.story_id = c.story_id AND k.kind_id = c.kind_id
+               JOIN objects o ON o.object_id = c.chapter_id
+               LEFT JOIN volumes v ON v.volume_id = p.volume_id
+               LEFT JOIN objects vo ON vo.object_id = v.volume_id
+               WHERE p.context_id = ?1 AND c.detached = 0
+                 AND o.lifecycle = 'active' AND o.presence = 'present'
+                 AND (p.volume_id IS NULL
+                   OR (v.detached = 0 AND vo.lifecycle = 'active' AND vo.presence = 'present'))
+               WINDOW story AS (ORDER BY p.sort_key, c.chapter_id),
+                      kind AS (PARTITION BY c.kind_id ORDER BY p.sort_key, c.chapter_id)
+             ) numbered
+             WHERE ?2 = (SELECT d.doc_id FROM chapter_docs d
+                         WHERE d.context_id = ?1 AND d.chapter_id = numbered.chapter_id
+                           AND d.role_code = 'main'
+                         ORDER BY d.position, d.doc_id LIMIT 1)
+               AND numbered.chapter_id IN (SELECT chapter_id FROM chapter_docs
+                                           WHERE context_id = ?1 AND doc_id = ?2)"
+        ))?
+        .query_row(params![ctx.to_bytes(), doc.to_bytes()], |row| row.get(0))
+        .optional()?
+        .flatten())
 }
 
 #[cfg(test)]

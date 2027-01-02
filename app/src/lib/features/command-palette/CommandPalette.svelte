@@ -101,6 +101,10 @@
   const failure = $derived(
     listsDocs ? error : listsProfiles ? wiki.error : null,
   );
+  // Một trong hai danh sách đọc lỗi thì chưa biết có kết quả hay không.
+  const unread = $derived(
+    failure !== null || (listsProfiles && wiki.error !== null),
+  );
   // Lệnh có sẵn nên dùng được ngay; còn lại chờ đọc xong.
   const groups = $derived(
     searchPalette(index, parsed).filter(
@@ -436,7 +440,7 @@
         />
       </div>
     {/if}
-    {#if rows.length === 0 && !pending && failure === null}
+    {#if rows.length === 0 && !pending && !unread}
       <p class="note" role="status">
         {t(
           parsed.scope === "profile" && wiki.off

@@ -336,6 +336,74 @@ test("child node id changes stay in changed, while moved pairs stay out of uncha
   ]);
 });
 
+// P-F77, hàng 7: cùng kết quả với lõi ở các ca của `compare_pasted.rs` (P-G18), mỗi bên một bộ ID.
+test("the sample pairs pasted paragraphs by their words, like the core", () => {
+  const side = (prefix, texts) =>
+    doc(...texts.map((text, index) => p(`${prefix}-${index}`, text)));
+  const pasted = (before, after) => {
+    const res = compareContents(side("old", before), side("new", after));
+    const places = (items) =>
+      items.map((item) => [item.before_position, item.after_position]);
+    return {
+      added: places(res.added),
+      removed: places(res.removed),
+      changed: places(res.changed),
+      moved: places(res.moved),
+      unchanged: places(res.unchanged),
+    };
+  };
+  const none = { added: [], removed: [], changed: [], moved: [] };
+
+  // Chữa một câu, thêm một đoạn ở đầu.
+  assert.deepEqual(
+    pasted(
+      ["Hạnh chèo thuyền ra giữa sông.", "Trời đổ mưa.", "—"],
+      ["Mở đầu mới.", "Hạnh chèo thuyền ra bến sông.", "Trời đổ mưa.", "—"],
+    ),
+    {
+      ...none,
+      added: [[null, 0]],
+      changed: [[0, 1]],
+      unchanged: [
+        [1, 2],
+        [2, 3],
+      ],
+    },
+  );
+  // Đoạn giống hệt nhau ghép theo thứ tự.
+  assert.deepEqual(
+    pasted(["—", "Im lặng.", "—"], ["—", "Im lặng.", "Im lặng.", "—"]),
+    {
+      ...none,
+      added: [[null, 2]],
+      unchanged: [
+        [0, 0],
+        [1, 1],
+        [2, 3],
+      ],
+    },
+  );
+  // Đúng nửa số tiếng chung thì ghép, dưới nửa thì không; đoạn chỉ có dấu thì phải giống hệt.
+  assert.deepEqual(pasted(["Đi."], ["Đi thôi con."]).changed, [[0, 0]]);
+  assert.deepEqual(pasted(["Đi."], ["Đi thôi con à."]), {
+    ...none,
+    added: [[null, 0]],
+    removed: [[0, null]],
+    unchanged: [],
+  });
+  assert.deepEqual(pasted(["***"], ["—"]).changed, []);
+  assert.deepEqual(pasted(["Đi."], ["Đi!", "Đi."]), {
+    ...none,
+    added: [[null, 0]],
+    unchanged: [[0, 1]],
+  });
+  // Khác dạng tổ hợp dấu và khoảng trắng cuối đoạn thì vẫn là đứng nguyên.
+  assert.deepEqual(
+    pasted(["Hạnh về bến."], ["Hạnh về bến. ".normalize("NFD")]).unchanged,
+    [[0, 0]],
+  );
+});
+
 test("buildPlaces derives scroll pairs from unchanged, moved, and changed", () => {
   const places = buildPlaces({
     added: [

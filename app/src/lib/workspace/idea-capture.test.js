@@ -7,6 +7,7 @@ import { createServer } from "vite";
 let server;
 let IdeaCapture;
 let PendingOp;
+let PARAMS;
 let gate;
 let ERROR_RETRY;
 
@@ -21,6 +22,7 @@ before(async () => {
   ({ IdeaCapture } = await load("workspace/idea-capture.svelte.ts"));
   ({ PendingOp } = await load("bridge/pending-op.ts"));
   ({ ERROR_RETRY } = await load("types/gen/codes.ts"));
+  ({ PARAMS } = await load("types/gen/params.ts"));
   gate = await load("workspace/pending-saves.ts");
 });
 after(() => server.close());
@@ -152,6 +154,31 @@ test("tag and use writes keep the operation through a busy retry", async () => {
   await assert.rejects(pending.run("k", send("db.busy")));
   await pending.run("k", send());
   assert.notEqual(ops[3], ops[4]);
+});
+
+// P-F77, hàng 8c: lõi im lặng thì lượt gửi thành lỗi có mã, và lần sau gửi lại đúng lượt đó.
+test("a silent core fails the write after the deadline and keeps its operation", async (t) => {
+  const { nodeClock } = await import("../../../tests/support/sample-ipc.js");
+  const clock = nodeClock(t);
+  const pending = new PendingOp();
+  const ops = [];
+  let failed;
+  pending
+    .run("k", (op) => {
+      ops.push(op);
+      return new Promise(() => {});
+    })
+    .catch((error) => (failed = error));
+  await clock.advance(PARAMS.luu.cho_ket_qua_toi_da - 1);
+  assert.equal(failed, undefined);
+  await clock.advance(1);
+  assert.equal(failed?.code, "op.timeout");
+  assert.equal(pending.unsure, true);
+  await pending.run("k", (op) => {
+    ops.push(op);
+    return Promise.resolve();
+  });
+  assert.equal(ops[1], ops[0]);
 });
 
 // P-C43 hàng 6: `notfound` ở lượt gửi lại nói lượt đầu chưa vào kho, nên đổi nơi chứa là một lượt mới, không kẹt ở mã cũ.

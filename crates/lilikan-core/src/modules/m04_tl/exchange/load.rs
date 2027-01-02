@@ -3,8 +3,14 @@ use super::super::parts::{self, PartKey, Problem, Role};
 use super::verify::has_review;
 use super::*;
 use crate::{
-    common::clock::{Clock, SystemClock},
-    foundation::{n1_vault::object_registry::create_object, n2_library::review},
+    common::{
+        clock::{Clock, SystemClock},
+        id::ContextId,
+    },
+    foundation::{
+        n1_vault::object_registry::create_object,
+        n2_library::{invalidate_volume_undo_placement, review},
+    },
 };
 use rusqlite::{params_from_iter, types::Value as Sql};
 use std::collections::BTreeSet;
@@ -243,7 +249,7 @@ impl Group<'_> {
             review::enqueue_anchor_relink(
                 self.tx,
                 self.scope,
-                crate::common::id::ContextId(self.context),
+                ContextId(self.context),
                 a,
                 scene,
                 SystemClock::default().utc_now_ms()?,
@@ -299,7 +305,7 @@ impl Group<'_> {
                             parts::report(
                                 self.tx,
                                 PartKey {
-                                    context_id: crate::common::id::ContextId(self.context),
+                                    context_id: ContextId(self.context),
                                     part_id: p,
                                 },
                                 role,
@@ -376,6 +382,24 @@ impl Group<'_> {
             |r| r.get(0),
         )?)
     }
+    // Lượt hoàn tác của Quyển ghi lại chỗ cũ của cảnh, nên gói dời cảnh cũng phải báo như khi dời tay.
+    // Quyển không đổi thì không báo, để lấy lại Quyển vẫn đủ cảnh.
+    fn report_moved_volume(&self, scene: Uuid, row: &Value) -> Result<()> {
+        let moved: bool = self.tx.query_row(
+            "SELECT EXISTS(SELECT 1 FROM tl_scenes
+             WHERE context_id=?1 AND scene_id=?2 AND volume_id IS NOT ?3)",
+            params![
+                self.context.as_bytes(),
+                scene.as_bytes(),
+                sql_value(row, "volume_id")?
+            ],
+            |r| r.get(0),
+        )?;
+        if moved {
+            invalidate_volume_undo_placement(self.tx, ContextId(self.context), scene)?;
+        }
+        Ok(())
+    }
     fn load(&mut self, s: &Shape, record: &Value) -> Result<()> {
         let mut row = record.clone();
         if self.import.is_some() {
@@ -418,6 +442,9 @@ impl Group<'_> {
                     )?
                 {
                     row["volume_id"] = Value::Null;
+                }
+                if self.replace {
+                    self.report_moved_volume(key, &row)?;
                 }
             }
             ARC_KIND => {

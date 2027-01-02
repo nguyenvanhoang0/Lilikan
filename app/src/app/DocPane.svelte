@@ -48,7 +48,7 @@
   } from "../lib/workspace/caret";
   import { takeCaretAtEnd } from "../lib/workspace/caret-request";
   import { followReading } from "../lib/workspace/frame-reading";
-  import { TIMED_OUT, withDeadline } from "../lib/workspace/autosave";
+  import { TIMED_OUT, withDeadline } from "../lib/bridge/deadline";
   import { markReady } from "../lib/workspace/diagnostics";
   import type { IncidentNotice } from "../lib/workspace/incident";
   import {

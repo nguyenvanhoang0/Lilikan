@@ -240,6 +240,33 @@ test("row 3: frames at the top of the text stay there when the layout or grip ch
   expect(await scrollTop(page, "Một")).toBe(0);
 });
 
+// P-F77, hàng 8: trên máy chậm, lượt cuộn và lượt đổi bề rộng rơi vào cùng một khung hình. Ép thành một khung hình để ca
+// không phụ thuộc tốc độ máy.
+test("P-F77 row 8: a scroll right before the width changes is not undone", async ({
+  page,
+}) => {
+  await openPair(page, 12);
+  const body = frame(page, "Hai").locator("[data-frame-body]");
+  for (const top of [0, 200]) {
+    await body.evaluate((node) => (node.scrollTop = node.scrollHeight));
+    await page.waitForTimeout(100);
+    const before = await body.evaluate((node) => node.clientWidth);
+    await body.evaluate((node, wanted) => {
+      node.scrollTop = wanted;
+      const grip = document.querySelector('[role="separator"]');
+      for (let step = 0; step < 2; step += 1)
+        grip.dispatchEvent(
+          new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }),
+        );
+    }, top);
+    await expect
+      .poll(() => body.evaluate((node) => node.clientWidth))
+      .not.toBe(before);
+    await page.waitForTimeout(100);
+    expect(await body.evaluate((node) => node.scrollTop)).toBe(top);
+  }
+});
+
 test("row 3: a visible caret near the bottom is not pushed out of sight", async ({
   page,
 }) => {

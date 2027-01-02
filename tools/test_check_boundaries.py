@@ -7,6 +7,7 @@ import os, sys, tempfile, unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from check_boundaries import Boundaries, module_of, scan_rust
 from check_commands import compare, registered_commands
+from check_deadlines import EXEMPT, compare as compare_calls, direct_calls
 
 WIKI = 'crates/lilikan-core/src/modules/m02_wiki/'
 VAULT = 'crates/lilikan-core/src/foundation/n1_vault/'
@@ -284,6 +285,49 @@ class CommandsTest(unittest.TestCase):
     def test_waiting_list_stays_honest(self):
         self.assertIn('LD-03 b đã đăng ký', compare(['a', 'b'], ['a', 'b'], {'b': 'P-X01'})[0])
         self.assertIn('LD-03 c không còn', compare(['a'], ['a'], {'c': 'P-X01'})[0])
+
+
+# check_deadlines.py (phiếu P-F77, hàng 8c3).
+WRITES = {'ideaShare', 'libChapterMove'}
+
+
+class DirectCalls(unittest.TestCase):
+    def found(self, text, senders=frozenset()):
+        return direct_calls(text, WRITES, senders)
+
+    def test_a_bare_write_is_reported_with_its_line(self):
+        self.assertEqual(self.found('const a = 1;\nawait api.ideaShare({ op_id });\n'), [(2, 'ideaShare')])
+
+    def test_a_write_inside_a_deadline_is_fine(self):
+        self.assertEqual(self.found('await answered(\n  "ideaShare",\n  api.ideaShare({ op_id, at: [1, (2)] }),\n);'), [])
+        self.assertEqual(self.found('withDeadline<Res>(api.ideaShare(req))'), [])
+
+    def test_a_deadline_that_already_closed_does_not_count(self):
+        self.assertEqual(self.found('answered("x", read()); api.ideaShare(req);'), [(1, 'ideaShare')])
+
+    def test_choosing_between_two_writes_is_still_a_direct_call(self):
+        self.assertEqual(self.found('(on ? api.ideaShare : api.libChapterMove)({ op_id })'),
+                         [(1, 'ideaShare'), (1, 'libChapterMove')])
+
+    def test_shared_senders_are_known_per_file(self):
+        text = 'pending.run(key, (op_id) => api.ideaShare({ op_id }))'
+        self.assertEqual(self.found(text), [(1, 'ideaShare')])
+        self.assertEqual(self.found(text, {'run'}), [])
+        self.assertEqual(self.found('this.#write(ops, () => api.ideaShare(req))', {'#write'}), [])
+
+    def test_comments_and_strings_are_not_calls(self):
+        self.assertEqual(self.found('// api.ideaShare(req)\n/* x.ideaShare */ const a = "b.ideaShare (";\n'), [])
+
+
+class Exemptions(unittest.TestCase):
+    def test_a_direct_call_needs_an_exemption_and_a_stale_one_is_reported(self):
+        calls = {'a.ts': [(3, 'ideaShare')]}
+        self.assertTrue(compare_calls(calls, {})[0].startswith('HC-01 a.ts:3 ideaShare'))
+        self.assertEqual(compare_calls(calls, {('a.ts', 'ideaShare'): 'vì sao'}), [])
+        self.assertTrue(compare_calls({}, {('a.ts', 'ideaShare'): 'vì sao'})[0].startswith('HC-02 a.ts ideaShare'))
+
+    def test_every_exemption_has_a_reason(self):
+        self.assertTrue(all(EXEMPT.values()))
 
 
 if __name__ == '__main__':

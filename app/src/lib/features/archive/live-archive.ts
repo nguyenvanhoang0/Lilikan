@@ -3,6 +3,7 @@
 import type { AppCommands } from "../../bridge/app-commands";
 import type { ArchiveRequest } from "../../bridge/archive-request";
 import { newOpId } from "../../bridge/commands";
+import { answered } from "../../bridge/deadline";
 import { t } from "../../i18n/translate";
 import type { OpId } from "../../types/gen/OpId";
 import type { VaultArchivePreviewRes } from "../../types/gen/VaultArchivePreviewRes";
@@ -58,20 +59,26 @@ export async function writeArchive(
   { request, op_id }: Attempt,
 ): Promise<boolean> {
   if (request.kind !== "volume") {
-    await app.vaultArchive({
-      op_id,
-      object_id: request.id,
-      undo_of_op_id: null,
-    });
+    await answered(
+      "vaultArchive",
+      app.vaultArchive({
+        op_id,
+        object_id: request.id,
+        undo_of_op_id: null,
+      }),
+    );
     return true;
   }
-  const { archived } = await app.libVolumeDelete({
-    op_id,
-    story_id: request.story.id,
-    volume_id: request.id as VolumeId,
-    context_id: null,
-    mode: "archive",
-  });
+  const { archived } = await answered(
+    "libVolumeDelete",
+    app.libVolumeDelete({
+      op_id,
+      story_id: request.story.id,
+      volume_id: request.id as VolumeId,
+      context_id: null,
+      mode: "archive",
+    }),
+  );
   return archived;
 }
 
@@ -84,12 +91,18 @@ export function undoArchive(
   const op_id = newOpId();
   return () =>
     archived
-      ? app.vaultRestore({
-          op_id,
-          object_id: request.id,
-          outside_volume: false,
-        })
-      : app.libVolumeDeleteUndo({ op_id, undo_of_op_id });
+      ? answered(
+          "vaultRestore",
+          app.vaultRestore({
+            op_id,
+            object_id: request.id,
+            outside_volume: false,
+          }),
+        )
+      : answered(
+          "libVolumeDeleteUndo",
+          app.libVolumeDeleteUndo({ op_id, undo_of_op_id }),
+        );
 }
 
 // Lõi từ chối trước khi ghi, gửi lại cũng vậy. Lỗi khác thì chưa biết đã ghi hay chưa.

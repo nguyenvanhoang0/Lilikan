@@ -310,10 +310,12 @@
         ids.filter((id) => !others.includes(id) && !skip.includes(id));
       for (const arc_id of missing(to, from))
         await answered(
+          "tlArcMemberAdd",
           app.tlArcMemberAdd({ op_id: newOpId(), context_id, arc_id, target }),
         );
       for (const arc_id of missing(from, to))
         await answered(
+          "tlArcMemberRemove",
           app.tlArcMemberRemove({
             op_id: newOpId(),
             context_id,
@@ -456,6 +458,7 @@
     timelineOp ??= newOpId();
     try {
       const { timeline: created } = await answered(
+        "tlTimelineCreate",
         app.tlTimelineCreate({
           op_id: timelineOp,
           context_id,

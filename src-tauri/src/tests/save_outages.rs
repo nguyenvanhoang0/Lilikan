@@ -8,6 +8,8 @@ use super::*;
 
 const TITLE: &str = "Bến Gió Lặng";
 const TEXT: &str = "Mất ngón út bàn tay trái";
+/// Tên luồng của lượt lưu mà `Desk::hang_save` giữ lại.
+const HUNG_SAVE: &str = "hung save";
 
 struct Desk {
     app: Harness,
@@ -87,10 +89,10 @@ impl Desk {
         let vault = self.app.state().session().unwrap().vault.clone();
         vault
             .write(DbFile::Workspace, |tx| {
-                let mut arming = true;
                 tx.commit_hook(Some(move || {
-                    // Lượt đầu là chính lượt gắn móc; hết người giữ thì móc không chặn nữa.
-                    if !std::mem::replace(&mut arming, false) {
+                    // Việc nền của kho cũng ghi bản làm việc. Giữ nhầm lượt đó thì lượt lưu bắt đầu muộn hơn
+                    // lúc bộ thử tưởng, nên chỉ giữ lượt ghi trên luồng lưu. Hết người giữ thì không chặn nữa.
+                    if thread::current().name() == Some(HUNG_SAVE) {
                         let _ = entered.send(());
                         let _ = held.recv();
                     }
@@ -99,6 +101,8 @@ impl Desk {
                 Ok(())
             })
             .unwrap();
+        // Một lượt ghi khác chen vào trước lượt lưu thì đi qua.
+        vault.write(DbFile::Workspace, |_| Ok(())).unwrap();
         let target = &self.docs[0];
         let req = serde_json::from_value(json!({
             "op_id": op(), "context_id": target["context_id"], "doc_id": target["doc_id"],
@@ -107,9 +111,10 @@ impl Desk {
         }))
         .unwrap();
         let handle = self.app._app.handle().clone();
-        let save = thread::spawn(move || {
-            crate::editor::ed_doc_save(handle.state::<AppState>(), req).is_ok()
-        });
+        let save = thread::Builder::new()
+            .name(HUNG_SAVE.into())
+            .spawn(move || crate::editor::ed_doc_save(handle.state::<AppState>(), req).is_ok())
+            .unwrap();
         wait_entered.recv_timeout(Duration::from_secs(15)).unwrap();
         Hung { release, save }
     }
@@ -399,6 +404,39 @@ fn an_unwritable_log_does_not_disturb_saving() {
         desk.finish();
         assert!(failure_lines(root).is_empty());
     });
+}
+
+// Nghiệm thu P-F77 ca 8o: bộ ghi đang chạy thật mà tệp chẩn đoán bị khóa rồi từ chối ghi. Mọi lượt lưu xong khi
+// khóa còn giữ, nên lượt lưu không chờ bộ ghi.
+#[test]
+fn a_log_that_refuses_writes_does_not_delay_saving() {
+    with_recorder(
+        "tests::save_outages::a_log_that_refuses_writes_does_not_delay_saving",
+        |root, recorder| {
+            let mut desk = Desk::open(root, recorder, None);
+            let log =
+                rusqlite::Connection::open(root.join("machine/diagnostics/diagnostics.sqlite3"))
+                    .unwrap();
+            log.busy_timeout(Duration::from_secs(15)).unwrap();
+            log.execute_batch(
+                "BEGIN EXCLUSIVE;
+                 CREATE TRIGGER refuse_samples BEFORE INSERT ON diag_samples
+                 BEGIN SELECT RAISE(ABORT, 'refused'); END;",
+            )
+            .unwrap();
+            for text in [TEXT, "Mùa đông"] {
+                desk.fail_stale();
+                desk.save(text);
+            }
+            log.execute_batch("COMMIT").unwrap();
+            desk.fail_stale();
+            desk.save("Mùa xuân");
+            let reopened = desk.app.open_main(&desk.docs[0]);
+            assert_eq!(reopened["revision_id"], desk.rev);
+            desk.finish();
+            assert!(failure_lines(root).is_empty());
+        },
+    );
 }
 
 // Nghiệm thu P-G41 ca 8: tệp chẩn đoán không có chữ, tên Truyện, ID hay đường dẫn.

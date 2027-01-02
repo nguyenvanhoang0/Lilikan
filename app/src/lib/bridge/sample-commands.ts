@@ -1078,6 +1078,7 @@ export function sampleCommands(
       volume_title: volume?.title ?? null,
       chapter_id: chapter.chapter_id,
       title: chapter.title,
+      chapter_no: chapter.chapter_no,
     };
   }
 

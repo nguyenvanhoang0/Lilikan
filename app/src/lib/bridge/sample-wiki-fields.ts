@@ -34,6 +34,13 @@ const SECTIONS: readonly (readonly [string, string, string])[] = [
   ["system_rules", "Quy tắc và giới hạn", "system"],
 ];
 
+// Như `fits` ở `m02_wiki/summary.rs`: đếm chữ nhìn thấy, và chỉ một dòng.
+const SUMMARY_LENGTH = 200;
+const graphemes = new Intl.Segmenter("vi", { granularity: "grapheme" });
+const fitsSummary = (text: string) =>
+  !/[\n\r\v\f\u0085\u2028\u2029]/.test(text) &&
+  [...graphemes.segment(text)].length <= SUMMARY_LENGTH;
+
 // Vài hàng của [wiki_field_suggestion].
 const SUGGESTIONS: readonly WikiFieldSuggestion[] = [
   { code: "birth_date", name: "Ngày sinh", section_code: "overview" },
@@ -233,8 +240,7 @@ export function sampleWikiFields(host: Host): Commands {
         const summary = raw?.trim() ? raw : null;
         const current = p.summary?.trim() ? p.summary : null;
         if (summary === current) return {};
-        if (summary && (Array.from(summary).length > 200 || /\n/.test(summary)))
-          fail("input.invalid");
+        if (summary !== null && !fitsSummary(summary)) fail("input.invalid");
         if (current !== expected_summary) fail("conflict.stale");
         p.summary = summary;
         touch(p);

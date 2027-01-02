@@ -15,6 +15,7 @@
   import type { AttachOutcome } from "./actions";
   import { message } from "./idea-editor.svelte";
   import type { IdeaScope } from "./ideas";
+  import { withDeadline } from "../../bridge/deadline";
   import { PendingOp } from "../../bridge/pending-op";
   import { noteOff, offerUndo } from "./undo";
 
@@ -108,10 +109,10 @@
           ? api.ideaCopy({ op_id, idea_id, scope_id: story_id })
           : api.ideaShare({ op_id, idea_id, story_id }),
       );
-      await reload(idea_id);
+      await withDeadline(reload(idea_id));
     } catch (error) {
       noteOff(api, error);
-      await reload(idea_id);
+      await withDeadline(reload(idea_id));
       return message(error);
     }
     if (copying)
@@ -146,10 +147,10 @@
       await pending.run(`unshare:${story_id}`, (op_id) =>
         api.ideaUnshare({ op_id, idea_id, story_id }),
       );
-      await reload(idea_id);
+      await withDeadline(reload(idea_id));
     } catch (error) {
       noteOff(api, error);
-      await reload(idea_id);
+      await withDeadline(reload(idea_id));
       problem = message(error);
       return;
     } finally {

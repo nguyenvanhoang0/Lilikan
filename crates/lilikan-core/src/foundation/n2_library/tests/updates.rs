@@ -131,6 +131,7 @@ fn updates_survive_reopen() {
         assert_eq!(p["volume_title"], "Mùa nước nổi");
         if doc_id == body {
             assert_eq!(p["chapter_id"], json!(c));
+            assert_eq!(p["chapter_no"], 1);
         }
     }
     let LibVolumeUpdateRes(cleared) = lib_volume_update(

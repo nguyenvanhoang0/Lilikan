@@ -66,7 +66,10 @@
     }
     const current = ++turn;
     try {
-      const { library, stories } = await answered(readScopes(api));
+      const { library, stories } = await answered(
+        "libShelfList",
+        readScopes(api),
+      );
       const all: Choice[] = [
         ...(library
           ? [
@@ -91,6 +94,7 @@
         all[0];
       if (!wanted) return;
       const enabled = await answered(
+        "cfgScopeGet",
         api.features.isEnabled(wanted.target, "idea.quick"),
       );
       if (current !== turn || globalThis.document.querySelector("dialog[open]"))

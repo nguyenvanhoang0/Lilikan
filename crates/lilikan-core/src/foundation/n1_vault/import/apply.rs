@@ -47,7 +47,7 @@ use crate::{
     foundation::{
         n2_library::{
             leave_draft_place,
-            review::{enqueue_shared_ref_missing, reopen_shared_ref_missing},
+            review::{SharedRefLoss, enqueue_shared_ref_missing},
             shared_refs::{remove_shared_ref, remove_shared_refs_for_object},
             update::take_chapter_title,
         },
@@ -603,7 +603,14 @@ impl<'a> ImportRun<'a> {
             // Khi dòng giữ chỗ chuyển sang purged_stub, gỡ mọi tham chiếu cũ còn trỏ tới nó trong cùng giao dịch.
             if state == Some(ImportLocalState::Placeholder) && changed {
                 for (using_scope, object_kind) in remove_shared_refs_for_object(tx, endpoint.id)? {
-                    reopen_shared_ref_missing(tx, using_scope, endpoint.id, &object_kind, now)?;
+                    enqueue_shared_ref_missing(
+                        tx,
+                        using_scope,
+                        (endpoint.id, &object_kind),
+                        SharedRefLoss::Purged,
+                        SharedRefLoss::Missing,
+                        now,
+                    )?;
                 }
             }
             "take_incoming"
@@ -632,19 +639,26 @@ impl<'a> ImportRun<'a> {
             }
             let source_purged =
                 uuid(original, "object_id").is_some_and(|id| self.purged_in_package.contains(&id));
-            match (
-                endpoint.as_ref().and_then(Object::import_state),
-                source_purged,
-            ) {
+            let endpoint_state = endpoint.as_ref().and_then(Object::import_state);
+            let before = if endpoint_state == Some(ImportLocalState::Purged) {
+                SharedRefLoss::Purged
+            } else {
+                SharedRefLoss::Missing
+            };
+            let target = (object_id, object_kind);
+            match (endpoint_state, source_purged) {
                 (Some(ImportLocalState::Purged), _)
                 | (Some(ImportLocalState::Placeholder) | None, true)
                 | (Some(ImportLocalState::Present), true) => {
                     remove_shared_ref(tx, using_scope, object_id)?;
-                    if source_purged {
-                        reopen_shared_ref_missing(tx, using_scope, object_id, object_kind, now)?;
-                    } else {
-                        enqueue_shared_ref_missing(tx, using_scope, object_id, object_kind, now)?;
-                    }
+                    enqueue_shared_ref_missing(
+                        tx,
+                        using_scope,
+                        target,
+                        SharedRefLoss::Purged,
+                        before,
+                        now,
+                    )?;
                     changed = true;
                     "keep_local"
                 }
@@ -665,8 +679,20 @@ impl<'a> ImportRun<'a> {
                         records::load(tx, rows, &record, now)?;
                         changed = true;
                     }
-                    enqueue_shared_ref_missing(tx, using_scope, object_id, object_kind, now)?;
-                    if copied { "copy" } else { "take_incoming" }
+                    enqueue_shared_ref_missing(
+                        tx,
+                        using_scope,
+                        target,
+                        SharedRefLoss::Missing,
+                        before,
+                        now,
+                    )?;
+                    // Nhập lại đúng gói đó không ghi gì thì không được báo là đã lấy: hậu kiểm đòi có lượt ghi.
+                    match (copied, changed) {
+                        (true, _) => "copy",
+                        (false, true) => "take_incoming",
+                        (false, false) => "reuse",
+                    }
                 }
                 (None, false) => {
                     let placeholder = ExternalObject {
@@ -679,7 +705,14 @@ impl<'a> ImportRun<'a> {
                     if comparison.state == Match::New {
                         records::load(tx, rows, &record, now)?;
                     }
-                    enqueue_shared_ref_missing(tx, using_scope, object_id, object_kind, now)?;
+                    enqueue_shared_ref_missing(
+                        tx,
+                        using_scope,
+                        target,
+                        SharedRefLoss::Missing,
+                        before,
+                        now,
+                    )?;
                     changed = true;
                     if copied { "copy" } else { "take_incoming" }
                 }

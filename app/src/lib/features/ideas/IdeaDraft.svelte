@@ -11,7 +11,7 @@
   import Button from "../../ui/basic/Button.svelte";
   import StoryDialog from "../../ui/overlay/StoryDialog.svelte";
   import { requestCaretAtEnd } from "../../workspace/caret-request";
-  import { answered, message } from "./idea-editor.svelte";
+  import { message } from "./idea-editor.svelte";
   import type { IdeaScope } from "./ideas";
   import { draftPlaces } from "./draft-places";
   import { PendingOp } from "../../bridge/pending-op";
@@ -100,7 +100,7 @@
     const { id: idea_id, revision_id } = idea;
     // Ý đã sửa sau lượt mất phản hồi thì bấm lại là ý định mới, không nhận bản thảo mang chữ cũ.
     return pending.run(`${revision_id}:${scope_id}`, (op_id) =>
-      answered(api.ideaDraftCreate({ op_id, idea_id, scope_id })),
+      api.ideaDraftCreate({ op_id, idea_id, scope_id }),
     );
   }
 

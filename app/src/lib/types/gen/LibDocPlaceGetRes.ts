@@ -10,4 +10,9 @@ export type LibDocPlaceGetRes = { "kind": "chapter", story_id: StoryId, story_ti
 /**
  * Có khi Doc là bản dịch: `title` khi đó là tên riêng của Doc, không phải tên Chương.
  */
-role_code?: string, } | { "kind": "draft", story_id: StoryId | null, story_title: string | null, volume_id: VolumeId | null, volume_title: string | null, title: string, };
+role_code?: string, 
+/**
+ * Số của Chương như ở trang Truyện. Trống khi loại Chương không đánh số, hoặc Doc không phải Doc
+ * chính của Chương.
+ */
+chapter_no: number | null, } | { "kind": "draft", story_id: StoryId | null, story_title: string | null, volume_id: VolumeId | null, volume_title: string | null, title: string, };

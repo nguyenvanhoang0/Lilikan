@@ -16,7 +16,8 @@ import {
 import type { DocId } from "../types/gen/DocId";
 import type { DocTarget } from "../types/gen/DocTarget";
 import type { LibDocPlaceGetRes } from "../types/gen/LibDocPlaceGetRes";
-import { TIMED_OUT, toAppError, withDeadline } from "./autosave";
+import { TIMED_OUT, withDeadline } from "../bridge/deadline";
+import { toAppError } from "./autosave";
 import type { LayoutKeeper } from "./layout-keeper";
 
 export interface DocPlace {

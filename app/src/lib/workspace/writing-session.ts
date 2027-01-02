@@ -33,14 +33,8 @@ import type { ResumePoint } from "../types/gen/ResumePoint";
 import type { ResumeResult } from "../types/gen/ResumeResult";
 import type { ResumeScope } from "../types/gen/ResumeScope";
 import type { JsonValue } from "../types/gen/serde_json/JsonValue";
-import {
-  Autosave,
-  canResend,
-  type SaveFailure,
-  TIMED_OUT,
-  toAppError,
-  withDeadline,
-} from "./autosave";
+import { TIMED_OUT, withDeadline } from "../bridge/deadline";
+import { Autosave, canResend, type SaveFailure, toAppError } from "./autosave";
 import { asCaret, type Caret, type CaretPlacement } from "./caret";
 import { ResumeMeasure, sendPendingMeasures } from "./diagnostics";
 

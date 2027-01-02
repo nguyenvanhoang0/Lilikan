@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { PARAMS } from "../src/lib/types/gen/params.ts";
 import { pageWidth } from "./support/page-scroll.js";
 import { sampleIpc } from "./support/sample-ipc.js";
 
@@ -235,6 +236,25 @@ test("resending an add after a timeout keeps one term", async ({ page }) => {
   await expect(source(page)).toHaveValue("Bà Tư");
   await expect(target(page)).toHaveValue("Aunt Tu");
   await expect(dialog(page).getByLabel("Ghi chú")).toHaveValue("cô bán bánh");
+  await button(dialog(page), "Để Đề xuất").click();
+  await expect(dialog(page)).toBeHidden();
+  await expect(row(page, "Bà Tư")).toHaveCount(1);
+  const [first, second] = await calls(page, "trTermSave");
+  expect(second).toEqual(first);
+});
+
+test("P-F77 row 8c3: a silent core frees the term dialog, and sending again is the same term", async ({
+  page,
+}) => {
+  await page.clock.install();
+  await open(page, { faults: [{ command: "trTermSave", hold: true }] });
+  await add(page).click();
+  await fill(page, "Bà Tư", "Aunt Tu");
+  await button(dialog(page), "Để Đề xuất").click();
+  await expect.poll(() => calls(page, "trTermSave")).toHaveLength(1);
+  await page.clock.fastForward(PARAMS.luu.cho_ket_qua_toi_da);
+  await expect(dialog(page).getByRole("alert")).toHaveText(TIMEOUT);
+  await expect(button(dialog(page), "Hủy")).toBeEnabled();
   await button(dialog(page), "Để Đề xuất").click();
   await expect(dialog(page)).toBeHidden();
   await expect(row(page, "Bà Tư")).toHaveCount(1);

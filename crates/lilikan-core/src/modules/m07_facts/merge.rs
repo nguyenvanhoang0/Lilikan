@@ -121,6 +121,7 @@ fn subject(state: &State) -> review::ShiftSubject<'static> {
     review::ShiftSubject::Fact {
         id: state.id,
         attribute: "",
+        missing: None,
     }
 }
 

@@ -152,14 +152,16 @@
     }
     try {
       const result = await answered(
+        "libStoryGet",
         app.libStoryGet({ story_id: story as StoryId }),
       ).catch((e) => {
         if (isAppError(e) && e.code === "notfound.object") missing = true;
         throw e;
       });
-      journal = await answered(openJournal(app, result));
+      journal = await answered("jourSessionList", openJournal(app, result));
       const today = localDay(Date.now());
       const [enabled, sessions, milestones] = await answered(
+        "jourSessionList",
         Promise.all([
           app.features.isEnabled(journal.target, "jour.goal"),
           journal.sessions(today, period),
@@ -209,7 +211,10 @@
     loading = true;
     const today = localDay(Date.now());
     try {
-      const sessions = await answered(journal.sessions(today, next));
+      const sessions = await answered(
+        "jourSessionList",
+        journal.sessions(today, next),
+      );
       if (token === version && data) {
         seen = new SvelteSet();
         data = { ...data, today, sessions };
@@ -272,26 +277,35 @@
         if (!committed) {
           if (action.kind === "create") {
             const { scope, name } = action.milestone;
-            await answered(app.jourMilestoneCreate({ op_id, scope, name }));
+            await answered(
+              "jourMilestoneCreate",
+              app.jourMilestoneCreate({ op_id, scope, name }),
+            );
           } else {
             const req = { op_id, milestone_id: action.milestone_id };
             if (action.kind === "rename")
               await answered(
+                "jourMilestoneRename",
                 app.jourMilestoneRename({ ...req, name: action.name }),
               );
             else if (action.kind === "hide")
               await answered(
+                "jourMilestoneHiddenSet",
                 app.jourMilestoneHiddenSet({
                   ...req,
                   hidden: action.hidden,
                 }),
               );
-            else if (action.pinned) await answered(app.jourPinAdd(req));
-            else await answered(app.jourPinRemove(req));
+            else if (action.pinned)
+              await answered("jourPinAdd", app.jourPinAdd(req));
+            else await answered("jourPinRemove", app.jourPinRemove(req));
           }
           committed = true;
         }
-        const milestones = await answered(journal.milestones());
+        const milestones = await answered(
+          "jourMilestoneList",
+          journal.milestones(),
+        );
         if (data) data = { ...data, milestones };
         return alive;
       } catch (e) {
@@ -362,7 +376,7 @@
         bind:tab
         bind:filter
         readOutput={(request: OutputRequest) =>
-          answered(journal.output(request))}
+          answered("jourOutputGet", journal.output(request))}
         data={data ?? frame}
         situation={!data || failed
           ? "loading"

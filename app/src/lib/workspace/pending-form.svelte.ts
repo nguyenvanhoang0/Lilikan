@@ -1,7 +1,7 @@
 // Ô nhập tay không tự lưu, nối vào cổng lưu chung (phiếu P-F25). Chỉ đăng ký khi còn chữ khác lúc mở hoặc đang gửi, để
 // ô chưa gõ gì không giữ màn lại.
 import { tick } from "svelte";
-import { withDeadline } from "./autosave";
+import { withDeadline } from "../bridge/deadline";
 import { registerPendingSave, type SaveOutcome } from "./pending-saves";
 
 export interface PendingForm {

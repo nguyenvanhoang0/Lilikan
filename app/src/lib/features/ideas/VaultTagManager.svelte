@@ -10,6 +10,7 @@
   import { message } from "./idea-editor.svelte";
   import type { IdeaScope, ScopedTag } from "./ideas";
   import { scopeLabel } from "./labels";
+  import { withDeadline } from "../../bridge/deadline";
   import { PendingOp } from "../../bridge/pending-op";
   import TagManager from "./TagManager.svelte";
 
@@ -96,7 +97,7 @@
       if (error.code === "module.off") api.features.invalidate();
       return error.code === "conflict.state" ? taken(scopeId) : message(error);
     }
-    await Promise.all([read(scopeId), onchanged(...names)]);
+    await withDeadline(Promise.all([read(scopeId), onchanged(...names)]));
     return undefined;
   }
 

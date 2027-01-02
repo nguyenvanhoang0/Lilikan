@@ -1,5 +1,8 @@
 import { expect, test } from "@playwright/test";
+import { PARAMS } from "../src/lib/types/gen/params.ts";
 import { sampleIpc } from "./support/sample-ipc.js";
+
+const DEADLINE = PARAMS.luu.cho_ket_qua_toi_da;
 
 // Trang soạn hồ sơ Wiki trên cầu mẫu có cùng hình dạng IPC với kho thật (phiếu P-E31).
 const uuid = (i) => "00000000-0000-0000-0000-" + String(i).padStart(12, "0");
@@ -354,6 +357,32 @@ for (const [name, fault] of [
     await expect.poll(() => storedText(page, "Tuổi")).toBe("Mới");
     expect(await storedNames(page)).toEqual(without("Vai trong dàn"));
   });
+
+test("P-F77 row 8c: a silent core stops holding the other fields", async ({
+  page,
+}) => {
+  await page.clock.install();
+  const ipc = await open(page, {
+    ...placed(),
+    faults: [{ command: "wikiAttributeSet", callNumber: 1, hold: true }],
+  });
+  await type(page, "Nghề", "Chài lưới");
+  await expect.poll(async () => (await ipc.held()).length).toBe(1);
+  await type(page, "Tuổi", "63");
+  expect(await sent(ipc, "wikiAttributeSet")).toHaveLength(1);
+  await page.clock.fastForward(DEADLINE);
+  await expect.poll(() => storedText(page, "Tuổi")).toBe("63");
+  await expect(page.locator("main")).toContainText("mất quá nhiều thời gian");
+  await button(page, "Thử lại").click();
+  await expect.poll(() => storedText(page, "Nghề")).toBe("Chài lưới");
+  const writes = (await sent(ipc, "wikiAttributeSet")).map(({ req }) => req);
+  expect(writes.map(({ value }) => value.text)).toEqual([
+    "Chài lưới",
+    "63",
+    "Chài lưới",
+  ]);
+  expect(writes[2].op_id).toBe(writes[0].op_id);
+});
 
 test("a cleared field filled again, or fields filled out of order, follow the page", async ({
   page,

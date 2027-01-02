@@ -1,5 +1,6 @@
 // Hai thiết lập riêng của một Truyện (phiếu P-G69): kiểu ngoặc kép và số của Chương đầu tiên. Đọc, ghi qua
 // `cfg_scope_get`, `cfg_scope_set`, và báo cho màn đang mở khi vừa đổi.
+import { answered } from "./deadline";
 import { createSubscriber } from "svelte/reactivity";
 import {
   DEFAULT_QUOTE_STYLE,
@@ -74,12 +75,15 @@ export async function writeStorySetting(
   value: JsonValue,
 ): Promise<void> {
   try {
-    await commands.cfgScopeSet({
-      op_id,
-      target: { kind: "story", id },
-      key,
-      value,
-    });
+    await answered(
+      "cfgScopeSet",
+      commands.cfgScopeSet({
+        op_id,
+        target: { kind: "story", id },
+        key,
+        value,
+      }),
+    );
   } finally {
     // Lượt báo lỗi có thể đã tới kho, nên màn đang mở cũng đọc lại.
     changes += 1;

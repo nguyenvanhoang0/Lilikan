@@ -185,7 +185,7 @@ export class IdeaCapture {
     const job = await this.#jobFor(slot, body);
     if (!job.created) {
       try {
-        await answered(this.#api.ideaCreate(job.create));
+        await answered("ideaCreate", this.#api.ideaCreate(job.create));
       } catch (cause) {
         job.uncertain = mayBeWritten(cause, job.uncertain);
         slot.uncertain = job.uncertain;
@@ -262,7 +262,10 @@ export class IdeaCapture {
     // Lượt sửa mất phản hồi cũng gửi lại nguyên văn trước, rồi mới xét chữ mới hơn.
     for (;;) {
       if (!job.update) {
-        const { idea } = await answered(this.#api.ideaGet({ idea_id }));
+        const { idea } = await answered(
+          "ideaGet",
+          this.#api.ideaGet({ idea_id }),
+        );
         if (idea.body === body) return;
         if (idea.revision_id === null)
           throw new Error("A captured idea has no revision");
@@ -277,7 +280,7 @@ export class IdeaCapture {
       }
       const sent = job.update;
       try {
-        await answered(this.#api.ideaUpdate(sent));
+        await answered("ideaUpdate", this.#api.ideaUpdate(sent));
         job.update = undefined;
         job.updateUncertain = false;
       } catch (cause) {
@@ -291,7 +294,7 @@ export class IdeaCapture {
 
   async #attachAll(slot: Slot): Promise<void> {
     for (const link of slot.unlinked) {
-      await answered(this.#api.ideaUseAttach(link.request));
+      await answered("ideaUseAttach", this.#api.ideaUseAttach(link.request));
       slot.unlinked = slot.unlinked.filter((other) => other !== link);
     }
     this.#done();
@@ -384,6 +387,7 @@ export async function libraryOf(api: AppCommands): Promise<string> {
   const known = libraries.get(api);
   if (known?.vault === vault) return known.id;
   const { library_id } = await answered(
+    "ideaList",
     api.ideaList({ archived: false, limit: 1 }),
   );
   if (library_id === null) throw new Error("idea_list returned no library_id");

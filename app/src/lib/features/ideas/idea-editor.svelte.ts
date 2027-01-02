@@ -113,7 +113,10 @@ export class IdeaEditor {
       };
       this.pending = req;
       try {
-        const { revision_id } = await answered(this.commands.ideaUpdate(req));
+        const { revision_id } = await answered(
+          "ideaUpdate",
+          this.commands.ideaUpdate(req),
+        );
         this.pending = undefined;
         this.uncertain = false;
         this.data = {

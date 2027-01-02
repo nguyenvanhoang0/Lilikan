@@ -168,6 +168,27 @@ fn selections_read_back_exactly() {
     assert_eq!(adoptions(&a, &idea).as_array().unwrap().len(), count);
 }
 
+// Nghiệm thu P-F77 ca 11: câu dời chỗ trong cùng một đoạn vẫn nối đúng hồ sơ và đúng vị trí mới.
+#[test]
+fn a_sentence_moved_within_its_paragraph_keeps_its_profile() {
+    let (_root, a, s) = setup_both();
+    let sau = create(&a, s, "Ông Sáu");
+    let idea = new_idea(&a, s);
+    a.call(
+        "wiki_idea_adopt",
+        into_profile(&a, &idea, select(BODY, QUOTE), &sau),
+    );
+    let moved = format!("🌧 Mưa suốt đêm.\nBến vắng. {QUOTE}\nHết 🌙");
+    edit(&a, &idea, &moved);
+    let found = adoptions(&a, &idea);
+    assert_eq!(found.as_array().unwrap().len(), 1);
+    assert_eq!(found[0]["profile_id"], json!(sau));
+    assert_eq!(
+        found[0]["part"],
+        json!({"selection":select(&moved, QUOTE),"excerpt":QUOTE,"lost":false})
+    );
+}
+
 // Gửi lại cùng op_id sau khi ý đã sửa, rồi sau khi ý vào Lưu trữ: kết quả cũ, không thêm lượt.
 #[test]
 fn resending_after_an_edit_or_archive_returns_the_first_result() {

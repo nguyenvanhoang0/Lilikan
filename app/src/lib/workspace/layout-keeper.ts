@@ -2,7 +2,7 @@
 // sau, hoặc lúc đóng app, ghi lại.
 import { newOpId, type WritingCommands } from "../bridge/commands";
 import { PARAMS } from "../types/gen/params";
-import { TIMED_OUT, withDeadline } from "./autosave";
+import { TIMED_OUT, withDeadline } from "../bridge/deadline";
 
 type LayoutCommands = Pick<WritingCommands, "edLayoutSet">;
 

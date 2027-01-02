@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { PARAMS } from "../src/lib/types/gen/params.ts";
 import { pageWidth } from "./support/page-scroll.js";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
 
@@ -324,6 +325,24 @@ test("undo returns a chapter next to the ones that moved meanwhile", async ({
   await expect(toast(page)).toContainText("Đã hoàn tác.");
   await expect(names(page)).toHaveText(["Tên 1", "Tên 3", "Tên 2"]);
   await expect(more(page, "Tên 1")).toBeFocused();
+});
+
+test("P-F77 row 8c3: a silent core does not hold the archive write, and the retry is the same one", async ({
+  page,
+}) => {
+  await page.clock.install();
+  await seed(page, { chapters: [0, 0] });
+  await open(page, STORY_URL);
+  await ipc(page).hold("vaultArchive", 1);
+  await archiveChapter(page, "Tên 1");
+  await expect.poll(() => calls(page, "vaultArchive")).toHaveLength(1);
+  await page.clock.fastForward(PARAMS.luu.cho_ket_qua_toi_da);
+  await expect(dialog(page)).toContainText("mất quá nhiều thời gian");
+  await expect(button(dialog(page), "Hủy")).toBeEnabled();
+  await button(dialog(page), "Thử lại").click();
+  await expect(names(page)).toHaveText(["Tên 2"]);
+  const [first, second] = await calls(page, "vaultArchive");
+  expect(second).toEqual(first);
 });
 
 test("a write that timed out is sent again with the same op_id", async ({

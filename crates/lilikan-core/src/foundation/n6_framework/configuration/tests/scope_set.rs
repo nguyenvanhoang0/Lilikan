@@ -257,6 +257,23 @@ fn case_5_equal_values_and_resent_operations_write_once() {
     assert_eq!(test.stored(), after);
 }
 
+// Nghiệm thu P-F77 ca 8m: lượt A được gửi lại sau khi lượt B đã đổi giá trị thì không ghi đè, và trả giá trị
+// hiện có.
+#[test]
+fn a_resent_write_never_undoes_a_later_one() {
+    let test = Scopes::new();
+    let first = OpId::new();
+    let send = |now| test.send(first, test.volume, "lang.default", json!("en"), now);
+    send(10).unwrap();
+    test.set(test.volume, json!("fr"));
+    let after = test.stored();
+    assert_eq!(
+        send(12).unwrap(),
+        from("fr", ScopeSource::Scope(test.volume))
+    );
+    assert_eq!(test.stored(), after);
+}
+
 #[test]
 fn case_5_a_failed_event_rolls_the_value_back() {
     let test = Scopes::new();

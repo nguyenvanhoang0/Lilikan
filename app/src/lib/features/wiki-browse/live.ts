@@ -1,5 +1,6 @@
 // Chiếu kết quả IPC lên các khối đọc của P-B65, không đưa dữ liệu mẫu vào màn thật.
 import type { AppCommands } from "../../bridge/app-commands";
+import { answered } from "../../bridge/deadline";
 import { isAppError } from "../../bridge/gen/commands";
 import { t } from "../../i18n/translate";
 import { vaultMemory } from "../../shell/session-memory";
@@ -99,14 +100,18 @@ export async function readProfile(
   id: string,
 ): Promise<ReadProfile> {
   const { data } = session(commands);
-  const profile = await commands.wikiProfileGet({ profile_id: id });
+  const profile = await answered(
+    "wikiProfileGet",
+    commands.wikiProfileGet({ profile_id: id }),
+  );
   const source = data?.rows.find((row) => row.id === profile.id)?.source;
   if (source?.kind === "story") return { profile, storyTitle: source.title };
   if (profile.shared || profile.redirected_from)
     return { profile, storyTitle: null };
-  const { story } = await commands.libStoryGet({
-    story_id: profile.scope_id as StoryId,
-  });
+  const { story } = await answered(
+    "libStoryGet",
+    commands.libStoryGet({ story_id: profile.scope_id as StoryId }),
+  );
   return { profile, storyTitle: story.title };
 }
 

@@ -3,16 +3,12 @@
 <script lang="ts">
   import { tick, untrack } from "svelte";
   import { appCommands } from "../../bridge/app-commands";
-  import { newOpId } from "../../bridge/commands";
-  import { isAppError } from "../../bridge/gen/commands";
   import type { TermTable } from "../../bridge/story-terms";
-  import { t } from "../../i18n/translate";
   import type { FeatureViewProps } from "../../shell/registry";
   import { showToast } from "../../shell/toast";
   import type { StoryId } from "../../types/gen/StoryId";
   import type { TrTermPair } from "../../types/gen/TrTermPair";
-  import { errorText } from "./labels";
-  import { TermWriter } from "./term-writer";
+  import { TermForm, TermWriter } from "./term-writer";
   import TermDialog from "./TermDialog.svelte";
   import {
     samePair,
@@ -43,10 +39,7 @@
   let busy = $state(false);
   let error = $state("");
   let invalidFields = $state.raw<readonly string[]>([]);
-  // Một hộp giữ một `op_id` tới khi thành công hoặc đóng: gửi lại sau khi hết giờ chờ không tạo mục thứ hai, kể cả khi
-  // chữ đã đổi.
-  const op_id = newOpId();
-  let sent = false;
+  const form = new TermForm();
 
   // Chọn sẵn cặp đầu tiên mà hồ sơ chưa có tên; không đọc được bảng thì hộp vẫn mở với cặp mặc định.
   async function prepare(storyId: StoryId): Promise<void> {
@@ -91,32 +84,16 @@
   }
 
   async function save(fields: TermFields, approve: boolean): Promise<void> {
-    if (busy || !story || !writer) return;
+    if (busy || !writer) return;
     busy = true;
     error = "";
     invalidFields = [];
-    const resent = sent;
-    sent = true;
-    try {
-      const { term_id } = await commands.trTermSave({
-        op_id,
-        story_id: story,
-        term_id: null,
-        ...fields,
-      });
+    const result = await writer.submit(form, null, fields);
+    if ("term_id" in result) {
       await leave();
-      await writer.added(term_id, fields, approve);
-    } catch (cause) {
-      writer.noticeOff(cause);
-      invalidFields =
-        (isAppError(cause) && cause.fields?.map(({ field }) => field)) || [];
-      error =
-        resent && isAppError(cause) && cause.code === "conflict.state"
-          ? t("translation_terms.dialog.already_saved")
-          : errorText(cause);
-    } finally {
-      busy = false;
-    }
+      await writer.added(result.term_id, fields, approve);
+    } else ({ error, invalidFields } = result);
+    busy = false;
   }
 </script>
 

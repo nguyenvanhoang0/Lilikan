@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 477–534 | 477–534 | 305 |
 | 2 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 410–458 | 410–458 | 215 |
-| 3 | `app/src/app/writing-place.svelte.ts` | dòng 1–182 | 1–182 | 862 |
+| 3 | `app/src/app/writing-place.svelte.ts` | dòng 1–168 | 1–168 | 862 |
 | 4 | `app/src/lib/editor/FindBar.svelte` | dòng 1–120 | 1–120 | 531 |
 | 5 | `app/src/lib/features/search/SearchPage.svelte` | dòng 75–130 | 75–130 | 245 |
 | 6 | `app/src/app/App.svelte` | dòng 670–720 | 670–720 | 291 |

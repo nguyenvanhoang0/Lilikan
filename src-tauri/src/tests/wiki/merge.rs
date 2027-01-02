@@ -139,6 +139,32 @@ fn preview_merge_and_undo_across_reopening() {
     );
     assert_eq!(list(), json!([]));
 
+    // Nghiệm thu P-F77 ca 12: quan hệ ở Lưu trữ được đếm riêng.
+    assert_eq!(preview()["counts"]["archived_relations"], 0);
+    let context = a.call("lib_story_get", json!({"story_id":s}))["context_id"].clone();
+    let archive = |command: &str| {
+        let sql = "SELECT lower(hex(relation_id)) FROM rel_relations WHERE source_id=?1";
+        let id: String = (a.state().session().unwrap().vault)
+            .read(DbFile::Workspace, |c| {
+                let source = Uuid::parse_str(&source).unwrap();
+                Ok(c.query_row(sql, [source.as_bytes()], |r| r.get(0))?)
+            })
+            .unwrap();
+        let mut req =
+            json!({"op_id":op(),"context_id":context,"relation_id":Uuid::parse_str(&id).unwrap()});
+        if command == "rel_remove" {
+            req["attitude_ids"] = json!([]);
+        }
+        a.call(command, req);
+        let counts = preview()["counts"].clone();
+        (
+            counts["active_relations"].clone(),
+            counts["archived_relations"].clone(),
+        )
+    };
+    assert_eq!(archive("rel_remove"), (json!(0), json!(1)));
+    assert_eq!(archive("rel_restore"), (json!(1), json!(0)));
+
     let seen = preview();
     let counts = &seen["counts"];
     for key in ["active_relations", "propositions", "facts"] {

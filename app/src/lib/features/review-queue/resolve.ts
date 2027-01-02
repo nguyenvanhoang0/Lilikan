@@ -5,7 +5,8 @@ import { newOpId } from "../../bridge/commands";
 import { t } from "../../i18n/translate";
 import { showToast } from "../../shell/toast";
 import { PARAMS } from "../../types/gen/params";
-import { TIMED_OUT, toAppError, withDeadline } from "../../workspace/autosave";
+import { TIMED_OUT, withDeadline } from "../../bridge/deadline";
+import { toAppError } from "../../workspace/autosave";
 import type { ReviewState } from "./queue";
 
 type Completion = (

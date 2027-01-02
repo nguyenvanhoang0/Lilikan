@@ -4,7 +4,7 @@ import { t } from "../../i18n/translate";
 import type { ToastRequest } from "../../shell/toast";
 import type { TlScenePosition } from "../../types/gen/TlScenePosition";
 import { canResend, toAppError } from "../../workspace/autosave";
-import { send } from "../scene-forms/live";
+import { answered } from "../../bridge/deadline";
 import { moveError } from "./labels";
 import { placeOfScene, placeScene, samePlace, type Board } from "./timeline";
 
@@ -90,7 +90,7 @@ export class SceneMoves {
   // Trả null khi lõi đã nhận.
   async #send(move: SceneMove): Promise<unknown> {
     try {
-      await send(this.#host.send(move));
+      await answered("tlSceneMove", this.#host.send(move));
       return null;
     } catch (cause) {
       return cause;
