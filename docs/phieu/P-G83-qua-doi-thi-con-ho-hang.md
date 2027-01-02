@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** cây gia đình, xưng hô, quan hệ của hồ sơ.
 - **Bản sửa của** Không có. Chủ dự án chốt 1/1 07:20, câu 48 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). Nguyên văn: «qua đời thì còn, chấm dứt mới hết». MD-319. TL sửa 1/1 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0730.md). TL sửa 31/12 theo mô phỏng [#1795](https://github.com/nguyenvanhoang0/Lilikan/pull/1795). Hai ca thử ở Nghiệm thu từ báo cáo duyệt [#1811](https://github.com/nguyenvanhoang0/Lilikan/pull/1811).
 
-- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5, N10), Hợp đồng · **Mô phỏng** #1795 đã duyệt 1/1 · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5, N10), Hợp đồng · **Mô phỏng** #1795 đã duyệt 1/1 · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-G06](P-G06-quan-he-ket-thuc-truoc-truyen.md) đã gộp #1499) ([P-G78](P-G78-me-ke-em-chong-co-ten-goi.md) đã gộp #1811); **Mở khóa** [P-E38](P-E38-noi-man-quan-he.md)
 
 ## Mục lục đọc
@@ -74,14 +74,14 @@ Chú Tám mất ở Chương 20. Từ Chương 21 Hạnh vẫn gọi vợ chú l
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Hai chỗ bộ thử P-G78 còn hở (`family/paths.rs`): ca «nhận nuôi trước Truyện không bao giờ là đường đi» phải đỏ khi bỏ bộ lọc `before_story`; thêm ca có **hai** đường mẹ kế đang ẩn, chọn đúng đường chắc chắn.
-- [ ] Mọi ca của Bảng ca; ca 1, 2, 3, 5, 7 đỏ trước khi sửa. Bộ thử của P-M71, P-G06, P-G78 đạt, không đổi kỳ vọng: chưa ghi lý do thì ca 3 của P-G06 như cũ.
+- [x] Hai chỗ bộ thử P-G78 còn hở (`family/paths.rs`): ca «nhận nuôi trước Truyện không bao giờ là đường đi» phải đỏ khi bỏ bộ lọc `before_story`; thêm ca có **hai** đường mẹ kế đang ẩn, chọn đúng đường chắc chắn.
+- [x] Mọi ca của Bảng ca; ca 1, 2, 3, 5, 7 đỏ trước khi sửa. Bộ thử của P-M71, P-G06, P-G78 đạt, không đổi kỳ vọng: chưa ghi lý do thì ca 3 của P-G06 như cũ.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -90,4 +90,18 @@ Họ hàng bên thông gia; xưng hô theo vùng.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 9/9. Đọc thêm, vì phiếu sửa chính các chỗ đó: phần còn lại của `m03_rel/direct/` và `package/`; báo cáo mô phỏng #1795; Bảng ca của P-G78.
+- **Đã xong:** khoảng của quan hệ nhớ `end_reason` (migration `m03_rel/0009`, lệnh, `seen`, nhật ký gộp, gói, `rel.v1`; vắng khi trống). Cây gia đình và xưng hô đi tiếp qua cạnh `death`, mang `ended_by_death` thay cho `former`, `ended`. Quyết định theo khoảng muộn nhất đã qua; «Mọi lúc» cùng kết quả với Chương cuối.
+- **Kiểm:** 13 ca gia đình đỏ trên luật cũ, mỗi ca đúng chỗ của nó. Gỡ thử 12 luật mới, mỗi luật có ca đỏ. Ca 4, 9 và vế gỡ rồi lấy lại là hồi quy, xanh ngay khi có cột. Hai chỗ hở của P-G78 đã có ca, đỏ khi bỏ luật. Bộ thử P-M71, P-G06, P-G78 không đổi kỳ vọng. Bộ kiểm đầy đủ: xem thân PR.
+- **Cho P-E38:** `end_reason` là trường tùy chọn, không gửi là chấm dứt. Cờ ở chặng của `path` vắng khi sai; ở `RelKin`, `RelFamilyEdge` thì luôn có. Cầu mẫu chưa có lệnh quan hệ nào nên không sửa.
+- **Cho P-G77:** phiếu đó chưa gộp nên ca giữ lý do khi chuyển mốc để lại cho nó. Đường chuyển mốc đang có (`text_move.rs`) chỉ đổi cột Chương, lý do còn nguyên.
+- **Ca 12, bản app cũ đọc gói mới:** gói không có lý do thì giống hệt trước. Gói có lý do thì bản cũ từ chối ở bước hậu kiểm và quay lui, không ghi gì (suy từ mã, chưa chạy bản cũ).
+- **Chạm #1923** ở `direct/` (`family.rs`, `data.rs`, `graph.rs`, `merge/survey.rs`, `places.rs`, `removal.rs`): bên gộp sau lấy `main`; nhớ thứ tự cột của `read_span`.
+- **Tiêu hao:** 1 phiên; không đo được hạn mức.
+
+**Câu hỏi cho TL** (đã chọn cách hẹp):
+
+1. «Đường còn hiệu lực luôn thắng» gặp P-G78 «chồng cũ nay là anh của chồng vẫn là chồng cũ». Đã chọn: vợ góa của chú lấy cha Hạnh thì là «mẹ kế»; còn chồng đã mất của Hạnh vẫn là «chồng» dù Hạnh lấy em trai người đó.
+2. Gộp hồ sơ: hai quan hệ cùng khoảng mà khác lý do thì giữ cả hai, không coi là trùng.
+3. Chuyển người giữ cắt ngắn khoảng cũ thì bỏ lý do cũ, vì nó nói về biên vừa bị cắt. Hoàn tác trả lại đủ.
+4. Gói mang mã lý do lạ (bản app mới hơn): nhận, giữ nguyên, đọc như chấm dứt. Lệnh thì chỉ nhận mã có trong danh mục.
