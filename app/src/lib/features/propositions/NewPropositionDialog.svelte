@@ -8,6 +8,8 @@
   import TextField from "../../ui/basic/TextField.svelte";
   import Dialog from "../../ui/overlay/Dialog.svelte";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
+  import { message } from "../../workspace/idea-writes";
+  import { askAboutForm } from "../../workspace/pending-form.svelte";
   import { isComposing } from "../../ui/overlay/keyboard";
   import Picker from "../../ui/overlay/Picker.svelte";
   import {
@@ -17,10 +19,13 @@
     placeOptions,
     placeTitle,
   } from "./labels";
+  import SharedProfiles from "./SharedProfiles.svelte";
   import {
     answerKey,
+    DuplicateQuestion,
     findDuplicate,
     type Board,
+    type CopyProfile,
     type PropositionFields,
   } from "./propositions";
 
@@ -29,8 +34,10 @@
     board: Board;
     byChapter: boolean;
     currentSceneId: string;
-    oncreate: (fields: PropositionFields) => void;
+    // Chờ lõi trả lời; lỗi thì hộp ở lại với đủ điều đã nhập.
+    oncreate: (fields: PropositionFields) => Promise<void>;
     onopenexisting: (id: string) => void;
+    oncopyprofile?: CopyProfile;
   }
 
   let {
@@ -40,6 +47,7 @@
     currentSceneId,
     oncreate,
     onopenexisting,
+    oncopyprofile,
   }: Props = $props();
 
   // Số chỗ kể vẽ ở dải lượt, phần sau gộp thành một dòng.
@@ -55,8 +63,10 @@
   let question = $state("");
   let answers = $state<{ text: string; is_final: boolean }[]>([]);
   let typed = $state("");
-  let sceneId = $state(
-    untrack(() => placeOption(board.scenes, currentSceneId, places)),
+  // Chưa chọn thì theo chỗ đoán, vì cảnh có con trỏ có thể tới sau khi hộp đã mở.
+  let pickedScene = $state<string>();
+  const sceneId = $derived(
+    pickedScene ?? placeOption(board.scenes, currentSceneId, places),
   );
   // null: chưa sửa, theo người có mặt ở chỗ bắt đầu.
   let chosen = $state<string[] | null>(null);
@@ -70,6 +80,8 @@
     answers: [],
   });
   let asking = $state(false);
+  let saving = $state(false);
+  let failure = $state("");
 
   const scene = $derived(
     board.scenes.find(({ scene_id }) => scene_id === sceneId),
@@ -85,7 +97,15 @@
     ),
   ]);
   const people = $derived(chosen ?? present);
-  const duplicate = $derived(findDuplicate(board.propositions, question));
+  // Lõi có thể thấy trùng ở mệnh đề mà danh sách chưa kịp đọc.
+  let refused = $state.raw<{ question: string; id: string } | null>(null);
+  const duplicate = $derived.by(() => {
+    const seen = findDuplicate(board.propositions, question);
+    if (seen) return seen;
+    return refused?.question === question.trim()
+      ? { proposition_id: refused.id, question: refused.question }
+      : undefined;
+  });
   const pending = $derived(typed.trim());
   const pendingError = $derived(answerError(pending));
   const ready = $derived(
@@ -133,6 +153,16 @@
         ? t("propositions.add.missing_answer")
         : "",
   );
+
+  // Còn chữ chưa lưu thì đổi màn hay đóng app phải hỏi.
+  askAboutForm({
+    open: () => open,
+    dirty: () =>
+      [question, typed, note].some((text) => text.trim() !== "") ||
+      answers.length > 0,
+    sending: () => saving,
+    discard: () => (open = false),
+  });
 
   // Con trỏ đặt sẵn ở câu hỏi; hộp vừa mở đưa focus vào nút × trước.
   $effect(() => {
@@ -261,25 +291,41 @@
     event.preventDefault();
     if (isComposing(event)) return;
     if (target.matches("[data-answer-input]") && pending !== "") addTyped();
-    else submit();
+    else void submit();
   }
 
-  function submit(): void {
-    if (!ready) return;
+  async function submit(): Promise<void> {
+    if (!ready || saving) return;
     // Đáp án gõ dở mà chưa Enter vẫn được giữ.
     addTyped();
-    oncreate({
+    const fields = {
       question: question.trim(),
       answers: $state.snapshot(answers),
       start_scene_id: sceneId,
       participants: [...people],
       subjects: [...subjects],
       note: note.trim() || null,
-    });
+    };
+    saving = true;
+    failure = "";
+    try {
+      await oncreate(fields);
+    } catch (cause) {
+      if (cause instanceof DuplicateQuestion)
+        refused = { question: fields.question, id: cause.proposition_id };
+      else failure = message(cause);
+    } finally {
+      saving = false;
+    }
   }
 </script>
 
-<Dialog bind:open title={t("propositions.add.title")} size="impact">
+<Dialog
+  bind:open
+  title={t("propositions.add.title")}
+  size="impact"
+  busy={saving}
+>
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div class="form" bind:this={form} {onkeydown}>
     <div class="strip" role="group" aria-label={t("propositions.add.strip")}>
@@ -405,8 +451,11 @@
               : "propositions.add.start",
           )}
           options={places}
-          bind:value={sceneId}
-          onchange={refreshTemplate}
+          value={sceneId}
+          onchange={(value: string) => {
+            pickedScene = value;
+            refreshTemplate();
+          }}
         />
         <Picker
           label={t("propositions.add.people")}
@@ -420,6 +469,13 @@
           }}
         />
         <p>{t("propositions.add.people_hint")}</p>
+        {#if oncopyprofile}
+          <SharedProfiles
+            profiles={board.shared_people ?? []}
+            oncopy={oncopyprofile}
+            oncopied={(person: string) => (chosen = [...people, person])}
+          />
+        {/if}
       </section>
       <section>
         <h3><i>3</i>{t("propositions.add.optional")}</h3>
@@ -434,6 +490,16 @@
             refreshTemplate();
           }}
         />
+        {#if oncopyprofile}
+          <SharedProfiles
+            profiles={board.shared ?? []}
+            oncopy={oncopyprofile}
+            oncopied={(profile: string) => {
+              subjects = [...subjects, profile];
+              refreshTemplate();
+            }}
+          />
+        {/if}
         <div data-template>
           <Dropdown
             label={t("propositions.add.template")}
@@ -490,6 +556,7 @@
         {/if}
       </section>
       <p role="status" data-missing>{missing}</p>
+      {#if failure}<p class="error" role="alert">{failure}</p>{/if}
     </div>
   </div>
   {#snippet footer()}
@@ -501,7 +568,8 @@
       label={t("propositions.add.create")}
       variant="primary"
       disabled={!ready}
-      onclick={submit}
+      busy={saving}
+      onclick={() => void submit()}
     />
   {/snippet}
 </Dialog>

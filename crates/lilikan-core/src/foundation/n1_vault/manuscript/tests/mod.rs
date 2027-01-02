@@ -187,7 +187,7 @@ fn content(manuscript: &Manuscript, chapter: &SplitChapter) -> Value {
         .unwrap();
         jsonschema::validator_for(&schema).unwrap()
     });
-    let value = serde_json::to_value(manuscript.chapter_content(chapter)).unwrap();
+    let value = serde_json::to_value(manuscript.chapter_content(chapter, false)).unwrap();
     if let Err(error) = SCHEMA.validate(&value) {
         panic!("{error}: {value}");
     }

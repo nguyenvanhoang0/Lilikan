@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2027-01-02 10:12 (UTC+07:00)
 - **Ảnh hưởng đến** Tìm kiếm, người có nhiều Truyện.
-- **Bản sửa của** Không có. Chủ dự án chốt 2/1 10:07: tìm trong mọi Truyện có trước beta. Thiết kế: B5, «Toàn kho». TL sửa 2/1 theo mô phỏng [#1987](https://github.com/nguyenvanhoang0/Lilikan/pull/1987). TL sửa 2/1 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/1030.md). TL chốt nốt 2/1 theo mô phỏng vòng 2 [#1997](https://github.com/nguyenvanhoang0/Lilikan/pull/1997).
+- **Bản sửa của** Không có. Chủ dự án chốt 2/1 10:07: tìm trong mọi Truyện có trước beta. Thiết kế: B5, «Toàn kho». TL sửa 2/1 theo mô phỏng [#1987](https://github.com/nguyenvanhoang0/Lilikan/pull/1987). TL sửa 2/1 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/1030.md). TL chốt nốt 2/1 theo mô phỏng vòng 2 [#1997](https://github.com/nguyenvanhoang0/Lilikan/pull/1997). TL sửa 2/1 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/1230.md).
 
 - **Làn** C · **Bước** Đợt 5 (trước beta) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N5), Hợp đồng, UI/UX · **Mô phỏng** #1997 đã duyệt 2/1 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-U04](P-U04-tim-kiem-ra-nhap-roi.md); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
+- **Cần có trước** [P-U04](P-U04-tim-kiem-ra-nhap-roi.md); **Mở khóa** [P-G57](P-G57-tim-dung-hoa-thuong-va-nhieu-tu-roi.md), [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
 
-**11 mục · khoảng 6.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-U11`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
+**11 mục · khoảng 5.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-U11`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -20,7 +20,7 @@
 | 5 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 186–572 | 186–572 | 1.447 |
 | 6 | `crates/lilikan-core/src/foundation/n5_search/matches.rs` | dòng 104–366 | 104–366 | 1.115 |
 | 7 | `src-tauri/src/search/wire.rs` | dòng 20–145 | 20–145 | 340 |
-| 8 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 705–744 | 705–744 | 221 |
+| 8 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 705–744 | 705–744 | 174 |
 | 9 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 394–446 | 394–446 | 289 |
 | 10 | `app/src/lib/bridge/tauri-search.ts` | dòng 24–47 | 24–47 | 66 |
 | 11 | `app/src/lib/bridge/tauri-search.ts` | dòng 124–245 | 124–245 | 420 |
@@ -60,6 +60,7 @@ Nhớ đã viết cảnh «đò lật» mà không nhớ ở truyện nào. Ch�
 
 ## Hợp đồng
 
+- Ca thử so với hợp của từng Truyện phải chạy lại khi [P-G57](P-G57-tim-dung-hoa-thuong-va-nhieu-tu-roi.md) gộp: để nó nhận cách tìm làm tham số.
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
 - `SearchScope` thêm `All`. `SearchScope::context()` nay trả **một** ngữ cảnh: mọi nơi dựa vào nó phải đổi sang danh sách ngữ cảnh; kể ở Bàn giao từng nơi. Danh sách ngữ cảnh do N2 cấp bằng một hàm nhận kết nối: mọi Truyện đang dùng (Truyện viết gần nhất trước) và Thư viện.
 - Mỗi kết quả đã có `context_id`; trả thêm, trong cùng ảnh chụp đọc, danh sách theo từng ngữ cảnh: số đoạn, số Chương, số bản thảo có khớp, và dấu đã chạm trần. Kết quả mang `chapter_id`, `volume_id`, `position_no`, `chapter_no` và tên Chương, để màn không phải đọc danh sách Chương của từng Truyện; hai số tính bằng `WINDOW` nên chỉ tính cho ngữ cảnh **có trong kết quả**, trong một câu.

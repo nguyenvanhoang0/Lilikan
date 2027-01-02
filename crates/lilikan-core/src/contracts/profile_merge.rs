@@ -198,3 +198,47 @@ pub trait ProfileMergeHook {
     /// Trả conflict.state nếu ảnh sau gộp không còn khớp.
     fn undo(&self, tx: &Transaction<'_>, op: &ProfileMerge, log: &Value) -> Result<(), AppError>;
 }
+
+/// Số chỗ ngoài M2 đổi đích trong một lượt nhận chỗ nối.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct TakeOverCounts {
+    /// Kỹ năng gắn hồ sơ, ở mọi cây của Truyện.
+    pub skill_nodes: u32,
+}
+
+/// Phần của mô-đun khác khi bản riêng của Truyện thay hồ sơ Dùng chung, và khi Hoàn tác (phiếu P-K41).
+/// Tách khỏi [`ProfileMergeHook`] vì lượt gộp hồ sơ không chạy phần này. Chạy cả khi tính năng của
+/// mô-đun đang tắt, vì dữ liệu còn đó.
+pub trait ProfileTakeOverHook {
+    /// Chỉ đọc: cộng vào `counts` số chỗ của `story` mà `move_uses` sẽ đổi. `from` là hồ sơ đang giữ
+    /// chỗ kèm mọi ID đã gộp vào nó.
+    fn count(
+        &self,
+        _conn: &Connection,
+        _story: Uuid,
+        _from: &[Uuid],
+        _counts: &mut TakeOverCounts,
+    ) -> Result<(), AppError> {
+        Ok(())
+    }
+    /// Đưa các chỗ của `story` từ `from` sang `to`, cho cả hai chiều. Không chạm Truyện khác.
+    fn move_uses(
+        &self,
+        _tx: &Transaction<'_>,
+        _story: Uuid,
+        _from: &[Uuid],
+        _to: Uuid,
+        _counts: &mut TakeOverCounts,
+    ) -> Result<(), AppError> {
+        Ok(())
+    }
+    /// Chỉ đọc: các loại hàng của bản riêng không đưa về bản chung được, nên chặn Hoàn tác. Loại mà
+    /// `move_uses` chuyển thì không kê ở đây.
+    fn holdings(
+        &self,
+        _tx: &Transaction<'_>,
+        _profile: Uuid,
+    ) -> Result<Vec<&'static str>, AppError> {
+        Ok(vec![])
+    }
+}

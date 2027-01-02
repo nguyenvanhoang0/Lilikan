@@ -53,7 +53,7 @@ export class RestoreCommands {
 }
 
 // Cảnh trên Timeline độc lập không thuộc Truyện nào: dùng ngữ cảnh của Thư viện.
-async function sceneContext(
+async function contextOf(
   app: AppCommands,
   row: ArchiveRow,
 ): Promise<ContextId> {
@@ -83,11 +83,18 @@ async function restoreStep(app: AppCommands, step: RestoreStep): Promise<void> {
     case "idea":
       await app.ideaRestore({ op_id, idea_id: row.id });
       return;
+    case "prop_proposition":
+      await app.propRestore({
+        op_id,
+        context_id: await contextOf(app, row),
+        proposition_id: row.id,
+      });
+      return;
     case "tl_scene":
       await app.tlSceneRestore({
         op_id,
         scene_id: row.id,
-        context_id: await sceneContext(app, row),
+        context_id: await contextOf(app, row),
       });
       return;
     default:
@@ -125,11 +132,18 @@ export async function undoRestore(
     case "idea":
       await app.ideaArchive({ op_id, idea_id: row.id });
       return;
+    case "prop_proposition":
+      await app.propArchive({
+        op_id,
+        context_id: await contextOf(app, row),
+        proposition_id: row.id,
+      });
+      return;
     case "tl_scene":
       await app.tlSceneArchive({
         op_id,
         scene_id: row.id,
-        context_id: await sceneContext(app, row),
+        context_id: await contextOf(app, row),
       });
       return;
     default:

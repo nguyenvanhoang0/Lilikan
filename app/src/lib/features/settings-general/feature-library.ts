@@ -134,6 +134,10 @@ const OPENINGS: Readonly<
   "idea.quick": { id: "ideas", opening: { kind: "view", id: "ideas" } },
   "idea.review": { id: "idea_review", opening: { kind: "view", id: "ideas" } },
   "wiki.prof": { id: "wiki", opening: { kind: "view", id: "wiki" } },
+  "wiki.prop": {
+    id: "propositions",
+    opening: { kind: "view", id: "propositions", story: true },
+  },
   "tl.lin": { id: "timeline", opening: { kind: "view", id: "timelines" } },
   "jour.goal": {
     id: "journey",

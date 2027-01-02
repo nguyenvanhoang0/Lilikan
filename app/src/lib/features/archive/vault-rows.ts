@@ -12,6 +12,7 @@ export const VAULT_KINDS = [
   "wiki_profile",
   "tl_scene",
   "idea",
+  "prop_proposition",
 ] as const satisfies readonly ItemKind[];
 
 // Tính năng phải bật thì mới hiện loại này.
@@ -19,6 +20,7 @@ export const KIND_FEATURES: Partial<Record<ItemKind, string>> = {
   wiki_profile: "wiki.prof",
   tl_scene: "tl.lin",
   idea: "idea.quick",
+  prop_proposition: "wiki.prop",
 };
 
 export interface VaultRow extends ArchiveRow {

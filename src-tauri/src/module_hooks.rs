@@ -59,15 +59,39 @@ pub(crate) const TEXT_MOVE: &[&dyn TextMoveHook] = &[
     &TranslationTextMove,
 ];
 
+macro_rules! narrative_hooks {
+    ($propositions:expr) => {
+        &[
+            &$propositions,
+            &FACTS,
+            &RELATIONS,
+            &SCENE_TIMES,
+            #[cfg(test)]
+            &Probe,
+        ]
+    };
+}
+
 /// Mô-đun nghe dãy Chương đang được kể đổi.
-pub(crate) const NARRATIVE: &[&dyn NarrativeChangeHook] = &[
-    &PROPOSITIONS,
-    &FACTS,
-    &RELATIONS,
-    &SCENE_TIMES,
-    #[cfg(test)]
-    &Probe,
-];
+pub(crate) const NARRATIVE: &[&dyn NarrativeChangeHook] = narrative_hooks!(PROPOSITIONS);
+
+/// Như [`NARRATIVE`], với lựa chọn ẩn lượt mất chỗ ở hộp cất Chương, cất Quyển (P-E42).
+/// Trống là theo thiết lập của Truyện.
+pub(crate) fn narrative(hide_turns: Option<bool>) -> &'static [&'static dyn NarrativeChangeHook] {
+    const HIDING: PropositionPlaces<'static, TimelineReadProvider> = PropositionPlaces {
+        timeline: &TimelineReadProvider,
+        hide: Some(true),
+    };
+    const KEEPING: PropositionPlaces<'static, TimelineReadProvider> = PropositionPlaces {
+        timeline: &TimelineReadProvider,
+        hide: Some(false),
+    };
+    match hide_turns {
+        None => NARRATIVE,
+        Some(true) => narrative_hooks!(HIDING),
+        Some(false) => narrative_hooks!(KEEPING),
+    }
+}
 
 /// Mô-đun nghe cảnh đổi chỗ trong mạch kể.
 pub(crate) const SCENE: &[&dyn SceneChangeHook] = &[
