@@ -48,6 +48,9 @@
     onfootprint?: (width: number) => void;
     // Esc trên ray: trả focus về vùng viết.
     onleave?: () => void;
+    // Mở Bộ công cụ của Truyện đang viết (phiếu P-F62). Có `toolsetBlocked` thì nút mờ kèm lý do.
+    ontoolset?: () => void;
+    toolsetBlocked?: string | undefined;
     // Tập trung: cất cả ray lẫn cột, bảng đang mở giữ nguyên (P-E87).
     tucked?: boolean;
   }
@@ -62,6 +65,8 @@
     coverTop = 0,
     onfootprint,
     onleave,
+    ontoolset,
+    toolsetBlocked,
     tucked = false,
   }: Props = $props();
 
@@ -196,7 +201,7 @@
       return;
     const buttons = Array.from(
       rail?.querySelectorAll<HTMLElement>(
-        '[data-tool-button], button[aria-haspopup="dialog"]',
+        '[data-tool-button], [data-rail-toolset], button[aria-haspopup="dialog"]',
       ) ?? [],
     );
     const at = buttons.findIndex((button) => button === event.target);
@@ -352,6 +357,25 @@
       {/each}
     </div>
     <span class="rule" aria-hidden="true" data-rail-rule></span>
+    {#if ontoolset}
+      <RailButton
+        label={t("tool_rail.toolset")}
+        shortLabel={t("tool_rail.toolset.short")}
+        iconPath="M14.7 6.3a4 4 0 0 0-5.4 5.2L4 16.8V20h3.2l5.3-5.3a4 4 0 0 0 5.2-5.4L15 12l-3-3 2.7-2.7Z"
+        tip={toolsetBlocked}
+        aria-disabled={toolsetBlocked !== undefined || undefined}
+        aria-describedby={toolsetBlocked === undefined
+          ? undefined
+          : `${id}-toolset`}
+        data-rail-toolset
+        onclick={() => {
+          if (toolsetBlocked === undefined) ontoolset();
+        }}
+      />
+      {#if toolsetBlocked !== undefined}
+        <span id={`${id}-toolset`} hidden>{toolsetBlocked}</span>
+      {/if}
+    {/if}
     <ArrangeTools
       {tools}
       bind:arrangement={memory.arrangement}

@@ -29,6 +29,7 @@
   import { openJournal } from "./journal";
   import { goalAnswered } from "./goal-request.svelte";
   import { inStudioTab } from "../../shell/tab-host";
+  import { toolOffText } from "../../shell/tool-off";
   // `onback` chỉ dùng trong tab của Soạn thảo; trang riêng về trang Truyện.
   let { story, onback }: { story: string | null; onback: () => void } =
     $props();
@@ -345,7 +346,7 @@
     ready={!!data && !failed}
     disabled={off || app.readOnly()}
     reason={off
-      ? t("loi.module.off")
+      ? toolOffText({ module: "m08_journey", story: null })
       : app.readOnly()
         ? t("loi.vault.read_only")
         : undefined}
@@ -377,13 +378,6 @@
           showUndo,
           visible,
           change,
-          openToolset: () =>
-            app.navigate({
-              page: "feature",
-              id: "toolset",
-              // Lõi hỏi `jour.goal` ở Thư viện, nên bật lại ở «Mặc định cho Truyện mới» (P-F51, ca 8b).
-              params: new URLSearchParams({ scope: "new-story" }),
-            }),
           recordingOff,
           openRecording: () =>
             app.navigate({ page: "settings", group: "data" }),

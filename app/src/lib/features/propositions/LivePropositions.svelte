@@ -6,6 +6,7 @@
   import { newOpId } from "../../bridge/commands";
   import { isAppError } from "../../bridge/gen/commands";
   import { t } from "../../i18n/translate";
+  import type { ToolOff } from "../../shell/tool-off";
   import {
     dismissToast,
     showToast,
@@ -96,6 +97,12 @@
         : app.readOnly()
           ? "read_only"
           : "normal",
+  );
+  // Wiki tắt thì Mệnh đề tắt theo; lối bật mở đúng dòng của công cụ đang tắt.
+  const offAt = $derived<ToolOff>(
+    opened?.wikiOn === false
+      ? { module: "m02_wiki", story, dependent: "m06_prop" }
+      : { module: "m06_prop", story },
   );
   const byChapter = $derived(opened?.byChapter ?? false);
   const board = $derived.by<Board>(() => {
@@ -771,6 +778,7 @@
       bind:this={tab}
       {board}
       {situation}
+      off={offAt}
       {byChapter}
       currentSceneId={startPlace ?? ""}
       {initialId}

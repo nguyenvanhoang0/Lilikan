@@ -45,6 +45,8 @@
     // Nội dung của hai nhóm do phiếu khác dựng (P-B78, P-B26); nhận cờ khóa lệnh ghi.
     write?: Snippet<[boolean]>;
     data?: Snippet<[boolean]>;
+    // Nhóm Công cụ của kho đang mở, kèm dòng vừa chọn ở kết quả tìm (phiếu P-F62); màn mẫu không có nhóm này.
+    tools?: Snippet<[boolean, string | undefined]>;
   }
 
   let {
@@ -66,11 +68,13 @@
     readFailures,
     write,
     data,
+    tools,
   }: Props = $props();
 
   const ICONS: Record<Group, string> = {
     look: "M12 3a9 9 0 1 0 0 18c1 0 1.6-.8 1.6-1.6 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-4-4-7.4-9-7.4Z",
     write: "m4 20 5-1 11-11-4-4L5 15l-1 5ZM14 6l4 4",
+    tools: "M4 6h10M4 12h16M4 18h7M17 4v4M11 10v4M14 16v4",
     keys: "M3 7h18v10H3zM7 11h.01M11 11h.01M15 11h.01M8 14h8",
     data: "M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3ZM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3",
     help: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7M12 17h.01",
@@ -88,11 +92,13 @@
     searching
       ? findSettings(query, t).filter((entry) =>
           // Nhóm Soạn thảo: bản thật tìm ra từng dòng, màn mẫu chỉ tìm ra cả nhóm.
-          entry.group === "write"
-            ? Boolean(entry.id) === Boolean(visibleRows)
-            : !visibleRows ||
-              entry.group !== "look" ||
-              visibleRows.includes(entry.id ?? ""),
+          entry.group === "tools"
+            ? tools !== undefined
+            : entry.group === "write"
+              ? Boolean(entry.id) === Boolean(visibleRows)
+              : !visibleRows ||
+                entry.group !== "look" ||
+                visibleRows.includes(entry.id ?? ""),
         )
       : [],
   );
@@ -100,10 +106,18 @@
     group === "write" ? write : group === "data" ? data : undefined,
   );
 
+  const shownGroups = $derived(
+    GROUPS.filter((item) => item !== "tools" || tools !== undefined),
+  );
+  // Dòng của nhóm Công cụ tự nhận focus sau khi đọc xong kho.
+  let toolSetting = $state<string>();
+
   async function show(next: Group, id?: string) {
     group = next;
     query = "";
+    toolSetting = next === "tools" ? id : undefined;
     await tick();
+    if (toolSetting !== undefined) return;
     const row = id && content?.querySelector(`[data-setting="${id}"]`);
     // Điều khiển đang khóa không nhận focus; khi đó đứng ở tên thiết lập.
     const target =
@@ -140,7 +154,7 @@
       bind:value={query}
     />
     <nav aria-label={t("settings_general.groups")}>
-      {#each GROUPS as item (item)}
+      {#each shownGroups as item (item)}
         <button
           type="button"
           class="group"
@@ -148,6 +162,7 @@
           onclick={() => {
             group = item;
             query = "";
+            toolSetting = undefined;
           }}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -208,6 +223,8 @@
             </button>
           {/each}
         </div>
+      {:else if group === "tools"}
+        {#key toolSetting}{@render tools?.(locked, toolSetting)}{/key}
       {:else if group === "write" || group === "data"}
         {#if slot}
           {@render slot(locked)}

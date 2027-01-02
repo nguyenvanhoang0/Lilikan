@@ -5,6 +5,8 @@
   import { isAppError } from "../../bridge/gen/commands";
   import { t } from "../../i18n/translate";
   import { showToast } from "../../shell/toast";
+  import { toolOffText, type ToolOff } from "../../shell/tool-off";
+  import ToolOffNotice from "../../shell/ToolOffNotice.svelte";
   import type { IdeaGetRes } from "../../types/gen/IdeaGetRes";
   import type { IdeaSummary } from "../../types/gen/IdeaSummary";
   import type { IdeaCursor } from "../../types/gen/IdeaCursor";
@@ -156,11 +158,18 @@
       !busy &&
       !locked,
   );
+  const ideaOff = $derived<ToolOff>({
+    module: "m01_idea",
+    story:
+      editor?.data.idea.scope_id === library
+        ? null
+        : (editor?.data.idea.scope_id ?? null),
+  });
   // Vì sao ý đang mở chỉ xem được; cùng những câu ở đầu cột chi tiết.
   const blocked = $derived.by(() => {
     if (readonly) return t("loi.vault.read_only");
     if (editor?.data.idea.archived) return t("ideas.detail.archived");
-    if (!quick) return t("loi.module.off");
+    if (!quick) return toolOffText(ideaOff);
     return editor?.data.idea.revision_id ? "" : t("ideas.live.legacy");
   });
   let usesPanel = $state<{ pick(mode: "share" | "copy"): void }>();
@@ -799,7 +808,10 @@
       </div>
       {#if readonly}<p>{t("loi.vault.read_only")}</p>{/if}
       {#if idea.archived}<p>{t("ideas.detail.archived")}</p>{/if}
-      {#if !quick}<p>{t("loi.module.off")}</p>{/if}
+      {#if !quick}<ToolOffNotice
+          off={ideaOff}
+          note={t("shell.tool_off.data_kept")}
+        />{/if}
       {#if !idea.revision_id}<p>{t("ideas.live.legacy")}</p>{/if}
       <label>
         {t("ideas.detail.body")}

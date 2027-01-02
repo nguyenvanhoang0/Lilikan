@@ -47,6 +47,9 @@
     storyId: StoryId;
     volumeId: VolumeId;
     storyHref: string;
+    timelineHref: string;
+    // `tl.lin` ở Quyển này; đọc lỗi thì không hiện lối vào (phiếu P-F62).
+    timelineEnabled: (volumeId: VolumeId) => Promise<boolean>;
     docHref: (target: DocTarget) => string;
     openDoc: (target: DocTarget) => void;
     // Tạo bản thảo trong Quyển rồi mở Studio; lỗi do vỏ hiện (phiếu P-B59).
@@ -72,6 +75,8 @@
     storyId,
     volumeId,
     storyHref,
+    timelineHref,
+    timelineEnabled,
     docHref,
     openDoc,
     newDraft,
@@ -93,6 +98,19 @@
     version: () => version,
     onchanged: () => onchanged(),
     openDoc: (target) => openDoc(target),
+  });
+  let timelineShown = $state(false);
+  $effect(() => {
+    let active = true;
+    timelineEnabled(volumeId).then(
+      (enabled) => {
+        if (active) timelineShown = enabled;
+      },
+      () => undefined,
+    );
+    return () => {
+      active = false;
+    };
   });
   const MISSING = objectMissing();
   $effect(() => {
@@ -354,6 +372,9 @@
         />
         <p class="muted">{chapterCountText(chapters.length)}</p>
         <div class="actions">
+          {#if timelineShown}
+            <a href={timelineHref}>{t("library.story.timeline")}</a>
+          {/if}
           <Button
             label={t("library.story.new_chapter")}
             variant="primary"

@@ -104,6 +104,8 @@ fn style(base: &str) -> ToolsEdit {
     ToolsEdit::Kit {
         base: base.into(),
         packs: vec![],
+        keep_received: false,
+        library_journey: false,
     }
 }
 

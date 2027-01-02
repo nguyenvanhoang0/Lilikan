@@ -15,12 +15,14 @@
     params: URLSearchParams;
     listHref: string;
     onback: () => void;
+    backTo?: string | undefined;
     onopendoc?: FeatureViewProps["onopendoc"];
     // Đổi tham số của màn đang xem, không thêm mục lịch sử.
     onparams: (params: URLSearchParams) => void;
   }
 
-  let { view, params, listHref, onback, onopendoc, onparams }: Props = $props();
+  let { view, params, listHref, onback, backTo, onopendoc, onparams }: Props =
+    $props();
 
   const stateOptions = VIEW_STATES.map((value) => ({
     value,
@@ -49,7 +51,7 @@
     </div>
   {/if}
   <div class="view {view.place}" data-feature-frame={view.place}>
-    <view.component {params} {onback} {onopendoc} />
+    <view.component {params} {onback} {backTo} {onopendoc} />
   </div>
 </div>
 

@@ -2,6 +2,7 @@
 <script lang="ts">
   import { tick } from "svelte";
   import { t } from "../../i18n/translate";
+  import ToolOffNotice from "../../shell/ToolOffNotice.svelte";
   import Button from "../../ui/basic/Button.svelte";
   import SegmentedControl from "../../ui/basic/SegmentedControl.svelte";
   import TextField from "../../ui/basic/TextField.svelte";
@@ -152,7 +153,9 @@
         onchange={(value: Scope) => (scope = value)}
       />
     </div>
-    {#if !independentEnabled}<p class="note">{t("loi.module.off")}</p>{/if}
+    {#if !independentEnabled}
+      <ToolOffNotice off={{ module: "m04_tl", story: null }} />
+    {/if}
     {#if scope === "story"}
       <div class="row" data-timeline-story>
         <Dropdown

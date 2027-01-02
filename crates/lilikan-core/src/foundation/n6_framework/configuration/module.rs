@@ -9,6 +9,7 @@ use serde_json::{Value, json};
 use super::{
     ModuleLevel, ScopeTarget,
     catalog::{Catalog, FeatureTier, catalog, invalid},
+    library_tools::{JOURNEY, keep_library_tools},
     received::bump_defaults_version,
     scope::{Effective, ScopePath, ScopeSource, scope_path, set},
 };
@@ -88,6 +89,19 @@ pub fn cfg_module_set(
 ) -> Result<CfgModuleSetRes, AppError> {
     let catalog = catalog()?;
     let op_id = req.op_id.0.to_string();
+    let owner = match &req.change {
+        ModuleChange::Module { module_code, .. } => Some(module_code),
+        ModuleChange::Feature { feature_key, .. } => catalog
+            .features
+            .get(feature_key)
+            .map(|feature| &feature.owner),
+    };
+    if owner.is_some_and(|module| !Catalog::is_chosen_at(module, req.target.kind())) {
+        return Err(invalid(
+            "target",
+            "This tool has no choice of its own at this scope",
+        ));
+    }
     let payload = match &req.change {
         ModuleChange::Module {
             module_code, level, ..
@@ -134,6 +148,11 @@ pub fn cfg_module_set(
         }
 
         let path = scope_path(tx, req.target)?;
+        if let ScopeTarget::Library(library) = req.target
+            && owner.is_none_or(|module| module != JOURNEY)
+        {
+            keep_library_tools(tx, catalog, library, now)?;
+        }
         let id = req.target.id();
         let kind = req.target.kind();
         let changed = match &req.change {

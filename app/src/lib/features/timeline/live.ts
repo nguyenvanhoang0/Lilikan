@@ -27,8 +27,12 @@ export interface OpenTimeline {
   // null khi Truyện chưa có Timeline: lượt ghi đầu tạo nó, mang tên `timeline_name`.
   readonly timeline_id: string | null;
   readonly timeline_name: string;
-  // `tl.lin` ở Truyện, hoặc ở Thư viện với Timeline độc lập.
+  // Có nơi nào ghi được: Truyện hay một Quyển đang bật `tl.lin`, hoặc Thư viện với Timeline độc lập.
   readonly enabled: boolean;
+  // Arc thuộc cả Truyện: Quyển bật riêng thì vẫn chưa dùng được.
+  readonly arcsEnabled: boolean;
+  // Các nơi chỉ xem; `null` là cảnh chưa thuộc Quyển nào, theo công tắc của Truyện.
+  readonly lockedPlaces: ReadonlySet<VolumeId | null>;
   readonly board: Board;
 }
 
@@ -52,7 +56,7 @@ export async function readTimeline(
   const storyId = story?.story_id ?? row?.story_id ?? null;
   const name = story?.title || t("library.story.untitled");
   // Cảnh của Truyện đọc theo mạch kể: `tl_view_get` chỉ trả cảnh chưa có bản văn (phiếu P-F26).
-  const [view, chapters, narrative, enabled] = await Promise.all([
+  const [view, chapters, narrative, atRoot] = await Promise.all([
     row
       ? app.tlViewGet({ context_id: contextId, timeline_id: row.timeline_id })
       : emptyView(app, contextId, storyId, name),
@@ -75,12 +79,28 @@ export async function readTimeline(
     chapters.map(({ chapter_id, doc_id }) => [chapter_id, doc_id]),
   );
   const planned = plannedByVolume(view, narrative);
+  const volumesOn =
+    storyId === null
+      ? []
+      : await Promise.all(
+          view.volumes.map(({ volume_id: id }) =>
+            app.features.isEnabled({ kind: "volume", id }, "tl.lin"),
+          ),
+        );
+  const lockedPlaces = new Set<VolumeId | null>([
+    ...(atRoot ? [] : [null]),
+    ...view.volumes.flatMap(({ volume_id }, index) =>
+      volumesOn[index] === false ? [volume_id] : [],
+    ),
+  ]);
   return {
     context_id: contextId,
     story_id: storyId,
     timeline_id: row?.timeline_id ?? null,
     timeline_name: name,
-    enabled,
+    enabled: atRoot || volumesOn.includes(true),
+    arcsEnabled: atRoot,
+    lockedPlaces,
     board: {
       ...view,
       timeline: {

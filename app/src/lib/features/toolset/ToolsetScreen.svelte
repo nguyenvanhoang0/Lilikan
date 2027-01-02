@@ -39,10 +39,11 @@
     initialScope: ToolScope;
     situation: ViewState;
     focusModule: string | null;
-    fromScene: boolean;
     backTo: string;
+    allFeaturesHref?: string;
     // Công cụ vừa đổi: bỏ mọi tính năng đã nhớ, vì đổi ở Truyện còn ảnh hưởng các Quyển.
     onchanged?: () => void;
+    onjourney?: () => void;
     onback: () => void;
   }
 
@@ -53,9 +54,10 @@
     initialScope,
     situation,
     focusModule,
-    fromScene,
     backTo,
+    allFeaturesHref,
     onchanged,
+    onjourney,
     onback,
   }: Props = $props();
 
@@ -113,12 +115,12 @@
 
   const placeOf = ({ scope, tools }: Shown) => ({
     target: targetOf(scope, story?.id ?? null),
-    kit: kitAt(scope, tools.kit),
+    kit: kitAt(scope, tools),
     stamp: tools.stamp,
   });
 
-  function ask(edit: ToolEdit): void {
-    if (shown) change.ask(edit, placeOf(shown));
+  function ask(edit: ToolEdit, journey: boolean | null): void {
+    if (shown) change.ask(edit, placeOf(shown), journey);
   }
 
   async function reload(): Promise<void> {
@@ -195,8 +197,8 @@
   {situation}
   {error}
   {focusModule}
-  {fromScene}
   {backTo}
+  {allFeaturesHref}
   onscope={choose}
   onretry={() => void load()}
   onask={ask}
@@ -207,5 +209,6 @@
     onchanged?.();
     void load();
   }}
+  {onjourney}
   {onback}
 />

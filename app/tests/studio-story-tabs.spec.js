@@ -42,21 +42,25 @@ const journeyScope = (page) =>
   panel(page).getByRole("combobox", { name: "Phạm vi" });
 const viewEntry = (menu, name) =>
   menu.getByRole("menuitem", { name, exact: true });
-// Đổi một công cụ ở Bộ công cụ rồi về Soạn thảo. `scope` trống là ở Truyện.
-async function changeTool(page, tool, scope) {
+// Đổi một công cụ của Truyện ở Bộ công cụ rồi về Soạn thảo.
+async function changeTool(page, tool) {
   await openPalette(page, "bo cong cu");
   await expect(
     page.locator("dialog[open] [role=option]").first(),
   ).toContainText(TOOLSET);
   await page.keyboard.press("Enter");
-  if (scope)
-    await page
-      .getByRole("radiogroup", { name: "Phạm vi" })
-      .getByRole("radio", { name: scope })
-      .click();
   await page.getByRole("switch", { name: tool, exact: true }).click();
   await button(page.locator("dialog[open]"), "Áp thay đổi").click();
   await expect(page.locator("dialog[open]")).toHaveCount(0);
+  await page.goBack();
+  await expect(strip(page)).toBeVisible();
+}
+// Công tắc của cả Thư viện ở Cài đặt › Công cụ (phiếu P-F62).
+async function toggleJourney(page) {
+  await page.evaluate(() => {
+    globalThis.location.hash = "#/settings/tools";
+  });
+  await page.getByRole("switch", { name: JOURNEY, exact: true }).click();
   await page.goBack();
   await expect(strip(page)).toBeVisible();
 }
@@ -321,15 +325,15 @@ test("P-F76 in a wide tab the two halves end above the status bar", async ({
   expect(frame.y + frame.height).toBeLessThanOrEqual(status.y);
 });
 
-test("case 7: writing journey off in the story only keeps its way in", async ({
+test("case 7: a change at the story leaves the writing journey of the library", async ({
   page,
 }) => {
   await openChapter(page);
   await openFromPlus(page, JOURNEY);
-  const off = panel(page).getByText("Tính năng này đang tắt ở đây.");
+  const off = panel(page).getByText("Hành trình viết đang tắt.");
   await expect(journeyScope(page)).toBeVisible();
 
-  // Tắt ở Truyện, bật ở Thư viện: lõi vẫn nhận, nên tab dùng được và còn lối mở.
+  // Hành trình viết theo cả Thư viện: đổi công cụ khác ở Truyện thì tab dùng được và còn lối mở.
   await changeTool(page, "Timeline");
   await expect(activeTab(page)).toHaveAccessibleName(JOURNEY);
   await expect(journeyScope(page)).toBeVisible();
@@ -344,16 +348,16 @@ test("case 7: writing journey off in the story only keeps its way in", async ({
   ).toHaveCount(1);
 });
 
-test("case 7: writing journey off in the library has no way in, though the story has it on", async ({
+test("case 7: writing journey off in the library has no way in", async ({
   page,
 }) => {
   await openChapter(page);
   await openFromPlus(page, JOURNEY);
-  const off = panel(page).getByText("Tính năng này đang tắt ở đây.");
+  const off = panel(page).getByText("Hành trình viết đang tắt.");
   await expect(journeyScope(page)).toBeVisible();
 
-  // Bật ở Truyện, tắt ở Thư viện: lõi từ chối, nên tab báo tắt và không còn lối mở.
-  await changeTool(page, "Timeline", "Mặc định cho Truyện mới");
+  // Tắt ở Thư viện: lõi từ chối, nên tab báo tắt và không còn lối mở.
+  await toggleJourney(page);
   await expect(off).toBeVisible();
   const menu = await plusMenu(page);
   // Thuật ngữ xét ở Truyện nên vẫn còn: danh sách đã đọc xong, chỉ Hành trình viết mất.
@@ -367,7 +371,7 @@ test("case 7: writing journey off in the library has no way in, though the story
   await page.keyboard.press("Escape");
 
   // Bật lại ở Thư viện thì lối mở và tab cùng trở lại.
-  await changeTool(page, JOURNEY, "Mặc định cho Truyện mới");
+  await toggleJourney(page);
   await expect(off).toHaveCount(0);
   await expect(viewEntry(await plusMenu(page), JOURNEY)).toBeVisible();
 });

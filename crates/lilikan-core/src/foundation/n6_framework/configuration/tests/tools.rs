@@ -20,6 +20,8 @@ const TIMELINE: &str = "m04_tl";
 const PROP: &str = "m06_prop";
 const FACTS: &str = "m07_moc";
 const JOURNEY: &str = "m08_journey";
+/// Mô-đun không cần mô-đun nào và không thuộc bộ Kết hợp.
+const PUB: &str = "m09_pub";
 
 /// Kho mới; Truyện nhận bộ Kết hợp lúc tạo.
 struct Tools {
@@ -250,6 +252,8 @@ fn style(base: &str, packs: &[&str]) -> ToolsEdit {
     ToolsEdit::Kit {
         base: base.into(),
         packs: packs.iter().map(|pack| (*pack).to_owned()).collect(),
+        keep_received: false,
+        library_journey: false,
     }
 }
 
@@ -263,12 +267,7 @@ fn on(state: &ToolsState) -> Vec<(&str, ModuleLevel)> {
         .collect()
 }
 
-const MIX: [(&str, ModuleLevel); 4] = [
-    (IDEA, BASIC),
-    (WIKI, BASIC),
-    (REL, BASIC),
-    (TIMELINE, BASIC),
-];
+const MIX: [(&str, ModuleLevel); 4] = [(IDEA, ADV), (WIKI, BASIC), (REL, BASIC), (TIMELINE, BASIC)];
 
 #[test]
 fn case_1_switching_wiki_off_takes_relations_and_undo_restores_the_level() {
@@ -281,7 +280,7 @@ fn case_1_switching_wiki_off_takes_relations_and_undo_restores_the_level() {
     let before = test.rows();
     let (op_id, done) = test.apply(at, &switch(WIKI, false));
     assert_eq!(done.before.modules[REL], ADV);
-    assert_eq!(on(&done.after), [(IDEA, BASIC), (TIMELINE, BASIC)]);
+    assert_eq!(on(&done.after), [(IDEA, ADV), (TIMELINE, BASIC)]);
     assert_eq!(done.after.missing_dependencies[REL], [WIKI]);
     test.reopen();
     assert_eq!(test.state(at), done.after);
@@ -306,7 +305,7 @@ fn case_3_turning_relations_on_clears_the_authors_wiki_off_mark() {
         [REL.to_owned()]
     );
     let back = test.undo(at, op_id).unwrap();
-    assert_eq!(on(&back.after), [(IDEA, BASIC), (TIMELINE, BASIC)]);
+    assert_eq!(on(&back.after), [(IDEA, ADV), (TIMELINE, BASIC)]);
     assert_eq!(test.rows(), before);
 }
 
@@ -314,9 +313,14 @@ fn case_3_turning_relations_on_clears_the_authors_wiki_off_mark() {
 fn case_4_basic_level_enables_the_basic_part_when_only_advanced_was_on() {
     let test = Tools::new();
     let at = test.at();
-    let (_, done) = test.apply(at, &style("free", &["mys"]));
-    assert_eq!(done.after.modules[REL], ADV);
-    assert!(!done.after.features["wiki.rel"]);
+    let mut chosen = kit("free", &[]);
+    for key in ["wiki.prof", "wiki.relx"] {
+        chosen.manual.insert(key.into(), true);
+    }
+    apply_kit(test.vault(), ScopeTarget::Story(test.story), chosen);
+    let before = test.state(at);
+    assert_eq!(before.modules[REL], ADV);
+    assert!(!before.features["wiki.rel"]);
     let (_, done) = test.apply(at, &level(REL, BASIC));
     assert_eq!(done.after.modules[REL], BASIC);
     assert!(done.after.features["wiki.rel"] && done.after.features["wiki.stat"]);
@@ -324,14 +328,16 @@ fn case_4_basic_level_enables_the_basic_part_when_only_advanced_was_on() {
 }
 
 #[test]
-fn case_5_round_trip_through_advanced_keeps_the_basic_choice() {
+fn case_5_basic_after_advanced_stays_basic_when_a_pack_adds_more() {
     let test = Tools::new();
     let at = test.at();
     let (_, up) = test.apply(at, &level(WIKI, ADV));
     assert_eq!(up.after.modules[WIKI], ADV);
-    assert!(up.after.features["wiki.canon"] && !up.after.features["wiki.cite"]);
+    // P-F62 hàng 18: phần Cơ bản mà bộ không có cũng bật theo.
+    assert!(up.after.features["wiki.canon"] && up.after.features["wiki.cite"]);
     let (_, down) = test.apply(at, &level(WIKI, BASIC));
-    assert_eq!(down.after, up.before);
+    assert_eq!(down.after.modules[WIKI], BASIC);
+    assert!(!down.after.features["wiki.canon"]);
     // Mức tác giả chọn giữ nguyên khi gói sau muốn thêm phần Nâng cao.
     let (_, pack) = test.apply(at, &style("mix", &["fanf"]));
     assert_eq!(pack.after.modules[WIKI], BASIC);
@@ -380,15 +386,18 @@ fn case_8_volume_change_stays_in_the_volume_and_reset_follows_the_story() {
     let at = ToolsTarget::Volume(test.volume("a"));
     let story = test.state(test.at());
     let (_, done) = test.apply(at, &switch(WIKI, false));
-    assert_eq!(on(&done.after), [(IDEA, BASIC), (TIMELINE, BASIC)]);
+    // Quan hệ chạy theo cả Truyện nên Quyển vẫn hiện mức của Truyện (P-F62 hàng 15).
+    assert_eq!(
+        on(&done.after),
+        [(IDEA, ADV), (REL, BASIC), (TIMELINE, BASIC)]
+    );
     assert!(done.volumes.is_empty());
     assert_eq!(test.state(test.at()), story);
     let (_, done) = test.apply(at, &reset(WIKI));
     assert_eq!(done.after, story);
-    // Truyện tắt, Quyển bật riêng: chỉ Quyển ghi, và Quan hệ ở Quyển kéo Wiki theo.
+    // Truyện tắt, Quyển bật riêng: chỉ Quyển ghi.
     test.apply(test.at(), &switch(WIKI, false));
-    let (op_id, done) = test.apply(at, &switch(REL, true));
-    assert_eq!(done.after.modules[REL], BASIC);
+    let (op_id, done) = test.apply(at, &switch(WIKI, true));
     assert_eq!(done.after.modules[WIKI], BASIC);
     assert_eq!(test.state(test.at()).modules[WIKI], OFF);
     test.undo(at, op_id).unwrap();
@@ -419,7 +428,7 @@ fn case_9_story_change_reports_only_active_volumes_with_own_choices() {
     assert_eq!(volume.volume_id, second);
     assert_ne!(volume.volume_id, plain);
     assert_eq!(volume.before.modules[WIKI], BASIC);
-    assert_eq!(on(&volume.after), [(IDEA, BASIC), (TIMELINE, ADV)]);
+    assert_eq!(on(&volume.after), [(IDEA, ADV), (TIMELINE, ADV)]);
     assert_eq!(
         volume.after,
         test.state(ToolsTarget::Volume(second)),
@@ -436,7 +445,7 @@ fn case_10_library_change_reaches_only_later_stories_and_counts_once() {
     let start = test.defaults_version();
     // Tắt Wiki kéo ba mô-đun, vẫn một lượt và một lần tăng.
     let (op_id, done) = test.apply(library, &switch(WIKI, false));
-    assert_eq!(on(&done.after), [(IDEA, BASIC), (TIMELINE, BASIC)]);
+    assert_eq!(on(&done.after), [(IDEA, ADV), (TIMELINE, BASIC)]);
     assert_eq!(test.defaults_version(), start + 1);
     let second = ToolsTarget::Story(test.new_story());
     assert_eq!(test.state(second).modules[WIKI], OFF);
@@ -457,24 +466,24 @@ fn case_10_library_change_reaches_only_later_stories_and_counts_once() {
 fn case_11_undo_is_blocked_only_by_a_later_change_of_the_same_row() {
     let test = Tools::new();
     let at = test.at();
-    let (first, _) = test.apply(at, &switch(JOURNEY, true));
+    let (first, _) = test.apply(at, &switch(PUB, true));
     let (other, _) = test.apply(at, &switch(IDEA, false));
     // Đổi rồi đổi lại: giá trị giống lượt đầu nhưng dòng đã bị chạm.
-    test.apply(at, &switch(JOURNEY, false));
-    test.apply(at, &switch(JOURNEY, true));
+    test.apply(at, &switch(PUB, false));
+    test.apply(at, &switch(PUB, true));
     let before = (test.rows(), test.events());
     assert_eq!(test.undo(at, first).unwrap_err().code, "conflict.state");
     assert_eq!((test.rows(), test.events()), before);
     test.undo(at, other).unwrap();
-    assert_eq!(test.state(at).modules[IDEA], BASIC);
+    assert_eq!(test.state(at).modules[IDEA], ADV);
 }
 
 #[test]
 fn case_11_a_later_change_that_was_undone_no_longer_blocks() {
     let test = Tools::new();
     let at = test.at();
-    let (first, before) = test.apply(at, &switch(JOURNEY, true));
-    let (second, _) = test.apply(at, &switch(JOURNEY, false));
+    let (first, before) = test.apply(at, &switch(PUB, true));
+    let (second, _) = test.apply(at, &switch(PUB, false));
     test.undo(at, second).unwrap();
     assert_eq!(test.undo(at, first).unwrap().after, before.before);
 }
@@ -484,11 +493,14 @@ fn case_11_older_commands_in_between_count_as_touching() {
     let test = Tools::new();
     let at = test.at();
     let story = ScopeTarget::Story(test.story);
-    let (journey, _) = test.apply(at, &switch(JOURNEY, true));
+    let (publishing, _) = test.apply(at, &switch(PUB, true));
     let (idea, _) = test.apply(at, &switch(IDEA, false));
     // Lệnh đặt một mô-đun chỉ nêu mã mô-đun trong sự kiện.
-    write_module(test.vault(), story, JOURNEY, BASIC);
-    assert_eq!(test.undo(at, journey).unwrap_err().code, "conflict.state");
+    write_module(test.vault(), story, PUB, BASIC);
+    assert_eq!(
+        test.undo(at, publishing).unwrap_err().code,
+        "conflict.state"
+    );
     test.undo(at, idea).unwrap();
     // Lệnh áp bộ cũ không nêu dòng nào: coi như chạm mọi dòng của đích.
     let (idea, _) = test.apply(at, &switch(IDEA, false));
@@ -501,10 +513,10 @@ fn case_11_older_commands_in_between_count_as_touching() {
 fn case_12_old_stamp_is_refused_and_a_resent_change_returns_the_old_result() {
     let test = Tools::new();
     let at = test.at();
-    let seen = test.preview(at, &switch(JOURNEY, true)).stamp;
+    let seen = test.preview(at, &switch(PUB, true)).stamp;
     let (op_id, done) = test.apply(at, &switch(WIKI, false));
     let before = (test.rows(), test.events());
-    let edit = switch(JOURNEY, true);
+    let edit = switch(PUB, true);
     let action = ToolsAction::Apply { edit };
     let stale = test.send(OpId::new(), at, Some(seen.clone()), action.clone());
     assert_eq!(stale.unwrap_err().code, "conflict.stale");
@@ -538,6 +550,25 @@ fn case_13_read_returns_the_applied_style_and_own_modules() {
         apply_id: op_id,
         base: "plan".into(),
         packs: vec!["pov".into()],
+        features: Some(
+            [
+                "ed.multi",
+                "idea.quick",
+                "idea.review",
+                "search.scene",
+                "tl.cal",
+                "tl.lin",
+                "tl.multi",
+                "tl.world",
+                "wiki.prof",
+                "wiki.rel",
+                "wiki.relx",
+                "wiki.stat",
+                "wiki.time",
+            ]
+            .map(str::to_owned)
+            .into(),
+        ),
     };
     assert_eq!(read.kit, Some(expected));
     assert_eq!(read.own_modules, [WIKI, TIMELINE]);
@@ -564,6 +595,13 @@ fn case_14_and_18_invalid_edits_never_write() {
         (test.at(), style("unknown", &[])),
         (test.at(), style("mix", &["mys", "mys"])),
         (volume, style("mix", &[])),
+        // P-F62 hàng 9, 9b: công cụ theo cả Truyện, và Hành trình viết theo cả Thư viện.
+        (volume, switch(REL, false)),
+        (volume, level("m05_cal", ADV)),
+        (volume, reset(PROP)),
+        (volume, switch(FACTS, true)),
+        (volume, switch(JOURNEY, true)),
+        (test.at(), switch(JOURNEY, true)),
     ] {
         let stamp = read_tools(test.vault(), target).unwrap().stamp;
         for action in [
@@ -585,7 +623,7 @@ fn case_15_free_style_replaces_what_the_story_received() {
     let at = test.at();
     let settings = read_tools(test.vault(), at).unwrap().configuration.settings;
     let (op_id, done) = test.apply(at, &style("free", &[]));
-    assert_eq!(on(&done.after), [(IDEA, BASIC)]);
+    assert_eq!(on(&done.after), [(IDEA, ADV)]);
     test.reopen();
     let read = read_tools(test.vault(), at).unwrap().configuration;
     assert_eq!(read.settings, settings);
@@ -606,7 +644,7 @@ fn case_15_a_story_without_a_snapshot_drops_library_features_too() {
     test.apply(ToolsTarget::Library, &style("mix", &[]));
     assert_eq!(on(&test.state(at)), MIX);
     let (_, done) = test.apply(at, &style("free", &[]));
-    assert_eq!(on(&done.after), [(IDEA, BASIC)]);
+    assert_eq!(on(&done.after), [(IDEA, ADV)]);
 }
 
 #[test]
@@ -615,7 +653,7 @@ fn case_16_and_19_style_change_backs_up_the_root_and_later_edit_blocks_undo() {
     let at = test.at();
     test.apply(at, &level(REL, ADV));
     let (kit_op, done) = test.apply(at, &style("free", &[]));
-    assert_eq!(on(&done.after), [(IDEA, BASIC), (WIKI, BASIC), (REL, ADV)]);
+    assert_eq!(on(&done.after), [(IDEA, ADV), (WIKI, BASIC), (REL, ADV)]);
     assert!(done.after.features["wiki.prof"]);
     assert!(done.after.missing_dependencies.is_empty());
     let (off, _) = test.apply(at, &switch(WIKI, false));
@@ -637,10 +675,7 @@ fn case_17_undo_never_leaves_a_module_without_its_root() {
     assert_eq!(test.undo(at, relations).unwrap_err().code, "conflict.state");
     assert_eq!((test.rows(), test.events()), before);
     test.undo(at, propositions).unwrap();
-    assert_eq!(
-        on(&test.undo(at, relations).unwrap().after),
-        [(IDEA, BASIC)]
-    );
+    assert_eq!(on(&test.undo(at, relations).unwrap().after), [(IDEA, ADV)]);
 }
 
 #[test]
@@ -671,16 +706,16 @@ fn case_20_library_change_only_ages_the_stamp_of_a_story_that_reads_it() {
     let test = Tools::new();
     let at = test.at();
     let apply = ToolsAction::Apply {
-        edit: switch(JOURNEY, true),
+        edit: switch(PUB, true),
     };
-    let seen = test.preview(at, &switch(JOURNEY, true)).stamp;
+    let seen = test.preview(at, &switch(PUB, true)).stamp;
     test.apply(ToolsTarget::Library, &style("free", &[]));
     test.send(OpId::new(), at, Some(seen), apply.clone())
         .unwrap();
 
     let old = ToolsTarget::Story(test.new_story());
     test.sql("DELETE FROM story_received_defaults", []);
-    let seen = test.preview(old, &switch(JOURNEY, true)).stamp;
+    let seen = test.preview(old, &switch(PUB, true)).stamp;
     test.apply(ToolsTarget::Library, &style("plan", &[]));
     let stale = test.send(OpId::new(), old, Some(seen), apply);
     assert_eq!(stale.unwrap_err().code, "conflict.stale");
@@ -768,95 +803,86 @@ fn undo_may_return_to_a_root_that_was_already_missing() {
     };
     cfg_module_set(test.vault(), req, 9).unwrap();
     let before = test.rows();
-    let (op_id, done) = test.apply(at, &switch(JOURNEY, true));
+    let (op_id, done) = test.apply(at, &switch(PUB, true));
     assert_eq!(done.before.missing_dependencies[REL], [WIKI]);
     assert_eq!(done.after.modules[WIKI], BASIC);
     test.undo(at, op_id).unwrap();
     assert_eq!(test.rows(), before);
 }
 
-// Nghiệm thu P-C40 phần 2 ca 1: Quyển thiếu Wiki vì Truyện đổi sau lượt này, không phải vì hoàn tác.
-#[test]
-fn undo_ignores_a_root_that_the_story_removed_later() {
-    let test = Tools::new();
-    let volume = ToolsTarget::Volume(test.volume("a"));
-    test.apply(volume, &switch(REL, false));
-    test.apply(volume, &switch(REL, true));
-    let before = test.rows();
-    let (op_id, _) = test.apply(volume, &switch(JOURNEY, true));
-    let (_, freed) = test.apply(test.at(), &style("free", &[]));
-    assert_eq!(freed.volumes[0].after.missing_dependencies[REL], [WIKI]);
+/// Truyện từ thời chưa có bản chụp mặc định: đọc thẳng Thư viện, nên mô-đun gốc có thể mất vì phạm vi trên đổi.
+/// Từ P-F62 Quyển không còn mô-đun nào cần mô-đun khác, nên ca của P-C40 dựng ở đây.
+fn following_the_library(test: &Tools) -> ToolsTarget {
+    test.sql("DELETE FROM story_received_defaults", []);
+    test.at()
+}
 
-    let story = |rows: Rows| -> Rows {
+// Nghiệm thu P-C40 phần 2 ca 1: Truyện thiếu Wiki vì Thư viện đổi sau lượt này, không phải vì hoàn tác.
+#[test]
+fn undo_ignores_a_root_that_the_library_removed_later() {
+    let test = Tools::new();
+    let at = following_the_library(&test);
+    test.apply(ToolsTarget::Library, &style("mix", &[]));
+    test.apply(at, &switch(REL, false));
+    test.apply(at, &switch(REL, true));
+    let before = test.rows();
+    let (op_id, _) = test.apply(at, &switch(PUB, true));
+    test.apply(ToolsTarget::Library, &style("free", &[]));
+    // Dòng của Truyện, và dòng của Thư viện.
+    let split = |rows: Rows| -> (Rows, Rows) {
         rows.into_iter()
-            .filter(|row| row[0] == SqlValue::Blob(test.story.to_bytes().to_vec()))
-            .collect()
+            .partition(|row| row[0] == SqlValue::Blob(test.story.to_bytes().to_vec()))
     };
-    let story_rows = story(test.rows());
-    let back = test.undo(volume, op_id).unwrap();
-    assert_eq!(back.after.modules[JOURNEY], OFF);
+    let (_, library_rows) = split(test.rows());
+    let back = test.undo(at, op_id).unwrap();
+    assert_eq!(back.after.modules[PUB], OFF);
     assert_eq!(back.after.modules[REL], BASIC);
     assert_eq!(back.after.missing_dependencies[REL], [WIKI]);
-    // Chỉ dòng của Hành trình viết đổi: Quyển về đúng các dòng trước lượt, Truyện giữ nguyên.
-    let rows = test.rows();
-    assert_eq!(story(rows.clone()), story_rows);
-    assert_eq!(
-        rows.into_iter()
-            .filter(|row| !story_rows.contains(row))
-            .collect::<Rows>(),
-        before
-    );
+    // Chỉ dòng của Tiến độ đổi: Truyện về đúng các dòng trước lượt, Thư viện giữ nguyên.
+    assert_eq!(split(test.rows()), (split(before).0, library_rows));
 }
 
 // Nghiệm thu P-C40 phần 2 ca 1, 2: một công cụ thiếu hai mô-đun gốc từ hai nguồn, nên phải xét từng cặp.
 #[test]
 fn undo_checks_each_missing_root_on_its_own() {
     let test = Tools::new();
-    let at = test.at();
-    let volume_id = test.volume("a");
-    let volume = ToolsTarget::Volume(volume_id);
-    test.apply(at, &style("free", &[]));
-    test.apply(at, &switch(TIMELINE, true));
-    // Lệnh cũ ghim Dữ kiện ở Quyển mà không bật Wiki: thiếu Wiki từ trước lượt.
+    let at = following_the_library(&test);
+    let library = ToolsTarget::Library;
+    test.apply(library, &style("free", &[]));
+    test.apply(library, &switch(TIMELINE, true));
+    // Lệnh cũ ghim Dữ kiện mà không bật Wiki: thiếu Wiki từ trước lượt.
     let req = CfgModuleSetReq {
         op_id: OpId::new(),
-        target: ScopeTarget::Volume(volume_id),
+        target: ScopeTarget::Story(test.story),
         change: ModuleChange::Feature {
             feature_key: "moc.know".into(),
             enabled: true.into(),
         },
     };
     cfg_module_set(test.vault(), req, 9).unwrap();
-    let (op_id, done) = test.apply(volume, &switch(JOURNEY, true));
+    let (op_id, done) = test.apply(at, &switch(PUB, true));
     assert_eq!(done.before.missing_dependencies[FACTS], [WIKI]);
     assert!(done.after.missing_dependencies.is_empty());
-    // Timeline mất ở Truyện sau lượt đó.
-    let (_, freed) = test.apply(at, &reset(TIMELINE));
-    assert_eq!(
-        freed.volumes[0].after.missing_dependencies[FACTS],
-        [TIMELINE]
-    );
-    let back = test.undo(volume, op_id).unwrap();
+    // Timeline mất ở Thư viện sau lượt đó.
+    test.apply(library, &reset(TIMELINE));
+    let back = test.undo(at, op_id).unwrap();
     assert_eq!(
         back.after.missing_dependencies[FACTS],
         [WIKI.to_owned(), TIMELINE.to_owned()]
     );
-    assert_eq!(back.after.modules[JOURNEY], OFF);
+    assert_eq!(back.after.modules[PUB], OFF);
 }
 
 // Nghiệm thu P-C40 phần 2 ca 2: hồi quy, xanh trên mã cũ. Chỗ thiếu sẵn không mở đường cho chỗ thiếu mới.
 #[test]
 fn undo_that_adds_a_missing_root_is_still_refused() {
     let test = Tools::new();
-    let volume = ToolsTarget::Volume(test.volume("a"));
-    test.apply(test.at(), &style("free", &[]));
-    let (relations, _) = test.apply(volume, &switch(REL, true));
-    test.apply(volume, &switch(PROP, true));
+    let at = following_the_library(&test);
+    test.apply(ToolsTarget::Library, &style("free", &[]));
+    let (relations, _) = test.apply(at, &switch(REL, true));
+    test.apply(at, &switch(PROP, true));
     let before = (test.rows(), test.events());
-    assert_eq!(
-        test.undo(volume, relations).unwrap_err().code,
-        "conflict.state"
-    );
+    assert_eq!(test.undo(at, relations).unwrap_err().code, "conflict.state");
     assert_eq!((test.rows(), test.events()), before);
 }
 
@@ -894,7 +920,7 @@ fn undo_of_a_reset_yields_to_a_later_tool_change_of_the_same_module() {
     let test = Tools::new();
     let at = test.at();
     let undone = reset_manual_relations(&test);
-    test.apply(at, &switch(JOURNEY, true));
+    test.apply(at, &switch(PUB, true));
     let (raised, _) = test.apply(at, &level(REL, ADV));
     let before = (test.rows(), test.events());
     assert_eq!(test.undo(at, undone).unwrap_err().code, "conflict.state");
@@ -928,7 +954,7 @@ fn a_story_with_one_hundred_volumes_is_answered_quickly() {
     assert!(
         done.volumes
             .iter()
-            .all(|volume| on(&volume.after) == [(IDEA, BASIC), (TIMELINE, ADV)])
+            .all(|volume| on(&volume.after) == [(IDEA, ADV), (TIMELINE, ADV)])
     );
 }
 
@@ -962,6 +988,9 @@ fn random_chains_undo_back_to_the_start() {
         ToolsTarget::Volume(test.volume("a")),
         ToolsTarget::Volume(test.volume("b")),
     ];
+    // Lượt đổi mặc định đầu tiên ghim Hành trình viết và dòng đó ở lại sau hoàn tác (P-F62 hàng 11d).
+    let (first, _) = test.apply(ToolsTarget::Library, &switch(PUB, true));
+    test.undo(ToolsTarget::Library, first).unwrap();
     let start = test.rows();
     let mut pick = Pick(11);
     let mut written = 0;
@@ -970,6 +999,9 @@ fn random_chains_undo_back_to_the_start() {
         for _ in 0..=pick.of(4) {
             let target = targets[pick.of(targets.len())];
             let module = modules[pick.of(modules.len())];
+            if !catalog::Catalog::is_chosen_at(module, target.kind()) {
+                continue;
+            }
             let edit = match pick.of(6) {
                 0 | 1 => switch(module, pick.of(2) == 0),
                 2 if has_advanced.contains(module) => level(module, ADV),
@@ -985,6 +1017,10 @@ fn random_chains_undo_back_to_the_start() {
             let (op_id, done) = test.apply(target, &edit);
             // Mô-đun bật tại đích luôn có mô-đun gốc với ít nhất một tính năng.
             for (code, roots) in &catalog.dependencies {
+                // Công cụ theo cả Truyện giữ mức của Truyện khi Quyển tắt mô-đun gốc (P-F62 hàng 15).
+                if !catalog::Catalog::is_chosen_at(code, target.kind()) {
+                    continue;
+                }
                 for root in roots {
                     assert!(
                         done.after.modules[code] == OFF || done.after.modules[root] != OFF,
@@ -1008,3 +1044,6 @@ fn random_chains_undo_back_to_the_start() {
     }
     assert!(written > 200, "too few changes: {written}");
 }
+
+mod kit_contents;
+mod library_tools;

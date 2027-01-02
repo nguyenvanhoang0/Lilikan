@@ -4,258 +4,1986 @@
       "name": "new_story_follows_the_received_default",
       "steps": [],
       "expect": {
-        "library": {"features": ["idea.quick", "tl.lin", "wiki.prof", "wiki.rel"], "own_modules": [], "missing_dependencies": {}},
-        "story": {"features": ["idea.quick", "tl.lin", "wiki.prof", "wiki.rel"], "own_modules": [], "missing_dependencies": {}},
-        "volume": {"features": ["idea.quick", "tl.lin", "wiki.prof", "wiki.rel"], "own_modules": [], "missing_dependencies": {}}
+        "library": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.lin",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        },
+        "story": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.lin",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        },
+        "volume": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.lin",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        }
       }
     },
     {
       "name": "turning_wiki_off_takes_relations",
       "steps": [
-        {"target": "story", "edit": {"kind": "switch", "module": "m02_wiki", "on": false}}
+        {
+          "target": "story",
+          "edit": {
+            "kind": "switch",
+            "module": "m02_wiki",
+            "on": false
+          }
+        }
       ],
       "expect": {
-        "library": {"features": ["idea.quick", "tl.lin", "wiki.prof", "wiki.rel"], "own_modules": [], "missing_dependencies": {}},
-        "story": {"features": ["idea.quick", "tl.lin"], "own_modules": ["m02_wiki"], "missing_dependencies": {"m03_rel": ["m02_wiki"]}},
-        "volume": {"features": ["idea.quick", "tl.lin"], "own_modules": [], "missing_dependencies": {}}
+        "library": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.lin",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        },
+        "story": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.lin"
+          ],
+          "own_modules": [
+            "m02_wiki"
+          ],
+          "missing_dependencies": {
+            "m03_rel": [
+              "m02_wiki"
+            ]
+          }
+        },
+        "volume": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.lin"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {
+            "m03_rel": [
+              "m02_wiki"
+            ]
+          }
+        }
       }
     },
     {
       "name": "turning_relations_on_clears_the_wiki_off_mark",
       "steps": [
-        {"target": "story", "edit": {"kind": "switch", "module": "m02_wiki", "on": false}},
-        {"target": "story", "edit": {"kind": "switch", "module": "m03_rel", "on": true}}
+        {
+          "target": "story",
+          "edit": {
+            "kind": "switch",
+            "module": "m02_wiki",
+            "on": false
+          }
+        },
+        {
+          "target": "story",
+          "edit": {
+            "kind": "switch",
+            "module": "m03_rel",
+            "on": true
+          }
+        }
       ],
       "expect": {
-        "library": {"features": ["idea.quick", "tl.lin", "wiki.prof", "wiki.rel"], "own_modules": [], "missing_dependencies": {}},
-        "story": {"features": ["idea.quick", "tl.lin", "wiki.prof", "wiki.rel", "wiki.stat"], "own_modules": ["m03_rel"], "missing_dependencies": {}},
-        "volume": {"features": ["idea.quick", "tl.lin", "wiki.prof", "wiki.rel", "wiki.stat"], "own_modules": [], "missing_dependencies": {}}
+        "library": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.lin",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        },
+        "story": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.lin",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [
+            "m03_rel"
+          ],
+          "missing_dependencies": {}
+        },
+        "volume": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.lin",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        }
       }
     },
     {
       "name": "free_style_leaves_only_ideas",
       "steps": [
-        {"target": "story", "edit": {"kind": "kit", "base": "free", "packs": []}}
+        {
+          "target": "story",
+          "edit": {
+            "kind": "kit",
+            "base": "free",
+            "packs": []
+          }
+        }
       ],
       "expect": {
-        "library": {"features": ["idea.quick", "tl.lin", "wiki.prof", "wiki.rel"], "own_modules": [], "missing_dependencies": {}},
-        "story": {"features": ["idea.quick"], "own_modules": [], "missing_dependencies": {}},
-        "volume": {"features": ["idea.quick"], "own_modules": [], "missing_dependencies": {}}
+        "library": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.lin",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        },
+        "story": {
+          "features": [
+            "idea.quick",
+            "idea.review"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        },
+        "volume": {
+          "features": [
+            "idea.quick",
+            "idea.review"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        }
       }
     },
     {
       "name": "relations_on_a_free_story_mark_wiki_too",
       "steps": [
-        {"target": "story", "edit": {"kind": "kit", "base": "free", "packs": []}},
-        {"target": "story", "edit": {"kind": "switch", "module": "m03_rel", "on": true}}
+        {
+          "target": "story",
+          "edit": {
+            "kind": "kit",
+            "base": "free",
+            "packs": []
+          }
+        },
+        {
+          "target": "story",
+          "edit": {
+            "kind": "switch",
+            "module": "m03_rel",
+            "on": true
+          }
+        }
       ],
       "expect": {
-        "library": {"features": ["idea.quick", "tl.lin", "wiki.prof", "wiki.rel"], "own_modules": [], "missing_dependencies": {}},
-        "story": {"features": ["idea.quick", "wiki.cite", "wiki.prof", "wiki.rel", "wiki.stat"], "own_modules": ["m02_wiki", "m03_rel"], "missing_dependencies": {}},
-        "volume": {"features": ["idea.quick", "wiki.cite", "wiki.prof", "wiki.rel", "wiki.stat"], "own_modules": [], "missing_dependencies": {}}
+        "library": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.lin",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        },
+        "story": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "wiki.cite",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [
+            "m02_wiki",
+            "m03_rel"
+          ],
+          "missing_dependencies": {}
+        },
+        "volume": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "wiki.cite",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        }
       }
     },
     {
       "name": "facts_on_a_free_story_mark_both_roots",
       "steps": [
-        {"target": "story", "edit": {"kind": "kit", "base": "free", "packs": []}},
-        {"target": "story", "edit": {"kind": "switch", "module": "m07_moc", "on": true}}
+        {
+          "target": "story",
+          "edit": {
+            "kind": "kit",
+            "base": "free",
+            "packs": []
+          }
+        },
+        {
+          "target": "story",
+          "edit": {
+            "kind": "switch",
+            "module": "m07_moc",
+            "on": true
+          }
+        }
       ],
       "expect": {
-        "library": {"features": ["idea.quick", "tl.lin", "wiki.prof", "wiki.rel"], "own_modules": [], "missing_dependencies": {}},
-        "story": {"features": ["idea.quick", "tl.lin", "wiki.cite", "wiki.prof", "wiki.time"], "own_modules": ["m02_wiki", "m04_tl", "m07_moc"], "missing_dependencies": {}},
-        "volume": {"features": ["idea.quick", "tl.lin", "wiki.cite", "wiki.prof", "wiki.time"], "own_modules": [], "missing_dependencies": {}}
+        "library": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.lin",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        },
+        "story": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.lin",
+            "wiki.cite",
+            "wiki.prof",
+            "wiki.time"
+          ],
+          "own_modules": [
+            "m02_wiki",
+            "m04_tl",
+            "m07_moc"
+          ],
+          "missing_dependencies": {}
+        },
+        "volume": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.lin",
+            "wiki.cite",
+            "wiki.prof",
+            "wiki.time"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        }
       }
     },
     {
       "name": "planning_style",
       "steps": [
-        {"target": "story", "edit": {"kind": "kit", "base": "plan", "packs": []}}
+        {
+          "target": "story",
+          "edit": {
+            "kind": "kit",
+            "base": "plan",
+            "packs": []
+          }
+        }
       ],
       "expect": {
-        "library": {"features": ["idea.quick", "tl.lin", "wiki.prof", "wiki.rel"], "own_modules": [], "missing_dependencies": {}},
-        "story": {"features": ["idea.quick", "idea.review", "tl.cal", "tl.lin", "tl.multi", "tl.world", "wiki.prof", "wiki.rel", "wiki.relx", "wiki.time"], "own_modules": [], "missing_dependencies": {}},
-        "volume": {"features": ["idea.quick", "idea.review", "tl.cal", "tl.lin", "tl.multi", "tl.world", "wiki.prof", "wiki.rel", "wiki.relx", "wiki.time"], "own_modules": [], "missing_dependencies": {}}
+        "library": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.lin",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        },
+        "story": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.cal",
+            "tl.lin",
+            "tl.multi",
+            "tl.world",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.relx",
+            "wiki.stat",
+            "wiki.time"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        },
+        "volume": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.cal",
+            "tl.lin",
+            "tl.multi",
+            "tl.world",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.relx",
+            "wiki.stat",
+            "wiki.time"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        }
       }
     },
     {
       "name": "wiki_advanced_and_back",
       "steps": [
-        {"target": "story", "edit": {"kind": "level", "module": "m02_wiki", "level": "adv"}},
-        {"target": "story", "edit": {"kind": "level", "module": "m02_wiki", "level": "basic"}}
+        {
+          "target": "story",
+          "edit": {
+            "kind": "level",
+            "module": "m02_wiki",
+            "level": "adv"
+          }
+        },
+        {
+          "target": "story",
+          "edit": {
+            "kind": "level",
+            "module": "m02_wiki",
+            "level": "basic"
+          }
+        }
       ],
       "expect": {
-        "library": {"features": ["idea.quick", "tl.lin", "wiki.prof", "wiki.rel"], "own_modules": [], "missing_dependencies": {}},
-        "story": {"features": ["idea.quick", "tl.lin", "wiki.prof", "wiki.rel"], "own_modules": ["m02_wiki"], "missing_dependencies": {}},
-        "volume": {"features": ["idea.quick", "tl.lin", "wiki.prof", "wiki.rel"], "own_modules": [], "missing_dependencies": {}}
+        "library": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.lin",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        },
+        "story": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.lin",
+            "wiki.cite",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [
+            "m02_wiki"
+          ],
+          "missing_dependencies": {}
+        },
+        "volume": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.lin",
+            "wiki.cite",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        }
       }
     },
     {
       "name": "only_advanced_relations_go_back_to_the_full_basic_part",
       "steps": [
-        {"target": "story", "edit": {"kind": "kit", "base": "free", "packs": ["mys"]}},
-        {"target": "story", "edit": {"kind": "level", "module": "m03_rel", "level": "basic"}}
+        {
+          "target": "story",
+          "edit": {
+            "kind": "kit",
+            "base": "free",
+            "packs": [
+              "mys"
+            ]
+          }
+        },
+        {
+          "target": "story",
+          "edit": {
+            "kind": "level",
+            "module": "m03_rel",
+            "level": "basic"
+          }
+        }
       ],
       "expect": {
-        "library": {"features": ["idea.quick", "tl.lin", "wiki.prof", "wiki.rel"], "own_modules": [], "missing_dependencies": {}},
-        "story": {"features": ["idea.quick", "moc.know", "search.scene", "tl.clue", "tl.lin", "tl.world", "wiki.prof", "wiki.prop", "wiki.rel", "wiki.stat", "wiki.time"], "own_modules": ["m03_rel"], "missing_dependencies": {}},
-        "volume": {"features": ["idea.quick", "moc.know", "search.scene", "tl.clue", "tl.lin", "tl.world", "wiki.prof", "wiki.prop", "wiki.rel", "wiki.stat", "wiki.time"], "own_modules": [], "missing_dependencies": {}}
+        "library": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.lin",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        },
+        "story": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "moc.know",
+            "search.scene",
+            "tl.cal",
+            "tl.clue",
+            "tl.lin",
+            "tl.world",
+            "wiki.prof",
+            "wiki.prop",
+            "wiki.rel",
+            "wiki.stat",
+            "wiki.time"
+          ],
+          "own_modules": [
+            "m03_rel"
+          ],
+          "missing_dependencies": {}
+        },
+        "volume": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "moc.know",
+            "search.scene",
+            "tl.cal",
+            "tl.clue",
+            "tl.lin",
+            "tl.world",
+            "wiki.prof",
+            "wiki.prop",
+            "wiki.rel",
+            "wiki.stat",
+            "wiki.time"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        }
       }
     },
     {
       "name": "own_off_survives_a_new_style",
       "steps": [
-        {"target": "story", "edit": {"kind": "switch", "module": "m02_wiki", "on": false}},
-        {"target": "story", "edit": {"kind": "kit", "base": "plan", "packs": []}}
+        {
+          "target": "story",
+          "edit": {
+            "kind": "switch",
+            "module": "m02_wiki",
+            "on": false
+          }
+        },
+        {
+          "target": "story",
+          "edit": {
+            "kind": "kit",
+            "base": "plan",
+            "packs": []
+          }
+        }
       ],
       "expect": {
-        "library": {"features": ["idea.quick", "tl.lin", "wiki.prof", "wiki.rel"], "own_modules": [], "missing_dependencies": {}},
-        "story": {"features": ["idea.quick", "idea.review", "tl.cal", "tl.lin", "tl.multi", "tl.world"], "own_modules": ["m02_wiki"], "missing_dependencies": {"m03_rel": ["m02_wiki"], "m07_moc": ["m02_wiki"]}},
-        "volume": {"features": ["idea.quick", "idea.review", "tl.cal", "tl.lin", "tl.multi", "tl.world"], "own_modules": [], "missing_dependencies": {}}
+        "library": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.lin",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        },
+        "story": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.cal",
+            "tl.lin",
+            "tl.multi",
+            "tl.world"
+          ],
+          "own_modules": [
+            "m02_wiki"
+          ],
+          "missing_dependencies": {
+            "m03_rel": [
+              "m02_wiki"
+            ],
+            "m07_moc": [
+              "m02_wiki"
+            ]
+          }
+        },
+        "volume": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.cal",
+            "tl.lin",
+            "tl.multi",
+            "tl.world"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {
+            "m03_rel": [
+              "m02_wiki"
+            ],
+            "m07_moc": [
+              "m02_wiki"
+            ]
+          }
+        }
       }
     },
     {
       "name": "reset_returns_what_the_new_style_has",
       "steps": [
-        {"target": "story", "edit": {"kind": "switch", "module": "m02_wiki", "on": false}},
-        {"target": "story", "edit": {"kind": "kit", "base": "plan", "packs": []}},
-        {"target": "story", "edit": {"kind": "reset", "module": "m02_wiki"}}
+        {
+          "target": "story",
+          "edit": {
+            "kind": "switch",
+            "module": "m02_wiki",
+            "on": false
+          }
+        },
+        {
+          "target": "story",
+          "edit": {
+            "kind": "kit",
+            "base": "plan",
+            "packs": []
+          }
+        },
+        {
+          "target": "story",
+          "edit": {
+            "kind": "reset",
+            "module": "m02_wiki"
+          }
+        }
       ],
       "expect": {
-        "library": {"features": ["idea.quick", "tl.lin", "wiki.prof", "wiki.rel"], "own_modules": [], "missing_dependencies": {}},
-        "story": {"features": ["idea.quick", "idea.review", "tl.cal", "tl.lin", "tl.multi", "tl.world", "wiki.prof", "wiki.rel", "wiki.relx", "wiki.time"], "own_modules": [], "missing_dependencies": {}},
-        "volume": {"features": ["idea.quick", "idea.review", "tl.cal", "tl.lin", "tl.multi", "tl.world", "wiki.prof", "wiki.rel", "wiki.relx", "wiki.time"], "own_modules": [], "missing_dependencies": {}}
+        "library": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.lin",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        },
+        "story": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.cal",
+            "tl.lin",
+            "tl.multi",
+            "tl.world",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.relx",
+            "wiki.stat",
+            "wiki.time"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        },
+        "volume": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.cal",
+            "tl.lin",
+            "tl.multi",
+            "tl.world",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.relx",
+            "wiki.stat",
+            "wiki.time"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        }
       }
     },
     {
       "name": "mystery_pack_without_wiki",
       "steps": [
-        {"target": "story", "edit": {"kind": "kit", "base": "free", "packs": ["mys"]}},
-        {"target": "story", "edit": {"kind": "switch", "module": "m02_wiki", "on": false}}
+        {
+          "target": "story",
+          "edit": {
+            "kind": "kit",
+            "base": "free",
+            "packs": [
+              "mys"
+            ]
+          }
+        },
+        {
+          "target": "story",
+          "edit": {
+            "kind": "switch",
+            "module": "m02_wiki",
+            "on": false
+          }
+        }
       ],
       "expect": {
-        "library": {"features": ["idea.quick", "tl.lin", "wiki.prof", "wiki.rel"], "own_modules": [], "missing_dependencies": {}},
-        "story": {"features": ["idea.quick", "search.scene", "tl.lin", "tl.world"], "own_modules": ["m02_wiki"], "missing_dependencies": {"m03_rel": ["m02_wiki"], "m06_prop": ["m02_wiki"], "m07_moc": ["m02_wiki"]}},
-        "volume": {"features": ["idea.quick", "search.scene", "tl.lin", "tl.world"], "own_modules": [], "missing_dependencies": {}}
+        "library": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.lin",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        },
+        "story": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "search.scene",
+            "tl.cal",
+            "tl.lin",
+            "tl.world"
+          ],
+          "own_modules": [
+            "m02_wiki"
+          ],
+          "missing_dependencies": {
+            "m03_rel": [
+              "m02_wiki"
+            ],
+            "m06_prop": [
+              "m02_wiki"
+            ],
+            "m07_moc": [
+              "m02_wiki"
+            ]
+          }
+        },
+        "volume": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "search.scene",
+            "tl.cal",
+            "tl.lin",
+            "tl.world"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {
+            "m03_rel": [
+              "m02_wiki"
+            ],
+            "m06_prop": [
+              "m02_wiki"
+            ],
+            "m07_moc": [
+              "m02_wiki"
+            ]
+          }
+        }
       }
     },
     {
       "name": "a_pack_without_features",
       "steps": [
-        {"target": "story", "edit": {"kind": "kit", "base": "mix", "packs": ["short"]}}
+        {
+          "target": "story",
+          "edit": {
+            "kind": "kit",
+            "base": "mix",
+            "packs": [
+              "short"
+            ]
+          }
+        }
       ],
       "expect": {
-        "library": {"features": ["idea.quick", "tl.lin", "wiki.prof", "wiki.rel"], "own_modules": [], "missing_dependencies": {}},
-        "story": {"features": ["idea.quick", "tl.lin", "wiki.prof", "wiki.rel"], "own_modules": [], "missing_dependencies": {}},
-        "volume": {"features": ["idea.quick", "tl.lin", "wiki.prof", "wiki.rel"], "own_modules": [], "missing_dependencies": {}}
+        "library": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.lin",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        },
+        "story": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.lin",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        },
+        "volume": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.lin",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        }
       }
     },
     {
       "name": "a_pack_that_adds_one_wiki_feature",
       "steps": [
-        {"target": "story", "edit": {"kind": "kit", "base": "mix", "packs": ["his"]}}
+        {
+          "target": "story",
+          "edit": {
+            "kind": "kit",
+            "base": "mix",
+            "packs": [
+              "his"
+            ]
+          }
+        }
       ],
       "expect": {
-        "library": {"features": ["idea.quick", "tl.lin", "wiki.prof", "wiki.rel"], "own_modules": [], "missing_dependencies": {}},
-        "story": {"features": ["idea.quick", "tl.cal", "tl.calx", "tl.lin", "tl.world", "wiki.cite", "wiki.prof", "wiki.rel"], "own_modules": [], "missing_dependencies": {}},
-        "volume": {"features": ["idea.quick", "tl.cal", "tl.calx", "tl.lin", "tl.world", "wiki.cite", "wiki.prof", "wiki.rel"], "own_modules": [], "missing_dependencies": {}}
+        "library": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.lin",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        },
+        "story": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.cal",
+            "tl.calx",
+            "tl.lin",
+            "tl.world",
+            "wiki.cite",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        },
+        "volume": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.cal",
+            "tl.calx",
+            "tl.lin",
+            "tl.world",
+            "wiki.cite",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        }
       }
     },
     {
-      "name": "volume_turns_off_relations_the_story_chose",
+      "name": "volume_without_wiki_keeps_the_relations_of_the_story",
       "steps": [
-        {"target": "story", "edit": {"kind": "kit", "base": "free", "packs": []}},
-        {"target": "story", "edit": {"kind": "switch", "module": "m03_rel", "on": true}},
-        {"target": "volume", "edit": {"kind": "switch", "module": "m03_rel", "on": false}}
+        {
+          "target": "story",
+          "edit": {
+            "kind": "kit",
+            "base": "free",
+            "packs": []
+          }
+        },
+        {
+          "target": "story",
+          "edit": {
+            "kind": "switch",
+            "module": "m03_rel",
+            "on": true
+          }
+        },
+        {
+          "target": "volume",
+          "edit": {
+            "kind": "switch",
+            "module": "m02_wiki",
+            "on": false
+          }
+        }
       ],
       "expect": {
-        "library": {"features": ["idea.quick", "tl.lin", "wiki.prof", "wiki.rel"], "own_modules": [], "missing_dependencies": {}},
-        "story": {"features": ["idea.quick", "wiki.cite", "wiki.prof", "wiki.rel", "wiki.stat"], "own_modules": ["m02_wiki", "m03_rel"], "missing_dependencies": {}},
-        "volume": {"features": ["idea.quick", "wiki.cite", "wiki.prof"], "own_modules": ["m03_rel"], "missing_dependencies": {}}
+        "library": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.lin",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        },
+        "story": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "wiki.cite",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [
+            "m02_wiki",
+            "m03_rel"
+          ],
+          "missing_dependencies": {}
+        },
+        "volume": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [
+            "m02_wiki"
+          ],
+          "missing_dependencies": {}
+        }
       }
     },
     {
       "name": "volume_turns_wiki_back_on",
       "steps": [
-        {"target": "story", "edit": {"kind": "kit", "base": "free", "packs": []}},
-        {"target": "story", "edit": {"kind": "switch", "module": "m03_rel", "on": true}},
-        {"target": "story", "edit": {"kind": "switch", "module": "m02_wiki", "on": false}},
-        {"target": "volume", "edit": {"kind": "switch", "module": "m02_wiki", "on": true}}
+        {
+          "target": "story",
+          "edit": {
+            "kind": "kit",
+            "base": "free",
+            "packs": []
+          }
+        },
+        {
+          "target": "story",
+          "edit": {
+            "kind": "switch",
+            "module": "m03_rel",
+            "on": true
+          }
+        },
+        {
+          "target": "story",
+          "edit": {
+            "kind": "switch",
+            "module": "m02_wiki",
+            "on": false
+          }
+        },
+        {
+          "target": "volume",
+          "edit": {
+            "kind": "switch",
+            "module": "m02_wiki",
+            "on": true
+          }
+        }
       ],
       "expect": {
-        "library": {"features": ["idea.quick", "tl.lin", "wiki.prof", "wiki.rel"], "own_modules": [], "missing_dependencies": {}},
-        "story": {"features": ["idea.quick"], "own_modules": ["m02_wiki", "m03_rel"], "missing_dependencies": {"m03_rel": ["m02_wiki"]}},
-        "volume": {"features": ["idea.quick", "wiki.cite", "wiki.prof"], "own_modules": ["m02_wiki"], "missing_dependencies": {}}
+        "library": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.lin",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        },
+        "story": {
+          "features": [
+            "idea.quick",
+            "idea.review"
+          ],
+          "own_modules": [
+            "m02_wiki",
+            "m03_rel"
+          ],
+          "missing_dependencies": {
+            "m03_rel": [
+              "m02_wiki"
+            ]
+          }
+        },
+        "volume": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "wiki.cite",
+            "wiki.prof"
+          ],
+          "own_modules": [
+            "m02_wiki"
+          ],
+          "missing_dependencies": {
+            "m03_rel": [
+              "m02_wiki"
+            ]
+          }
+        }
       }
     },
     {
       "name": "volume_raises_timeline_only_for_itself",
       "steps": [
-        {"target": "volume", "edit": {"kind": "level", "module": "m04_tl", "level": "adv"}}
+        {
+          "target": "volume",
+          "edit": {
+            "kind": "level",
+            "module": "m04_tl",
+            "level": "adv"
+          }
+        }
       ],
       "expect": {
-        "library": {"features": ["idea.quick", "tl.lin", "wiki.prof", "wiki.rel"], "own_modules": [], "missing_dependencies": {}},
-        "story": {"features": ["idea.quick", "tl.lin", "wiki.prof", "wiki.rel"], "own_modules": [], "missing_dependencies": {}},
-        "volume": {"features": ["idea.quick", "search.scene", "tl.lin", "tl.multi", "tl.series", "wiki.prof", "wiki.rel"], "own_modules": ["m04_tl"], "missing_dependencies": {}}
+        "library": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.lin",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        },
+        "story": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.lin",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        },
+        "volume": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "search.scene",
+            "tl.lin",
+            "tl.multi",
+            "tl.series",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [
+            "m04_tl"
+          ],
+          "missing_dependencies": {}
+        }
       }
     },
     {
       "name": "volume_follows_the_story_again",
       "steps": [
-        {"target": "volume", "edit": {"kind": "level", "module": "m04_tl", "level": "adv"}},
-        {"target": "volume", "edit": {"kind": "reset", "module": "m04_tl"}}
+        {
+          "target": "volume",
+          "edit": {
+            "kind": "level",
+            "module": "m04_tl",
+            "level": "adv"
+          }
+        },
+        {
+          "target": "volume",
+          "edit": {
+            "kind": "reset",
+            "module": "m04_tl"
+          }
+        }
       ],
       "expect": {
-        "library": {"features": ["idea.quick", "tl.lin", "wiki.prof", "wiki.rel"], "own_modules": [], "missing_dependencies": {}},
-        "story": {"features": ["idea.quick", "tl.lin", "wiki.prof", "wiki.rel"], "own_modules": [], "missing_dependencies": {}},
-        "volume": {"features": ["idea.quick", "tl.lin", "wiki.prof", "wiki.rel"], "own_modules": [], "missing_dependencies": {}}
+        "library": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.lin",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        },
+        "story": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.lin",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        },
+        "volume": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.lin",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        }
       }
     },
     {
-      "name": "volume_keeps_relations_when_the_story_goes_free",
+      "name": "volume_keeps_its_own_wiki_when_the_story_goes_free",
       "steps": [
-        {"target": "volume", "edit": {"kind": "switch", "module": "m03_rel", "on": false}},
-        {"target": "volume", "edit": {"kind": "switch", "module": "m03_rel", "on": true}},
-        {"target": "story", "edit": {"kind": "kit", "base": "free", "packs": []}}
+        {
+          "target": "volume",
+          "edit": {
+            "kind": "switch",
+            "module": "m02_wiki",
+            "on": false
+          }
+        },
+        {
+          "target": "volume",
+          "edit": {
+            "kind": "switch",
+            "module": "m02_wiki",
+            "on": true
+          }
+        },
+        {
+          "target": "story",
+          "edit": {
+            "kind": "kit",
+            "base": "free",
+            "packs": []
+          }
+        }
       ],
       "expect": {
-        "library": {"features": ["idea.quick", "tl.lin", "wiki.prof", "wiki.rel"], "own_modules": [], "missing_dependencies": {}},
-        "story": {"features": ["idea.quick"], "own_modules": [], "missing_dependencies": {}},
-        "volume": {"features": ["idea.quick", "wiki.rel", "wiki.stat"], "own_modules": ["m03_rel"], "missing_dependencies": {}}
+        "library": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.lin",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        },
+        "story": {
+          "features": [
+            "idea.quick",
+            "idea.review"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        },
+        "volume": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "wiki.cite",
+            "wiki.prof"
+          ],
+          "own_modules": [
+            "m02_wiki"
+          ],
+          "missing_dependencies": {}
+        }
       }
     },
     {
-      "name": "volume_turns_on_relations_under_a_story_without_wiki",
+      "name": "volume_turns_on_wiki_under_a_story_without_it",
       "steps": [
-        {"target": "story", "edit": {"kind": "switch", "module": "m02_wiki", "on": false}},
-        {"target": "volume", "edit": {"kind": "switch", "module": "m03_rel", "on": true}}
+        {
+          "target": "story",
+          "edit": {
+            "kind": "switch",
+            "module": "m02_wiki",
+            "on": false
+          }
+        },
+        {
+          "target": "volume",
+          "edit": {
+            "kind": "switch",
+            "module": "m02_wiki",
+            "on": true
+          }
+        }
       ],
       "expect": {
-        "library": {"features": ["idea.quick", "tl.lin", "wiki.prof", "wiki.rel"], "own_modules": [], "missing_dependencies": {}},
-        "story": {"features": ["idea.quick", "tl.lin"], "own_modules": ["m02_wiki"], "missing_dependencies": {"m03_rel": ["m02_wiki"]}},
-        "volume": {"features": ["idea.quick", "tl.lin", "wiki.cite", "wiki.prof", "wiki.rel", "wiki.stat"], "own_modules": ["m02_wiki", "m03_rel"], "missing_dependencies": {}}
+        "library": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.lin",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        },
+        "story": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.lin"
+          ],
+          "own_modules": [
+            "m02_wiki"
+          ],
+          "missing_dependencies": {
+            "m03_rel": [
+              "m02_wiki"
+            ]
+          }
+        },
+        "volume": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.lin",
+            "wiki.cite",
+            "wiki.prof"
+          ],
+          "own_modules": [
+            "m02_wiki"
+          ],
+          "missing_dependencies": {
+            "m03_rel": [
+              "m02_wiki"
+            ]
+          }
+        }
       }
     },
     {
       "name": "default_for_new_stories_leaves_the_story_alone",
       "steps": [
-        {"target": "library", "edit": {"kind": "switch", "module": "m02_wiki", "on": false}}
+        {
+          "target": "library",
+          "edit": {
+            "kind": "switch",
+            "module": "m02_wiki",
+            "on": false
+          }
+        }
       ],
       "expect": {
-        "library": {"features": ["idea.quick", "tl.lin"], "own_modules": ["m02_wiki"], "missing_dependencies": {"m03_rel": ["m02_wiki"]}},
-        "story": {"features": ["idea.quick", "tl.lin", "wiki.prof", "wiki.rel"], "own_modules": [], "missing_dependencies": {}},
-        "volume": {"features": ["idea.quick", "tl.lin", "wiki.prof", "wiki.rel"], "own_modules": [], "missing_dependencies": {}}
+        "library": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.lin"
+          ],
+          "own_modules": [
+            "m02_wiki"
+          ],
+          "missing_dependencies": {
+            "m03_rel": [
+              "m02_wiki"
+            ]
+          }
+        },
+        "story": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.lin",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        },
+        "volume": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.lin",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        }
       }
     },
     {
       "name": "default_for_new_stories_takes_a_style_and_a_pack",
       "steps": [
-        {"target": "library", "edit": {"kind": "kit", "base": "plan", "packs": ["serial"]}}
+        {
+          "target": "library",
+          "edit": {
+            "kind": "kit",
+            "base": "plan",
+            "packs": [
+              "serial"
+            ]
+          }
+        }
       ],
       "expect": {
-        "library": {"features": ["idea.quick", "idea.review", "jour.goal", "jour.sched", "lib.pub", "tl.cal", "tl.lin", "tl.multi", "tl.world", "wiki.prof", "wiki.rel", "wiki.relx", "wiki.time"], "own_modules": [], "missing_dependencies": {}},
-        "story": {"features": ["idea.quick", "tl.lin", "wiki.prof", "wiki.rel"], "own_modules": [], "missing_dependencies": {}},
-        "volume": {"features": ["idea.quick", "tl.lin", "wiki.prof", "wiki.rel"], "own_modules": [], "missing_dependencies": {}}
+        "library": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "jour.sched",
+            "lib.pub",
+            "tl.cal",
+            "tl.lin",
+            "tl.multi",
+            "tl.world",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.relx",
+            "wiki.stat",
+            "wiki.time"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        },
+        "story": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.lin",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        },
+        "volume": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.lin",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        }
+      }
+    },
+    {
+      "name": "advanced_brings_the_missing_basic_part",
+      "steps": [
+        {
+          "target": "story",
+          "edit": {
+            "kind": "switch",
+            "module": "m02_wiki",
+            "on": true
+          }
+        },
+        {
+          "target": "story",
+          "edit": {
+            "kind": "level",
+            "module": "m02_wiki",
+            "level": "adv"
+          }
+        }
+      ],
+      "expect": {
+        "library": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.lin",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        },
+        "story": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.lin",
+            "wiki.canon",
+            "wiki.cite",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [
+            "m02_wiki"
+          ],
+          "missing_dependencies": {}
+        },
+        "volume": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.lin",
+            "wiki.canon",
+            "wiki.cite",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        }
+      }
+    },
+    {
+      "name": "a_pack_adds_terms_after_translation_was_turned_on",
+      "steps": [
+        {
+          "target": "story",
+          "edit": {
+            "kind": "kit",
+            "base": "mix",
+            "packs": []
+          }
+        },
+        {
+          "target": "story",
+          "edit": {
+            "kind": "switch",
+            "module": "m10_tr",
+            "on": true
+          }
+        },
+        {
+          "target": "story",
+          "edit": {
+            "kind": "kit",
+            "base": "mix",
+            "packs": [
+              "trans"
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "library": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.lin",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        },
+        "story": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "lang.pair",
+            "lang.term",
+            "tl.lin",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [
+            "m10_tr"
+          ],
+          "missing_dependencies": {}
+        },
+        "volume": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "lang.pair",
+            "lang.term",
+            "tl.lin",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        }
+      }
+    },
+    {
+      "name": "basic_translation_stays_basic_with_the_pack",
+      "steps": [
+        {
+          "target": "story",
+          "edit": {
+            "kind": "kit",
+            "base": "mix",
+            "packs": []
+          }
+        },
+        {
+          "target": "story",
+          "edit": {
+            "kind": "level",
+            "module": "m10_tr",
+            "level": "adv"
+          }
+        },
+        {
+          "target": "story",
+          "edit": {
+            "kind": "level",
+            "module": "m10_tr",
+            "level": "basic"
+          }
+        },
+        {
+          "target": "story",
+          "edit": {
+            "kind": "kit",
+            "base": "mix",
+            "packs": [
+              "trans"
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "library": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.lin",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        },
+        "story": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "lang.pair",
+            "tl.lin",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [
+            "m10_tr"
+          ],
+          "missing_dependencies": {}
+        },
+        "volume": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "lang.pair",
+            "tl.lin",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        }
+      }
+    },
+    {
+      "name": "a_pack_keeps_what_the_story_received",
+      "steps": [
+        {
+          "target": "story",
+          "edit": {
+            "kind": "kit",
+            "base": "free",
+            "packs": [
+              "tien"
+            ],
+            "keep_received": true
+          }
+        }
+      ],
+      "expect": {
+        "library": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.lin",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        },
+        "story": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "search.state",
+            "tl.cal",
+            "tl.lin",
+            "tl.warp",
+            "tl.world",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.relx",
+            "wiki.stat",
+            "wiki.time"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        },
+        "volume": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "search.state",
+            "tl.cal",
+            "tl.lin",
+            "tl.warp",
+            "tl.world",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.relx",
+            "wiki.stat",
+            "wiki.time"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        }
+      }
+    },
+    {
+      "name": "a_pack_without_a_named_kit_keeps_what_the_story_received",
+      "steps": [
+        {
+          "target": "story",
+          "edit": {
+            "kind": "kit",
+            "base": "none",
+            "packs": [
+              "serial"
+            ],
+            "keep_received": true
+          }
+        }
+      ],
+      "expect": {
+        "library": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.lin",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        },
+        "story": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "jour.sched",
+            "lib.pub",
+            "tl.lin",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [
+            "m01_idea",
+            "m02_wiki",
+            "m03_rel",
+            "m04_tl"
+          ],
+          "missing_dependencies": {}
+        },
+        "volume": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "jour.sched",
+            "lib.pub",
+            "tl.lin",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        }
+      }
+    },
+    {
+      "name": "a_pack_turns_the_journey_on_for_the_whole_library",
+      "steps": [
+        {
+          "target": "story",
+          "edit": {
+            "kind": "kit",
+            "base": "mix",
+            "packs": [
+              "serial"
+            ],
+            "library_journey": true
+          }
+        }
+      ],
+      "expect": {
+        "library": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "jour.goal",
+            "tl.lin",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        },
+        "story": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "jour.goal",
+            "jour.sched",
+            "lib.pub",
+            "tl.lin",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        },
+        "volume": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "jour.goal",
+            "jour.sched",
+            "lib.pub",
+            "tl.lin",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        }
+      }
+    },
+    {
+      "name": "a_pack_leaves_the_journey_of_the_library_alone",
+      "steps": [
+        {
+          "target": "story",
+          "edit": {
+            "kind": "kit",
+            "base": "mix",
+            "packs": [
+              "serial"
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "library": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.lin",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        },
+        "story": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "jour.sched",
+            "lib.pub",
+            "tl.lin",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        },
+        "volume": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "jour.sched",
+            "lib.pub",
+            "tl.lin",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        }
+      }
+    },
+    {
+      "name": "the_journey_of_the_library_survives_a_new_default",
+      "steps": [
+        {
+          "target": "library",
+          "edit": {
+            "kind": "switch",
+            "module": "m08_journey",
+            "on": true
+          }
+        },
+        {
+          "target": "library",
+          "edit": {
+            "kind": "kit",
+            "base": "free",
+            "packs": []
+          }
+        }
+      ],
+      "expect": {
+        "library": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "jour.goal"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        },
+        "story": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "jour.goal",
+            "tl.lin",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        },
+        "volume": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "jour.goal",
+            "tl.lin",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        }
+      }
+    },
+    {
+      "name": "every_calendar_pack_opens_the_calendar",
+      "steps": [
+        {
+          "target": "story",
+          "edit": {
+            "kind": "kit",
+            "base": "free",
+            "packs": [
+              "mys",
+              "fanf",
+              "pov"
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "library": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "tl.lin",
+            "wiki.prof",
+            "wiki.rel",
+            "wiki.stat"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        },
+        "story": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "moc.know",
+            "search.scene",
+            "tl.cal",
+            "tl.clue",
+            "tl.lin",
+            "tl.multi",
+            "tl.world",
+            "wiki.canon",
+            "wiki.prof",
+            "wiki.prop",
+            "wiki.rel",
+            "wiki.relx",
+            "wiki.stat",
+            "wiki.time"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        },
+        "volume": {
+          "features": [
+            "idea.quick",
+            "idea.review",
+            "moc.know",
+            "search.scene",
+            "tl.cal",
+            "tl.clue",
+            "tl.lin",
+            "tl.multi",
+            "tl.world",
+            "wiki.canon",
+            "wiki.prof",
+            "wiki.prop",
+            "wiki.rel",
+            "wiki.relx",
+            "wiki.stat",
+            "wiki.time"
+          ],
+          "own_modules": [],
+          "missing_dependencies": {}
+        }
       }
     }
   ]

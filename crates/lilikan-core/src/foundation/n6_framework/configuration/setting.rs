@@ -8,6 +8,7 @@ use ts_rs::TS;
 use super::{
     ScopeTarget,
     catalog::{Catalog, catalog, invalid},
+    library_tools::{LOOSE_DRAFTS, use_library_tools},
     local::matches_setting,
     scope::{Effective, ScopeSource, decode, scope_path, selections_at},
 };
@@ -32,9 +33,10 @@ const MAX_FIRST_CHAPTER_NO: i64 = 99_999;
 #[ts(export)]
 pub struct CfgScopeSetReq {
     pub op_id: OpId,
-    /// Truyện hoặc Quyển. Chưa nhận Thư viện.
+    /// Truyện hoặc Quyển. Thư viện chỉ nhận `lang.loose_drafts`.
     pub target: ScopeTarget,
-    /// Khóa ở `[setting.scope]`. Nhận `lang.default`; riêng Truyện nhận thêm `ed.quote_style`, `lib.first_chapter_no`.
+    /// Khóa ở `[setting.scope]`. Nhận `lang.default`; riêng Truyện nhận thêm `ed.quote_style`, `lib.first_chapter_no`;
+    /// riêng Thư viện nhận `lang.loose_drafts`.
     pub key: String,
     /// Giá trị riêng, hoặc `null` để bỏ giá trị riêng và theo cấp trên.
     pub value: Value,
@@ -121,12 +123,13 @@ pub(in crate::foundation) fn set_scope_setting(
             )?;
         }
     }
-    let Effective { value, source } = selections_at(tx, catalog, &path, target, None)?
-        .settings
-        .remove(&key)
-        .ok_or_else(|| {
-            AppError::new("internal.bug").with_detail(format!("Unknown scope setting: {key}"))
-        })?;
+    let mut selections = selections_at(tx, catalog, &path, target, None)?;
+    if matches!(target, ScopeTarget::Library(_)) {
+        use_library_tools(tx, catalog, &path, &mut selections)?;
+    }
+    let Effective { value, source } = selections.settings.remove(&key).ok_or_else(|| {
+        AppError::new("internal.bug").with_detail(format!("Unknown scope setting: {key}"))
+    })?;
     Ok(CfgScopeSetRes { value, source })
 }
 
@@ -136,6 +139,8 @@ fn validate(catalog: &Catalog, req: &CfgScopeSetReq) -> Result<(), AppError> {
         LANG_DEFAULT => !matches!(req.target, ScopeTarget::Library(_)),
         // Hai khóa này đi theo cả Truyện; Quyển không có giá trị riêng.
         QUOTE_STYLE | FIRST_CHAPTER_NO => matches!(req.target, ScopeTarget::Story(_)),
+        // Bản thảo ngoài Truyện thuộc Thư viện; trong Truyện thì theo công tắc Đối chiếu bản dịch.
+        LOOSE_DRAFTS => matches!(req.target, ScopeTarget::Library(_)),
         _ => {
             return Err(invalid(
                 "key",
@@ -149,7 +154,8 @@ fn validate(catalog: &Catalog, req: &CfgScopeSetReq) -> Result<(), AppError> {
             format!("Scope setting {} cannot be set at this target", req.key),
         ));
     }
-    let valid = req.value.is_null()
+    // Bỏ dòng của Thư viện thì giá trị lại theo mặc định cho Truyện mới, nên khóa đó không nhận `null`.
+    let valid = (req.value.is_null() && req.key != LOOSE_DRAFTS)
         || match req.key.as_str() {
             LANG_DEFAULT => req.value.as_str().is_some_and(is_well_formed),
             FIRST_CHAPTER_NO => req

@@ -22,8 +22,7 @@ use serde_json::{Value, json};
 use super::{
     Harness, PANE_ID,
     journal::{
-        Story, count, journal, shifted, standalone_journal, standalone_journal_with, start,
-        story_id, usage_sessions,
+        count, journal, shifted, standalone_journal, standalone_journal_with, start, usage_sessions,
     },
     op, text_content,
 };
@@ -79,13 +78,13 @@ impl Harness {
     }
 }
 
-fn set_journey_off(app: &Harness, story: &Story) {
+fn set_journey_off(app: &Harness) {
     let session = app.state().session().unwrap();
     cfg_module_set(
         &session.vault,
         CfgModuleSetReq {
             op_id: OpId::new(),
-            target: ScopeTarget::Story(story_id(story)),
+            target: ScopeTarget::Library(session.library_id().unwrap()),
             change: ModuleChange::Module {
                 module_code: "m08_journey".into(),
                 level: Selection::Explicit(ModuleLevel::Off),
@@ -107,7 +106,7 @@ fn two_edits_in_one_save_give_each_doc_a_span_and_a_writing_session() {
     let root = tempfile::tempdir().unwrap();
     let (app, vault_id) = start(root.path());
     let story = app.create_story(2);
-    set_journey_off(&app, &story);
+    set_journey_off(&app);
 
     app.type_twice_in_one_save(&story.docs[0]);
     app.type_twice_in_one_save(&story.docs[1]);

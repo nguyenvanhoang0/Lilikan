@@ -36,8 +36,16 @@ fn sample_vault() -> (TempDir, Vault) {
     (directory, vault)
 }
 
+/// Ở Thư viện là mặc định cho Truyện mới; công cụ của chính Thư viện đọc bằng `cfg_scope_get` (P-F62).
 fn get_scope(vault: &Vault, target: ScopeTarget) -> CfgScopeGetRes {
-    cfg_scope_get(vault, CfgScopeGetReq { target }).unwrap()
+    match target {
+        ScopeTarget::Library(_) => {
+            read_tools(vault, ToolsTarget::Library)
+                .unwrap()
+                .configuration
+        }
+        _ => cfg_scope_get(vault, CfgScopeGetReq { target }).unwrap(),
+    }
 }
 
 fn module_change(code: &str, level: ModuleLevel) -> ModuleChange {
@@ -92,7 +100,8 @@ fn snapshot(vault: &Vault) -> (Rows, BTreeMap<String, Rows>) {
                 })
                 .map(|table| {
                     let rows = if table == "scope_settings" {
-                        read_rows("SELECT * FROM scope_settings WHERE setting_key <> 'cfg.defaults_version'")?
+                        // Hai khóa do lượt đổi mặc định tự ghi (P-F62 hàng 11f).
+                        read_rows("SELECT * FROM scope_settings WHERE setting_key NOT IN ('cfg.defaults_version', 'lang.loose_drafts')")?
                     } else {
                         read_rows(&format!("SELECT * FROM \"{table}\""))?
                     };
@@ -123,6 +132,7 @@ fn switches_leave_schema_and_other_tables_unchanged() {
         state = state.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
         (state >> 8) as usize % len
     };
+    let mut written = 0;
     for now in 0..500 {
         let target = targets[pick(targets.len())];
         let change = if pick(2) == 0 {
@@ -136,7 +146,7 @@ fn switches_leave_schema_and_other_tables_unchanged() {
                 enabled: (pick(2) == 0).into(),
             }
         };
-        cfg_module_set(
+        let sent = cfg_module_set(
             &vault,
             CfgModuleSetReq {
                 op_id: OpId::new(),
@@ -144,9 +154,14 @@ fn switches_leave_schema_and_other_tables_unchanged() {
                 change,
             },
             now,
-        )
-        .unwrap();
+        );
+        // Công cụ theo cả Truyện, cả Thư viện không có lựa chọn ở phạm vi nhỏ hơn (P-F62).
+        match sent {
+            Ok(_) => written += 1,
+            Err(error) => assert_eq!(error.code, "input.invalid"),
+        }
     }
+    assert!(written > 300);
     assert_eq!(snapshot(&vault), before);
     let events: i64 = vault
         .read(DbFile::Workspace, |conn| {
@@ -157,7 +172,7 @@ fn switches_leave_schema_and_other_tables_unchanged() {
             )?)
         })
         .unwrap();
-    assert_eq!(events, 500);
+    assert_eq!(events, written);
 }
 
 #[test]
@@ -248,16 +263,16 @@ fn inherits_per_key_and_preserves_received_story_defaults() {
 #[test]
 fn disables_dependents_without_rewriting_their_choices() {
     let (_directory, vault) = sample_vault();
-    write_module(&vault, VOLUME, "m07_moc", ModuleLevel::Adv);
-    assert!(get_scope(&vault, VOLUME).features["tl.clue"].value);
+    write_module(&vault, STORY, "m07_moc", ModuleLevel::Adv);
+    assert!(get_scope(&vault, STORY).features["tl.clue"].value);
     write_module(&vault, STORY, "m02_wiki", ModuleLevel::Off);
-    let blocked = get_scope(&vault, VOLUME);
+    let blocked = get_scope(&vault, STORY);
     assert_eq!(blocked.modules["m07_moc"].value, ModuleLevel::Off);
     assert_eq!(blocked.missing_dependencies["m07_moc"], ["m02_wiki"]);
     assert!(!blocked.features["tl.clue"].value);
     write_module(&vault, STORY, "m02_wiki", ModuleLevel::Basic);
     assert_eq!(
-        get_scope(&vault, VOLUME).modules["m07_moc"].value,
+        get_scope(&vault, STORY).modules["m07_moc"].value,
         ModuleLevel::Adv
     );
 }

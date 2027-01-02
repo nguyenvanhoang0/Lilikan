@@ -6,6 +6,8 @@
   import { t } from "../../i18n/translate";
   import { pageScroller } from "../../shell/scroll-pane";
   import type { ViewState } from "../../shell/view-state";
+  import type { ToolOff } from "../../shell/tool-off";
+  import ToolOffNotice from "../../shell/ToolOffNotice.svelte";
   import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
   import EmptyState from "../../ui/basic/EmptyState.svelte";
   import ErrorState from "../../ui/basic/ErrorState.svelte";
@@ -41,8 +43,8 @@
     items?: readonly MenuItem[];
     // Nơi đang dùng và nguồn của bản sao, nằm dưới đầu hồ sơ.
     scope?: Snippet;
-    // Câu giải thích vì sao lệnh ghi bị mờ, đã qua t().
-    note?: string;
+    // Wiki tắt ở đâu: lệnh ghi mờ, hồ sơ vẫn đọc được (phiếu P-F62).
+    off?: ToolOff;
     // Hàng Tag dưới tên và loại.
     tags?: Snippet;
     // Hồ sơ vừa mở nhận focus vào tiêu đề khi focus không ở phần tử nào.
@@ -74,7 +76,7 @@
     timed = false,
     items,
     scope,
-    note,
+    off,
     tags,
     focusTitle = false,
     editHref,
@@ -198,6 +200,10 @@
   {/if}
 {/snippet}
 
+{#snippet offNotice(place: ToolOff)}
+  <ToolOffNotice off={place} note={t("shell.tool_off.wiki_kept")} />
+{/snippet}
+
 <div class="profile" class:beside bind:this={root}>
   {#if !beside}
     <div class="lead">
@@ -214,10 +220,7 @@
   {:else if situation === "loading"}
     <LoadingState label={t("wiki_browse.loading")} />
   {:else if situation === "off"}
-    <EmptyState
-      title={t("wiki_browse.off.title")}
-      description={t("wiki_browse.off.description")}
-    />
+    {@render offNotice(off ?? { module: "m02_wiki", story: null })}
   {:else if result.kind === "not_found"}
     <EmptyState
       title={t("wiki_browse.not_found.title")}
@@ -272,7 +275,7 @@
     </header>
     {@render lead?.()}
     {@render tags?.()}
-    {#if note}<p class="note" role="note">{note}</p>{/if}
+    {#if off}{@render offNotice(off)}{/if}
     {#if result.archived}<p>{t("wiki_browse.archived")}</p>{/if}
     {@render lines?.()}
     {@render scope?.()}
@@ -463,12 +466,6 @@
   /* Tiêu đề nhận focus để trình đọc màn hình bắt đầu từ đây, không phải chỗ bấm. */
   .title:focus {
     outline: none;
-  }
-
-  .note {
-    color: var(--color-text-muted);
-    font-size: var(--font-size-secondary);
-    line-height: var(--line-height-secondary);
   }
 
   .types {

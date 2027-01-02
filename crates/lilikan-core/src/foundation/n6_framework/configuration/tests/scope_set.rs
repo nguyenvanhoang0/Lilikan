@@ -145,14 +145,21 @@ fn case_4_invalid_requests_never_write() {
         assert_eq!(error.code, "input.invalid", "{key}");
         assert_eq!(error.fields.unwrap()[0].field, field, "{key}");
     };
-    // Hai khóa của P-G69 đặt được ở Truyện, có ca riêng ở `story_settings.rs`. Mọi khóa khác của danh mục, khóa nội bộ, khóa theo máy và khóa lạ, kể cả khi chỉ bỏ giá trị.
+    // Hai khóa của P-G69 đặt được ở Truyện, có ca riêng ở `story_settings.rs`; `lang.loose_drafts` chỉ ở Thư viện, có
+    // ca riêng ở `library_tools.rs`. Mọi khóa khác của danh mục, khóa nội bộ, khóa theo máy và khóa lạ, kể cả khi chỉ bỏ giá trị.
     let catalog = catalog::catalog().unwrap();
     let others = catalog
         .settings
         .scope
         .iter()
         .filter(|(key, _)| {
-            !["lang.default", "ed.quote_style", "lib.first_chapter_no"].contains(&key.as_str())
+            ![
+                "lang.default",
+                "ed.quote_style",
+                "lib.first_chapter_no",
+                "lang.loose_drafts",
+            ]
+            .contains(&key.as_str())
         })
         .map(|(key, setting)| (key.as_str(), setting.default.clone()));
     for (key, value) in others.chain([

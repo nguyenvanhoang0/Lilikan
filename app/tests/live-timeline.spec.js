@@ -5,7 +5,7 @@ import { sampleIpc } from "./support/sample-ipc.js";
 
 const STORY = "00000000-0000-0000-0000-000000000010";
 const CONTEXT = "00000000-0000-0000-0000-000000000011";
-const OFF = "Tính năng này đang tắt ở đây.";
+const OFF = "Timeline đang tắt ở Truyện này. Dữ liệu cũ vẫn giữ. Bật Timeline…";
 const TIMEOUT = "Việc đang chạy mất quá nhiều thời gian. Thử lại sau.";
 
 const ipc = (page) => sampleIpc((run, arg) => page.evaluate(run, arg));
@@ -436,7 +436,10 @@ for (const [name, setup, notice] of [
     await open(page, setup);
     await expect(main(page).getByRole("status")).toHaveText(notice);
     await expect(chapter(page)).toHaveCount(15);
-    await expect(button(main(page), "Cảnh dự kiến")).toBeDisabled();
+    const add = button(main(page), "Cảnh dự kiến");
+    // Công cụ tắt thì không hiện nút ghi; kho chỉ đọc thì nút mờ (P-F62 hàng 12).
+    if (name === "off") await expect(add).toHaveCount(0);
+    else await expect(add).toBeDisabled();
     await expect(button(page, "Lệnh cho cảnh Đêm trước khi đi")).toBeDisabled();
     await expect(button(page, "Công cụ và kiểm tra")).toHaveCount(0);
     await openArcs(page);
@@ -462,7 +465,7 @@ test("the story page hides the link while the feature is off", async ({
       },
     ],
   });
-  await expect(main(page)).toContainText(OFF);
+  await expect(main(page).getByRole("status")).toHaveText(OFF);
   await page.evaluate((story) => {
     globalThis.location.hash = `#/story/${story}`;
   }, STORY);

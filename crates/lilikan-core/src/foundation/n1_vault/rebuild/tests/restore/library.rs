@@ -153,8 +153,8 @@ fn restores_two_stories_and_their_shared_draft() {
         .unwrap();
     fixture.source = capture(&source, &snapshots);
     let defaults = source.read(DbFile::Workspace, received_defaults).unwrap();
-    // Mỗi Truyện: 10 thiết lập (hai khóa của P-G69), 13 quy tắc và 4 tính năng của bộ mặc định (P-C24).
-    assert_eq!(defaults.len(), 54);
+    // Mỗi Truyện: 10 thiết lập (hai khóa của P-G69), 13 quy tắc, 6 tính năng của bộ mặc định (P-C24, P-F62) và tên bộ.
+    assert_eq!(defaults.len(), 60);
     let language_values: BTreeSet<_> = defaults
         .iter()
         .filter(|row| row.key == "lang.default")

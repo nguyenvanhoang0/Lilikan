@@ -9,7 +9,14 @@ use crate::foundation::n2_library::{
 };
 
 const MIX_MODULES: [&str; 4] = ["m01_idea", "m02_wiki", "m03_rel", "m04_tl"];
-const MIX_FEATURES: [&str; 4] = ["idea.quick", "wiki.prof", "wiki.rel", "tl.lin"];
+const MIX_FEATURES: [&str; 6] = [
+    "idea.quick",
+    "idea.review",
+    "wiki.prof",
+    "wiki.rel",
+    "wiki.stat",
+    "tl.lin",
+];
 
 /// Kho mới có phạm vi Thư viện như sau `vault_open`, chưa có lựa chọn cấu hình nào.
 struct NewVault {
@@ -113,7 +120,12 @@ fn assert_mix(scope: &CfgScopeGetRes, source: ScopeSource) {
         assert_eq!(
             scope.modules[code],
             Effective {
-                value: ModuleLevel::Basic,
+                // «Duyệt nhanh, vòng đời» có sẵn nên Ý tưởng ở mức Nâng cao (P-F62 hàng 17).
+                value: if code == "m01_idea" {
+                    ModuleLevel::Adv
+                } else {
+                    ModuleLevel::Basic
+                },
                 source
             }
         );
@@ -204,7 +216,10 @@ fn case_3_module_pinned_off_overrides_mix() {
     assert_eq!(library.modules["m01_idea"].source, ScopeSource::Catalog);
     let story = get_scope(test.vault(), test.story());
     assert_eq!(enabled_modules(&story), ["m01_idea", "m04_tl"]);
-    assert_eq!(enabled_features(&story), ["idea.quick", "tl.lin"]);
+    assert_eq!(
+        enabled_features(&story),
+        ["idea.quick", "idea.review", "tl.lin"]
+    );
 }
 
 // Ca kề bên của ca 3: đặt riêng một tính năng, và thêm một mô-đun ngoài bộ.
@@ -212,21 +227,16 @@ fn case_3_module_pinned_off_overrides_mix() {
 fn case_3_feature_and_extra_module_layer_over_mix() {
     let test = NewVault::new();
     test.change(ModuleChange::Feature {
-        feature_key: "wiki.rel".into(),
+        feature_key: "tl.lin".into(),
         enabled: false.into(),
     });
-    write_module(
-        test.vault(),
-        test.library,
-        "m08_journey",
-        ModuleLevel::Basic,
-    );
+    write_module(test.vault(), test.library, "m09_pub", ModuleLevel::Basic);
     let story = get_scope(test.vault(), test.story());
     assert_eq!(
         enabled_modules(&story),
-        ["m01_idea", "m02_wiki", "m04_tl", "m08_journey"]
+        ["m01_idea", "m02_wiki", "m03_rel", "m09_pub"]
     );
-    assert!(!story.features["wiki.rel"].value);
+    assert!(!story.features["tl.lin"].value);
 }
 
 #[test]

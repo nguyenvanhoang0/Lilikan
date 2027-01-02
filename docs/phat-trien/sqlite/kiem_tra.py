@@ -280,11 +280,22 @@ def kiem_danh_muc(kq, ws):
             kq.kiem(all(f in feat for f in v['tinh_nang']), f'DM {nhom} {ma}: tính năng có trong danh mục')
             kq.kiem(v['kiem_tra'] in ('off', 'record', 'warn', 'confirm'), f'DM {nhom} {ma}: mức kiểm tra')
             kq.kiem(nhom == 'kit_base' or v['nhom'] in dm['kit_pack_group'], f'DM {nhom} {ma}: nhóm gói')
+            # P-F62: bộ bật một tính năng mà thiếu tính năng nó cần thì bấm vào chỉ báo «đang tắt».
+            missing = {need for key in v['tinh_nang'] for need in dm['tinh_nang_can'].get(key, [])} - set(v['tinh_nang'])
+            kq.kiem(not missing, f'DM {nhom} {ma}: đủ tính năng cần có {sorted(missing)}')
+    for key, needed in dm['tinh_nang_can'].items():
+        kq.kiem(key in feat and needed and all(need in feat and need != key for need in needed),
+                f'DM tính năng cần {key}: có trong danh mục')
+    for key, feature in dm['feature'].items():
+        kq.kiem(feature.get('chua_co', True) is True and not (feature['muc'] == 'core' and 'chua_co' in feature),
+                f'DM tính năng {key}: chua_co chỉ nhận true, không đặt ở phần nền')
     moi = dm['kit_new_story']
     kq.kiem(set(moi) == {'base'} and moi['base'] in dm['kit_base'],
             'DM kit_new_story: đúng một khóa base, thuộc kit_base')
     bc = json.load(open(os.path.join(GOC, 'json', 'bo_cong_cu.schema.json')))
     kq.kiem(set(bc['properties']['base']['enum']) == set(dm['kit_base']), 'DM cách viết khớp bo_cong_cu.schema.json')
+    kq.kiem('features' in bc['properties'] and 'features' not in bc['required'],
+            'DM bo_cong_cu.schema.json: danh sách tính năng đã áp, vắng được')
     for pv in ('scope', 'local'):
         for k, v in dm['setting'][pv].items():
             ok = (v['chu'] in phan) and v['kieu'] in ('bool', 'enum', 'string', 'uuid', 'int')

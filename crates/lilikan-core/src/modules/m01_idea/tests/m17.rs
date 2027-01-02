@@ -206,15 +206,16 @@ fn counts_uses_independently_and_keeps_detached_history() {
 #[test]
 fn changes_lifecycle_and_rejects_unknown_or_archived_ideas() {
     // Nghiệm thu P-M17: đọc lại vòng đời và giữ trạng thái trước yêu cầu lỗi.
-    let (_dir, vault, library, _story) = fixture();
-    let idea = create(&vault, library, Some("Vòng đời"), BODY);
+    // Ở Truyện: vòng đời của ý ở Thư viện luôn bật (P-F62 hàng 11).
+    let (_dir, vault, _library, story) = fixture();
+    let idea = create(&vault, story.0, Some("Vòng đời"), BODY);
     assert_eq!(read_idea(&vault, idea).unwrap().lifecycle_code, "new");
     let enable = |enabled: bool| {
         cfg_module_set(
             &vault,
             CfgModuleSetReq {
                 op_id: OpId::new(),
-                target: ScopeTarget::Library(LibraryId(library)),
+                target: ScopeTarget::Story(story),
                 change: ModuleChange::Feature {
                     feature_key: "idea.review".into(),
                     enabled: enabled.into(),
@@ -749,17 +750,17 @@ fn m61_keeps_archived_target() {
 #[test]
 fn m61_checks_use_and_idea_before_writing() {
     // Nghiệm thu P-M61 ca 5: kiểm quyền theo phạm vi của ý.
-    let (_dir, vault, library, story) = fixture();
-    let (idea, _, id) = scene_use(&vault, library, story);
+    let (_dir, vault, _library, story) = fixture();
+    let (idea, _, id) = scene_use(&vault, story.0, story);
     let error = |key| {
         restore_idea_use(&vault, OpId::new(), key, NOW)
             .unwrap_err()
             .code
     };
     let unknown = error(OpId::new().0);
-    set_quick(&vault, ScopeTarget::Library(LibraryId(library)), false);
+    set_quick(&vault, ScopeTarget::Story(story), false);
     assert_eq!(error(id), "module.off");
-    set_quick(&vault, ScopeTarget::Library(LibraryId(library)), true);
+    set_quick(&vault, ScopeTarget::Story(story), true);
     archive_idea(&vault, &operation(idea)).unwrap();
     assert_eq!(error(id), "conflict.state");
     assert_eq!(unknown, "notfound.object");

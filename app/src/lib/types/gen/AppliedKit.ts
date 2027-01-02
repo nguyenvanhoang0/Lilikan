@@ -4,4 +4,8 @@ import type { OpId } from "./OpId";
 /**
  * Cách viết và gói đang áp tại đúng phạm vi hỏi.
  */
-export type AppliedKit = { apply_id: OpId, base: string, packs: Array<string>, };
+export type AppliedKit = { apply_id: OpId, base: string, packs: Array<string>, 
+/**
+ * Tính năng của bộ lúc áp. Rỗng ở lượt áp trước P-F62: bộ đó đọc theo danh mục.
+ */
+features: Array<string> | null, };

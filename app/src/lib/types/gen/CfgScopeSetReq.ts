@@ -8,11 +8,12 @@ import type { JsonValue } from "./serde_json/JsonValue";
  */
 export type CfgScopeSetReq = { op_id: OpId, 
 /**
- * Truyện hoặc Quyển. Chưa nhận Thư viện.
+ * Truyện hoặc Quyển. Thư viện chỉ nhận `lang.loose_drafts`.
  */
 target: ScopeTarget, 
 /**
- * Khóa ở `[setting.scope]`. Nhận `lang.default`; riêng Truyện nhận thêm `ed.quote_style`, `lib.first_chapter_no`.
+ * Khóa ở `[setting.scope]`. Nhận `lang.default`; riêng Truyện nhận thêm `ed.quote_style`, `lib.first_chapter_no`;
+ * riêng Thư viện nhận `lang.loose_drafts`.
  */
 key: string, 
 /**

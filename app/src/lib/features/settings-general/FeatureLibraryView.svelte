@@ -131,6 +131,11 @@
   }
 
   function enable(entry: FeatureEntry): void {
+    // Công tắc của cả Thư viện ở Cài đặt › Công cụ (phiếu P-F62, hàng 12d).
+    if (entry.scope === "library") {
+      app.navigate({ page: "settings", group: "tools", setting: "journey" });
+      return;
+    }
     const target = targetOf(entry);
     openView("toolset", {
       ...(target?.kind === "story"

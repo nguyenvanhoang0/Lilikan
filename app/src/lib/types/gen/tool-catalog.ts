@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/sqlite/danh_muc_ma.toml · SHA-256 2573516c3a983f8deeff228cd4d3d960376c4066e4347edbf3f36be21ce96c0e
+// docs/phat-trien/sqlite/danh_muc_ma.toml · SHA-256 7cc4fc44fe9fd6ab34120c1a99165b2c9382f23478bb92a1d9791d45d93d121b
 
 export const TOOL_CATALOG = {
   "modules": [
@@ -31,12 +31,14 @@ export const TOOL_CATALOG = {
         {
           "key": "wiki.cite",
           "level": "basic",
-          "name": "Nguồn tư liệu, trích dẫn"
+          "name": "Nguồn tư liệu, trích dẫn",
+          "missing": true
         },
         {
           "key": "wiki.canon",
           "level": "adv",
-          "name": "Canon nguồn"
+          "name": "Canon nguồn",
+          "missing": true
         }
       ]
     },
@@ -54,12 +56,14 @@ export const TOOL_CATALOG = {
         {
           "key": "wiki.relx",
           "level": "adv",
-          "name": "Quan hệ nâng cao"
+          "name": "Quan hệ nâng cao",
+          "missing": true
         },
         {
           "key": "wiki.place",
           "level": "adv",
-          "name": "Nơi chốn: cai quản, đường đi"
+          "name": "Nơi chốn: cai quản, đường đi",
+          "missing": true
         },
         {
           "key": "wiki.stat",
@@ -80,17 +84,20 @@ export const TOOL_CATALOG = {
         {
           "key": "tl.multi",
           "level": "adv",
-          "name": "Làn góc nhìn, đa tuyến"
+          "name": "Làn góc nhìn, đa tuyến",
+          "missing": true
         },
         {
           "key": "tl.series",
           "level": "adv",
-          "name": "Xuyên Quyển, phân bổ"
+          "name": "Xuyên Quyển, phân bổ",
+          "missing": true
         },
         {
           "key": "search.scene",
           "level": "adv",
-          "name": "Tìm cảnh"
+          "name": "Tìm cảnh",
+          "missing": true
         }
       ]
     },
@@ -113,12 +120,14 @@ export const TOOL_CATALOG = {
         {
           "key": "tl.calx",
           "level": "adv",
-          "name": "Nhiều lịch, sự kiện lặp"
+          "name": "Nhiều lịch, sự kiện lặp",
+          "missing": true
         },
         {
           "key": "tl.warp",
           "level": "adv",
-          "name": "Thời gian đặc biệt"
+          "name": "Thời gian đặc biệt",
+          "missing": true
         }
       ]
     },
@@ -150,17 +159,20 @@ export const TOOL_CATALOG = {
         {
           "key": "moc.know",
           "level": "adv",
-          "name": "Ai biết, ai tin sai"
+          "name": "Ai biết, ai tin sai",
+          "missing": true
         },
         {
           "key": "tl.clue",
           "level": "adv",
-          "name": "Manh mối và trình tự tiết lộ"
+          "name": "Manh mối và trình tự tiết lộ",
+          "missing": true
         },
         {
           "key": "search.state",
           "level": "adv",
-          "name": "Tìm trạng thái theo mốc"
+          "name": "Tìm trạng thái theo mốc",
+          "missing": true
         }
       ]
     },
@@ -187,7 +199,8 @@ export const TOOL_CATALOG = {
         {
           "key": "jour.sched",
           "level": "adv",
-          "name": "Lịch đăng"
+          "name": "Lịch đăng",
+          "missing": true
         }
       ]
     },
@@ -213,7 +226,8 @@ export const TOOL_CATALOG = {
       "key": "free",
       "name": "Viết tự do",
       "features": [
-        "idea.quick"
+        "idea.quick",
+        "idea.review"
       ]
     },
     {
@@ -221,8 +235,10 @@ export const TOOL_CATALOG = {
       "name": "Kết hợp",
       "features": [
         "idea.quick",
+        "idea.review",
         "wiki.prof",
         "wiki.rel",
+        "wiki.stat",
         "tl.lin"
       ]
     },
@@ -235,6 +251,7 @@ export const TOOL_CATALOG = {
         "wiki.prof",
         "wiki.time",
         "wiki.rel",
+        "wiki.stat",
         "wiki.relx",
         "tl.lin",
         "tl.world",
@@ -256,6 +273,7 @@ export const TOOL_CATALOG = {
         "wiki.prof",
         "wiki.time",
         "wiki.rel",
+        "wiki.stat",
         "wiki.place",
         "tl.lin",
         "tl.world",
@@ -275,6 +293,7 @@ export const TOOL_CATALOG = {
         "wiki.relx",
         "tl.lin",
         "tl.world",
+        "tl.cal",
         "tl.warp",
         "search.state"
       ],
@@ -288,9 +307,12 @@ export const TOOL_CATALOG = {
         "wiki.prop",
         "wiki.time",
         "moc.know",
+        "wiki.rel",
+        "wiki.stat",
         "wiki.relx",
         "tl.lin",
         "tl.world",
+        "tl.cal",
         "tl.clue",
         "search.scene"
       ],
@@ -303,6 +325,7 @@ export const TOOL_CATALOG = {
         "wiki.prof",
         "wiki.time",
         "wiki.rel",
+        "wiki.stat",
         "moc.know",
         "tl.lin"
       ],
@@ -329,6 +352,7 @@ export const TOOL_CATALOG = {
         "wiki.prof",
         "wiki.cite",
         "wiki.rel",
+        "wiki.stat",
         "tl.lin",
         "tl.world",
         "tl.cal",
@@ -343,7 +367,8 @@ export const TOOL_CATALOG = {
         "wiki.prof",
         "wiki.canon",
         "tl.lin",
-        "tl.world"
+        "tl.world",
+        "tl.cal"
       ],
       "group": "genre"
     },
@@ -362,6 +387,7 @@ export const TOOL_CATALOG = {
       "features": [
         "tl.lin",
         "tl.world",
+        "tl.cal",
         "tl.multi",
         "ed.multi",
         "search.scene"

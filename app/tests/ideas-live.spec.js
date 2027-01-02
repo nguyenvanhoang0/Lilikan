@@ -47,10 +47,10 @@ test("captures in a story, edits, tags and restores across reloads", async ({
   expect(await calls(page, "ideaTagList")).toEqual([
     { scope_id: req.scope_id },
   ]);
+  // P-F62 hàng 17: Truyện mới có sẵn vòng đời của ý.
   await expect(
     detail(page).getByRole("combobox", { name: "Vòng đời" }),
-  ).toBeDisabled();
-  await expect(detail(page)).toContainText("tính năng duyệt ý đang tắt");
+  ).toBeEnabled();
   await expect(page.locator("[data-idea-id]").first()).toHaveAttribute(
     "data-idea-id",
     req.op_id,
@@ -262,14 +262,40 @@ test("captures in the selected story and sets review state", async ({
   await page.reload();
   await expect(page.locator("[data-idea-id]")).toContainText("Giữ");
 });
+test("without the idea lifecycle the state stays readable and says why", async ({
+  page,
+}) => {
+  await start(page);
+  await button(page, "Ghi ý").first().click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("combobox", { name: "Nơi chứa" }).click();
+  await page.getByRole("option", { name: "Mùa gió chướng" }).first().click();
+  await dialog.getByLabel("Nội dung").fill(body);
+  await button(dialog, "Ghi ý").click();
+  const [{ scope_id }] = await calls(page, "ideaCreate");
+  // Tác giả tự tắt vòng đời ở Truyện đó.
+  await page.evaluate((story) => {
+    const state = JSON.parse(sessionStorage.getItem("lilikan.sample"));
+    state.tools ??= { rows: {}, received: {}, turns: [] };
+    state.tools.rows[story] = {
+      modules: {},
+      features: { "idea.review": false },
+      kit: null,
+    };
+    sessionStorage.setItem("lilikan.sample", JSON.stringify(state));
+  }, scope_id);
+  await page.reload();
+  await page.locator("[data-idea-id]").first().click();
+  await expect(
+    detail(page).getByRole("combobox", { name: "Vòng đời" }),
+  ).toBeDisabled();
+  await expect(detail(page)).toContainText("tính năng duyệt ý đang tắt");
+});
 test("keeps the draft on module.off and stays when leaving fails", async ({
   page,
 }) => {
   await start(page);
   await capture(page);
-  await expect(
-    detail(page).getByRole("combobox", { name: "Vòng đời" }),
-  ).toBeDisabled();
   await fault(page, { command: "ideaUpdate", code: "module.off" });
   await editor(page).fill("Bản chưa lưu");
   const stay = page.waitForEvent("dialog").then((d) => d.accept());

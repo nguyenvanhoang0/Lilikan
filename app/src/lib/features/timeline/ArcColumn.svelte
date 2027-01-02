@@ -19,6 +19,8 @@
     // Chữ ở ô tìm; nơi dùng xóa khi Arc vừa lưu không khớp.
     query: string;
     writable: boolean;
+    // Timeline chỉ bật ở vài Quyển: cột mờ kèm câu nói vì sao.
+    off?: boolean;
     // Danh sách chỉ hiện thành viên của Arc đang chọn (phiếu P-F27).
     only: boolean;
     ononly: (on: boolean) => void;
@@ -40,6 +42,7 @@
     selected,
     query = $bindable(),
     writable,
+    off = false,
     only,
     ononly,
     type,
@@ -99,6 +102,7 @@
       />
     </span>
   </div>
+  {#if off}<p role="status" data-arcs-off>{t("timeline.off.arcs")}</p>{/if}
   {#if inStory && board.volumes.length > 0}
     <Dropdown
       label={t("timeline.arc.scope")}

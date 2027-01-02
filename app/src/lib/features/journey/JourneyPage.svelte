@@ -11,6 +11,7 @@
   import type { JourOutputDay } from "../../types/gen/JourOutputDay";
   import type { ToastRequest } from "../../shell/toast";
   import type { ViewState } from "../../shell/view-state";
+  import ToolOffNotice from "../../shell/ToolOffNotice.svelte";
   import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
   import Button from "../../ui/basic/Button.svelte";
   import EmptyState from "../../ui/basic/EmptyState.svelte";
@@ -60,7 +61,6 @@
       busy: boolean;
       // Đọc lỗi: câu lỗi và «Thử lại» đứng ở chỗ danh sách, `situation` là `loading`.
       failure?: Snippet;
-      openToolset: () => void;
       // Nhật ký đang tắt ghi ở Thư viện hay ở Truyện này; lối bật lại (phiếu P-F51, phần 2).
       recordingOff: "library" | "story" | null;
       openRecording: () => void;
@@ -371,14 +371,11 @@
   >
     {#snippet panel()}
       {#if situation === "off"}
-        <p role="status">{t("loi.module.off")}</p>
         {#if live}
-          <div class="off">
-            <Button
-              label={t("journey.off.toolset")}
-              onclick={live.openToolset}
-            />
-          </div>
+          <ToolOffNotice
+            off={{ module: "m08_journey", story: null }}
+            note={t("shell.tool_off.data_kept")}
+          />
         {:else}
           <EmptyState
             title={t("journey.off.title")}
@@ -479,10 +476,6 @@
     inset-block-start: var(--space-3);
     inset-inline-end: var(--space-6);
     margin: 0;
-  }
-
-  .off {
-    margin-block-end: var(--space-4);
   }
 
   .navigation {

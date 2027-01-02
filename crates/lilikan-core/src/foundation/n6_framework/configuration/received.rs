@@ -1,12 +1,14 @@
 //! Bộ mặc định đã nhận của Truyện (17 §4.1).
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
 
 use super::{
     ScopeTarget,
     catalog::{Catalog, FeatureTier, catalog},
+    kit::{Kit, current_kit},
+    library_tools::{JOURNEY_FEATURE, LOOSE_DRAFTS},
     module::ModulePreference,
     scope::{
         RulePreference, ScopeSource, Selections, decode, library_id, scope_path, selections_at, set,
@@ -19,6 +21,66 @@ use crate::common::{
 };
 
 pub(super) const DEFAULTS_VERSION: &str = "cfg.defaults_version";
+/// Cách viết, gói và danh sách tính năng của mặc định lúc tạo Truyện. Chỉ để gọi tên và thêm gói; giá trị hiệu lực
+/// vẫn ở các dòng theo khóa của bản chụp.
+const RECEIVED_KIT: &str = "cfg.received_kit";
+
+/// Nội dung bốn cách viết trước P-F62, để gọi tên bộ của Truyện tạo lúc bản chụp chưa lưu tên.
+const KITS_BEFORE_NAMES: [(&str, &[&str]); 4] = [
+    ("free", &["idea.quick"]),
+    ("mix", &["idea.quick", "wiki.prof", "wiki.rel", "tl.lin"]),
+    (
+        "plan",
+        &[
+            "idea.quick",
+            "idea.review",
+            "wiki.prof",
+            "wiki.time",
+            "wiki.rel",
+            "wiki.relx",
+            "tl.lin",
+            "tl.world",
+            "tl.multi",
+            "tl.cal",
+        ],
+    ),
+    ("none", &[]),
+];
+
+/// Bộ Truyện nhận lúc tạo: đã lưu tên, hoặc so các tính năng đã nhận với nội dung cũ của bốn cách viết.
+/// Không khớp bộ nào trả `None`.
+pub(super) fn received_kit(
+    conn: &Connection,
+    story: StoryId,
+    received: &Selections,
+) -> Result<Option<Kit>, AppError> {
+    let stored: Option<String> = conn
+        .query_row(
+            "SELECT value FROM story_received_defaults WHERE story_id = ?1 AND setting_key = ?2",
+            params![story.to_bytes(), RECEIVED_KIT],
+            |row| row.get(0),
+        )
+        .optional()?;
+    if let Some(value) = stored {
+        return decode(&value).map(Some);
+    }
+    let enabled: BTreeSet<&str> = received
+        .features
+        .iter()
+        .filter(|(key, entry)| entry.value && key.as_str() != JOURNEY_FEATURE)
+        .map(|(key, _)| key.as_str())
+        .collect();
+    Ok(KITS_BEFORE_NAMES
+        .iter()
+        .find(|(_, features)| features.iter().copied().collect::<BTreeSet<_>>() == enabled)
+        .map(|(base, features)| Kit {
+            base: (*base).to_owned(),
+            packs: Vec::new(),
+            manual: BTreeMap::new(),
+            policy: None,
+            features: Some(features.iter().map(|key| (*key).to_owned()).collect()),
+        }))
+}
 
 fn defaults_version(conn: &Connection, library: LibraryId) -> Result<i64, AppError> {
     let stored: Option<String> = conn
@@ -160,18 +222,35 @@ impl StoryDefaults {
             values.insert(key, value);
             Ok(())
         };
+        // Công tắc của cả Thư viện không thuộc bộ mặc định cho Truyện mới.
         for (key, entry) in selected.settings {
-            save(key, Ok(entry.value.to_string()))?;
+            if key != LOOSE_DRAFTS {
+                save(key, Ok(entry.value.to_string()))?;
+            }
         }
         for (key, entry) in selected.module_choices {
             save(key, serde_json::to_string(&entry.value.level()))?;
         }
         for (key, entry) in selected.features {
-            save(key, serde_json::to_string(&entry.value))?;
+            if key != JOURNEY_FEATURE {
+                save(key, serde_json::to_string(&entry.value))?;
+            }
         }
         for (key, entry) in selected.rules {
             save(key, serde_json::to_string(&entry.value))?;
         }
+        let kit = match current_kit(tx, library)? {
+            // Phần tự chỉnh và mức kiểm tra đã nằm ở các dòng trên.
+            Some((_, kit)) if kit.features.is_some() => kit,
+            Some((_, kit)) => kit.sealed(catalog)?,
+            None => Kit::for_new_story(catalog).sealed(catalog)?,
+        };
+        let kit = Kit {
+            manual: BTreeMap::new(),
+            policy: None,
+            ..kit
+        };
+        save(RECEIVED_KIT.into(), serde_json::to_string(&kit))?;
         Ok(Self {
             version: defaults_version,
             values,

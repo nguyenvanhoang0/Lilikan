@@ -180,7 +180,7 @@ fn reads_only_the_dictionary_of_the_requested_scope() {
 
 #[test]
 fn disabled_wiki_and_unknown_scope_are_refused() {
-    // Ca 5: tắt Wiki ở Truyện hay Thư viện, kể cả khi không mã nào có trong từ điển.
+    // Ca 5: tắt Wiki ở Truyện, kể cả khi không mã nào có trong từ điển. Wiki của Thư viện luôn bật (P-F62 hàng 11).
     let (_dir, vault) = sample_vault();
     define(&vault, STORY, "rank", "Cấp bậc", ValueKind::Text);
     set_wiki_level(&vault, ScopeTarget::Story(StoryId(STORY)), ModuleLevel::Off);
@@ -189,12 +189,12 @@ fn disabled_wiki_and_unknown_scope_are_refused() {
     for (scope, code, expected) in [
         (STORY, "rank", "contract.provider_off"),
         (STORY, "unknown", "contract.provider_off"),
-        (LIBRARY, "rank", "contract.provider_off"),
         (Uuid::from_u128(0x999), "rank", "notfound.object"),
     ] {
         let error = ask(&vault, scope, &[code]).unwrap_err();
         assert_eq!(error.code, expected, "{scope} {code}");
     }
+    assert_eq!(ask(&vault, LIBRARY, &["rank"]).unwrap().missing, ["rank"]);
 }
 
 #[test]

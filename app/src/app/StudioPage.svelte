@@ -113,7 +113,9 @@
   import { PARAMS } from "../lib/types/gen/params";
   import type { OpId } from "../lib/types/gen/OpId";
   import type { LibraryId } from "../lib/types/gen/LibraryId";
+  import type { ScopeTarget } from "../lib/types/gen/ScopeTarget";
   import type { StoryId } from "../lib/types/gen/StoryId";
+  import type { VolumeId } from "../lib/types/gen/VolumeId";
   import type { Volume } from "../lib/types/gen/Volume";
   import type { VaultJobStatusRes } from "../lib/types/gen/VaultJobStatusRes";
   import BackgroundJob from "../lib/ui/basic/BackgroundJob.svelte";
@@ -590,10 +592,20 @@
     const doc = statusTarget ?? lastWritten;
     return doc ? (places.get(docKey(doc))?.story_id ?? null) : null;
   });
+  // Nơi xét công tắc của bài đang viết: Quyển chứa nó, không thuộc Quyển nào thì Truyện (phiếu P-F62, hàng 5b).
+  const writtenVolume = $derived.by(() => {
+    const doc = statusTarget ?? lastWritten;
+    return doc ? (places.get(docKey(doc))?.volume_id ?? null) : null;
+  });
+  const toolScope = (story: StoryId, volume: VolumeId | null): ScopeTarget =>
+    volume === null
+      ? { kind: "story", id: story }
+      : { kind: "volume", id: volume };
   const tabViews = realFeatureViews("tab");
   // Màn đang tắt với Truyện đó. `null` là chưa đọc xong: chưa có lối mở. Đọc lỗi thì vẫn cho mở, màn tự nói.
   let viewsOff = $state.raw<{
     readonly story: StoryId;
+    readonly volume: VolumeId | null;
     readonly ids: readonly string[];
   } | null>(null);
   // Một kho có một Thư viện, và Soạn thảo dựng lại khi mở kho khác, nên chỉ hỏi ID một lần; đọc lỗi thì hỏi lại.
@@ -613,10 +625,11 @@
   async function isViewOff(
     { feature, featureScope }: FeatureView,
     story: StoryId,
+    volume: VolumeId | null,
   ): Promise<boolean> {
     if (feature === undefined) return false;
     if (featureScope !== "library")
-      return !(await features.isEnabled({ kind: "story", id: story }, feature));
+      return !(await features.isEnabled(toolScope(story, volume), feature));
     const id = await readLibraryId();
     return (
       id !== null &&
@@ -628,14 +641,16 @@
     void current.activeId;
     void paletteMode;
     const story = writtenStory;
+    const volume = writtenVolume;
     if (story === null) return;
     let stopped = false;
     void Promise.all(
-      tabViews.map((view) => isViewOff(view, story).catch(() => false)),
+      tabViews.map((view) => isViewOff(view, story, volume).catch(() => false)),
     ).then((off) => {
       if (!stopped)
         viewsOff = {
           story,
+          volume,
           ids: tabViews.filter((_, index) => off[index]).map(({ id }) => id),
         };
     });
@@ -652,6 +667,7 @@
             (writtenStory === null ||
               (feature !== undefined &&
                 (viewsOff?.story !== writtenStory ||
+                  viewsOff.volume !== writtenVolume ||
                   viewsOff.ids.includes(id)))),
         )
         .map(({ id }) => id),
@@ -1098,19 +1114,21 @@
     return frame ? targetOf(frame) : target;
   });
 
-  // Ray chỉ hiện công cụ đang bật ở Truyện đang viết (phiếu P-F14). Chưa đọc được thì giữ nút: bảng tự nói tính năng
+  // Ray chỉ hiện công cụ đang bật ở Quyển, hay Truyện, của bài đang viết (phiếu P-F14, P-F62). Chưa đọc được thì giữ nút: bảng tự nói tính năng
   // đang tắt.
   const nearStory = $derived(places.get(docKey(near))?.story_id ?? null);
+  const nearVolume = $derived(places.get(docKey(near))?.volume_id ?? null);
   let toolsOff = $state.raw<ReadonlySet<string>>(new Set());
   $effect(() => {
     const id = nearStory;
+    const volume = nearVolume;
     const keys = allTools.flatMap(({ feature }) => (feature ? [feature] : []));
     if (id === null || keys.length === 0) {
       toolsOff = new Set();
       return;
     }
     let active = true;
-    void features.read({ kind: "story", id }, keys).then(
+    void features.read(toolScope(id, volume), keys).then(
       (enabled) => {
         if (active) toolsOff = new Set(keys.filter((key) => !enabled[key]));
       },
@@ -2176,6 +2194,15 @@
     pane?.rename();
   }
 
+  function openToolset() {
+    if (writtenStory === null) return;
+    app.navigate({
+      page: "feature",
+      id: "toolset",
+      params: new URLSearchParams({ story: writtenStory }),
+    });
+  }
+
   const paletteActions: StudioActions = {
     format: (command) => formatEditor?.format.run(command, true),
     findReplace: () => void editPane?.find(true),
@@ -2195,14 +2222,7 @@
       view.place === "tab"
         ? studioTabs?.showView(view.id)
         : onopenview(view.id),
-    openToolset: () => {
-      if (writtenStory !== null)
-        app.navigate({
-          page: "feature",
-          id: "toolset",
-          params: new URLSearchParams({ story: writtenStory }),
-        });
-    },
+    openToolset,
     openGoal: () => outsideFocus(openGoal),
     openPlace: (place) => app.navigate(PLACE_ROUTES[place]),
     openVersions: () => toolRail?.show("versions"),
@@ -2832,6 +2852,10 @@
         leastRoom={LARGE_MIN}
         coverTop={STRIP_HEIGHT}
         onleave={() => studioTabs?.focusWriting(focusedId)}
+        ontoolset={openToolset}
+        toolsetBlocked={writtenStory === null
+          ? t("tool_rail.toolset.blocked")
+          : undefined}
       />{/if}
   </div>
 

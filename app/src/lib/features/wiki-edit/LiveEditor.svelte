@@ -3,6 +3,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { t } from "../../i18n/translate";
+  import ToolOffNotice from "../../shell/ToolOffNotice.svelte";
   import Button from "../../ui/basic/Button.svelte";
   import TextField from "../../ui/basic/TextField.svelte";
   import Dialog from "../../ui/overlay/Dialog.svelte";
@@ -89,10 +90,16 @@
 </script>
 
 {#snippet lead()}
-  {#if off || session.read.archived}
-    <p class="note" role="note">
-      {t(off ? "loi.module.off" : "wiki_edit.live.archived")}
-    </p>
+  {#if off}
+    <ToolOffNotice
+      off={{
+        module: "m02_wiki",
+        story: session.read.shared ? null : session.read.scope_id,
+      }}
+      note={t("shell.tool_off.wiki_kept")}
+    />
+  {:else if session.read.archived}
+    <p class="note" role="note">{t("wiki_edit.live.archived")}</p>
   {/if}
   <div data-summary onfocusout={() => summary.commit()}>
     <TextField

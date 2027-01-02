@@ -43,6 +43,8 @@ def generate_tool_catalog(catalog: dict) -> str:
                 "requires": requires.get(module, []),
                 "features": [
                     {"key": key, "level": feature["muc"], "name": feature["ten"]}
+                    # Bản này chưa có màn hay lệnh nào cho tính năng (P-F62).
+                    | ({"missing": True} if feature.get("chua_co") else {})
                     for key, feature in catalog["feature"].items()
                     if feature["chu"] == module
                 ],

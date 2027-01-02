@@ -110,8 +110,8 @@ Viết tiên hiệp, chọn gói «Tiên hiệp»: danh sách ghi gói này thê
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
@@ -126,4 +126,26 @@ Làm chính các tính năng còn thiếu.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc:** 6/6.
+- **Phần chính:** công cụ của Thư viện tách khỏi mặc định cho Truyện mới (`library_tools.rs`); dấu `chua_co` trong danh mục, màn chỉ tính phần đã có; khối chung `ToolOffNotice` và `tool-off.ts`; quay lại đúng liên kết (`return-focus.ts`); nhóm Công cụ ở Cài đặt (`SettingsTools.svelte`).
+- **Hàng 17, 18:** Truyện đang theo tên bộ nhận nội dung mới của bộ; mục tác giả tự tắt vẫn tắt. Ý tưởng ghi «Nâng cao» cho Truyện mới.
+- **Hàng 20:** tên bộ Truyện nhận lúc tạo nằm ở `story_received_defaults`, khóa `cfg.received_kit`.
+- **Hàng 9b:** lõi từ chối cả lượt ghi Hành trình viết ở Truyện, Quyển bằng `input.invalid`.
+- **Đổi kỳ vọng ca cũ:**
+  - Phiếu cho phép: `configuration/tests.rs`, `tests/kits.rs`, `tools.rs`, `new_story.rs`, `new_story/reuse.rs`, `scope_set.rs`; `rebuild/tests/restore/library.rs`; `src-tauri/src/tests/configuration.rs`; `cfg_tools_cases.json`.
+  - Ngoài danh sách, vì bốn công cụ luôn bật ở Thư viện nên ca phải tắt ở Truyện: năm ca `n5_search`; hai ca `m17.rs`, một ca `tests.rs` của M1; một ca `attribute_definitions.rs` của M2. Ba ca của `src-tauri` ghi Hành trình viết ở Thư viện: `activity.rs`, `journal.rs`, `story_archive.rs`.
+- **Ngoài phạm vi:** `app/router.ts`, `app/return-focus.ts`, `app/SettingsTools.svelte` (luật ranh giới không cho đặt ở `settings-general/`), `shell/registry.ts`, `shell/FeatureFrame.svelte` (nút về ghi tên nơi sẽ về), `lib/i18n/vi.json`.
+- **Còn mở:** Thuật ngữ, Lịch, Tiến độ, Dữ kiện theo mốc, chỗ dùng hồ sơ ở Wiki nằm ngoài phạm vi nên còn câu báo tắt riêng. Cần một phiếu nối vào khối chung.
+- **Câu hỏi:** tên khóa `cfg.received_kit` có giữ không? Lượt «Về Cơ bản» trước phiếu này để lại dòng tắt không phân biệt được với mục tác giả tự tắt, nên giữ nguyên; có cần gỡ không?
+- **Người kiểm (Windows):** xem hình; mọi chỗ ở [nợ hình](../phat-trien/no-hinh/P-F62.md).
+- **Kiểm:** @@KIEM@@
+- **Tiêu hao:** một phiên.
+
+**Chỗ lệch bản sao**
+
+| Khối | Bản sao | Mã | Vì sao |
+|---|---|---|---|
+| A22 mục 1, dải «Gắn cảnh cần Timeline Nâng cao» | có | bỏ | hàng 12e: Cơ bản đã đủ |
+| A22 mục 2, Cài đặt | không có nhóm Công cụ | có | chủ dự án 30/12 21:22 |
+| A10, Cách viết | vòng đời của ý không bật sẵn | bật ở ba cách viết | hàng 17 |
+| A22, hàng Hành trình viết ở Truyện | công tắc | khóa, kèm nút bật cho cả Thư viện | hàng 9b |

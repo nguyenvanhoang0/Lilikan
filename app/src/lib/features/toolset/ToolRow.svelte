@@ -6,10 +6,10 @@
   import SegmentedControl from "../../ui/basic/SegmentedControl.svelte";
   import Switch from "../../ui/basic/Switch.svelte";
   import { MODULE_ICONS } from "./icons";
-  import { modeName, moduleName, moduleNames } from "./labels";
+  import { featureNames, modeName, moduleName, moduleNames } from "./labels";
   import type { ToolModule } from "./catalog";
   import {
-    hasAdvanced,
+    advancedPart,
     type Level,
     type ToolEdit,
     type ToolState,
@@ -26,6 +26,9 @@
     pending?: Level;
     readOnly: boolean;
     marked: boolean;
+    // Công cụ không có lựa chọn riêng ở phạm vi này: theo cả Truyện hay cả Thư viện, kèm lối tới nơi đổi được.
+    follows?: "story" | "library";
+    onfollow?: () => void;
     onedit: (edit: ToolEdit) => void;
   }
 
@@ -37,16 +40,31 @@
     pending,
     readOnly,
     marked,
+    follows,
+    onfollow,
     onedit,
   }: Props = $props();
 
   const id = $props.id();
   const name = $derived(moduleName(module.id));
-  const advanced = $derived(hasAdvanced(module));
+  const advanced = $derived(advancedPart(module));
   const levels = $derived([
     { value: "basic" as const, label: modeName("basic") },
-    { value: "adv" as const, label: modeName("adv"), disabled: !advanced },
+    {
+      value: "adv" as const,
+      label: modeName("adv"),
+      disabled: advanced !== "ready",
+    },
   ]);
+  const limit = $derived(
+    advanced === "ready"
+      ? undefined
+      : t(
+          advanced === "none"
+            ? "toolset.row.basic_only"
+            : "toolset.row.adv_waiting",
+        ),
+  );
 </script>
 
 <li
@@ -64,7 +82,9 @@
   <div class="text">
     <p class="name">
       <b id={`${id}-name`}>{name}</b>
-      {#if different !== undefined}
+      {#if follows}
+        <span class="tag">{t(`toolset.row.by_${follows}`)}</span>
+      {:else if different !== undefined}
         <span class="tag" class:different>
           {t(different ? "toolset.row.different" : "toolset.row.same")}
         </span>
@@ -80,39 +100,62 @@
         )}
       {:else}
         {t(`toolset.description.${module.id}`)}
-        {#if !advanced}{t("toolset.row.basic_only")}{/if}
+        {#if limit}{limit}{/if}
       {/if}
     </p>
+    {#if state.waiting.length > 0}
+      <p class="description" data-waiting>
+        {t("toolset.row.waiting", { names: featureNames(state.waiting) })}
+      </p>
+    {/if}
   </div>
-  <fieldset disabled={readOnly}>
-    {#if own}
+  {#if follows}
+    <div class="follows">
+      <span data-mode>{modeName(state.mode)}</span>
       <Button
         label={t(
-          different === undefined ? "toolset.row.reset" : "toolset.row.follow",
+          follows === "story"
+            ? "toolset.row.by_story_open"
+            : state.mode === "off"
+              ? "toolset.row.by_library_off"
+              : "toolset.row.by_library_on",
         )}
-        onclick={() => onedit({ kind: "reset", module: module.id })}
+        onclick={() => onfollow?.()}
       />
-    {/if}
-    {#if state.mode !== "off"}
-      <span title={advanced ? undefined : t("toolset.row.basic_only")}>
-        <SegmentedControl
-          label={t("toolset.row.level", { name })}
-          options={levels}
-          value={pending ?? state.mode}
-          onchange={(level: Level) =>
-            onedit({ kind: "level", module: module.id, level })}
+    </div>
+  {:else}
+    <fieldset disabled={readOnly}>
+      {#if own}
+        <Button
+          label={t(
+            different === undefined
+              ? "toolset.row.reset"
+              : "toolset.row.follow",
+          )}
+          onclick={() => onedit({ kind: "reset", module: module.id })}
         />
-      </span>
-    {/if}
-    <Switch
-      label={name}
-      hideLabel
-      bind:checked={
-        () => state.mode !== "off",
-        (on) => onedit({ kind: "switch", module: module.id, on })
-      }
-    />
-  </fieldset>
+      {/if}
+      {#if state.mode !== "off"}
+        <span title={limit}>
+          <SegmentedControl
+            label={t("toolset.row.level", { name })}
+            options={levels}
+            value={pending ?? state.mode}
+            onchange={(level: Level) =>
+              onedit({ kind: "level", module: module.id, level })}
+          />
+        </span>
+      {/if}
+      <Switch
+        label={name}
+        hideLabel
+        bind:checked={
+          () => state.mode !== "off",
+          (on) => onedit({ kind: "switch", module: module.id, on })
+        }
+      />
+    </fieldset>
+  {/if}
 </li>
 
 <style>
@@ -215,6 +258,18 @@
     border-radius: var(--radius-pill);
     background: var(--color-warm);
     content: "";
+  }
+
+  .follows {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-2) var(--space-3);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-secondary);
+    line-height: var(--line-height-secondary);
   }
 
   fieldset {

@@ -8,6 +8,7 @@ pub(super) fn kit(base: &str, packs: &[&str]) -> Kit {
         packs: packs.iter().map(|pack| (*pack).to_owned()).collect(),
         manual: BTreeMap::new(),
         policy: None,
+        features: None,
     }
 }
 
@@ -166,39 +167,39 @@ pub(super) fn apply(vault: &Vault, target: ScopeTarget, kit: Kit) -> OpId {
 #[test]
 fn review_c02_2_pinned_feature_survives_kit_pack_removal() {
     let (_directory, vault) = sample_vault();
-    apply(&vault, STORY, kit("free", &["life"]));
+    apply(&vault, STORY, kit("free", &["serial"]));
     cfg_module_set(
         &vault,
         CfgModuleSetReq {
             op_id: OpId::new(),
             target: STORY,
             change: ModuleChange::Feature {
-                feature_key: "jour.goal".into(),
+                feature_key: "lib.pub".into(),
                 enabled: true.into(),
             },
         },
         10,
     )
     .unwrap();
-    assert!(get_scope(&vault, STORY).features["jour.goal"].value);
+    assert!(get_scope(&vault, STORY).features["lib.pub"].value);
     apply(&vault, STORY, kit("free", &[]));
     let scope = get_scope(&vault, STORY);
-    assert_eq!(scope.modules["m08_journey"].value, ModuleLevel::Basic);
-    assert!(scope.features["jour.goal"].value);
-    write_module(&vault, STORY, "m08_journey", ModuleLevel::Off);
-    assert!(!get_scope(&vault, STORY).features["jour.goal"].value);
+    assert_eq!(scope.modules["m09_pub"].value, ModuleLevel::Basic);
+    assert!(scope.features["lib.pub"].value);
+    write_module(&vault, STORY, "m09_pub", ModuleLevel::Off);
+    assert!(!get_scope(&vault, STORY).features["lib.pub"].value);
 }
 
 #[test]
 fn review_c02_3_volume_kit_keeps_unrelated_story_keys() {
     let (_directory, vault) = sample_vault();
     apply(&vault, STORY, kit("free", &[]));
-    write_module(&vault, STORY, "m08_journey", ModuleLevel::Basic);
+    write_module(&vault, STORY, "m09_pub", ModuleLevel::Basic);
     let before = get_scope(&vault, VOLUME);
     let apply_id = apply(&vault, VOLUME, kit("free", &["pov"]));
     let volume = get_scope(&vault, VOLUME);
-    assert_eq!(volume.modules["m08_journey"], before.modules["m08_journey"]);
-    assert_eq!(volume.features["jour.goal"], before.features["jour.goal"]);
+    assert_eq!(volume.modules["m09_pub"], before.modules["m09_pub"]);
+    assert_eq!(volume.features["lib.pub"], before.features["lib.pub"]);
     assert!(volume.features["tl.multi"].value);
     assert!(!get_scope(&vault, STORY).features["tl.multi"].value);
     cfg_kit_apply(
@@ -273,7 +274,7 @@ fn pinned_feature_still_requires_its_module_dependencies() {
         &vault,
         CfgModuleSetReq {
             op_id: OpId::new(),
-            target: VOLUME,
+            target: STORY,
             change: ModuleChange::Feature {
                 feature_key: "tl.clue".into(),
                 enabled: true.into(),
@@ -282,17 +283,17 @@ fn pinned_feature_still_requires_its_module_dependencies() {
         10,
     )
     .unwrap();
-    let scope = get_scope(&vault, VOLUME);
+    let scope = get_scope(&vault, STORY);
     assert!(!scope.features["tl.clue"].value);
     assert_eq!(scope.missing_dependencies["m07_moc"], ["m02_wiki"]);
     write_module(&vault, STORY, "m02_wiki", ModuleLevel::Basic);
-    assert!(get_scope(&vault, VOLUME).features["tl.clue"].value);
+    assert!(get_scope(&vault, STORY).features["tl.clue"].value);
 }
 
 #[test]
 fn active_kit_follows_history_link_when_rowids_are_reordered() {
     let (_directory, vault) = sample_vault();
-    let first = apply(&vault, STORY, kit("free", &["life"]));
+    let first = apply(&vault, STORY, kit("free", &["serial"]));
     let second = apply(&vault, STORY, kit("free", &[]));
     vault
         .write(DbFile::Workspace, |tx| {
@@ -304,7 +305,7 @@ fn active_kit_follows_history_link_when_rowids_are_reordered() {
             Ok(())
         })
         .unwrap();
-    assert!(!get_scope(&vault, STORY).features["jour.goal"].value);
+    assert!(!get_scope(&vault, STORY).features["lib.pub"].value);
     cfg_kit_apply(
         &vault,
         CfgKitApplyReq {
@@ -315,7 +316,7 @@ fn active_kit_follows_history_link_when_rowids_are_reordered() {
         10,
     )
     .unwrap();
-    assert!(get_scope(&vault, STORY).features["jour.goal"].value);
+    assert!(get_scope(&vault, STORY).features["lib.pub"].value);
     cfg_kit_apply(
         &vault,
         CfgKitApplyReq {
@@ -349,7 +350,7 @@ fn review_c02_5_volume_pack_does_not_enable_unselected_features() {
 #[test]
 fn review_c02_5_pinned_feature_does_not_enable_its_sibling_after_pack_removal() {
     let (_directory, vault) = sample_vault();
-    apply(&vault, STORY, kit("free", &["life"]));
+    apply(&vault, STORY, kit("free", &["serial"]));
     cfg_module_set(
         &vault,
         CfgModuleSetReq {
@@ -531,7 +532,7 @@ fn review_c02_defaults_version_tracks_changes_and_kit_undo() {
         request(
             OpId::new(),
             KitAction::Preview {
-                kit: kit("free", &["life"]),
+                kit: kit("free", &["serial"]),
             },
         ),
         9,
@@ -545,7 +546,7 @@ fn review_c02_defaults_version_tracks_changes_and_kit_undo() {
             request(
                 first,
                 KitAction::Apply {
-                    kit: kit("free", &["life"]),
+                    kit: kit("free", &["serial"]),
                 },
             ),
             9,
@@ -553,7 +554,7 @@ fn review_c02_defaults_version_tracks_changes_and_kit_undo() {
         .unwrap();
     }
     assert_eq!(library_defaults_counter(&vault), Some(1));
-    let same = apply(&vault, LIBRARY, kit("free", &["life"]));
+    let same = apply(&vault, LIBRARY, kit("free", &["serial"]));
     assert_eq!(library_defaults_counter(&vault), Some(1));
 
     cfg_kit_apply(
@@ -593,7 +594,8 @@ fn review_c02_6_module_choice_matrix() {
     }
     use ModuleRow::*;
 
-    for target in [STORY, VOLUME] {
+    // Lịch chạy theo cả Truyện nên không còn lựa chọn ở Quyển (P-F62 hàng 9).
+    for target in [STORY] {
         for row in [SuggestedOff, SuggestedBasic, PinnedOff, Inherit] {
             let (_directory, vault) = sample_vault();
             match row {

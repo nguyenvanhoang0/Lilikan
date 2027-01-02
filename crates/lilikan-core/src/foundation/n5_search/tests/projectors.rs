@@ -21,9 +21,7 @@ use crate::foundation::{
         core_events::CoreEvent,
         storage::{DbFile, Vault},
     },
-    n6_framework::configuration::{
-        CfgModuleSetReq, ModuleChange, ModuleLevel, ScopeTarget, cfg_module_set,
-    },
+    n6_framework::configuration::{CfgModuleSetReq, ModuleChange, ModuleLevel, cfg_module_set},
 };
 
 use super::super::index::{consumer_state, read_index_meta};
@@ -141,7 +139,7 @@ fn registered_enabled_module_projects_each_target_once() {
 // Ca 10 · Đỏ trên mã cũ: kết quả rỗng đúng, nhưng Index thiếu mục phải giữ.
 #[test]
 fn registered_disabled_module_is_indexed_but_hidden() {
-    let workspace = Workspace::new();
+    let workspace = Workspace::in_story();
     let (index, _) = notes_index(&workspace, false);
     update_search_index(&index, BATCH_LIMIT, NOW).unwrap();
     set_level(&workspace, ModuleLevel::Off);
@@ -235,7 +233,7 @@ fn review_round_one_keeps_failed_event_pending_on_foreign_index() {
 // Nghiệm thu P-C11 B2: Sổ thiếu bộ chiếu đã chốt không có quyền dịch con trỏ chung.
 #[test]
 fn review_round_one_rejects_a_different_registry_for_the_same_vault() {
-    let workspace = Workspace::new();
+    let workspace = Workspace::in_story();
     let (index, notes) = notes_index(&workspace, false);
     set_level(&workspace, ModuleLevel::Off);
     update_search_index(&index, BATCH_LIMIT, NOW).unwrap();
@@ -259,14 +257,15 @@ fn review_round_one_rejects_a_different_registry_for_the_same_vault() {
 // Nghiệm thu P-C11 ca 9b: Sổ tồn tại tới khi handle Vault cuối cùng đóng.
 #[test]
 fn review_round_two_keeps_registry_until_the_last_vault_handle_closes() {
-    let mut workspace = Workspace::new();
+    let mut workspace = Workspace::in_story();
     let (index, notes) = notes_index(&workspace, false);
     set_level(&workspace, ModuleLevel::Off);
     update_search_index(&index, BATCH_LIMIT, NOW).unwrap();
-    assert_eq!(workspace.cursor(), 1);
+    let before = event_head(workspace.vault());
+    assert_eq!(workspace.cursor(), before);
     let target = Uuid::new_v4();
     seed_note(&workspace, target, "ghi chú còn chờ");
-    assert_eq!(event_head(workspace.vault()), 2);
+    assert_eq!(event_head(workspace.vault()), before + 1);
 
     let retained = Vault::open(workspace.directory.join(".")).unwrap();
     drop(index);
@@ -280,13 +279,13 @@ fn review_round_two_keeps_registry_until_the_last_vault_handle_closes() {
             notes.visits.load(Ordering::Relaxed),
             stored_notes(&workspace, target)
         ),
-        (1, 0, 0),
+        (before, 0, 0),
     );
     assert_eq!(wrong.unwrap_err().code, "conflict.state");
 
     let recovered = SearchIndex::for_vault(workspace.vault()).unwrap();
     run(&recovered).unwrap();
-    assert_eq!(workspace.cursor(), 2);
+    assert_eq!(workspace.cursor(), before + 1);
     assert_eq!(notes.visits.load(Ordering::Relaxed), 1);
     assert_eq!(stored_notes(&workspace, target), 1);
     assert!(workspace.query("ghi chú còn chờ").is_empty());
@@ -519,7 +518,7 @@ fn set_level(workspace: &Workspace, level: ModuleLevel) {
         workspace.vault(),
         CfgModuleSetReq {
             op_id: OpId::new(),
-            target: ScopeTarget::Library(workspace.library),
+            target: workspace.tools,
             change: ModuleChange::Module {
                 module_code: "m02_wiki".into(),
                 level: level.into(),

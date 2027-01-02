@@ -6,6 +6,7 @@
   import { t } from "../../i18n/translate";
   import type { FeatureViewProps } from "../../shell/registry";
   import { showToast } from "../../shell/toast";
+  import ToolOffNotice from "../../shell/ToolOffNotice.svelte";
   import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
   import type { WikiTypeEntry } from "../../types/gen/WikiTypeEntry";
   import Button from "../../ui/basic/Button.svelte";
@@ -384,7 +385,13 @@
       {/if}
     </div>
     {#if wikiOff}
-      <NoticeBand tone="warn" message={t("loi.module.off")} />
+      <ToolOffNotice
+        off={{
+          module: "m02_wiki",
+          story: scope === choices.libraryId ? null : scope,
+        }}
+        note={t("shell.tool_off.wiki_kept")}
+      />
     {:else if same}
       <NoticeBand tone="warn" message={same.message} actions={sameActions} />
     {/if}

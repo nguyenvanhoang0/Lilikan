@@ -5,6 +5,7 @@
 <script lang="ts">
   import IconTipLayer from "../lib/ui/overlay/IconTipLayer.svelte";
   import { provideGoalOnStatusBar } from "../lib/features/journey/goal-request.svelte";
+  import { SvelteMap } from "svelte/reactivity";
   import { onMount, tick, untrack, type Snippet } from "svelte";
   import {
     askedDiscards,
@@ -160,6 +161,7 @@
   import LeaveQuestion from "./LeaveQuestion.svelte";
   import Navbar from "./Navbar.svelte";
   import { placeName } from "./place-name";
+  import { ReturnFocus } from "./return-focus";
   import { rememberPageScroll, type PageScroll } from "./page-scroll";
   import {
     navigate,
@@ -218,6 +220,7 @@
     rememberPress,
     scrollByKey,
   } from "../lib/shell/scroll-pane";
+  import SettingsTools from "./SettingsTools.svelte";
   import Toast from "../lib/shell/Toast.svelte";
   import { currentToast, dismissToast, showToast } from "../lib/shell/toast";
 
@@ -713,8 +716,23 @@
     writingPlace.visit(place.target);
   }
 
+  // Bộ công cụ, Thư viện chức năng và Cài đặt › Công cụ là nơi ghé qua: quay lại thì đứng ở liên kết đã mở chúng.
+  const returnFocus = new ReturnFocus();
+  // Tên các nơi đã rời, theo địa chỉ, cho nút về của màn đăng ký.
+  const leftNames = new SvelteMap<string, string>();
   // Các nơi đã đi qua để tới trang đang xem, gần nhất trước; trang thường là điểm đầu nên không có.
   let trail = $state.raw<readonly Route[]>([]);
+  // Bài đang viết ghi «Chương 12», đọc được sau khi rời Soạn thảo.
+  const backTo = $derived.by(() => {
+    const from = trail[0];
+    if (!from) return undefined;
+    const { address, name } = writingPlace;
+    return (
+      (from.page === "studio" && address && sameDoc(address, from.target)
+        ? name?.short
+        : undefined) ?? leftNames.get(routeHref(from))
+    );
+  });
   const inFeature = $derived(route.page === "feature");
   const storyViews = realFeatureViews("story");
   // Đổi tab đổi tuyến nhưng không đổi Truyện, nên cờ chỉ đọc lại khi vào trang hay khi có màn báo (phiếu P-F18).
@@ -1463,10 +1481,15 @@
       docHref(aidOpening.target) !== routeHref(next)
     )
       aidOpening = null;
+    const leaving = route;
+    const leavingName = placeName(leaving, pagePlace);
+    if (leavingName) leftNames.set(routeHref(leaving), leavingName);
+    returnFocus.leave(leaving, next, pane);
     if (next.page === "studio") visitStudio(next);
     else if (route.page === "studio") void layoutKeeper.flush();
     route = next;
     routeVersion += 1;
+    void tick().then(() => returnFocus.arrive(leaving, next, pane));
     startupResume =
       cardResume &&
       samePlace(next, { page: "studio", target: cardResume.target })
@@ -2390,6 +2413,15 @@
                 params: new URLSearchParams(),
               })}
           >
+            {#snippet tools(disabled: boolean, setting: string | undefined)}
+              <SettingsTools
+                {disabled}
+                setting={setting ??
+                  (route.page === "settings" && !returnFocus.remembers(route)
+                    ? route.setting
+                    : undefined)}
+              />
+            {/snippet}
             {#snippet write(disabled: boolean)}
               <LiveWritingSettings
                 values={appearance}
@@ -2748,6 +2780,13 @@
       storyId={route.storyId}
       volumeId={route.volumeId}
       storyHref={storyHref(route.storyId)}
+      timelineHref={routeHref({
+        page: "feature",
+        id: "timeline",
+        params: new URLSearchParams({ story: route.storyId }),
+      })}
+      timelineEnabled={(id: VolumeId) =>
+        scopeFeatures.isEnabled({ kind: "volume", id }, "tl.lin")}
       {docHref}
       {openDoc}
       newDraft={(home: DraftHome) => void newDraft(home)}
@@ -2835,6 +2874,7 @@
           {params}
           listHref={routeHref({ page: "feature_list" })}
           onback={() => navigate(trail[0] ?? { page: "library" })}
+          {backTo}
           onopendoc={(
             target: DocTarget,
             scene: OpenedScene | null,

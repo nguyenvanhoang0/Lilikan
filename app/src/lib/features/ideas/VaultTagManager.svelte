@@ -4,6 +4,7 @@
   import { appCommands } from "../../bridge/app-commands";
   import { isAppError } from "../../bridge/gen/commands";
   import { t } from "../../i18n/translate";
+  import { toolOffText } from "../../shell/tool-off";
   import type { OpId } from "../../types/gen/OpId";
   import type { StoryId } from "../../types/gen/StoryId";
   import type { LibraryId } from "../../types/gen/LibraryId";
@@ -69,7 +70,11 @@
       if (current !== generation) return;
       tags = res.tags.map((tag) => ({ ...tag, scope_id }));
       enabled = on;
-      if (!on) problem = t("loi.module.off");
+      if (!on)
+        problem = toolOffText({
+          module: "m01_idea",
+          story: scope_id === library ? null : scope_id,
+        });
     } catch (error) {
       if (current !== generation) return;
       tags = [];

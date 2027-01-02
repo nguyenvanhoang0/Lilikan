@@ -96,7 +96,7 @@ fn p_c13_stale_analyzer_does_not_reuse_wiki_postings() {
 // Nghiệm thu P-C13 ca 7: dựng cả nguồn Wiki tắt rồi lọc tại lúc truy vấn.
 #[test]
 fn p_c13_rebuilds_disabled_wiki_without_retained_events() {
-    let workspace = Workspace::new();
+    let workspace = Workspace::in_story();
     let (index, _) = notes_index(&workspace, false);
     set_level(&workspace, ModuleLevel::Off);
     let target = Uuid::new_v4();

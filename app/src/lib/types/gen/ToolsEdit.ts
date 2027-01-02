@@ -4,4 +4,12 @@ import type { ModuleLevel } from "./ModuleLevel";
 /**
  * Một lần bấm của tác giả ở màn Bộ công cụ.
  */
-export type ToolsEdit = { "kind": "switch", module: string, on: boolean, } | { "kind": "level", module: string, level: ModuleLevel, } | { "kind": "reset", module: string, } | { "kind": "kit", base: string, packs: Array<string>, };
+export type ToolsEdit = { "kind": "switch", module: string, on: boolean, } | { "kind": "level", module: string, level: ModuleLevel, } | { "kind": "reset", module: string, } | { "kind": "kit", base: string, packs: Array<string>, 
+/**
+ * Truyện chưa áp bộ nào: giữ phần đang có từ mặc định lúc tạo, chỉ thêm phần của bộ này.
+ */
+keep_received?: boolean, 
+/**
+ * Bật luôn Hành trình viết cho cả Thư viện, trong cùng một giao dịch và một Hoàn tác.
+ */
+library_journey?: boolean, };

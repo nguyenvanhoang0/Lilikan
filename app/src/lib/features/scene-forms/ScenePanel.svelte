@@ -6,6 +6,8 @@
   import { t } from "../../i18n/translate";
   import type { OpId } from "../../types/gen/OpId";
   import type { ViewState } from "../../shell/view-state";
+  import type { ToolOff } from "../../shell/tool-off";
+  import ToolOffNotice from "../../shell/ToolOffNotice.svelte";
   import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
   import Button from "../../ui/basic/Button.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
@@ -29,6 +31,8 @@
     problem?: Snippet;
     scenes: readonly SceneItem[];
     situation: ViewState;
+    // Timeline tắt ở đâu, khi `situation` là "off".
+    off?: ToolOff;
     // Hàng đang được tô: ID cảnh hoặc `gap_id`.
     picked: string | null;
     // Các dải đoạn chưa thuộc cảnh nào.
@@ -68,6 +72,7 @@
     problem,
     scenes,
     situation,
+    off = { module: "m04_tl", story: null },
     picked,
     gaps = [],
     paragraphCount,
@@ -97,7 +102,8 @@
   const planCount = $derived(
     shown.filter((scene) => scene.passage === null).length,
   );
-  const rows = $derived(columnRows(shown, gaps));
+  // Công cụ tắt thì chỉ còn cảnh đã có để xem, không nhắc đoạn chưa gắn.
+  const rows = $derived(columnRows(shown, situation === "off" ? [] : gaps));
   const writable = $derived(canWrite(situation) && situation !== "off");
   const written = $derived(shown.length - planCount);
   // Chưa biết Chương có mấy cảnh thì không nói số cảnh.
@@ -178,7 +184,10 @@
   <div class="scroll" data-scene-scroll>
     {#if showNotice}<ViewStateNotice state={situation} />{/if}
     {#if situation === "off"}
-      <p class="message" role="status">{t("loi.module.off")}</p>
+      <ToolOffNotice
+        {off}
+        note={shown.length > 0 ? t("shell.tool_off.data_kept") : undefined}
+      />
     {:else if place.kind === "draft"}
       <p class="message">{t("scene_forms.draft")}</p>
     {/if}
@@ -203,16 +212,16 @@
             />
           </div>
         {/if}
-        <Button
-          label={t("scene_forms.panel.add_plan")}
-          icon={plus}
-          disabled={!writable || unread}
-          {busy}
-          onclick={() =>
-            onaddplan(
-              t("scene_forms.panel.plan_name", { number: planCount + 1 }),
-            )}
-        />
+        {#if situation !== "off"}<Button
+            label={t("scene_forms.panel.add_plan")}
+            icon={plus}
+            disabled={!writable || unread}
+            {busy}
+            onclick={() =>
+              onaddplan(
+                t("scene_forms.panel.plan_name", { number: planCount + 1 }),
+              )}
+          />{/if}
       </div>
       {#if chapter && summary}
         <p class="counts" data-scene-counts>{summary}</p>
@@ -235,7 +244,7 @@
       {:else}
         {#if place.kind === "no_chapter"}
           <p class="message">{t("scene_forms.no_chapter")}</p>
-        {:else if shown.length === 0}
+        {:else if shown.length === 0 && situation !== "off"}
           <p class="message">{t("scene_forms.panel.empty")}</p>
         {/if}
         {#if rows.length > 0}
@@ -258,7 +267,7 @@
                       passage: passageLabel(gap.passage),
                     })}
                   </button>
-                  {#if oncreate}
+                  {#if oncreate && situation !== "off"}
                     <span class="gap-create">
                       <Button
                         label={t("scene_forms.panel.gap_create")}
