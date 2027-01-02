@@ -139,4 +139,13 @@ Gộp bài viết của mục (P-K09).
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 10/10. Đọc thêm `lifecycle/preview.rs`, `lifecycle/purge.rs`, `citations/reader.rs`, `value.rs`, `definition.rs`, `package/copies.rs`, `package/load.rs` vì nhật ký gộp đi qua các chỗ đó.
+- **Cách làm.** Gộp **chép** trường sang hồ sơ giữ lại, hàng của hồ sơ cũ ở yên. `moved_links.profile` nhớ hàng nào sang hàng nào, trường đã tạo, loại đã thêm; `field_choices` là `{"choices": […]}`; `dropped` giữ giá trị không được chọn của cả hai bên. Nhật ký cũ vẫn hoàn tác.
+- **Chạm ngoài Phạm vi, phiếu cần mới làm được:** `contracts/profile_merge.rs` (loại sau khi gộp cho xem trước, `uses_field`, loại mục `self_field`); `m03_rel/direct/merge/survey.rs` (đếm kỹ năng theo loại đã gộp); `m07_facts/merge.rs` (không gỡ trường đang có dữ kiện); `ui/overlay/Dropdown.svelte`, `choice.ts` (lựa chọn mờ); `src-tauri/src/tests/`, `tools/ci_scope.sh` (một dòng cho tệp mẫu).
+- **Ca cũ đổi kỳ vọng** vì phiếu đổi hành vi: `tests/tags.rs`, `tests/text_links/citations.rs`, `tests/lifecycle.rs`, `wiki-merge.spec.js`, `wiki-tags.spec.js`. Bỏ ca «chỉ nêu số bài»: lõi nay nêu đủ mục.
+- **Chỗ lệch bản sao:** F7 không vẽ «Lấy hết của…», nút mở giá trị dài, dải nhắc quan hệ.
+- **Câu hỏi cho TL:**
+  1. Ca 9 Phần 2: dòng trong ô chọn không có số trường, chỗ dùng vì `wiki_profile_list` không trả. Nay hiện tóm tắt hoặc dòng đầu bài; số chỉ có ở hai bên sau khi chọn. Có cần thêm số vào danh sách không?
+  2. Trường ở mục đang ẩn của hồ sơ cũ, sang mục cùng mã đang hiện thì hiện ra. Để vậy?
+  3. `fields_left` nay là số giá trị của hồ sơ cũ ở các trường khác nhau.
+- **Giới hạn đã biết:** hai hồ sơ cùng trỏ tới một người, trong đó một chỗ đến từ lượt gộp khác; hoàn tác riêng lượt kia thì tên cũ chỉ hiện lại ở hồ sơ giữ lại sau khi hoàn tác cả lượt này. Không mất dữ liệu.
