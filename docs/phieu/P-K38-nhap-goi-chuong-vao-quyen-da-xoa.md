@@ -4,22 +4,22 @@
 - **Ảnh hưởng đến** Người viết trên hai máy.
 - **Bản sửa của** Không có. [#1866](https://github.com/nguyenvanhoang0/Lilikan/pull/1866): câu 1, 2 của báo cáo duyệt và mục Nên sửa thứ nhất. TL sửa 2/1 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/0130.md). TL sửa 1/1 theo mô phỏng [#1929](https://github.com/nguyenvanhoang0/Lilikan/pull/1929). TL sửa 1/1 theo mô phỏng [#1937](https://github.com/nguyenvanhoang0/Lilikan/pull/1937).
 
-- **Làn** A · **Bước** Đợt 4 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N2) · **Mô phỏng** #1937 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G46](P-G46-nhap-goi-ket-qua-dung-o-codec.md) ([P-C46](P-C46-nhap-goi-khong-quet-ca-kho.md) đã gộp #1866); **Mở khóa** —
+- **Làn** A · **Bước** Đợt 4 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N2) · **Mô phỏng** #1937 đã duyệt 1/1 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-C46](P-C46-nhap-goi-khong-quet-ca-kho.md) đã gộp #1866) ([P-G46](P-G46-nhap-goi-ket-qua-dung-o-codec.md) đã gộp #1903); **Mở khóa** —
 
 ## Mục lục đọc
 
-**8 mục · khoảng 1.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K38`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**8 mục · khoảng 1.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K38`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 740–830 | 740–830 | 309 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 540–585 | 540–585 | 173 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1342–1375 | 1342–1375 | 99 |
-| 4 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 76–107 | 76–107 | 200 |
-| 5 | `src-tauri/src/import_export.rs` | dòng 312–334 | 312–334 | 105 |
-| 6 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 152–247 | 152–247 | 255 |
-| 7 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/receipts.rs` | dòng 52–95 | 52–95 | 206 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 740–830 | 740–830 | 271 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 540–585 | 540–585 | 153 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1342–1375 | 1342–1375 | 121 |
+| 4 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 76–107 | 76–107 | 196 |
+| 5 | `src-tauri/src/import_export.rs` | dòng 312–334 | 312–334 | 109 |
+| 6 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 152–247 | 152–247 | 258 |
+| 7 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/receipts.rs` | dòng 52–95 | 52–95 | 203 |
 | 8 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile/children.rs` | dòng 226–263 | 226–263 | 108 |
 
 ## Mục tiêu

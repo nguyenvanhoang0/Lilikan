@@ -1,6 +1,7 @@
 //! N3 · Tạo, mở và ghi bản làm việc của Doc. N4 sở hữu blob, revision và các đầu nội dung.
 
 use std::{
+    collections::BTreeSet,
     sync::{Mutex, MutexGuard},
     time::{SystemTime, UNIX_EPOCH},
 };
@@ -457,6 +458,7 @@ impl Editor {
                     &revision.content_key,
                     now,
                     &self.registered_anchor_hooks(),
+                    &BTreeSet::new(),
                 )?;
             }
             Ok((result, !matches!(write, RestoreWrite::Replay)))
@@ -564,7 +566,15 @@ impl Editor {
                 now,
             )?;
             record_content_write(tx, req.target, scope_id, revision_id, req.op_id, now)?;
-            anchor::scan_saved_doc(tx, req.target, revision_id, blob.key(), now, hooks)?;
+            anchor::scan_saved_doc(
+                tx,
+                req.target,
+                revision_id,
+                blob.key(),
+                now,
+                hooks,
+                &BTreeSet::new(),
+            )?;
             revision_id
         } else {
             current.revision_id
@@ -817,39 +827,97 @@ fn create_new_doc(
         req.language_tag
     };
     let now = utc_now()?;
-    create_object(tx, doc_id.0, "doc", Some(scope_id), now)?;
-    tx.execute(
-        "INSERT INTO docs (doc_id, title, doc_kind, language_tag, created_utc_ms, updated_utc_ms)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?5)",
-        params![
-            doc_id.to_bytes(),
-            req.title,
-            req.doc_kind.as_str(),
-            language_tag,
-            now
-        ],
+    insert_doc(
+        tx,
+        (doc_id, scope_id),
+        (&req.title, req.doc_kind, &language_tag),
+        now,
     )?;
     let blank = json!({
         "type": "doc",
         "content": [{"type": "paragraph", "attrs": {"id": Uuid::new_v4()}}],
     });
     let revision = n4_versions::initialize(tx, req.context_id, doc_id, scope_id, blank, now)?;
+    publish_doc_created(tx, &revision, scope_id, req.op_id, now)?;
+    Ok(EdDocCreateRes {
+        doc_id,
+        reused: false,
+    })
+}
+
+/// Doc văn xuôi có sẵn nội dung đọc từ tệp của tác giả.
+pub(in crate::foundation) struct ImportedDoc<'a> {
+    pub context_id: ContextId,
+    /// Phạm vi của ngữ cảnh, bên gọi đã kiểm còn hoạt động.
+    pub scope_id: Uuid,
+    pub title: &'a str,
+    pub language_tag: &'a str,
+    pub content: &'a n4_versions::PackedBlob,
+    /// Tên của v1, ví dụ «Nhập từ Mua gio chuong.docx».
+    pub label: &'a str,
+}
+
+/// Tạo Doc kèm nội dung đầu trong giao dịch của bên gọi; `op_id` là lượt nhập. Trả Doc và mốc đầu.
+pub(in crate::foundation) fn create_imported_doc(
+    tx: &Transaction<'_>,
+    doc: &ImportedDoc<'_>,
+    op_id: OpId,
+    now: UtcMs,
+) -> Result<(DocId, Uuid), AppError> {
+    let doc_id = DocId::new();
+    insert_doc(
+        tx,
+        (doc_id, doc.scope_id),
+        (doc.title, DocKind::Prose, doc.language_tag),
+        now,
+    )?;
+    let revision = n4_versions::initialize_imported(
+        tx,
+        doc.context_id,
+        doc_id,
+        doc.scope_id,
+        (doc.content, doc.label),
+        now,
+    )?;
+    publish_doc_created(tx, &revision, doc.scope_id, op_id, now)?;
+    Ok((doc_id, revision.revision_id))
+}
+
+fn insert_doc(
+    tx: &Transaction<'_>,
+    (doc_id, scope_id): (DocId, Uuid),
+    (title, kind, language_tag): (&str, DocKind, &str),
+    now: UtcMs,
+) -> Result<(), AppError> {
+    create_object(tx, doc_id.0, "doc", Some(scope_id), now)?;
+    tx.execute(
+        "INSERT INTO docs (doc_id, title, doc_kind, language_tag, created_utc_ms, updated_utc_ms)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?5)",
+        params![doc_id.to_bytes(), title, kind.as_str(), language_tag, now],
+    )?;
+    Ok(())
+}
+
+fn publish_doc_created(
+    tx: &Transaction<'_>,
+    revision: &n4_versions::Revision,
+    scope_id: Uuid,
+    op_id: OpId,
+    now: UtcMs,
+) -> Result<(), AppError> {
     append_core_event(
         tx,
         &NewCoreEvent {
             event_kind: "doc.created",
             scope_id: Some(scope_id),
-            context_id: Some(req.context_id.0),
-            object_id: Some(doc_id.0),
+            context_id: Some(revision.context_id.0),
+            object_id: Some(revision.doc_id.0),
             object_kind: Some("doc"),
-            payload: Some(&json!({ "revision_id": revision.revision_id, "op_id": req.op_id })),
+            payload: Some(&json!({ "revision_id": revision.revision_id, "op_id": op_id })),
         },
         now,
     )?;
-    Ok(EdDocCreateRes {
-        doc_id,
-        reused: false,
-    })
+    Ok(())
 }
 
 /// Phạm vi của ngữ cảnh còn mở để viết. Truyện đang ở Lưu trữ trả `notfound.archived`: cất Truyện không đổi trạng thái

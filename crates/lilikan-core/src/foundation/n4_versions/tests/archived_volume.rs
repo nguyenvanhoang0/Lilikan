@@ -71,6 +71,7 @@ impl Fixture {
             volume_id: self.volume,
             context_id: None,
             mode: Some(VolumeDeleteMode::Archive),
+            hide_turns: None,
         };
         assert!(lib_volume_delete(&self.vault, req, 10).unwrap().archived);
         assert_eq!(self.lifecycle(self.volume.0), "archived");
@@ -92,6 +93,7 @@ impl Fixture {
             op_id: OpId::new(),
             object_id: self.chapter.0,
             undo_of_op_id: None,
+            hide_turns: None,
         };
         vault_archive(&self.vault, &self.editor, req, 9, &[], &[]).unwrap();
         assert_eq!(self.lifecycle(self.chapter.0), "archived");

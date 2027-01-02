@@ -12,6 +12,7 @@
   import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
   import type { OpId } from "../../types/gen/OpId";
   import type { StoryId } from "../../types/gen/StoryId";
+  import type { TrTermCopyStory } from "../../types/gen/TrTermCopyStory";
   import type { TrTermListRes } from "../../types/gen/TrTermListRes";
   import type { TrTermMissingListRes } from "../../types/gen/TrTermMissingListRes";
   import type { TrTermPair } from "../../types/gen/TrTermPair";
@@ -21,6 +22,9 @@
   import EmptyState from "../../ui/basic/EmptyState.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
+  import MenuButton from "../../ui/overlay/MenuButton.svelte";
+  import { copiedText, uncopiedText, type CopiedTerms } from "./copy-terms";
+  import CopyTerms from "./CopyTerms.svelte";
   import { errorText, longPair, shortPair } from "./labels";
   import TermDialog from "./TermDialog.svelte";
   import { TermWriter } from "./term-writer";
@@ -91,6 +95,17 @@
   let dialogError = $state("");
   let invalidFields = $state.raw<readonly string[]>([]);
 
+  let copying = $state(false);
+  // Trống khi chưa đọc được: lối lấy vẫn mở, hộp chọn tự đọc lại và báo lỗi.
+  let sources = $state.raw<readonly TrTermCopyStory[]>();
+  const copyBlock = $derived(
+    readOnly
+      ? t("translation_terms.copy.read_only")
+      : sources?.length === 0
+        ? t("translation_terms.copy.only_story")
+        : null,
+  );
+
   const writable = $derived(!readOnly && view?.enabled === true);
   const pair = $derived(view?.pair ?? null);
   const pairOptions = $derived(
@@ -124,6 +139,7 @@
       view = result;
       changing = false;
       void loadMissing(read, result);
+      if (result.enabled && !readOnly && !sources?.length) void loadSources();
       if (shown === undefined) return;
       // Mục đầu tiên của cặp: danh sách chưa được dựng.
       if (!list) await tick();
@@ -151,6 +167,18 @@
       if (read === reads) missing = found;
     } catch (cause) {
       if (read === reads) missingError = errorText(cause);
+    }
+  }
+
+  async function loadSources(): Promise<void> {
+    try {
+      const { stories } = await commands.trTermCopyPreview({
+        story_id: story,
+        from: null,
+      });
+      sources = stories;
+    } catch {
+      sources = undefined;
     }
   }
 
@@ -193,6 +221,21 @@
           alive ? load(from ?? pair, term_id) : undefined,
       }),
   );
+
+  async function copied(run: CopiedTerms): Promise<void> {
+    // Một `op_id` cho mọi lần bấm Hoàn tác của lượt này.
+    const op_id = newOpId();
+    writer.undoable(copiedText(run), undefined, async () =>
+      uncopiedText(
+        await commands.trTermCopy({
+          op_id,
+          story_id: story,
+          change: { kind: "undo", target_op_id: run.op_id },
+        }),
+      ),
+    );
+    if (alive) await load(run.pair);
+  }
 
   const TOAST_KEYS = {
     approved: "translation_terms.toast.approved",
@@ -389,6 +432,28 @@
   />
 {/snippet}
 
+{#snippet dots()}
+  <svg class="dots" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M6 12h.01M12 12h.01M18 12h.01" />
+  </svg>
+{/snippet}
+
+{#snippet copyButton()}
+  {#if view?.enabled}
+    <Button
+      label={t("translation_terms.copy.open")}
+      disabled={copyBlock !== null}
+      onclick={() => (copying = true)}
+    />
+    {#if copyBlock}<span class="count">{copyBlock}</span>{/if}
+  {/if}
+{/snippet}
+
+{#snippet emptyActions()}
+  {@render addButton()}
+  {@render copyButton()}
+{/snippet}
+
 <section class="page" class:embedded aria-label={t("translation_terms.title")}>
   {#if !embedded}
     <header>
@@ -422,6 +487,21 @@
         <span class="count">
           {t("translation_terms.count", { count: view.terms.length })}
         </span>
+        {#if view.enabled}
+          <MenuButton
+            label={t("translation_terms.menu")}
+            variant="quiet"
+            items={[
+              {
+                id: "copy",
+                label: t("translation_terms.copy.open"),
+                ...(copyBlock ? { disabled: true, detail: copyBlock } : {}),
+              },
+            ]}
+            onselect={() => (copying = true)}
+            children={dots}
+          />
+        {/if}
       </div>
     {/if}
 
@@ -461,7 +541,7 @@
       <EmptyState
         title={t("translation_terms.empty.no_pair")}
         description={t("translation_terms.empty.hint")}
-        actions={addButton}
+        actions={emptyActions}
       />
     {:else}
       <!-- Đổi cặp mà đọc lỗi: chưa biết cặp này có thuật ngữ không, dải lỗi ở trên đã nói. -->
@@ -469,7 +549,7 @@
         <EmptyState
           title={t("translation_terms.empty.title", { pair: longPair(pair) })}
           description={t("translation_terms.empty.hint")}
-          actions={hasEntries ? undefined : addButton}
+          actions={hasEntries ? copyButton : emptyActions}
         />
       {/if}
       {#if hasEntries}
@@ -503,6 +583,16 @@
     <Button label={t("translation_terms.retry")} onclick={() => void load()} />
   </div>
 {/snippet}
+
+<CopyTerms
+  bind:open={copying}
+  {commands}
+  {story}
+  {pair}
+  onerror={(cause: unknown) => writer.noticeOff(cause)}
+  oncopied={(run: CopiedTerms) => void copied(run)}
+  onabandoned={() => void load()}
+/>
 
 {#if draft}
   {#key dialogKey}
@@ -584,6 +674,10 @@
     stroke: currentColor;
     stroke-width: 1.8;
     stroke-linecap: round;
+  }
+
+  .dots {
+    stroke-width: 3;
   }
 
   .notice,

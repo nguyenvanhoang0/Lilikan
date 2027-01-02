@@ -64,6 +64,7 @@ pub(super) fn delete(v: &Vault, s: StoryId, b: VolumeId) -> LibVolumeDeleteReq {
         volume_id: b,
         context_id: None,
         mode: None,
+        hide_turns: None,
     };
     lib_volume_delete(v, req, 15).unwrap();
     req
@@ -645,6 +646,7 @@ fn volume_deletion_and_group_moves_do_not_mix() {
         volume_id: new,
         context_id: None,
         mode: None,
+        hide_turns: None,
     };
     refused(v, "conflict.state", || lib_volume_delete(v, resent, 22));
 

@@ -51,7 +51,7 @@ const finalChoice = (page, name) =>
   page.locator("[data-truth]").getByRole("radio", { name, exact: true });
 
 async function open(page, query = "") {
-  await page.goto(`/#/p/propositions${query ? `?${query}` : ""}`);
+  await page.goto(`/#/p/propositions-sample${query ? `?${query}` : ""}`);
   await expect(screen(page)).toBeVisible();
 }
 
@@ -891,7 +891,7 @@ test.describe("closing", () => {
     await closeAs(page, "Bỏ ngỏ").click();
     await expect(board(page)).toContainText(AFTER);
     await page.evaluate((id) => {
-      window.location.hash = `#/p/propositions?proposition=${id}&case=no_timeline`;
+      window.location.hash = `#/p/propositions-sample?proposition=${id}&case=no_timeline`;
     }, POT);
     await expect(closing(page).locator("[data-closed]")).toHaveText(
       "Đã đóng ở Chương 22 · Bỏ ngỏ",
@@ -938,8 +938,12 @@ test.describe("closing", () => {
     await expect(rows(page)).toHaveCount(8);
     await open(page, "case=closing");
     await expect(rows(page)).toHaveCount(14);
+    // Hai mệnh đề đóng mà cần mở lại đứng riêng (P-E42, HD-196).
     await choose(page, screen(page), "Trạng thái", "đã đóng");
-    await expect(rows(page)).toHaveCount(4);
+    await expect(rows(page)).toHaveCount(2);
+    await choose(page, screen(page), "Trạng thái", "cần mở lại");
+    await expect(rows(page)).toHaveCount(2);
+    await expect(rows(page).first()).toContainText("Cần mở lại");
   });
 
   test("read only shows the suggestion but writes nothing", async ({
@@ -1207,7 +1211,8 @@ test.describe("situations", () => {
     await button(detail(page), "Thêm lượt").click();
     await dialog(page).getByRole("combobox", { name: "Chương" }).click();
     await expect(page.getByRole("option")).toHaveText([
-      "Chương 1",
+      // Trước chỗ câu hỏi bắt đầu (P-E42).
+      "Chương 1 Câu hỏi này bắt đầu ở Chương 20.",
       "Chương 20",
       "Chương 21",
       "Chương 22",
@@ -1300,6 +1305,11 @@ test.describe("situations", () => {
   test("the board can be dragged both ways", async ({ page }) => {
     await open(page, "state=many");
     await questions(page).first().click();
+    // Mở ra thì bảng đã cuộn tới cột đang xem (P-E42, HD-197).
+    await expect
+      .poll(() => board(page).evaluate(({ scrollLeft }) => scrollLeft))
+      .toBeGreaterThan(0);
+    await board(page).evaluate((node) => (node.scrollLeft = 0));
     const box = await board(page).boundingBox();
     const x = box.x + box.width - 60;
     const y = box.y + 300;

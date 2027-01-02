@@ -33,6 +33,10 @@ type Commands = Pick<
 interface Host {
   readonly state: SampleArchiveState;
   readonly removal: ReturnType<typeof sampleRemoval>;
+  readonly propositions: {
+    readonly archivedRows: () => VaultArchiveItem[];
+    readonly leaving: (chapters: readonly string[], hide: boolean) => void;
+  };
   readonly ideas: Pick<WritingCommands, "ideaArchive" | "ideaRestore">;
   readonly scenes: Pick<WritingCommands, "tlSceneArchive" | "tlSceneRestore">;
   readonly wiki: Pick<
@@ -127,8 +131,9 @@ export function sampleArchive(host: Host): Commands {
     });
   }
 
-  function archive(opId: string, id: string) {
+  function archive(opId: string, id: string, hideTurns: boolean) {
     return write(opId, () => {
+      host.propositions.leaving([id], hideTurns);
       const kind = removal.preview(id).item_kind;
       if (kind === "volume") return fail("input.invalid");
       state.rows = [...state.rows, ...(removal.remove(id) ?? [])];
@@ -143,13 +148,16 @@ export function sampleArchive(host: Host): Commands {
     );
 
   return {
-    vaultArchiveList: (req) => read(() => archivePage(state.rows, req)),
+    vaultArchiveList: (req) =>
+      read(() =>
+        archivePage([...state.rows, ...host.propositions.archivedRows()], req),
+      ),
     vaultRestore: (req) =>
       restore(req.op_id, req.object_id, req.outside_volume),
     vaultArchivePreview: (req) => read(() => removal.preview(req.object_id)),
     vaultArchive: (req) =>
       req.undo_of_op_id === null
-        ? archive(req.op_id, req.object_id)
+        ? archive(req.op_id, req.object_id, req.hide_turns === true)
         : putBack(req.op_id, req.object_id, req.undo_of_op_id),
     // Hồ sơ Wiki, cảnh của Timeline và ý tưởng mẫu ở kho riêng; ở đây chỉ nhận mục có hàng trong Lưu trữ.
     wikiProfileRestore: (req) =>

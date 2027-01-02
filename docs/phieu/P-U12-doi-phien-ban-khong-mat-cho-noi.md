@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2027-01-02 10:34 (UTC+07:00)
 - **Ảnh hưởng đến** Phiên bản, tên Wiki trong bài, cảnh, Soạn thảo.
-- **Bản sửa của** Không có. [đối chiếu mục đích 2/1 10:21](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-02/1021-phien-ban.md), MD-420, MD-421, MD-423. TL sửa 2/1 theo mô phỏng [#1985](https://github.com/nguyenvanhoang0/Lilikan/pull/1985). TL sửa 2/1 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/1130.md). TL chốt nốt 2/1 theo mô phỏng vòng 2 [#1995](https://github.com/nguyenvanhoang0/Lilikan/pull/1995).
+- **Bản sửa của** Không có. [đối chiếu mục đích 2/1 10:21](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-02/1021-phien-ban.md), MD-420, MD-421, MD-423. TL sửa 2/1 theo mô phỏng [#1985](https://github.com/nguyenvanhoang0/Lilikan/pull/1985). TL sửa 2/1 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/1130.md). TL chốt nốt 2/1 theo mô phỏng vòng 2 [#1995](https://github.com/nguyenvanhoang0/Lilikan/pull/1995). TL sửa 2/1 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/1330.md).
 
 - **Làn** A · **Bước** Đợt 5 (trước beta) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3, N4), UI/UX · **Mô phỏng** #1995 đã duyệt 2/1 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
@@ -17,15 +17,15 @@
 | 2 | `crates/lilikan-core/src/foundation/n4_versions/create.rs` | dòng 47–174 | 47–174 | 462 |
 | 3 | `crates/lilikan-core/src/foundation/n4_versions/create_undo.rs` | dòng 59–106 | 59–106 | 133 |
 | 4 | `crates/lilikan-core/src/foundation/n4_versions/create_undo.rs` | dòng 170–245 | 170–245 | 348 |
-| 5 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 422–591 | 422–591 | 546 |
-| 6 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 116–232 | 116–232 | 296 |
-| 7 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 511–581 | 511–581 | 283 |
+| 5 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 422–591 | 422–591 | 522 |
+| 6 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 116–232 | 116–232 | 353 |
+| 7 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 511–581 | 511–581 | 295 |
 | 8 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan/rebind.rs` | dòng 1–108 | 1–108 | 447 |
 | 9 | `docs/phieu/P-G03-lien-ket-ten-gan-lai-va-noi-nhac-toi.md` | dòng 24–63 | 24–63 | 672 |
 | 10 | `src-tauri/src/version.rs` | dòng 49–186 | 49–186 | 456 |
-| 11 | `app/src/app/DocPane.svelte` | dòng 442–513 | 442–513 | 374 |
+| 11 | `app/src/app/DocPane.svelte` | dòng 442–513 | 442–513 | 355 |
 
-- **Gấp** (TL 11/11): dữ liệu tác giả đã xác nhận bị mất chỗ mà không tự về, đúng loại lỗi chặn beta.
+- **Gấp** (TL 2/1): dữ liệu tác giả đã xác nhận bị mất chỗ mà không tự về, đúng loại lỗi chặn beta.
 
 ## Mục tiêu
 
@@ -51,6 +51,8 @@ Ghim v1 làm bản chính, đang viết v2, sang Tìm kiếm rồi Esc: về đ�
 | 1e | Hai tên A, B ở v1; ở v2 A mất, B dời vào chỗ cũ của A. Về v1 | — | cả hai về đúng chỗ |
 | 1f | Cảnh tự dời ở v1, sang v2 dời tiếp rồi mất. Về v1 | — | cảnh ở đúng chỗ của v1 |
 | 1g | v1 → «Viết bản mới từ đây…» (v3) → v2 → v3, chưa gõ gì ở v3 | — | v3 đủ mọi chỗ như v1 |
+| 1h | Như 1g, nhưng ở v3 gõ một câu làm **một** tên dời chỗ; sang v2 viết lại vài lượt rồi về v3 | — | đủ cả 40 tên: tên đã dời theo chỗ ở v3, 39 tên kia theo v1 |
+| 1i | v4 tạo từ v3, v3 chưa gõ gì | — | lùi tiếp về v1, đủ mọi chỗ |
 | 2 | Như ca 1, bằng «Viết bản mới từ đây…»; rồi Hoàn tác lượt tạo | — | như ca 1; Hoàn tác về đúng v2 cùng chỗ nối của v2. Nay `ver_create_undo` trả `SameContent` nên không dò lại: chữ khác thì phải dò |
 | 3 | v1 → v2 → v1 → v2 | — | Bất biến 2 |
 | 4 | Tác giả đã xác nhận hoặc từ chối một tên khi ở v2; đã tự gắn lại | — | xác nhận, từ chối theo tên nên giữ ở cả hai bản; chỗ tự gắn thì mỗi bản nhớ chỗ của bản đó (ca 1d), không bị xóa |
@@ -73,7 +75,7 @@ Ghim v1 làm bản chính, đang viết v2, sang Tìm kiếm rồi Esc: về đ�
 - **Lấy chỗ từ chính bản sắp tới trước**, cho **mọi** chỗ nối, cả chỗ đang còn lẫn chỗ đã mất. Mỗi lần gắn ở `anchor_revisions` ghi rõ bản lưu; tìm lần gắn cuối **còn chỗ** theo thứ tự:
   1. ở đúng **bản nguồn**: với `ver_set_working`, `ver_create_undo` là bản lưu sắp mở; với `ver_restore`, `ver_create` là `source_revision_id` của yêu cầu;
   2. ở bản lưu khác thuộc phiên bản của bản nguồn;
-  3. phiên bản đó chưa có lần gắn nào thì theo `doc_versions.source_revision_id`, tức bản mà nó được tạo từ;
+  3. **chỗ nối đó** chưa có lần gắn nào còn chỗ ở phiên bản này thì lùi theo `doc_versions.source_revision_id`, tức bản mà nó được tạo từ, lặp lại tới khi gặp hoặc hết nguồn. Xét từng chỗ nối, không xét cả phiên bản;
   4. không có nữa mới theo luật của P-G03.
 
   Tìm thấy thì dò từ đó tới bản văn đang mở. Chỉ so với bản vừa rời là chưa đủ: `brings_back` tìm ở vị trí **lúc mất**, mà viết lại nhiều lượt thì vị trí đó đã khác v1 (ca 1b). Đây là thêm nguồn cho cùng phép dò, không phải phép dò thứ hai.
