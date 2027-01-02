@@ -42,6 +42,14 @@ function docOf({ contextId, docId }: Frame): DocTarget[] {
     : [{ context_id: contextId, doc_id: docId as DocId }];
 }
 
+// Bài đang viết: bài ở khung giữ quyền sửa, khung Chính hay khung phụ; `null` là chưa khung nào sửa được. Chỉ hỏi ở
+// đây: địa chỉ và khung Chính không nói bài nào đang viết (phiếu P-F89).
+export function editedDoc(space: Workspace | null): DocTarget | null {
+  const id = space?.editFrameId ?? null;
+  const frame = space && id !== null && findFrame(space, id)?.frame;
+  return (frame && docOf(frame)[0]) || null;
+}
+
 const frameCount = (space: Workspace | null) =>
   (space?.tabs ?? []).reduce((count, { frames }) => count + frames.length, 0);
 
@@ -86,14 +94,10 @@ export class WritingPlace {
   readonly address = $derived.by<DocTarget | null>(() => {
     const { target } = this;
     const space = this.#space();
-    const editing =
-      space && space.editFrameId !== null
-        ? findFrame(space, space.editFrameId)?.frame
-        : undefined;
+    const editing = editedDoc(space);
     if (!target || !space || !editing) return target;
     const main = findMain(space)?.frame;
-    const holds = docOf(editing).some((doc) => sameDoc(doc, target));
-    return (holds && main && docOf(main)[0]) || target;
+    return (sameDoc(editing, target) && main && docOf(main)[0]) || target;
   });
 
   readonly name = $derived(

@@ -122,6 +122,19 @@ fn a_library_package_reports_later_edits_and_only_enters_its_own_vault() {
         format!("doc_version_tip:{{\"context_id\":{context_id},\"doc_id\":{doc_id}"),
     ];
     assert_eq!(left, expected.into());
+    // Nghiệm thu P-G46: ca 7, hai Chương là hai mục, dù Chương sửa chữ để lại ba bản ghi.
+    let named: Vec<_> = status["receipt"]["leftover_items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|item| (&item["id"], &item["title"], &item["reason"]))
+        .collect();
+    let (title, reason) = (json!("Nước lên"), json!("conflict.state"));
+    let mut expected = [edited_id, renamed_id].map(|id| (id, &title, &reason));
+    if named.first().map(|item| item.0) == Some(renamed_id) {
+        expected.reverse();
+    }
+    assert_eq!(named, expected);
 
     let other = Harness::with_picker(&root.path().join("other-data"), Some(other_folder));
     other.open_vault();
@@ -129,4 +142,68 @@ fn a_library_package_reports_later_edits_and_only_enters_its_own_vault() {
     let refused = import(&other, &package, json!({}));
     assert_eq!(refused["phase"], "failed");
     assert_eq!(refused["error"]["code"], "conflict.state");
+}
+
+// Nghiệm thu P-G46: ca 7b. Cùng tệp mẫu mà bộ thử của màn nhập đọc, để hai bên không lệch dạng.
+#[test]
+fn an_archived_chapter_is_still_named_after_the_import() {
+    let root = tempfile::tempdir().unwrap();
+    let [folder, destination] = ["vault", "backup"].map(|name| {
+        let path = root.path().join(name);
+        std::fs::create_dir(&path).unwrap();
+        path
+    });
+    let app = Harness::with_picker(&root.path().join("data"), Some(folder));
+    app.open_vault();
+    let story = app.call("lib_story_create", json!({"op_id": op()}))["story_id"].clone();
+    app.call(
+        "lib_story_update",
+        json!({"op_id": op(), "story_id": story, "title": "Mùa gió chướng"}),
+    );
+    let context = app.call("lib_story_get", json!({"story_id": story}))["context_id"].clone();
+    let rename = |chapter: &Value, title: &str| {
+        app.call(
+            "lib_chapter_update",
+            json!({"op_id": op(), "story_id": story, "chapter_id": chapter["chapter_id"],
+                "title": title}),
+        );
+    };
+    let chapters = [(); 3].map(|()| {
+        let mut chapter = app.call(
+            "lib_chapter_create",
+            json!({"op_id": op(), "story_id": story, "context_id": context, "volume_id": null}),
+        );
+        chapter["context_id"] = context.clone();
+        type_text(&app, &chapter, "Chữ đầu");
+        rename(&chapter, "Tên đầu");
+        chapter
+    });
+    let listed = app.call(
+        "lib_chapter_list",
+        json!({"story_id": story, "context_id": null, "scope": "story", "volume_id": null}),
+    );
+    let second = listed["chapters"][1]["chapter_id"].clone();
+    let chapter = chapters
+        .iter()
+        .find(|chapter| chapter["chapter_id"] == second)
+        .unwrap();
+    let package = library_package(&app, &destination);
+    app.call(
+        "vault_import_preview",
+        json!({"op_id": op(), "package_path": package}),
+    );
+    type_text(&app, chapter, "Sửa sau khi xem");
+    rename(chapter, "Nước lên");
+    app.call("vault_archive", json!({"op_id": op(), "object_id": second}));
+
+    let status = import(&app, &package, json!({}));
+    assert_eq!(status["phase"], "done", "{status}");
+    let sample: Value = serde_json::from_str(include_str!(
+        "../../../../app/tests/fixtures/p-g46/import-leftovers.json"
+    ))
+    .unwrap();
+    let mut left = status["receipt"]["leftover_items"].clone();
+    assert_eq!(left[0]["id"], second);
+    left[0]["id"] = sample["leftover_items"][0]["id"].clone();
+    assert_eq!(left, sample["leftover_items"]);
 }

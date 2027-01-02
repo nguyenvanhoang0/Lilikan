@@ -244,6 +244,7 @@ pub(crate) mod tests {
                         zip: Box::new(|| None),
                         image: Box::new(|| None),
                         save: Box::new(|_| None),
+                        manuscripts: Box::new(|| None),
                     },
                     Instant::now(),
                 )?;

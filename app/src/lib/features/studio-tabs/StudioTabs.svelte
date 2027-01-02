@@ -817,6 +817,7 @@
             {#if view}
               <view.component
                 params={viewParams(tab)}
+                {shown}
                 onback={() => update(showWriting(space), focusContent)}
               />
             {:else if page}

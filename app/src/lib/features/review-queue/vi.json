@@ -3,6 +3,7 @@
   "review_queue.action.clear_filter": "Bỏ lọc",
   "review_queue.action.doc": "Mở bản thảo",
   "review_queue.action.library": "Về Thư viện",
+  "review_queue.action.proposition": "Mở mệnh đề",
   "review_queue.action.retry": "Thử lại",
   "review_queue.action.volume": "Mở Quyển",
   "review_queue.back_to_story": "Về {story}",

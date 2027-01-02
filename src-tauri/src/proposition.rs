@@ -272,3 +272,11 @@ pub(crate) fn prop_closing_restore(
 ) -> Result<commands::PropClosingRestoreRes, AppError> {
     commands::prop_closing_restore(&state.session()?.vault, &TimelineReadProvider, req)
 }
+
+#[tauri::command]
+pub(crate) fn prop_chapter_turns_count(
+    state: State<'_, AppState>,
+    req: commands::PropChapterTurnsCountReq,
+) -> Result<commands::PropChapterTurnsCountRes, AppError> {
+    commands::prop_chapter_turns_count(&state.session()?.vault, req)
+}

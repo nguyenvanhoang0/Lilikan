@@ -5,7 +5,7 @@ use crate::{
     common::{
         UtcMs,
         error::AppError,
-        id::{ChapterId, ContextId, OpId},
+        id::{ChapterId, ContextId, OpId, VolumeId},
     },
     contracts::{timeline::v1::TimelineProvider, wiki::v1::WikiProvider},
     foundation::n1_vault::{

@@ -284,6 +284,7 @@ mod review {
             volume_id,
             context_id: Some(context_id),
             mode: Some(VolumeDeleteMode::Archive),
+            hide_turns: None,
         };
         (chapter, archive, target)
     }

@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-31 08:30 (UTC+07:00)
 - **Ảnh hưởng đến** Tìm kiếm.
-- **Bản sửa của** Không có. Chủ dự án chốt 31/12 08:03, câu 37, 38 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 31/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md). TL sửa 31/12 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2030.md). TL sửa 1/1 theo [đối chiếu mục đích 1/1 7:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0713-tim-kiem.md). TL sửa 1/1 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0830.md). TL sửa 1/1 theo mô phỏng [#1911](https://github.com/nguyenvanhoang0/Lilikan/pull/1911). TL sửa 1/1 theo mô phỏng [#1927](https://github.com/nguyenvanhoang0/Lilikan/pull/1927).
+- **Bản sửa của** Không có. Chủ dự án chốt 31/12 08:03, câu 37, 38 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md). TL sửa 31/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0830.md). TL sửa 31/12 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/2030.md). TL sửa 1/1 theo [đối chiếu mục đích 1/1 7:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2027-01-01/0713-tim-kiem.md). TL sửa 1/1 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-01/0830.md). TL sửa 1/1 theo mô phỏng [#1911](https://github.com/nguyenvanhoang0/Lilikan/pull/1911). TL sửa 1/1 theo mô phỏng [#1927](https://github.com/nguyenvanhoang0/Lilikan/pull/1927). TL sửa 2/1 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/1230.md). Câu cho TL ở báo cáo duyệt [#1887](https://github.com/nguyenvanhoang0/Lilikan/pull/1887). TL sửa 2/1 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2027-01-02/1430.md).
 
 - **Làn** C · **Bước** Đợt 5 (10-8) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5), Hợp đồng, UI/UX · **Mô phỏng** #1927 đã duyệt 1/1 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G08](P-G08-tim-kiem-dem-du-va-tai-trang-ke.md), [P-F39](P-F39-ket-qua-tim-mo-canh-chuong.md) ([P-F43](P-F43-tim-kiem-chon-truyen-va-xem-doan-ke.md) đã gộp #1676); **Mở khóa** —
+- **Cần có trước** [P-K19](P-K19-tim-ho-so-theo-noi-dung.md), [P-U11](P-U11-tim-trong-moi-truyen.md), [P-G08](P-G08-tim-kiem-dem-du-va-tai-trang-ke.md), [P-F39](P-F39-ket-qua-tim-mo-canh-chuong.md) ([P-F43](P-F43-tim-kiem-chon-truyen-va-xem-doan-ke.md) đã gộp #1676); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -50,13 +50,15 @@ Tìm nhân vật Lan: gõ «Lan» ra cả «lan can», «lần», «lăn». Bấ
 | 9b | «Tìm chỗ nhắc tên và bí danh» của ông Sáu; đoạn «ông Bảy về lúc sáu giờ» | cách gọi luôn là nguyên cụm: đoạn này không ra |
 | 9c | Bản văn tiếng Anh: tìm «Seraph», «Heart Sword» khi bài viết «Seraphina», «Heart Swords» (MD-341) | từ **cuối** của câu tìm khớp cả phần đầu của từ; số đếm gồm cả các chỗ đó. Cách gọi ở ca 9b và câu trong nháy kép giữ trọn từ |
 | 9d | Bản văn tiếng Việt, tìm «Seraph» ra 0 | giữ trọn từ; khi ra 0 thì mời «Tìm cả từ bắt đầu bằng «Seraph»» |
+| 9e | Ở «Mọi Truyện» ([P-U11](P-U11-tim-trong-moi-truyen.md)) | cùng cách tìm, cùng bốn cờ; trần đếm và số đoạn đọc tối đa tính riêng từng Truyện |
 | 10 | Ctrl+F trong bài | có «Phân biệt hoa thường»; nhiều từ vẫn là cụm liền nhau như nay |
 | 11 | Đổi cách tìm rồi quay lại từ Chương | giữ cách tìm và chỗ đang xem |
 | 12 | Kho 20 triệu từ | ghi số đo cho ca 1, 5, 8 |
+| 13 | Tìm hồ sơ theo nội dung ([P-K19](P-K19-tim-ho-so-theo-noi-dung.md)): từ có ở cả 5.000 hồ sơ nay mất 0,6 đến 1,3 giây, từ hiếm 10 ms | dưới 200 ms, hoặc có trần; trần chỉ cắt **sau khi** đã lấy giao mọi từ, nếu không «và sẹo» mất hồ sơ đúng. Ghi số đo |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n5_search/` và bộ thử; `src-tauri/src/search/`, `src-tauri/src/tests/search.rs`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (mô tả `search_query`, `search_chapter_counts`, phiếu cho phép), `docs/phat-trien/hop-dong/mau-tim/` (ca mẫu mới, không sửa ca cũ); `app/src/lib/features/search/`, `app/src/lib/editor/` (thanh Tìm), `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` (một số, phiếu cho phép); tệp sinh.
+`crates/lilikan-core/src/modules/m02_wiki/search.rs`, `src-tauri/src/wiki.rs` (chỉ ca 13); `crates/lilikan-core/src/foundation/n5_search/` và bộ thử; `src-tauri/src/search/`, `src-tauri/src/tests/search.rs`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (mô tả `search_query`, `search_chapter_counts`, phiếu cho phép), `docs/phat-trien/hop-dong/mau-tim/` (ca mẫu mới, không sửa ca cũ); `app/src/lib/features/search/`, `app/src/lib/editor/` (thanh Tìm), `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` (một số, phiếu cho phép); tệp sinh.
 
 ## Hợp đồng
 
@@ -70,7 +72,7 @@ Tìm nhân vật Lan: gõ «Lan» ra cả «lan can», «lần», «lăn». Bấ
 ## Miền hỗ trợ
 
 - Trong miền: MHT-02, MHT-05; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím; Telex, VNI; kho 20 triệu từ.
-- **Ngoài miền:** «hoặc», «trừ», ký tự đại diện; tìm trong nhiều Truyện; tự phân biệt tên riêng với chữ đầu câu.
+- **Ngoài miền:** «hoặc», «trừ», ký tự đại diện; tự phân biệt tên riêng với chữ đầu câu.
 
 ## Tiến độ
 

@@ -566,3 +566,85 @@ test("row 8: from another page the way back also gives the main frame back", asy
   await expect(title(page)).toHaveText("Màu mắt");
   await expect(page.locator(".tiptap")).toBeFocused();
 });
+
+// Hai ca gộp với P-F89: phiên viết mở lại hay bài đổi ngữ cảnh thì mốc cũ đang xem vẫn là mốc cũ.
+test("row 8: a new draft that fails keeps the old revision on screen, with a way back", async ({
+  page,
+}) => {
+  await page.setViewportSize(NARROW);
+  const docs = await setUp(page);
+  await openResult(page, docs.home, { old: "Mắt Hạnh màu đen." });
+  const shown = page.locator(".tiptap");
+  await expect(shown).toHaveText("Mắt Hạnh màu đen.");
+  const ipc = sampleIpc((run, arg) => page.evaluate(run, arg));
+  await ipc.fail("edDocCreate", undefined, "db.busy");
+  await page.keyboard.press("Control+n");
+  await expect(button(page, "Thử lại")).toBeVisible();
+  await expect(page.getByText("Đang mở mốc cũ")).toBeVisible();
+  await expect(shown).toHaveText("Mắt Hạnh màu đen.");
+  await editable(shown, false);
+  await back(page).click();
+  await expect(shown).toHaveText("Mắt Hạnh màu nâu.");
+  await expect(shown).toBeFocused();
+  await page.keyboard.type("XX");
+  await expect(shown).toHaveText("Mắt Hạnh màu XXnâu.");
+});
+
+test("row 4: at 1100 px a new draft that fails goes back to the chapter being written", async ({
+  page,
+}) => {
+  const docs = await setUp(page, "Sương", "Đò");
+  await openResult(page, docs["Sương"]);
+  await expect(frames(page)).toHaveCount(2);
+  await page.setViewportSize(NARROW);
+  await openResult(page, docs["Đò"]);
+  await expect(text(page, "Đò")).toHaveText("Chữ của Đò.");
+  await expect(back(page)).toBeVisible();
+  const ipc = sampleIpc((run, arg) => page.evaluate(run, arg));
+  await ipc.fail("edDocCreate", undefined, "db.busy");
+  await page.keyboard.press("Control+n");
+  await expect(button(page, "Thử lại")).toBeVisible();
+  await expect(text(page, "Màu mắt")).toBeFocused();
+  await page.keyboard.type("XX");
+  await expect(text(page, "Màu mắt")).toHaveText("Mắt Hạnh màu XXnâu.");
+});
+
+test("row 1b: a draft moved into a Story is written on beside its old revision, which stays old", async ({
+  page,
+}) => {
+  await setUp(page);
+  await go(page, "#/library");
+  const draft = page.getByRole("link", { name: "Ghi chép về Bến Gió" });
+  const address = await draft.first().getAttribute("href");
+  const context_id = address.split("/").at(-2);
+  await go(page, address);
+  const writing = page.locator('.tiptap[contenteditable="true"]');
+  await expect(title(page)).toHaveText("Ghi chép về Bến Gió");
+  await writing.focus();
+  await page.keyboard.press("Control+Home");
+  await page.keyboard.type("Mới. ");
+  await expect(page.locator("[data-status-save]")).toHaveText(/đã lưu/i);
+  await openResult(page, address, { old: "Chữ cũ của nháp.", context_id });
+  await expect(frames(page)).toHaveCount(2);
+  const old = frames(page).filter({ hasText: "Đang mở mốc cũ" });
+  await expect(old.locator(".tiptap")).toHaveText("Chữ cũ của nháp.");
+
+  await button(page, "Lệnh của tài liệu").click();
+  await page.getByRole("menuitem", { name: "Dời vào Truyện…" }).click();
+  const dialog = page.getByRole("dialog", { name: /«/ });
+  await dialog.getByRole("button", { name: /^Truyện:/ }).click();
+  await page.getByRole("option", { name: "Mùa gió chướng" }).click();
+  await button(dialog, "Tiếp").click();
+  await dialog.getByRole("button", { name: /^Dời vào/ }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect.poll(() => hash(page)).not.toContain(context_id);
+
+  await expect(writing).toBeFocused();
+  await page.keyboard.type("Tiếp. ");
+  await expect(writing).toContainText("Mới. Tiếp. ");
+  await expect(old.locator(".tiptap")).toHaveText("Chữ cũ của nháp.");
+  await editable(old.locator(".tiptap"), false);
+  await button(old, "Mở bản chính hiện tại").click();
+  await editable(writing, true);
+  await expect(page.getByRole("alert")).toHaveCount(0);
+});

@@ -10,7 +10,8 @@ use lilikan_core::{
             TrDraftListRes, TrReviewRecordReq, TrReviewRecordRes, TrReviewUndoReq, TrReviewUndoRes,
             TrSourceClearReq, TrSourceClearRes, TrSourceClearUndoReq, TrSourceClearUndoRes,
             TrSourceListReq, TrSourceListRes, TrSourceSetReq, TrSourceSetRes, TrStoryStatusReq,
-            TrStoryStatusRes, TrTermListReq, TrTermListRes, TrTermMissingListReq,
+            TrStoryStatusRes, TrTermCopyPreviewReq, TrTermCopyPreviewRes, TrTermCopyReq,
+            TrTermCopyRes, TrTermListReq, TrTermListRes, TrTermMissingListReq,
             TrTermMissingListRes, TrTermRemoveReq, TrTermRemoveRes, TrTermSaveReq, TrTermSaveRes,
             TrTermStatusSetReq, TrTermStatusSetRes, TrTranslationCreateRes, TrTranslationListReq,
             TrTranslationListRes, clear_source, create_translation, list_sources,
@@ -227,4 +228,27 @@ pub(crate) fn tr_term_missing_list(
     req: TrTermMissingListReq,
 ) -> Result<TrTermMissingListRes, AppError> {
     m10_tr::tr_term_missing_list(&state.session()?.vault, &WikiReadProvider, &req)
+}
+
+/// Truyện lấy được thuật ngữ và điều sẽ xảy ra. Chạy ngoài luồng cửa sổ vì đọc bảng của cả kho.
+#[tauri::command(async)]
+pub(crate) fn tr_term_copy_preview(
+    state: State<'_, AppState>,
+    req: TrTermCopyPreviewReq,
+) -> Result<TrTermCopyPreviewRes, AppError> {
+    m10_tr::tr_term_copy_preview(&state.session()?.vault, &WikiReadProvider, &req)
+}
+
+/// Lấy thuật ngữ từ Truyện khác hoặc hoàn tác lượt đó. Gửi lại cùng `op_id` trả cùng kết quả.
+#[tauri::command(async)]
+pub(crate) fn tr_term_copy(
+    state: State<'_, AppState>,
+    req: TrTermCopyReq,
+) -> Result<TrTermCopyRes, AppError> {
+    m10_tr::tr_term_copy(
+        &state.session()?.vault,
+        &WikiReadProvider,
+        &req,
+        utc_now_ms()?,
+    )
 }

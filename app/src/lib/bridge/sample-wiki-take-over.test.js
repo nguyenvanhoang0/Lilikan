@@ -92,7 +92,7 @@ test("a_story_takes_over_a_shared_profile_and_gives_it_back", async () => {
   await send("wikiProfileShare", { profile_id: shared, story_id: "story" });
   point(own, shared);
   state.wikiUses = { counts: { [shared]: { text_places: 42 } } };
-  const uses = { text_links: 42, attribute_refs: 1 };
+  const uses = { text_links: 42, attribute_refs: 1, skill_nodes: 0 };
   const ask = { profile_id: shared, story_id: "story" };
   assert.deepEqual(await send("wikiProfileTakeOverPreview", ask), uses);
   assert.equal(
