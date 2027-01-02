@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/journey/JourneyPage.svelte` | dòng 80–301 | 80–301 | 659 |
+| 1 | `app/src/lib/features/journey/JourneyPage.svelte` | dòng 80–301 | 80–301 | 664 |
 | 2 | `app/src/lib/features/journey/SessionList.svelte` | dòng 1–195 | 1–195 | 484 |
 | 3 | `app/src/lib/features/journey/journey.ts` | dòng 1–220 | 1–220 | 944 |
 | 4 | `app/src/lib/features/journey/journal.ts` | dòng 1–148 | 1–148 | 508 |

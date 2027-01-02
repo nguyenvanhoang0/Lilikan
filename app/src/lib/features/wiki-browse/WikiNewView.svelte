@@ -15,7 +15,7 @@
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
   import { isComposing } from "../../ui/overlay/keyboard";
   import { filterRows } from "./browse";
-  import { guardRoute } from "./leave-guard";
+  import { guardRoute } from "../../shell/leave-guard";
   import {
     errorText,
     isWikiOff,

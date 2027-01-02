@@ -2,18 +2,18 @@
 
 - **Tạo lúc** 2027-01-01 13:37 (UTC+07:00)
 - **Ảnh hưởng đến** bộ kiểm ranh giới, Soạn thảo, Phiên bản. Tác giả không thấy khác.
-- **Bản sửa của** Không có. Câu 1, 2 ở Bàn giao của [#1715](https://github.com/nguyenvanhoang0/Lilikan/pull/1715) ([P-C43](P-C43-bo-kiem-ranh-gioi-chan-that.md)).
+- **Bản sửa của** Không có. Câu 1, 2 ở Bàn giao của [#1715](https://github.com/nguyenvanhoang0/Lilikan/pull/1715) ([P-C43](P-C43-bo-kiem-ranh-gioi-chan-that.md)). [kiểm định mã nguồn 2/1 9:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2027-01-02/0948.md), mục 2.
 
-- **Làn** C · **Bước** Đợt 5 (dọn lỗi) · **Cỡ** S · **Hạng** Thẳng · **Dấu** — · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-C43](P-C43-bo-kiem-ranh-gioi-chan-that.md) ([P-F46](P-F46-cot-phien-ban-luot-hai.md) đã gộp #1678); **Mở khóa** —
+- **Làn** C · **Bước** Đợt 5 (dọn lỗi) · **Cỡ** S · **Hạng** Thẳng · **Dấu** — · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-F46](P-F46-cot-phien-ban-luot-hai.md) đã gộp #1678) ([P-C43](P-C43-bo-kiem-ranh-gioi-chan-that.md) đã gộp #1715); **Mở khóa** —
 
 ## Mục lục đọc
 
-**1 mục · khoảng 400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C48`; không mở cả tệp. Đọc đủ 1/1 mục trước khi sửa, ghi "Đã đọc 1/1" vào Bàn giao.
+**1 mục · khoảng 500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C48`; không mở cả tệp. Đọc đủ 1/1 mục trước khi sửa, ghi "Đã đọc 1/1" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `tools/check_boundaries.py` | dòng 1–84 | 1–84 | 411 |
+| 1 | `tools/check_boundaries.py` | dòng 1–84 | 1–84 | 496 |
 
 ## Mục tiêu
 
@@ -26,10 +26,11 @@
 | 1 | `studio-tabs/tabs.ts` và `versions/version-book.ts` còn được tầng dưới import | tách phần dùng chung xuống `app/src/lib/text/` hoặc `app/src/lib/workspace/`; xóa ba dòng ngoại lệ ở bộ kiểm |
 | 2 | `cfg_kit_apply` không còn lệnh nào gọi; `cfg_module_set` chỉ bộ thử gọi | bỏ hàm thứ nhất; hàm thứ hai thành hàm giúp bộ thử |
 | 3 | Mục lục đọc của phiếu khác trỏ vào đoạn vừa dời | sửa đúng dòng đó, kể tên ở Bàn giao |
+| 4 | Ba nơi còn tự viết vòng đọc hết Kệ Truyện: `settings/RecordingSettings.svelte` (`load`), `wiki-browse/new-profile.ts` (`readShelf`), `bridge/tauri-search.ts` (`readShelf`); hai nơi đầu không bỏ Truyện trùng | gọi `readShelfStories`; hàm chung trả thêm `library_context_id` cho Tìm kiếm |
 
 ## Phạm vi sửa
 
-`app/src/lib/features/studio-tabs/`, `app/src/lib/features/versions/`, `app/src/lib/text/`, `app/src/lib/workspace/`, chỗ import ba tệp đó; `crates/lilikan-core/src/foundation/` và `src-tauri/src/` (hai hàm ở ca 2); `tools/check_boundaries.py` (bỏ ngoại lệ); Mục lục đọc ở `docs/phieu/` (ca 3).
+`app/src/lib/features/studio-tabs/`, `app/src/lib/features/versions/`, `app/src/lib/text/`, `app/src/lib/workspace/`, chỗ import ba tệp đó; ba tệp ở ca 4; `crates/lilikan-core/src/foundation/` và `src-tauri/src/` (hai hàm ở ca 2); `tools/check_boundaries.py` (bỏ ngoại lệ); Mục lục đọc ở `docs/phieu/` (ca 3).
 
 ## Hợp đồng
 

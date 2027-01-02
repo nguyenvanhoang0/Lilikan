@@ -1,11 +1,15 @@
 // Chữ ghép từ dữ liệu của Hành trình viết (phiếu P-B72).
 import type { JourOutputAmounts } from "../../types/gen/JourOutputAmounts";
-import type { GoalChange } from "./goals";
+import type { GoalChange, SimpleGoal } from "./goals";
+import { periodCount } from "./period-count";
+import type { JourGoalDayStatus } from "../../types/gen/JourGoalDayStatus";
 import type { JourGoalProgressGetRes } from "../../types/gen/JourGoalProgressGetRes";
+import { PARAMS } from "../../types/gen/params";
 import { t } from "../../i18n/translate";
 import {
   scopeVolume,
   localDay,
+  nextPeriodStart,
   sessionDoc,
   toMinutes,
   type DayRange,
@@ -126,27 +130,127 @@ export function scopeName(data: JourneyData, scope: string): string {
   return (scope === "story" && data.story_title) || t(`journey.scope.${scope}`);
 }
 
-export function goalMessage({ kind, goal }: GoalChange, today: string): string {
+// «3.000 tiếng mỗi tuần».
+export const targetText = (
+  { measure, period_kind }: Pick<SimpleGoal, "measure" | "period_kind">,
+  target: number,
+): string =>
+  t("journey.goal.amount", {
+    count: formatNumber(target),
+    unit: t(`journey.goal.unit.${measure}`),
+    period: t(`journey.goal.each.${period_kind}`),
+  });
+
+export function goalMessage(change: GoalChange, today: string): string {
+  const { kind, goal } = change;
   if (kind === "archive") return t("journey.goal.archived_done");
+  if (kind === "pause") return t("journey.goal.paused_done");
+  if (kind === "resume") return t("journey.goal.resumed_done");
   if (kind === "create")
-    return t("journey.goal.set_done", { count: formatNumber(goal.target) });
+    return t("journey.goal.set_done", {
+      target: targetText(goal, goal.target),
+    });
+  if (kind === "replace")
+    return t("journey.goal.replaced_done", {
+      target: targetText(goal, goal.target),
+      old: targetText(change.previous, change.previous.target),
+    });
   return goal.scheduled
     ? t("journey.goal.scheduled_done", {
-        count: formatNumber(goal.scheduled.target),
+        target: targetText(goal, goal.scheduled.target),
         day: dayLabel(goal.scheduled.start_day, today),
       })
-    : t("journey.goal.kept_done", { count: formatNumber(goal.target) });
+    : t("journey.goal.kept_done", { target: targetText(goal, goal.target) });
+}
+
+// Phút viết được tính thế nào; ngưỡng ngừng tay lấy từ tham số, không viết cứng (P-F51, ca 2c).
+export function activeTimeText(
+  seconds: number = PARAMS.phien.cap_thao_tac_tich_cuc,
+): string {
+  const gap =
+    seconds === 60
+      ? t("journey.active_time.one_minute")
+      : seconds % 60 === 0
+        ? t("journey.active_time.minutes", { count: seconds / 60 })
+        : t("journey.active_time.seconds", { count: seconds });
+  return t("journey.active_time", { gap });
+}
+
+// Tuần đầu của mục tiêu đặt giữa tuần: chỉ tiêu chia theo số ngày còn lại, làm tròn lên như lõi. Thứ Hai thì `null`.
+export function firstWeekText(
+  measure: SimpleGoal["measure"],
+  target: number,
+  today: string,
+): string | null {
+  const monday = nextPeriodStart("week", today);
+  const days = (Date.parse(monday) - Date.parse(today)) / 86_400_000;
+  if (days === 7) return null;
+  return t("journey.goal.first_week_note", {
+    count: formatNumber(Math.ceil((target * days) / 7)),
+    unit: t(`journey.goal.unit.${measure}`),
+    days,
+    day: dayLabel(monday, today),
+    target: formatNumber(target),
+  });
+}
+
+// Dòng mục tiêu trên danh sách Phiên. Kỳ tuần cộng các ngày đã đo; ngày tắt ghi lõi đã trừ khỏi chỉ tiêu thì nói ra.
+export function goalLineText(
+  { measure, period_kind }: SimpleGoal,
+  progress: JourGoalProgressGetRes,
+  day: string,
+): string {
+  if (measure === "words" && period_kind === "day")
+    return progressLabel(progress, day);
+  const row = progress.days.find((item) => item.day === day);
+  if (row?.status === "paused") return t("journey.goal.paused");
+  const count = periodCount(progress, day);
+  if (count === null)
+    return t(
+      row?.status === "recording_off"
+        ? "journey.goal.recording_off"
+        : "journey.goal.unmeasured",
+    );
+  const text = t(
+    count.value >= progress.target
+      ? "journey.goal.count_reached"
+      : "journey.goal.count",
+    {
+      period: t(`journey.goal.this.${period_kind}`),
+      a: formatNumber(Math.floor(count.value)),
+      b: formatNumber(progress.target),
+      unit: t(`journey.goal.unit.${measure}`),
+    },
+  );
+  const daysWith = (wanted: JourGoalDayStatus) =>
+    progress.days.filter(({ status }) => status === wanted).length;
+  const off = daysWith("recording_off");
+  const paused = daysWith("paused");
+  // Ngày trước khi đặt mục tiêu không có trong kỳ, nên chỉ tiêu tuần đầu nhỏ hơn số đã đặt: nói tính từ ngày nào.
+  const first = progress.days[0]?.day;
+  return [
+    text,
+    ...(count.partial ? [t("journey.goal.partly_measured")] : []),
+    ...(period_kind === "week" && first > progress.start_day
+      ? [t("journey.goal.first_week", { day: dayLabel(first, day) })]
+      : []),
+    ...(off ? [t("journey.goal.days_off", { count: off })] : []),
+    ...(paused ? [t("journey.goal.days_paused", { count: paused })] : []),
+  ].join(" · ");
 }
 
 export function progressLabel(progress: JourGoalProgressGetRes, day: string) {
   const row = progress.days.find((d) => d.day === day);
   if (row?.status === "paused") return t("journey.goal.paused");
-  if (row?.status !== "measured" || row.value === null)
-    return t("journey.goal.unmeasured");
-  return t(
+  if (row?.status === "recording_off") return t("journey.goal.recording_off");
+  if (!row || row.value === null) return t("journey.goal.unmeasured");
+  const text = t(
     row.value >= progress.target
       ? "journey.goal.reached"
       : "journey.goal.today",
     { a: formatNumber(row.value), b: formatNumber(progress.target) },
   );
+  return row.status === "partially_unmeasured"
+    ? t("journey.goal.partial", { text })
+    : text;
 }

@@ -41,7 +41,7 @@ Công cụ kiểm phần có trong repo (trạng thái phiếu, phiếu cần c�
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `AGENTS.md` | Quy tắc cứng | 29–40 | 305 |
+| 1 | `AGENTS.md` | Quy tắc cứng | 29–40 | 317 |
 | 2 | `AGENTS.md` | Lệnh | 41–54 | 159 |
 | 3 | `AGENTS.md` | Nhánh, commit, PR | 55–59 | 43 |
 | 4 | `docs/quy-trinh/phien-code.md` | 1. Bắt đầu | 9–41 | 1.474 |
@@ -70,7 +70,7 @@ Phiếu chạm `crates/` hay `src-tauri/` đọc thêm `quy-uoc-ma.md` mục `3.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/quy-trinh/quy-uoc-ma.md` | 5. TypeScript và Svelte | 84–94 | 285 |
+| 1 | `docs/quy-trinh/quy-uoc-ma.md` | 5. TypeScript và Svelte | 84–95 | 341 |
 
 ## mo-phong · Mô phỏng phiếu chưa làm
 
@@ -90,7 +90,7 @@ Sau đó đọc như người làm thật ở phiên đầu (`bat-dau`, `ma-rust
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `AGENTS.md` | Quy tắc cứng | 29–40 | 305 |
+| 1 | `AGENTS.md` | Quy tắc cứng | 29–40 | 317 |
 | 2 | `AGENTS.md` | Lệnh | 41–54 | 159 |
 | 3 | `docs/quy-trinh/phien-code.md` | 3. Trong phiên | 56–75 | 793 |
 | 4 | `docs/quy-trinh/phien-code.md` | 4. Trước khi kết thúc | 76–101 | 296 |
@@ -114,8 +114,8 @@ Sau đó đọc như người làm thật ở phiên đầu (`bat-dau`, `ma-rust
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `AGENTS.md` | Quy tắc cứng | 29–40 | 305 |
-| 2 | `docs/quy-trinh/duyet-pr.md` | 1. Máy kiểm | 9–28 | 801 |
+| 1 | `AGENTS.md` | Quy tắc cứng | 29–40 | 317 |
+| 2 | `docs/quy-trinh/duyet-pr.md` | 1. Máy kiểm | 9–28 | 818 |
 | 3 | `docs/quy-trinh/duyet-pr.md` | 2. Phạm vi | 29–34 | 54 |
 | 4 | `docs/quy-trinh/duyet-pr.md` | 3. Dữ liệu | 35–41 | 80 |
 | 5 | `docs/quy-trinh/duyet-pr.md` | 4. Hợp đồng | 42–47 | 58 |
@@ -124,7 +124,7 @@ Sau đó đọc như người làm thật ở phiên đầu (`bat-dau`, `ma-rust
 | 8 | `docs/quy-trinh/duyet-pr.md` | 6. Bàn giao | 61–65 | 40 |
 | 9 | `docs/quy-trinh/duyet-pr.md` | 7. Phân mức và các vòng duyệt | 66–186 | 2.746 |
 | 10 | `docs/quy-trinh/duyet-pr.md` | 8. Tiêu chuẩn theo loại phiếu, gộp sớm, đóng băng quy ước | 187–248 | 1.298 |
-| 11 | `docs/quy-trinh/quy-uoc-ma.md` | 7. Khi duyệt | 100–102 | 46 |
+| 11 | `docs/quy-trinh/quy-uoc-ma.md` | 7. Khi duyệt | 101–103 | 46 |
 | 12 | `docs/quy-trinh/mien-ho-tro.md` | Các dòng đã chốt | 25–43 | 2.243 |
 | 13 | `docs/quy-trinh/mau-duyet.md` | Báo cáo duyệt | 56–89 | 410 |
 | 14 | `docs/quy-trinh/mau-duyet.md` | Ca tái hiện | 90–102 | 75 |
@@ -146,7 +146,7 @@ Sau đó đọc như người làm thật ở phiên đầu (`bat-dau`, `ma-rust
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `AGENTS.md` | Quy tắc cứng | 29–40 | 305 |
+| 1 | `AGENTS.md` | Quy tắc cứng | 29–40 | 317 |
 | 2 | `AGENTS.md` | Lệnh | 41–54 | 159 |
 | 3 | `docs/quy-trinh/phien-code.md` | 4. Trước khi kết thúc | 76–101 | 296 |
 | 4 | `docs/quy-trinh/phien-code.md` | 6. Sửa sau khi duyệt | 111–126 | 299 |
@@ -159,7 +159,7 @@ Sau đó đọc như người làm thật ở phiên đầu (`bat-dau`, `ma-rust
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `AGENTS.md` | Quy tắc cứng | 29–40 | 305 |
+| 1 | `AGENTS.md` | Quy tắc cứng | 29–40 | 317 |
 | 2 | `AGENTS.md` | Lệnh | 41–54 | 159 |
 | 3 | `AGENTS.md` | Nhánh, commit, PR | 55–59 | 43 |
 | 4 | `docs/quy-trinh/phien-code.md` | 3. Trong phiên | 56–75 | 793 |
@@ -186,7 +186,7 @@ Thay bước `bat-dau` cho phiếu có dấu «UI/UX (thiết kế trên canvas)
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `AGENTS.md` | Quy tắc cứng | 29–40 | 305 |
+| 1 | `AGENTS.md` | Quy tắc cứng | 29–40 | 317 |
 | 2 | `docs/quy-trinh/phien-code.md` | 1. Bắt đầu | 9–41 | 1.474 |
 | 3 | `docs/quy-trinh/phien-code.md` | 5. Bàn giao | 102–110 | 277 |
 

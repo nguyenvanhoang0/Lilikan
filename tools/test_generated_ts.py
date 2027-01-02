@@ -20,6 +20,9 @@ PARAMS_SOURCE = Path("docs/phat-trien/sqlite/tham_so_mac_dinh.toml")
 COMMANDS_FILE = Path("app/src/lib/bridge/gen/commands.ts")
 CODES_FILE = Path("app/src/lib/types/gen/codes.ts")
 PARAMS_FILE = Path("app/src/lib/types/gen/params.ts")
+# Job Lõi Rust chia theo loại bộ thử (P-C45). Ba nhóm cờ này phủ mọi bộ thử của Cargo đúng một lần.
+RUST_TEST_SHARDS = {"1/2": ("--bins --test '*'", "--doc"), "2/2": ("--lib",)}
+RUST_TEST_SCOPES = {"Linux": "--workspace", "Windows": "--workspace --exclude lilikan"}
 
 
 class GeneratedTypeScriptTest(unittest.TestCase):
@@ -54,10 +57,13 @@ class GeneratedTypeScriptTest(unittest.TestCase):
         ):
             subprocess.run(["git", *args], cwd=self.root, check=True)
 
-    def generated_check_command(self, workflow, job_name, test_commands):
+    def workflow_job(self, workflow, job_name):
         # Dừng tại job kế tiếp để lệnh của job khác không thể làm ca này xanh.
         job = workflow.split(f"\n  {job_name}:\n", 1)[1]
-        job = re.split(r"^  [\w-]+:", job, maxsplit=1, flags=re.MULTILINE)[0]
+        return re.split(r"^  [\w-]+:", job, maxsplit=1, flags=re.MULTILINE)[0]
+
+    def generated_check_command(self, workflow, job_name, test_commands):
+        job = self.workflow_job(workflow, job_name)
         step = re.search(
             r"^      - name: Kiểu TypeScript sinh ra đã được commit\n"
             # Dòng `if:` tùy chọn (bước chỉ chạy khi PR có đổi mã, thêm ở #103).
@@ -76,8 +82,9 @@ class GeneratedTypeScriptTest(unittest.TestCase):
     def run_rust_generated_check(self):
         workflow = (ROOT / ".github/workflows/kiem.yml").read_text(encoding="utf-8")
         command = self.generated_check_command(workflow, "rust", (
-            "cargo test --no-fail-fast",
-            "cargo test --no-fail-fast --workspace --exclude lilikan",
+            f"cargo test --no-fail-fast {scope} {target}"
+            for scope in RUST_TEST_SCOPES.values()
+            for targets in RUST_TEST_SHARDS.values() for target in targets
         ))
         tauri_command = self.generated_check_command(workflow, "tauri", (
             "cargo test --no-fail-fast -p lilikan",
@@ -216,6 +223,40 @@ class GeneratedTypeScriptTest(unittest.TestCase):
         result = self.run_rust_generated_check()
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertIn(path.relative_to(self.root).as_posix(), result.stdout)
+
+    def test_rust_shards_split_every_test_target_once_per_os(self):
+        # Nghiệm thu P-C45: thêm, bớt hay lặp một lệnh thử ở phần nào cũng đỏ.
+        workflow = (ROOT / ".github/workflows/kiem.yml").read_text(encoding="utf-8")
+        job = self.workflow_job(workflow, "rust")
+        self.assertIn(f"\n        shard: [{', '.join(RUST_TEST_SHARDS)}]\n", job)
+        steps = []
+        for command, condition in re.findall(
+            r"^ +(?:- )?run: (cargo test[^\n]*)\n(?: +if: ([^\n]+)\n)?", job, re.MULTILINE,
+        ):
+            shard = re.findall(r"matrix\.shard == '([^']+)'", condition)
+            system = re.findall(r"runner\.os == '([^']+)'", condition)
+            steps.append((command, shard, system))
+        self.assertCountEqual(steps, [
+            (f"cargo test --no-fail-fast {scope} {target}", [shard], [system])
+            for system, scope in RUST_TEST_SCOPES.items()
+            for shard, targets in RUST_TEST_SHARDS.items() for target in targets
+        ])
+        self.assertEqual(job.count("cargo test"), len(steps))
+
+    def test_rust_shards_check_generated_types_and_cache_separately(self):
+        # Nghiệm thu P-C45: phần này không sinh lại kiểu của phần kia, và hai phần không dùng chung đệm.
+        workflow = (ROOT / ".github/workflows/kiem.yml").read_text(encoding="utf-8")
+        job = self.workflow_job(workflow, "rust")
+        self.assertRegex(
+            job,
+            r"\n      - name: Kiểu TypeScript sinh ra đã được commit\n"
+            r"        if: \$\{\{ !cancelled\(\) \}\}\n",
+        )
+        self.assertRegex(
+            job,
+            r"\n      - uses: Swatinem/rust-cache@v2\n        with:\n(?: +#[^\n]*\n)*"
+            r"          key: \$\{\{ matrix\.shard \}\}\n",
+        )
 
     def test_rust_check_accepts_a_clean_generated_tree(self):
         # Nghiệm thu P-C06: đầu ra đúng hợp đồng và đã commit phải đạt.

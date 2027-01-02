@@ -1,4 +1,6 @@
 // Đoạn và tiếng mà các phép tính của Kiểm tra dùng chung (phiếu P-B98).
+import { placeTones } from "../../text/tone-placement";
+
 export interface CheckParagraph {
   readonly id: string;
   readonly text: string;
@@ -37,6 +39,14 @@ export interface Token {
 // Dạng tách dấu vẫn có chữ cái gốc viết hoa đứng đầu, nên không cần chuẩn hóa.
 export const isCapital = (text: string): boolean => /^\P{L}*\p{Lu}/u.test(text);
 
-// Khóa so khớp: NFC, chữ thường, giữ dấu, dấu nháy cong như dấu nháy thẳng.
-export const wordKey = (text: string): string =>
+// Dạng hiện ra của một tiếng: NFC, chữ thường, dấu nháy cong như dấu nháy thẳng, dấu thanh đặt như tác giả gõ.
+export const plainWord = (text: string): string =>
   text.normalize("NFC").toLowerCase().replaceAll("’", "'");
+
+// «hòa» và «hoà» về một dạng; nhận chữ ở dạng NFC.
+export const placeWordTones = (text: string): string =>
+  placeTones([...text]).letters.join("");
+
+// Khóa so khớp: như trên, giữ dấu, hai cách đặt dấu thanh là một (phiếu P-G95).
+export const wordKey = (text: string): string =>
+  placeWordTones(plainWord(text));
