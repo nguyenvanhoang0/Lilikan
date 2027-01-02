@@ -4,9 +4,7 @@ use super::*;
 use crate::{
     common::error::AppError,
     foundation::{
-        n1_vault::backup::{
-            BackupStatus, FoundBackup, GenerationJournal, JournalMark, discover_backup,
-        },
+        n1_vault::backup::{FoundBackup, GenerationJournal, JournalMark, discover_backup},
         n6_framework::session_recorder::writing_stamp,
     },
 };
@@ -41,8 +39,18 @@ fn publish_version(fixture: &Fixture, config_version: usize) -> BackupGeneration
 
 fn listed(fixture: &Fixture) -> BackupStatus {
     Backup::new(&fixture.vault, fixture.clock.as_ref())
-        .status(&automatic(&fixture.destination), &CodecRegistry::default())
+        .status(&automatic(&fixture.destination))
         .unwrap()
+}
+
+/// Như lượt sao lưu kế thấy, sau khi đã so băm.
+fn checked(fixture: &Fixture) -> BackupStatus {
+    recover(
+        &fixture.vault,
+        &fixture.clock,
+        &automatic(&fixture.destination),
+    )
+    .unwrap()
 }
 
 fn damage(generation: &BackupGeneration) {
@@ -73,7 +81,7 @@ fn a_bad_journal_keeps_the_generation_listed_but_not_covered() {
         assert_eq!(listed(&fixture).state, BackupState::UpToDate);
 
         break_journal(&first);
-        let status = listed(&fixture);
+        let status = checked(&fixture);
         assert_eq!(status.state, BackupState::Pending);
         assert_eq!(status.generations.len(), 1);
         assert_eq!(status.generations[0].journal, expected);
@@ -115,7 +123,7 @@ fn the_newest_generation_survives_with_a_bad_journal() {
         .collect();
     let newest = all.last().unwrap();
     damage(newest);
-    let status = listed(&fixture);
+    let status = checked(&fixture);
     assert_eq!(status.generations.len(), retain);
     assert_eq!(status.generations.last().unwrap().id, newest.id);
 }
@@ -338,7 +346,7 @@ fn an_interrupted_replacement_still_prunes_the_replaced_generation() {
     add_goal(&fixture);
     let job = interrupt_before_pruning(&fixture, &req);
     assert!(replaced.directory.exists());
-    assert_eq!(ids(&listed(&fixture).generations), [older.id, job]);
+    assert_eq!(ids(&checked(&fixture).generations), [older.id, job]);
     assert!(!replaced.directory.exists());
 }
 
@@ -352,7 +360,7 @@ fn a_damaged_replacement_does_not_drop_the_replaced_generation() {
     let job = interrupt_before_pruning(&fixture, &req);
     let replacement = replaced.directory.with_file_name(format!("2-{job}"));
     fs::write(replacement.join(publications::JOURNAL), b"broken").unwrap();
-    assert_eq!(ids(&listed(&fixture).generations), [replaced.id, job]);
+    assert_eq!(ids(&checked(&fixture).generations), [replaced.id, job]);
 }
 
 // Gói của bản app cũ chưa ghi dấu: lượt tới nhịp kế tạo một gói có dấu, thế chỗ gói cũ.

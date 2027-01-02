@@ -412,10 +412,9 @@ fn a_held_backup_waits_for_the_next_turn() {
     .unwrap();
     all.push(newest);
     assert_kept(&all, &[0, 1, 2, 3, 4, 5]);
-    let backup = Backup::new(&f.vault, f.clock.as_ref());
     let req = request_as(&f, scope, BackupPolicy::SessionEnd);
 
-    let status = backup.status(&req, &CodecRegistry::default()).unwrap();
+    let status = recover(&f.vault, &f.clock, &req).unwrap();
     assert_eq!(status.state, BackupState::UpToDate);
     assert_eq!(status.generations.len(), 5);
     assert_kept(&all, &[0, 1, 3, 4, 5]);
@@ -446,15 +445,14 @@ fn a_half_removed_backup_is_neither_counted_nor_reported() {
     assert_eq!((folders.complete.len(), folders.partial), (5, false));
 
     // Vẫn bị giữ ở lượt sau: bỏ qua, không trả lỗi, không dọn thêm bản lành nào.
-    let backup = Backup::new(&f.vault, f.clock.as_ref());
     let req = request_as(&f, scope, BackupPolicy::SessionEnd);
     let (status, _) = with_faults(&first(REMOVE_OLD, Fault::AccessDenied), || {
-        backup.status(&req, &CodecRegistry::default())
+        recover(&f.vault, &f.clock, &req)
     })
     .unwrap();
     assert_eq!(status.unwrap().generations.len(), 5);
     assert_eq!(on_disk(&root).len(), 6);
 
-    backup.status(&req, &CodecRegistry::default()).unwrap();
+    recover(&f.vault, &f.clock, &req).unwrap();
     assert_kept(&all, &[1, 2, 3, 4, 5]);
 }

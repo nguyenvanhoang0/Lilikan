@@ -6,7 +6,7 @@ use crate::common::{
 };
 use crate::foundation::n1_vault::jobs::JobPhase;
 
-use super::*;
+use super::{super::UnreadableReason, *};
 
 const RENAME: &str = "backup.rename_generation";
 const OPEN_ASSET: &str = "package.open_asset";
@@ -27,8 +27,7 @@ fn c20_package_open_retries_with_its_own_budget() {
     let pointer = fs::read(root.join("current.json")).unwrap();
     let package = open_package(&previous.package_directory(), &CodecRegistry::default()).unwrap();
     assert!(package.manifest.files[0].path.ends_with(".jsonl"));
-    let backup = Backup::new(&fixture.vault, fixture.clock.as_ref());
-    let codecs = CodecRegistry::default();
+    let recovered = || recover(&fixture.vault, &fixture.clock, &req);
     let slow_open = at(
         READ_PACKAGE,
         1,
@@ -43,7 +42,7 @@ fn c20_package_open_retries_with_its_own_budget() {
             slow_open.clone(),
             at(READ_PACKAGE, 2, Fault::SharingViolation),
         ],
-        || backup.status(&req, &codecs),
+        recovered,
     )
     .unwrap();
     assert!(
@@ -60,28 +59,32 @@ fn c20_package_open_retries_with_its_own_budget() {
         std::slice::from_ref(&previous)
     );
 
-    let stage = root.join(format!(".tmp-{}", Uuid::new_v4()));
-    fs::create_dir(&stage).unwrap();
     let mut locked = vec![slow_open];
     locked.extend((2..=6).map(|attempt| at(READ_PACKAGE, attempt, Fault::SharingViolation)));
     let started = fixture.clock.monotonic_elapsed();
-    let (result, visits) = with_faults(&locked, || backup.status(&req, &codecs)).unwrap();
+    let (result, visits) = with_faults(&locked, recovered).unwrap();
     assert_eq!(visits[READ_PACKAGE], 6);
     assert_eq!(
         (fixture.clock.monotonic_elapsed() - started).as_millis(),
         6001
     );
-    let error = result.unwrap_err();
-    assert_eq!(error.code, "op.timeout");
-    let detail: serde_json::Value = serde_json::from_str(&error.detail.unwrap()).unwrap();
-    assert_eq!(detail["reason"], "share_violation");
+    assert_only_unreadable(&result.unwrap());
     assert_eq!(fs::read(root.join("current.json")).unwrap(), pointer);
     assert_eq!(coverage(&fixture.vault), [40]);
     assert!(previous.directory.is_dir());
-    assert!(stage.is_dir());
 }
 
-// Vòng 2: khóa đọc tạm thời được thử lại. Hết thời gian thì hoãn toàn bộ việc dọn.
+/// Hết ngân sách thử lại thì chỉ bản đó bị bỏ qua, lượt vẫn đi tiếp (P-G59).
+fn assert_only_unreadable(status: &BackupStatus) {
+    assert!(status.generations.is_empty());
+    let [unreadable] = status.unreadable.as_slice() else {
+        panic!("{:?}", status.unreadable);
+    };
+    assert_eq!(unreadable.number, 1);
+    assert_eq!(unreadable.reason, UnreadableReason::ReadFailed);
+}
+
+// Vòng 2: khóa đọc tạm thời được thử lại. Hết thời gian thì hoãn việc dọn của riêng bản đó.
 #[test]
 fn review_r2_recovery_retries_locked_package_before_cleanup() {
     let fixture = Fixture::new();
@@ -91,24 +94,19 @@ fn review_r2_recovery_retries_locked_package_before_cleanup() {
     let pointer = fs::read(root.join("current.json")).unwrap();
     let stage = root.join(format!(".tmp-{}", Uuid::new_v4()));
     fs::create_dir(&stage).unwrap();
-    let backup = Backup::new(&fixture.vault, fixture.clock.as_ref());
-    let codecs = CodecRegistry::default();
+    let recovered = || recover(&fixture.vault, &fixture.clock, &req);
 
     let schedule: Vec<_> = (1..=5)
         .map(|attempt| at(READ_PACKAGE, attempt, Fault::SharingViolation))
         .collect();
-    let (result, visits) = with_faults(&schedule, || backup.status(&req, &codecs)).unwrap();
+    let (result, visits) = with_faults(&schedule, recovered).unwrap();
     assert_eq!(visits.get(READ_PACKAGE), Some(&5));
-    let error = result.unwrap_err();
-    assert_eq!(error.code, "op.timeout");
-    let detail: serde_json::Value = serde_json::from_str(&error.detail.unwrap()).unwrap();
-    assert_eq!(detail["reason"], "share_violation");
-    assert!(stage.is_dir());
+    assert_only_unreadable(&result.unwrap());
     assert!(previous.directory.is_dir());
     assert_eq!(coverage(&fixture.vault), [40]);
     assert_eq!(fs::read(root.join("current.json")).unwrap(), pointer);
 
-    let (result, visits) = with_faults(&schedule[..1], || backup.status(&req, &codecs)).unwrap();
+    let (result, visits) = with_faults(&schedule[..1], recovered).unwrap();
     assert!(visits[READ_PACKAGE] > 1);
     assert_eq!(result.unwrap().generations, [previous]);
     assert!(!stage.exists());
@@ -148,7 +146,7 @@ fn c05_rename_times_out_without_changing_coverage() {
     assert_eq!(detail["reason"], "share_violation");
     assert_eq!(visits.get(RENAME), Some(&5));
     assert_eq!(clock.monotonic_elapsed().as_millis(), 3000);
-    let status = backup.status(&req, &CodecRegistry::default()).unwrap();
+    let status = backup.status(&req).unwrap();
     assert_eq!(status.generations, [previous]);
     assert_eq!(coverage(&fixture.vault), [40]);
     no_temporary_file(&backup_root(&fixture.vault, &req));
@@ -178,13 +176,7 @@ fn c06_path_rejection_names_the_destination_field() {
     assert_eq!(fields.len(), 1);
     assert_eq!(fields[0].field, "destination");
     assert_eq!(fields[0].reason_key, "path_rejected");
-    assert_eq!(
-        backup
-            .status(&req, &CodecRegistry::default())
-            .unwrap()
-            .generations,
-        [previous]
-    );
+    assert_eq!(backup.status(&req).unwrap().generations, [previous]);
     assert_eq!(coverage(&fixture.vault), [40]);
 }
 
@@ -222,7 +214,7 @@ fn c07_partial_destination_write_fails_and_preserves_previous() {
         fixture.vault.job_status(job).unwrap().phase,
         JobPhase::Failed
     );
-    let status = backup.status(&req, &CodecRegistry::default()).unwrap();
+    let status = backup.status(&req).unwrap();
     assert_eq!(status.state, BackupState::Failed);
     assert_eq!(status.generations, [previous]);
     assert_eq!(coverage(&fixture.vault), [40]);
@@ -261,13 +253,7 @@ fn c08_permission_denial_stops_at_the_open() {
     .unwrap();
     assert_eq!(result.unwrap_err().code, "io.permission");
     assert_eq!(visits.get(OPEN_ASSET), Some(&1));
-    assert_eq!(
-        backup
-            .status(&req, &CodecRegistry::default())
-            .unwrap()
-            .generations,
-        [previous]
-    );
+    assert_eq!(backup.status(&req).unwrap().generations, [previous]);
     assert_eq!(coverage(&fixture.vault), [40]);
 }
 
@@ -301,7 +287,7 @@ fn c10_transient_rename_lock_publishes_once() {
         complete_staged_assets(&generation.directory.join(BACKUP_PACKAGE)),
         3
     );
-    let status = backup.status(&req, &CodecRegistry::default()).unwrap();
+    let status = backup.status(&req).unwrap();
     assert_eq!(status.generations, [previous, generation.clone()]);
     assert_eq!(
         backup
@@ -411,13 +397,7 @@ fn missing_asset_preserves_the_verified_generation() {
         )
         .unwrap_err();
     assert_eq!(error.code, "io.unreadable");
-    assert_eq!(
-        backup
-            .status(&req, &CodecRegistry::default())
-            .unwrap()
-            .generations,
-        [previous]
-    );
+    assert_eq!(backup.status(&req).unwrap().generations, [previous]);
     assert_eq!(coverage(&fixture.vault), [40]);
     no_temporary_file(&backup_root(&fixture.vault, &req));
 }

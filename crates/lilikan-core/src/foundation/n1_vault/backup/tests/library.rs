@@ -155,10 +155,7 @@ fn thirty_automatic_and_six_manual_packages_leave_two_and_five() {
     assert!(!manual_packages[0].directory.exists());
     assert!(automatic.iter().rev().take(2).all(|g| g.directory.is_dir()));
     let status = Backup::new(&f.vault, f.clock.as_ref())
-        .status(
-            &request_with(&f, BackupPolicy::FullLibrary),
-            &CodecRegistry::default(),
-        )
+        .status(&request_with(&f, BackupPolicy::FullLibrary))
         .unwrap();
     assert_eq!(status.generations.len(), 7);
 }

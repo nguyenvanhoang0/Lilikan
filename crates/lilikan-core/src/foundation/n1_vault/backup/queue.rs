@@ -8,7 +8,7 @@ use std::{
 
 use uuid::Uuid;
 
-use super::{AppError, BackupGeneration, BackupStatus, PackageScope};
+use super::{AppError, BackupGeneration, PackageScope};
 
 #[derive(Default)]
 pub(super) struct Queue {
@@ -21,7 +21,7 @@ pub(super) struct QueueState {
     pub(super) waiting: VecDeque<Uuid>,
     pub(super) active: Option<(PackageScope, bool)>,
     pub(super) failed: Vec<PackageScope>,
-    publications: BTreeMap<PathBuf, Arc<RwLock<Option<BackupStatus>>>>,
+    publications: BTreeMap<PathBuf, Arc<RwLock<()>>>,
 }
 
 pub(super) struct Turn<'a> {
@@ -30,7 +30,8 @@ pub(super) struct Turn<'a> {
 }
 
 impl Queue {
-    pub(super) fn publication(&self, root: &Path) -> Arc<RwLock<Option<BackupStatus>>> {
+    /// Khóa giữa lượt đọc danh sách và lượt đổi chỉ dấu, dọn bản của cùng phạm vi.
+    pub(super) fn publication(&self, root: &Path) -> Arc<RwLock<()>> {
         // Đường dẫn đã phân giải chứa ID kho và phạm vi. Mỗi đích có quyền riêng.
         lock(&self.state)
             .publications

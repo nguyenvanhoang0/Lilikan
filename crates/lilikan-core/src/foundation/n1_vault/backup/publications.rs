@@ -22,13 +22,16 @@ use crate::foundation::n1_vault::{
 
 use super::{
     BackupCoverage, BackupPolicy, BackupState, BackupStatus, GenerationJournal,
+    UnreadableGeneration, UnreadableReason,
     discovery::{FoundGeneration, damaged},
     owner::Check,
     support,
 };
 
+mod checks;
 mod coverage;
 mod retention;
+pub(super) use checks::{CHECKS, CheckRecord, recorded_checks};
 use coverage::TEMP_COVERAGE;
 pub(super) use retention::ContentDay;
 
@@ -120,6 +123,8 @@ pub(super) enum Peeked {
 pub(super) struct Verified {
     pub covered_seq: i64,
     pub trusted: bool,
+    /// Đã đọc kiểm đủ nội dung: ở lượt này, hoặc ở lượt sao lưu gần nhất khi chỉ đọc kê khai.
+    pub checked: bool,
     pub path: PathBuf,
     pub info: Publication,
     pub manifest: PackageManifest,
@@ -135,6 +140,26 @@ impl Verified {
             commit_seq: self.manifest.snapshot_commit_seq,
             published_utc_ms: self.info.published_utc_ms,
             journal: self.journal,
+            checked: self.checked,
+        }
+    }
+}
+
+/// Bản có thư mục mà không dùng được, kể cả để so trùng.
+pub(super) struct Rejected {
+    pub generation: Generation,
+    pub published_utc_ms: Option<i64>,
+    pub policy: Option<BackupPolicy>,
+    pub reason: UnreadableReason,
+}
+
+impl Rejected {
+    fn new(generation: Generation, reason: UnreadableReason, info: Option<&Publication>) -> Self {
+        Self {
+            generation,
+            published_utc_ms: info.map(|info| info.published_utc_ms),
+            policy: info.map(|info| info.policy),
+            reason,
         }
     }
 }
@@ -215,7 +240,7 @@ fn read_blocks(
     path: &Path,
     mut consume: impl FnMut(&[u8]),
 ) -> Result<(), AppError> {
-    let mut file = io.run(|| File::open(path))?;
+    let mut file = io.open("backup.read_file", path)?;
     let mut buffer = [0; 8192];
     loop {
         let count = io.run(|| file.read(&mut buffer))?;
@@ -244,21 +269,42 @@ fn write_json<T: Serialize>(io: StagingIo<'_>, path: &Path, value: &T) -> Result
 
 #[derive(Default)]
 pub(super) struct Inventory {
+    /// Xếp theo thế hệ, mới nhất ở cuối.
     pub verified: Vec<Verified>,
-    pub managed: Vec<Generation>,
+    pub rejected: Vec<Rejected>,
+    /// Tính cả bản không dùng được, để số thế hệ không bao giờ trùng.
     pub max_number: u64,
 }
 
 impl Inventory {
     // Bản tốt liền trước có thể phục hồi, nhưng không thay cho bản mới nhất bị hỏng.
     pub fn current(&self) -> Option<&Verified> {
-        self.verified
-            .last()
-            .filter(|v| Some(&v.info.generation) == self.managed.last())
+        self.verified.last().filter(|newest| {
+            self.rejected
+                .iter()
+                .all(|item| item.generation < newest.info.generation)
+        })
+    }
+
+    /// Các bản chiếm chỗ trong hạn mức, cũ trước. Bản không đọc được đứng ngoài, nên không bao giờ bị dọn.
+    fn countable(&self) -> Vec<Generation> {
+        let invalid = self
+            .rejected
+            .iter()
+            .filter(|item| item.reason == UnreadableReason::Invalid)
+            .map(|item| item.generation);
+        let mut countable: Vec<_> = self
+            .verified
+            .iter()
+            .map(|item| item.info.generation)
+            .chain(invalid)
+            .collect();
+        countable.sort_unstable();
+        countable
     }
 
     /// Gói đã có gói sau thay chỗ, khi gói sau đó còn nguyên cả truyện lẫn nhật ký.
-    fn replaced(&self) -> Vec<Generation> {
+    fn replaced(&self, countable: &[Generation]) -> Vec<Generation> {
         self.verified
             .iter()
             .filter(|item| item.journal.is_intact())
@@ -267,14 +313,39 @@ impl Inventory {
                     .replaces
                     .filter(|older| *older < item.info.generation)
             })
-            .filter(|older| self.managed.contains(older))
+            .filter(|older| countable.contains(older))
             .collect()
+    }
+
+    /// Giờ công bố và chính sách chỉ để báo và để xếp nhóm khi dọn, nên đọc được thì lấy.
+    fn reject(
+        &mut self,
+        generation: Generation,
+        reason: UnreadableReason,
+        path: &Path,
+        io: StagingIo<'_>,
+    ) {
+        let info = read_json::<Publication>(io, &path.join(PUBLICATION))
+            .ok()
+            .flatten()
+            .filter(|info| info.generation == generation);
+        self.rejected
+            .push(Rejected::new(generation, reason, info.as_ref()));
     }
 
     pub fn status(&self, source: Source, state: BackupState) -> BackupStatus {
         BackupStatus {
             state,
             generations: self.verified.iter().map(Verified::label).collect(),
+            unreadable: self
+                .rejected
+                .iter()
+                .map(|item| UnreadableGeneration {
+                    number: item.generation.number,
+                    published_utc_ms: item.published_utc_ms,
+                    reason: item.reason,
+                })
+                .collect(),
             coverage: self.verified.last().map(|current| BackupCoverage {
                 generation_id: current.info.generation.id,
                 source_vault_id: source.vault_id,
@@ -287,25 +358,13 @@ impl Inventory {
     }
 }
 
-pub(super) fn read_generations(
-    root: &Path,
-    source: Source,
-    codecs: &CodecRegistry<'_>,
-    io: StagingIo<'_>,
-    cleanup: bool,
-    before_verify: &mut dyn FnMut() -> Result<(), AppError>,
-) -> Result<Inventory, AppError> {
-    let mode = Scan::Recover { cleanup };
-    scan(root, source, codecs, io, mode, before_verify)
-}
-
 pub(super) fn latest_full_library(
     root: &Path,
     source: Source,
     codecs: &CodecRegistry<'_>,
     io: StagingIo<'_>,
 ) -> Result<Option<Verified>, AppError> {
-    let inventory = read_generations(root, source, codecs, io, false, &mut || Ok(()))?;
+    let inventory = scan(root, source, codecs, io, false, &mut || Ok(()))?;
     Ok(inventory
         .verified
         .into_iter()
@@ -324,8 +383,7 @@ pub(super) fn check_generation(
         Check::Manifest => {
             match peek_manifest(&path, generation, source.vault_id, source.scope, io) {
                 Ok(_) => None,
-                Err(error) if error.code == "internal.bug" => return Err(error),
-                Err(error) => Some(error),
+                Err(fault) => Some(fault.into_error()?),
             }
         }
         Check::Package(codecs) => match verify(path, generation, source, codecs, io) {
@@ -378,11 +436,37 @@ pub(super) fn peek_generation(
                 published_utc_ms: info.published_utc_ms,
                 // Riêng tệp nhật ký không đọc được thì truyện vẫn chọn được để phục hồi.
                 journal: journal_state(path, &info, io).unwrap_or(GenerationJournal::Damaged),
+                checked: false,
             },
             story_count: info.story_count,
         })),
-        Err(error) if error.code == "internal.bug" => Err(error),
-        Err(error) => Ok(Peeked::Unreadable(error)),
+        Err(fault) => Ok(Peeked::Unreadable(fault.into_error()?)),
+    }
+}
+
+/// Vì sao không đọc được kê khai của một bản.
+enum PeekFault {
+    /// Đọc được mà nội dung sai.
+    Invalid(AppError),
+    /// Chưa đọc được nên chưa biết bản đó còn tốt hay không.
+    Failed(AppError),
+}
+
+impl PeekFault {
+    /// Lỗi của chính bản đó; lỗi lập trình thì trả ngoài.
+    fn into_error(self) -> Result<AppError, AppError> {
+        match self {
+            Self::Invalid(error) | Self::Failed(error) if error.code == "internal.bug" => {
+                Err(error)
+            }
+            Self::Invalid(error) | Self::Failed(error) => Ok(error),
+        }
+    }
+}
+
+impl From<AppError> for PeekFault {
+    fn from(error: AppError) -> Self {
+        Self::Failed(error)
     }
 }
 
@@ -392,24 +476,27 @@ fn peek_manifest(
     vault_id: Uuid,
     scope: PackageScope,
     io: StagingIo<'_>,
-) -> Result<(Publication, PackageManifest), AppError> {
+) -> Result<(Publication, PackageManifest), PeekFault> {
+    let invalid = |detail: &str| PeekFault::Invalid(damaged(detail));
     let info = read_json::<Publication>(io, &path.join(PUBLICATION))?
-        .ok_or_else(|| damaged("Backup publication is missing or invalid"))?;
+        .ok_or_else(|| invalid("Backup publication is missing or invalid"))?;
     let manifest_path = path.join(BACKUP_PACKAGE).join(MANIFEST);
     if !managed_metadata(io, &manifest_path)?.is_some_and(|meta| meta.is_file()) {
-        return Err(damaged("Backup manifest is missing"));
-    }
-    if info.generation != generation || read_hash(io, &manifest_path)? != info.manifest_hash {
-        return Err(damaged("Backup manifest does not match its publication"));
+        return Err(invalid("Backup manifest is missing"));
     }
     let mut bytes = Vec::new();
     read_blocks(io, &manifest_path, |block| bytes.extend_from_slice(block))?;
+    if info.generation != generation
+        || format!("{:x}", Sha256::digest(&bytes)) != info.manifest_hash
+    {
+        return Err(invalid("Backup manifest does not match its publication"));
+    }
     // Xét phiên bản trước hình dạng: gói của bản app mới hơn có thể không đọc được theo kiểu hiện tại.
-    check_reader_version(&bytes)?;
+    check_reader_version(&bytes).map_err(PeekFault::Invalid)?;
     let manifest: PackageManifest = serde_json::from_slice(&bytes)
-        .map_err(|error| damaged("Backup manifest is invalid").with_detail(error.to_string()))?;
+        .map_err(|error| PeekFault::Invalid(damaged(&error.to_string())))?;
     if manifest.vault_id != Some(vault_id) || manifest.scope != scope {
-        return Err(damaged("Backup manifest belongs to another vault or scope"));
+        return Err(invalid("Backup manifest belongs to another vault or scope"));
     }
     Ok((info, manifest))
 }
@@ -456,42 +543,104 @@ pub(super) fn uuid_directories(
     })
 }
 
-// Đọc cùng chỉ dấu đã quan sát và chỉ nhận hàng độ phủ khớp gói đã xác thực.
-pub(super) fn read_committed(
+/// Danh sách của phạm vi, chỉ từ kê khai và kết quả kiểm của lượt sao lưu gần nhất. Không mở nội dung gói hay
+/// nhật ký, không ghi, không dọn. `running`: lượt đang chạy chưa chốt xong, nên chỉ lấy bản đã chốt.
+pub(super) fn list_generations(
     vault: &Vault,
     root: &Path,
     source: Source,
-    codecs: &CodecRegistry<'_>,
     io: StagingIo<'_>,
+    running: bool,
 ) -> Result<Inventory, AppError> {
+    let mut inventory = Inventory::default();
     if !directory_exists(io, root)? {
-        return Ok(Inventory::default());
+        return Ok(inventory);
     }
-    let Some(current) = read_json::<Generation>(io, &root.join(CURRENT))? else {
-        return Ok(Inventory::default());
+    let newest = if running {
+        let Some(current) = read_json::<Generation>(io, &root.join(CURRENT))? else {
+            return Ok(inventory);
+        };
+        Some(current)
+    } else {
+        None
     };
-    let mode = Scan::CommittedThrough(current);
-    let mut inventory = scan(root, source, codecs, io, mode, &mut || Ok(()))?;
-    if !inventory
-        .verified
-        .iter()
-        .any(|item| item.info.generation == current)
-    {
-        return Ok(Inventory::default());
-    }
-    inventory.verified = vault.read(DbFile::Workspace, |conn| {
-        let mut confirmed = Vec::new();
-        for item in inventory.verified.drain(..) {
-            if recorded(conn, source, &item)? {
-                confirmed.push(item);
+    let checks = recorded_checks(vault, source, root)?;
+    let mut complete = generation_folders(root, io)?.complete;
+    complete.retain(|(generation, _)| newest.is_none_or(|newest| *generation <= newest));
+    complete.sort_unstable_by_key(|(generation, _)| *generation);
+    for (generation, path) in complete {
+        inventory.max_number = inventory.max_number.max(generation.number);
+        let check = checks.iter().find(|check| check.generation == generation);
+        let peeked = peek_manifest(&path, generation, source.vault_id, source.scope, io);
+        let (info, manifest) = match peeked {
+            Ok(read) => read,
+            Err(fault) => {
+                let reason = match &fault {
+                    PeekFault::Invalid(_) => UnreadableReason::Invalid,
+                    PeekFault::Failed(_) => UnreadableReason::ReadFailed,
+                };
+                fault.into_error()?;
+                if reason == UnreadableReason::ReadFailed {
+                    still_listed(io, root)?;
+                }
+                inventory.reject(generation, reason, &path, io);
+                continue;
             }
+        };
+        if let Some(reason) = check.and_then(|check| check.result.problem()) {
+            let rejected = Rejected::new(generation, reason, Some(&info));
+            inventory.rejected.push(rejected);
+            continue;
         }
-        Ok(confirmed)
-    })?;
-    if let Some(item) = inventory.verified.last_mut() {
-        item.load_marker(vault, io, root)?;
+        let damaged = check.is_some_and(|check| check.journal_damaged);
+        inventory.verified.push(Verified {
+            covered_seq: manifest.snapshot_commit_seq,
+            trusted: false,
+            checked: check.is_some(),
+            journal: listed_journal(&path, &info, damaged, io),
+            path,
+            info,
+            manifest,
+        });
+    }
+    if running {
+        inventory.verified = vault.read(DbFile::Workspace, |conn| {
+            let mut confirmed = Vec::new();
+            for item in inventory.verified.drain(..) {
+                if recorded(conn, source, &item)? {
+                    confirmed.push(item);
+                }
+            }
+            Ok(confirmed)
+        })?;
+    }
+    if let Some(newest) = inventory.verified.last_mut() {
+        newest.load_marker(vault, io, root)?;
     }
     Ok(inventory)
+}
+
+/// Nhật ký của bản theo lần kiểm gần nhất; lúc này chỉ xem tệp còn hay mất, vì tệp có thể hàng chục MB.
+fn listed_journal(
+    generation: &Path,
+    info: &Publication,
+    damaged: bool,
+    io: StagingIo<'_>,
+) -> GenerationJournal {
+    if info.journal_hash.is_none() {
+        return info.intact_journal();
+    }
+    match managed_metadata(io, &generation.join(JOURNAL)) {
+        Ok(None) => GenerationJournal::Missing,
+        Ok(Some(metadata)) if metadata.is_file() && !damaged => info.intact_journal(),
+        _ => GenerationJournal::Damaged,
+    }
+}
+
+/// Sau một lỗi đọc ở bản cũ: thư mục của phạm vi còn liệt kê được thì chỉ bản đó có vấn đề, không thì trả lỗi
+/// của nơi lưu. Không suy từ mã lỗi, vì ổ hỏng một chỗ và ổ vừa rút có thể cho cùng một mã.
+fn still_listed(io: StagingIo<'_>, root: &Path) -> Result<(), AppError> {
+    io.run(|| fs::read_dir(root)?.try_for_each(|entry| entry.map(drop)))
 }
 
 /// Phạm vi chưa có gói nào thì cả cây thư mục của nó còn thiếu, không chỉ thư mục cuối.
@@ -503,27 +652,19 @@ fn directory_exists(io: StagingIo<'_>, path: &Path) -> Result<bool, AppError> {
     })
 }
 
-#[derive(Clone, Copy)]
-enum Scan {
-    Recover { cleanup: bool },
-    CommittedThrough(Generation),
-}
-
-fn scan(
+/// Đọc kiểm đủ mọi bản của phạm vi, cũ trước. Một bản không đọc được không dừng lượt; nơi lưu hỏng thì dừng.
+/// `cleanup`: xóa vùng tạm của lượt bị ngắt sau khi đã kiểm hết.
+pub(super) fn scan(
     root: &Path,
     source: Source,
     codecs: &CodecRegistry<'_>,
     io: StagingIo<'_>,
-    mode: Scan,
+    cleanup: bool,
     before_verify: &mut dyn FnMut() -> Result<(), AppError>,
 ) -> Result<Inventory, AppError> {
     let mut opened = io.run(|| match root.read_dir() {
         Ok(entries) => Ok(Some(entries)),
-        Err(error)
-            if error.kind() == io::ErrorKind::NotFound && matches!(mode, Scan::Recover { .. }) =>
-        {
-            Ok(None)
-        }
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(None),
         Err(error) => Err(error),
     })?;
     if opened.is_none() {
@@ -537,6 +678,7 @@ fn scan(
         entries.collect::<io::Result<Vec<_>>>()
     })?;
     let mut inventory = Inventory::default();
+    let mut generations = Vec::new();
     let mut temporary = Vec::new();
     let mut leftovers = Vec::new();
     for entry in entries {
@@ -545,18 +687,10 @@ fn scan(
             continue;
         };
         if let Some(generation) = Generation::from_name(name) {
-            if matches!(mode, Scan::CommittedThrough(current) if generation > current)
-                || !io.run(|| entry.file_type())?.is_dir()
-            {
-                continue;
+            if io.run(|| entry.file_type())?.is_dir() {
+                generations.push((generation, entry.path()));
             }
-            inventory.max_number = inventory.max_number.max(generation.number);
-            inventory.managed.push(generation);
-            before_verify()?;
-            if let Some(verified) = verify(entry.path(), generation, source, codecs, io)? {
-                inventory.verified.push(verified);
-            }
-        } else if matches!(mode, Scan::Recover { cleanup: true })
+        } else if cleanup
             && (name == TEMP_CURRENT
                 || name == TEMP_COVERAGE
                 || name.strip_prefix(".tmp-").is_some_and(|id| {
@@ -564,15 +698,28 @@ fn scan(
                 }))
         {
             temporary.push((entry.path(), io.run(|| entry.file_type())?));
-        } else if matches!(mode, Scan::Recover { cleanup: true })
+        } else if cleanup
             && retention::is_leftover(name)
             && entry.file_type().is_ok_and(|kind| kind.is_dir())
         {
             leftovers.push(entry.path());
         }
     }
-    // Đợi xác thực tất cả ứng viên trước khi dọn. Một lượt chưa đọc được
-    // không làm mất dữ liệu, chỉ dấu hay độ phủ đã chốt trước đó.
+    generations.sort_unstable_by_key(|(generation, _)| *generation);
+    for (generation, path) in generations {
+        inventory.max_number = inventory.max_number.max(generation.number);
+        before_verify()?;
+        match verify(path.clone(), generation, source, codecs, io) {
+            Ok(Some(verified)) => inventory.verified.push(verified),
+            Ok(None) => inventory.reject(generation, UnreadableReason::Invalid, &path, io),
+            Err(error) if error.code == "internal.bug" => return Err(error),
+            Err(_) => {
+                still_listed(io, root)?;
+                inventory.reject(generation, UnreadableReason::ReadFailed, &path, io);
+            }
+        }
+    }
+    // Đợi xét hết các bản trước khi dọn: nơi lưu mất giữa chừng thì chưa xóa gì.
     for (path, kind) in temporary {
         if kind.is_dir()
             && path
@@ -591,10 +738,6 @@ fn scan(
     for path in leftovers {
         retention::discard(&path);
     }
-    inventory
-        .verified
-        .sort_unstable_by_key(|item| item.info.generation);
-    inventory.managed.sort_unstable();
     Ok(inventory)
 }
 
@@ -626,12 +769,21 @@ fn verify(
     {
         return Ok(None);
     }
-    let journal = journal_state(&path, &info, io)?;
+    // Nơi lưu vừa mất thì nhật ký cũng không đọc được; lúc đó là lỗi của nơi lưu, không phải nhật ký hỏng.
+    let journal = match journal_state(&path, &info, io) {
+        Err(error) if error.code == "internal.bug" => return Err(error),
+        Err(_) => {
+            still_listed(io, path.parent().unwrap_or(&path))?;
+            GenerationJournal::Damaged
+        }
+        Ok(journal) => journal,
+    };
     Ok(Some(Verified {
         journal,
         path,
         info,
         trusted: false,
+        checked: true,
         covered_seq: opened.manifest.snapshot_commit_seq,
         manifest: opened.manifest,
     }))
@@ -790,7 +942,14 @@ pub(super) fn current_publication_time(
     if !directory_exists(io, &directory)? {
         return Ok(None);
     }
-    let info = read_json::<Publication>(io, &directory.join(PUBLICATION))?;
+    let info = match read_json::<Publication>(io, &directory.join(PUBLICATION)) {
+        Ok(info) => info,
+        // Bản mới nhất không đọc được thì không tính là đã có bản (P-G59).
+        Err(_) => {
+            still_listed(io, root)?;
+            None
+        }
+    };
     Ok(info
         .filter(|info| info.generation == current)
         .map(|info| info.published_utc_ms))
@@ -862,32 +1021,35 @@ pub(in crate::foundation::n1_vault) fn backup_journal(
 
 /// Các thế hệ vượt hạn mức. Gói Toàn Thư viện đếm riêng phần tự động và phần tác giả tự tạo, để gói tự
 /// động không đẩy gói tạo tay ra. Phạm vi khác dùng chung một hạn mức và giữ bản cuối của từng ngày.
-pub(super) fn stale(
-    io: StagingIo<'_>,
-    root: &Path,
-    source: Source,
-    inventory: &Inventory,
-) -> Result<Vec<Generation>, AppError> {
+pub(super) fn stale(source: Source, inventory: &Inventory) -> Result<Vec<Generation>, AppError> {
     let limits = support::limits()?;
+    let countable = inventory.countable();
     if source.scope != PackageScope::Library {
-        return Ok(retention::beyond_daily(inventory, limits.retain));
+        return Ok(retention::beyond_daily(
+            inventory,
+            &countable,
+            limits.retain,
+        ));
     }
-    let mut stale = inventory.replaced();
+    let mut stale = inventory.replaced(&countable);
     let mut automatic = Vec::new();
     let mut manual = Vec::new();
-    for &generation in &inventory.managed {
+    for generation in countable {
         if stale.contains(&generation) {
             continue;
         }
         let verified = inventory
             .verified
             .iter()
-            .find(|item| item.info.generation == generation);
-        let policy = match verified {
-            Some(item) => Some(item.info.policy),
-            None => read_json::<Publication>(io, &root.join(generation.name()).join(PUBLICATION))?
-                .map(|info| info.policy),
-        };
+            .map(|item| (item.info.generation, Some(item.info.policy)));
+        let rejected = inventory
+            .rejected
+            .iter()
+            .map(|item| (item.generation, item.policy));
+        let policy = verified
+            .chain(rejected)
+            .find(|(item, _)| *item == generation)
+            .and_then(|(_, policy)| policy);
         // Gói hỏng không đọc được chính sách tính vào phần tự động.
         if policy.is_none_or(BackupPolicy::automatic) {
             automatic.push(generation);
@@ -956,7 +1118,9 @@ pub(super) fn prune(
             pruned.push(generation);
         }
     }
-    inventory.managed.retain(|item| !pruned.contains(item));
+    inventory
+        .rejected
+        .retain(|item| !pruned.contains(&item.generation));
     inventory
         .verified
         .retain(|item| !pruned.contains(&item.info.generation));

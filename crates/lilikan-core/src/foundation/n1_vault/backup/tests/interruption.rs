@@ -86,13 +86,8 @@ fn c02_reopen_removes_stage_after_two_flushed_assets() {
     assert!(journal_scratch.is_file());
 
     let reopened = Vault::open(&workspace).unwrap();
-    let backup = Backup::new(&reopened, clock.as_ref());
-    let status = backup
-        .status(
-            &manual(&destination, PackageScope::Library),
-            &CodecRegistry::default(),
-        )
-        .unwrap();
+    let req = manual(&destination, PackageScope::Library);
+    let status = recover(&reopened, &clock, &req).unwrap();
     assert_eq!(coverage(&reopened), [40]);
     assert_eq!(status.generations, [previous]);
     assert!(!stage.exists());
@@ -140,13 +135,8 @@ fn c03_reopen_reconciles_published_generation_once() {
     for expected in [&[40_i64][..], &[40, 41][..]] {
         let reopened = Vault::open(&workspace).unwrap();
         assert_eq!(coverage(&reopened), expected);
-        let backup = Backup::new(&reopened, clock.as_ref());
-        let status = backup
-            .status(
-                &manual(&destination, PackageScope::Library),
-                &CodecRegistry::default(),
-            )
-            .unwrap();
+        let req = manual(&destination, PackageScope::Library);
+        let status = recover(&reopened, &clock, &req).unwrap();
         assert_eq!(coverage(&reopened), [40, 41]);
         assert_eq!(status.generations.first(), Some(&previous));
         assert_eq!(status.generations.last().unwrap().id, job);
@@ -169,17 +159,10 @@ fn c03_reopen_reconciles_published_generation_once() {
     assert_eq!(replayed.id, job);
     assert_eq!(replayed.directory, published);
     assert_eq!(coverage(&reopened), [40, 41]);
-    assert_eq!(
-        backup
-            .status(&req, &CodecRegistry::default())
-            .unwrap()
-            .generations
-            .len(),
-        2
-    );
+    assert_eq!(backup.status(&req).unwrap().generations.len(), 2);
 }
 
-// Nghiệm thu P-A16 vòng 2: lỗi đọc ở thế hệ đã đổi tên phải hoãn hòa giải và dọn.
+// Nghiệm thu P-A16 vòng 2, P-G59: lỗi đọc ở thế hệ đã đổi tên hoãn hòa giải và dọn của riêng thế hệ đó.
 #[cfg(unix)]
 #[test]
 fn review_r2_recovery_preserves_new_generation_on_real_permission_error() {
@@ -230,22 +213,31 @@ fn review_r2_recovery_preserves_new_generation_on_real_permission_error() {
     let stage = root.join(format!(".tmp-{}", Uuid::new_v4()));
     fs::create_dir(&stage).unwrap();
     let reopened = Vault::open(&workspace).unwrap();
-    let backup = Backup::new(&reopened, clock.as_ref());
     let req = manual(&destination, PackageScope::Library);
+    let recovered = || recover(&reopened, &clock, &req);
     let result = match fs::File::open(&manifest) {
         Err(error) => {
             assert_eq!(error.kind(), std::io::ErrorKind::PermissionDenied);
-            backup.status(&req, &CodecRegistry::default())
+            recovered()
         }
         Ok(_) => {
             // Tài khoản root đọc được mode 000. Tiêm lỗi tại chính chỗ mở tệp.
             const OPEN: &str = "package.read_file";
-            let (result, visits) = with_faults(
-                &[(OPEN, NonZeroUsize::MIN, Fault::PermissionDenied)],
-                || backup.status(&req, &CodecRegistry::default()),
-            )
-            .unwrap();
-            assert_eq!(visits.get(OPEN), Some(&1));
+            let before: usize = prior
+                .iter()
+                .map(|older| {
+                    open_package(&older.package_directory(), &CodecRegistry::default())
+                        .unwrap()
+                        .manifest
+                        .files
+                        .len()
+                        + 1
+                })
+                .sum();
+            let at = NonZeroUsize::new(before + 1).unwrap();
+            let (result, visits) =
+                with_faults(&[(OPEN, at, Fault::PermissionDenied)], recovered).unwrap();
+            assert_eq!(visits.get(OPEN), Some(&at.get()));
             result
         }
     };
@@ -253,13 +245,14 @@ fn review_r2_recovery_preserves_new_generation_on_real_permission_error() {
         fs::set_permissions(&manifest, access).unwrap();
     }
     assert!(sixth.is_dir(), "Recovery deleted the unreadable generation");
-    assert_eq!(result.unwrap_err().code, "io.permission");
+    let status = result.unwrap();
+    assert_eq!(status.generations, prior);
+    assert_eq!(status.unreadable[0].number, 6);
     assert_eq!(fs::read(root.join("current.json")).unwrap(), pointer_before);
     assert_eq!(coverage(&reopened), [37, 38, 39, 40, 41]);
-    assert!(stage.is_dir());
 
     for _ in 0..2 {
-        let status = backup.status(&req, &CodecRegistry::default()).unwrap();
+        let status = recovered().unwrap();
         assert_eq!(status.generations.len(), 5);
         assert_eq!(status.generations.last().unwrap().id, job);
         assert_eq!(status.coverage.unwrap().commit_seq, 42);
