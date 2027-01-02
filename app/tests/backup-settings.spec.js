@@ -7,6 +7,9 @@ import {
   sampleIpc,
 } from "./support/sample-ipc";
 
+// Nút lặp ở nhiều hàng nên tên truy cập có thêm tên phạm vi.
+const backupNow = (scope) =>
+  scope.getByRole("button", { name: /^Sao lưu ngay/ });
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 const table = (page) =>
   page.getByRole("table", { name: "Độ phủ sao lưu theo phạm vi" });
@@ -52,12 +55,12 @@ test("shows missing coverage and preserves existing coverage until publication",
   const scope = row(page, "Mùa gió chướng");
   const previous = await scope.getByRole("cell").nth(1).textContent();
   await ipc.hold("vaultJobStatus", 1);
-  await button(scope, "Sao lưu ngay").click();
+  await backupNow(scope).click();
   await expect
     .poll(ipc.held)
     .toContainEqual({ command: "vaultJobStatus", callNumber: 1 });
   await expect(scope).toContainText("Đang sao lưu");
-  await expect(button(scope, "Sao lưu ngay")).toBeDisabled();
+  await expect(backupNow(scope)).toBeDisabled();
   await expect(scope.getByRole("cell").nth(1)).toHaveText(previous);
   await ipc.release("vaultJobStatus", 1);
   await page.clock.runFor(1500);
@@ -71,7 +74,7 @@ test("retries unanswered timeouts with one op_id and completed failures with a n
   const ipc = await settings(page, "?backup-failure=1");
   await ipc.fail("vaultBackupNow", 1, "op.timeout", { after: true });
   const scope = row(page, "Mùa gió chướng");
-  await button(scope, "Sao lưu ngay").click();
+  await backupNow(scope).click();
   await button(
     page.getByRole("region", { name: "Việc nền" }),
     "Thử lại",
@@ -91,7 +94,7 @@ test("retries unanswered timeouts with one op_id and completed failures with a n
     button(page.getByRole("region", { name: "Việc nền" }), "Đóng"),
   ).toBeVisible();
   await button(page.getByRole("region", { name: "Việc nền" }), "Đóng").click();
-  await button(row(page, "Những lá thư gửi từ"), "Sao lưu ngay").click();
+  await backupNow(row(page, "Những lá thư gửi từ")).click();
   await button(
     page.getByRole("region", { name: "Việc nền" }),
     "Thử lại",
@@ -323,7 +326,7 @@ for (const [code, reasonKey, message, action] of errors) {
   }) => {
     const ipc = await settings(page);
     await ipc.fail("vaultBackupNow", 1, code, { reasonKey });
-    await button(row(page, "Mùa gió chướng"), "Sao lưu ngay").click();
+    await backupNow(row(page, "Mùa gió chướng")).click();
     const job = page.getByRole("region", { name: "Việc nền" });
     await expect(job.getByRole("alert")).toHaveCount(1);
     await expect(job.getByRole("alert")).toContainText(message);
@@ -332,13 +335,13 @@ for (const [code, reasonKey, message, action] of errors) {
   });
 }
 
-test("stops polling when minimized, resumes when shown, and cancels at the job boundary", async ({
+test("asks less often when minimized, at once when shown, and cancels at the job boundary", async ({
   page,
 }) => {
   await freezePageClock(page);
   const ipc = await settings(page);
   const job = page.getByRole("region", { name: "Việc nền" });
-  await button(row(page, "Mùa gió chướng"), "Sao lưu ngay").click();
+  await backupNow(row(page, "Mùa gió chướng")).click();
   await expect(job).toContainText("Đang chờ tới lượt");
   await page.clock.runFor(500);
   await expect(job.getByRole("progressbar")).not.toHaveAttribute(
@@ -410,7 +413,7 @@ test("shows non-color state markers and readable text across the six themes", as
       document.documentElement.dataset.chuDe = name;
     }, theme);
     const card = page.locator("[data-backup-card]");
-    await expect(card).toContainText("Chờ sao lưu");
+    await expect(card).toContainText("25 Truyện chờ sao lưu");
     await expect(card.locator("[aria-hidden=true]").first()).toHaveText("");
     const contrasts = await card.evaluate((element) => {
       const luminance = (color) => {
@@ -442,7 +445,7 @@ test("shows non-color state markers and readable text across the six themes", as
       expect(contrast).toBeGreaterThanOrEqual(4.5);
   }
   await ipc.fail("vaultBackupNow", 1, "io.disk_full");
-  await button(row(page, "Những lá thư gửi từ"), "Sao lưu ngay").click();
+  await backupNow(row(page, "Những lá thư gửi từ")).click();
   const status = page.locator("[data-backup-card]");
   await expect(status).toHaveAttribute("data-state", "failed");
   await expect(status.locator("[aria-hidden=true]")).toHaveText("");
@@ -506,7 +509,7 @@ test("measures the B4 backup badge, controls, and floating job card", async ({
   );
   expect(widths).toEqual([200, 170, 130]);
   await ipc.fail("vaultBackupNow", 1, "io.disk_full");
-  await button(row(page, "Mùa gió chướng"), "Sao lưu ngay").click();
+  await backupNow(row(page, "Mùa gió chướng")).click();
   const job = page.getByRole("region", { name: "Việc nền" });
   await expect(job).toBeVisible();
   const bounds = await job.boundingBox();
@@ -588,7 +591,7 @@ test.describe("review round 1", () => {
     await ipc.fail("vaultBackupNow", 1, "op.timeout", {
       detail: JSON.stringify({ reason: "share_violation" }),
     });
-    await button(row(page, "Mùa gió chướng"), "Sao lưu ngay").click();
+    await backupNow(row(page, "Mùa gió chướng")).click();
     await expect(job(page)).toContainText("Một chương trình khác đang giữ tệp");
     await button(job(page), "Thử lại").click();
     const attempts = await requests(ipc, "vaultBackupNow");
@@ -625,7 +628,7 @@ test.describe("review round 1", () => {
     await expect(page.locator("[data-vault-missing]")).toBeVisible();
     await expect(page.getByText(/sao lưu tạm dừng/i)).toHaveCount(0);
     await expect(scope.getByRole("cell").nth(1)).toContainText("12/12/2026");
-    await button(scope, "Sao lưu ngay").click();
+    await backupNow(scope).click();
     await expect(scope).toContainText("Đã sao lưu");
     expect(await requests(ipc, "vaultBackupNow")).toHaveLength(1);
   });
@@ -643,7 +646,7 @@ test.describe("review round 1", () => {
       .filter({ hasText: "Dữ liệu" })
       .click();
     const scope = row(page, "Mùa gió chướng");
-    await expect(button(scope, "Sao lưu ngay")).toBeEnabled();
+    await expect(backupNow(scope)).toBeEnabled();
     await expect(scope.getByRole("cell").nth(1)).toContainText("12/12/2026");
   });
 
@@ -840,7 +843,7 @@ test.describe("review round 2", () => {
     const library = row(page, "Toàn Thư viện");
     await expect(destination(page)).toHaveText("Hỏi khi sao lưu");
     await expect(library).toContainText("Chưa có");
-    await button(library, "Sao lưu ngay").click();
+    await backupNow(library).click();
     await expect(job(page)).toContainText("Xong");
     expect((await requests(ipc, "vaultBackupNow"))[0]).not.toHaveProperty(
       "destination",
@@ -856,7 +859,7 @@ test.describe("review round 2", () => {
       dialog(page).getByRole("radio", { name: /Mốc 1/ }),
     ).toHaveCount(1);
     await button(dialog(page), "Hủy").click();
-    await button(library, "Sao lưu ngay").click();
+    await backupNow(library).click();
     await expect
       .poll(async () => (await requests(ipc, "vaultBackupNow"))[1])
       .toMatchObject({ destination: alternateFolder });
@@ -867,7 +870,7 @@ test.describe("review round 2", () => {
   }) => {
     const ipc = await settings(page, alternateSample);
     await ipc.fail("vaultBackupNow", 1, "op.timeout", { after: true });
-    await button(row(page, "Toàn Thư viện"), "Sao lưu ngay").click();
+    await backupNow(row(page, "Toàn Thư viện")).click();
     await button(job(page), "Thử lại").click();
     await expect(job(page)).toContainText("Xong");
     const submissions = await requests(ipc, "vaultBackupNow");
@@ -901,7 +904,7 @@ test.describe("review round 2", () => {
       "?sample=empty&backup-vault=synced&backup-generations=0&backup-picker=cancel",
     );
     const library = row(page, "Toàn Thư viện");
-    const backup = button(library, "Sao lưu ngay");
+    const backup = backupNow(library);
     await backup.click();
     await expect(backup).toBeEnabled();
     await expect(library).toContainText("Chưa có");
@@ -944,7 +947,7 @@ test.describe("review round 2", () => {
       page,
       "?sample=empty&backup-vault=synced&backup-generations=0&backup-picker=onedrive",
     );
-    await button(row(page, "Toàn Thư viện"), "Sao lưu ngay").click();
+    await backupNow(row(page, "Toàn Thư viện")).click();
     await expect(job(page)).toContainText("OneDrive");
     await expect(destination(page)).toHaveText("Hỏi khi sao lưu");
     expect(await requests(ipc, "vaultJobStatus")).toEqual([]);
@@ -1004,7 +1007,7 @@ test.describe("P-E16", () => {
 
   async function failBackup(page, ipc, call, title, code, reasonKey) {
     await ipc.fail("vaultBackupNow", call, code, { reasonKey });
-    await button(row(page, title), "Sao lưu ngay").click();
+    await backupNow(row(page, title)).click();
     await expect(job(page).getByRole("alert")).toBeVisible();
   }
   const dismiss = (page) =>
@@ -1047,7 +1050,7 @@ test.describe("P-E16", () => {
     page,
   }) => {
     await settings(page, "?backup-failure=1");
-    await button(row(page, "Những lá thư gửi từ"), "Sao lưu ngay").click();
+    await backupNow(row(page, "Những lá thư gửi từ")).click();
     await expect(job(page).getByRole("alert")).toBeVisible();
     await dismiss(page);
     await expect(card(page)).toContainText(
@@ -1061,14 +1064,14 @@ test.describe("P-E16", () => {
     // Truyện thứ hai lỗi sau khi việc đã vào hàng nên kho mẫu ghi `failed`; Truyện đầu lỗi ngay khi gửi.
     const ipc = await settings(page, "?backup-failure=1");
     const HELD = "Một chương trình khác đang giữ tệp";
-    await button(row(page, "Những lá thư gửi từ"), "Sao lưu ngay").click();
+    await backupNow(row(page, "Những lá thư gửi từ")).click();
     await expect(job(page).getByRole("alert")).toBeVisible();
     await dismiss(page);
     await failBackup(page, ipc, 2, "Mùa gió chướng", "io.disk_full");
     await dismiss(page);
     await expect(card(page)).toContainText(FULL);
     await expect(card(page)).not.toContainText(HELD);
-    await button(row(page, "Mùa gió chướng"), "Sao lưu ngay").click();
+    await backupNow(row(page, "Mùa gió chướng")).click();
     await expect(row(page, "Mùa gió chướng")).toContainText("Đã sao lưu");
     await expect(card(page)).toContainText(HELD);
     await expect(card(page)).not.toContainText(FULL);
@@ -1117,7 +1120,7 @@ test.describe("P-E16", () => {
     await expect(page.locator("[data-backup-destination]")).toHaveText(
       "Hỏi khi sao lưu",
     );
-    await button(row(page, "Những lá thư gửi từ"), "Sao lưu ngay").click();
+    await backupNow(row(page, "Những lá thư gửi từ")).click();
     await expect(job(page).getByRole("alert")).toBeVisible();
     await dismiss(page);
     await expect(page.locator("[data-backup-destination]")).toHaveText(
@@ -1455,7 +1458,7 @@ test("P-E17 a failed job closes with a secondary button and offers the fix as th
 }) => {
   const ipc = await settings(page);
   await ipc.fail("vaultBackupNow", 1, "io.disk_full");
-  await button(row(page, "Mùa gió chướng"), "Sao lưu ngay").click();
+  await backupNow(row(page, "Mùa gió chướng")).click();
   const card = job(page);
   await expect(card.getByRole("alert")).toBeVisible();
   await expect(card.getByRole("button")).toHaveText([
@@ -1501,7 +1504,7 @@ test.describe("P-E75", () => {
     await expect(button(page, "Dùng thư mục kho")).toHaveCount(0);
     for (const request of await requests(ipc, "vaultBackupList"))
       expect(request).not.toHaveProperty("destination");
-    await button(row(page, "Nhà ga cuối tuyến"), "Sao lưu ngay").click();
+    await backupNow(row(page, "Nhà ga cuối tuyến")).click();
     await expect(job(page)).toContainText("Xong");
     await expect(place(page)).toHaveText("Thư mục kho");
     await expect(row(page, "Nhà ga cuối tuyến")).toContainText("Đã sao lưu");
@@ -1557,15 +1560,28 @@ test.describe("P-E75", () => {
       await expect(sameDrive(page)).toContainText(
         "cùng ổ với dữ liệu của Lilikan, chưa chống được hỏng ổ",
       );
-      await button(sameDrive(page), "Chọn nơi khác ổ…").click();
+      const other = button(page, "Chọn nơi khác ổ…");
+      await other.click();
       await expect
         .poll(async () => (await requests(ipc, "cfgLocalSet")).length)
         .toBe(0);
-      const [text, action] = await Promise.all([
-        sameDrive(page).locator("p").boundingBox(),
-        button(sameDrive(page), "Chọn nơi khác ổ…").boundingBox(),
+      // Câu cảnh báo là dòng phụ của «Nơi lưu gói», đủ chữ; nút của nó đứng cạnh nút đổi nơi lưu (TL 1/1, P-F42).
+      await expect(
+        page.locator(".setting-row", { has: place(page) }),
+      ).toContainText("chưa chống được hỏng ổ");
+      expect(
+        await sameDrive(page).evaluate(
+          (line) => line.scrollWidth <= line.clientWidth,
+        ),
+      ).toBe(true);
+      const [text, action, change] = await Promise.all([
+        sameDrive(page).boundingBox(),
+        other.boundingBox(),
+        button(page, "Đổi nơi lưu…").boundingBox(),
       ]);
-      expect(text.x + text.width).toBeLessThanOrEqual(action.x);
+      expect(action.y).toBe(change.y);
+      expect(action.x + action.width).toBeLessThanOrEqual(change.x);
+      expect(change.y + change.height).toBeLessThanOrEqual(text.y);
       expect(await pageWidth(page)).toBe(width);
     });
   }
@@ -1595,7 +1611,7 @@ test.describe("P-E75", () => {
       ),
     ).toBeVisible();
     await expect(vaultNote(page)).toHaveText(NO_BACKUP);
-    await button(row(page, "Toàn Thư viện"), "Sao lưu ngay").click();
+    await backupNow(row(page, "Toàn Thư viện")).click();
     await expect(job(page)).toContainText("Xong");
     await expect(vaultNote(page)).toHaveCount(0);
   });
@@ -1682,7 +1698,7 @@ test.describe("P-F71", () => {
       const ipc = await settings(page);
       await expect(row(page, "Toàn Thư viện")).toContainText("Đã sao lưu");
       if (!queued) await loseFolder(page);
-      await button(row(page, "Toàn Thư viện"), "Sao lưu ngay").click();
+      await backupNow(row(page, "Toàn Thư viện")).click();
       if (queued) {
         await expect
           .poll(async () => (await requests(ipc, "vaultBackupNow")).length)
@@ -1747,7 +1763,7 @@ test.describe("P-F71", () => {
       );
       await expect(page.getByText(/tạm dừng/i)).toHaveCount(0);
       await expect(button(page, "Dùng thư mục kho")).toHaveCount(0);
-      await button(row(page, "Toàn Thư viện"), "Sao lưu ngay").click();
+      await backupNow(row(page, "Toàn Thư viện")).click();
       await expect(row(page, "Toàn Thư viện")).toContainText("Đã sao lưu");
     });
   }
@@ -1770,8 +1786,13 @@ test.describe("P-F71", () => {
       await expect(row(page, "Toàn Thư viện")).toContainText("Đã sao lưu");
       await loseFolder(page);
       if (notice === "refocusing") await refocus(page);
-      else await button(row(page, "Toàn Thư viện"), "Sao lưu ngay").click();
-      await expect(page.getByText(/tạm dừng/i)).toHaveCount(1);
+      else await backupNow(row(page, "Toàn Thư viện")).click();
+      // Thanh dưới có câu riêng, như thanh của Soạn thảo (P-F42, hàng 5b).
+      await expect(
+        page
+          .getByRole("region", { name: "Sao lưu", exact: true })
+          .getByText(/tạm dừng/i),
+      ).toHaveCount(1);
       await expect(page.getByText(PAUSED, { exact: true })).toBeVisible();
       await expect(reason(page)).toHaveCount(0);
       await expect(button(page, "Dùng thư mục kho")).toHaveCount(0);

@@ -224,7 +224,7 @@
     justify-content: space-between;
     padding: var(--space-2) var(--space-3);
     border-radius: var(--radius-control);
-    background: color-mix(in srgb, var(--color-warm) 10%, var(--color-paper));
+    background: var(--color-warning-bg);
   }
 
   .taken span {

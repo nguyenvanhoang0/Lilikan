@@ -49,7 +49,9 @@
   import { liveSettings } from "../lib/features/settings-general/live";
   import LiveWritingSettings from "../lib/features/settings-writing/LiveWritingSettings.svelte";
   import { provideTyping } from "../lib/editor/typing-settings";
+  import { RecoveryRun } from "../lib/features/settings/recovery-run.svelte";
   import SettingsPage from "../lib/features/settings/SettingsPage.svelte";
+  import { transferWork } from "../lib/features/transfer/transfer-work";
   import VaultRestore from "../lib/features/settings/VaultRestore.svelte";
   import {
     VaultDamage,
@@ -400,6 +402,8 @@
     vaultFolder = folder;
     folderAvailable = true;
     openingReported = true;
+    // Thanh trạng thái đang ghi «tạm dừng»: đọc lại ngay, không chờ lượt sao lưu kế.
+    backupChanges += 1;
     reportBackup("opened");
   }
 
@@ -510,7 +514,8 @@
     copyNoticesHidden += 1;
   }
 
-  let gateView = $state<{ focusPrimary: () => void }>();
+  let gateView = $state<{ focusBack: () => void }>();
+  let gatePressed = $state<string | null>(null);
   let activeVaultAction = $state<symbol | null>(null);
   let vaultLookupError = $state<unknown>(null);
   // Hộp chọn hỏng khi đang ở màn lỗi chung; VaultGate tự giữ lỗi của các màn 4a–4c.
@@ -560,7 +565,7 @@
     return Object.fromEntries(counted) as WritingCommands;
   }
   // Lệnh cho các màn ở `register.ts` (phiếu P-B97).
-  untrack(() =>
+  const screenCommands = untrack(() =>
     provideCommands({
       navigate,
       ...countWrites(commands),
@@ -580,6 +585,16 @@
             folder: () => vaultFolder,
           })
         : undefined),
+  );
+  // Nối lại, dựng lại thư mục kho chạy nền (phiếu P-F42). Sang kho khác thì bỏ lượt của kho trước.
+  const recoveryRun = $derived.by(() => {
+    void vaultKey;
+    return settingsBackup && new RecoveryRun(settingsBackup.commands);
+  });
+  const awayWork = $derived(
+    transferWork(screenCommands, (id) =>
+      navigate({ page: "feature", id, params: new URLSearchParams() }),
+    ),
   );
   // Kho có bản làm việc hỏng: màn không mở được kho và khung Chương đọc lỗi cùng dùng (phiếu P-G11).
   const damage = new VaultDamage(
@@ -1691,9 +1706,9 @@
     onreview: (story: StoryId) =>
       navigate({ page: "story", storyId: story, tab: "review-queue" }),
     onbackup: () => navigate({ page: "settings", group: "data" }),
-    recovery: settingsBackup,
+    recovery: settingsBackup &&
+      recoveryRun && { source: settingsBackup, run: recoveryRun },
     vaultFolder,
-    onconnected: folderConnected,
   });
 
   async function showVaultGate(
@@ -2095,11 +2110,11 @@
     });
   }
 
-  // Hộp vừa đóng: focus về nút chính của màn phía sau.
+  // Hộp vừa đóng: focus về nút đã mở nó ở màn phía sau.
   async function focusBehindVaultDialog() {
     await tick();
     if (vaultQuestion !== null || restoreOpen) return;
-    if (gateView) gateView.focusPrimary();
+    if (gateView) gateView.focusBack();
     else if (pane) focusPane(pane);
   }
 
@@ -2276,6 +2291,7 @@
           {:else if vaultGate !== null}
             <VaultGate
               bind:this={gateView}
+              bind:pressed={gatePressed}
               screen={vaultGate}
               folder={vaultGate === "closed"
                 ? vaultTargets?.last_opened?.folder_exists
@@ -2347,7 +2363,10 @@
       bind:this={pane}
     >
       {#if pageNotice}
-        <div class="page-notice">
+        <div
+          class="page-notice"
+          class:wide={inSettings || inSearch || inFeature}
+        >
           <IncidentBanner
             kind={pageNotice}
             unsavedMayBeLost
@@ -2434,7 +2453,14 @@
           sample={settingsBackup}
           {vaultFolder}
           {folderAvailable}
+          readOnly={vaultReadOnly}
           onconnected={folderConnected}
+          recovery={recoveryRun}
+          {awayWork}
+          onleave={() => {
+            if (inStudio) studioPage?.focusWriting();
+            else if (pane) focusPane(pane);
+          }}
           returnLabel={settingsReturnLabel}
           onreturn={() => navigate(settingsReturn)}
           onopen={openFolder}
@@ -2992,6 +3018,11 @@
     min-inline-size: 0;
     max-inline-size: var(--content-max-width);
     padding: var(--space-4) var(--space-6) 0;
+  }
+
+  /* Trang rộng hết cửa sổ thì dải cũng vậy. */
+  .page-notice.wide {
+    max-inline-size: none;
   }
 
   .draft-error {

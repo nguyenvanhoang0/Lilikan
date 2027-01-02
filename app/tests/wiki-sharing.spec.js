@@ -233,6 +233,14 @@ test("copies to another story, names what was left out and keeps the old one", a
     "Hồ sơ đang ở Truyện này",
   );
   await option(picker, "Bến cũ").click();
+  // Truyện đang chọn có viền và dấu ✓, không chỉ khác màu nền (phiếu P-F42, hàng 2e).
+  expect(
+    await option(picker, "Bến cũ").evaluate((node) => [
+      node.getAttribute("aria-selected"),
+      getComputedStyle(node).boxShadow !== "none",
+      getComputedStyle(node, "::after").borderBottomWidth,
+    ]),
+  ).toEqual(["true", true, "2px"]);
   await button(picker, "Sao chép").click();
 
   const done = box(page, "Đã sao chép «Ông Sáu» sang Bến cũ");

@@ -60,6 +60,22 @@ export function backupDate(utcMs: number): string {
   return t("settings.backup.date", { clock, day });
 }
 
+// Giờ nếu là hôm nay, không thì ngày: cùng cách ghi với thanh trạng thái của Soạn thảo (P-F42).
+export function backupDay(utcMs: number): { today: boolean; time: string } {
+  const date = new Date(utcMs);
+  const today = date.toDateString() === new Date().toDateString();
+  return {
+    today,
+    time: today
+      ? date.toLocaleTimeString("vi-VN", {
+          hour: "2-digit",
+          minute: "2-digit",
+          hourCycle: "h23",
+        })
+      : date.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" }),
+  };
+}
+
 export function asAppError(reason: unknown): AppError {
   if (isAppError(reason)) return reason;
   return { code: "internal.bug", retry: false, detail: null, fields: null };
@@ -163,14 +179,23 @@ export function unansweredSubmission(error: AppError): boolean {
 }
 
 // Trạng thái lỗi trên dải trạng thái: chỉ ba lỗi có lý do ngắn đã chốt (phiếu P-E16), lỗi khác không đoán.
-export function failedState(error: AppError | undefined): string {
-  if (error?.code === "io.disk_full")
-    return t("settings.backup.state.failed.disk_full");
-  if (error?.code === "io.permission")
-    return t("settings.backup.state.failed.permission");
-  if (error?.code === "io.unreadable" && backupReason(error) === "target_lost")
-    return t("settings.backup.state.failed.target_lost");
-  return t("settings.backup.state.failed");
+// `scope`: ô của thẻ thu gọn nói thêm tên phạm vi (P-F42).
+export function failedState(
+  error: AppError | undefined,
+  scope?: string,
+): string {
+  const reason =
+    error?.code === "io.disk_full"
+      ? ".disk_full"
+      : error?.code === "io.permission"
+        ? ".permission"
+        : error?.code === "io.unreadable" &&
+            backupReason(error) === "target_lost"
+          ? ".target_lost"
+          : "";
+  return scope === undefined
+    ? t(`settings.backup.state.failed${reason}`)
+    : t(`settings.job.slot.failed${reason}`, { scope });
 }
 
 // Thư mục trùng, nằm trong hay bao ngoài thư mục của một kho đã có trên máy.

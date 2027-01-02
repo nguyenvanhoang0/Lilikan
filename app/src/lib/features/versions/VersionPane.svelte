@@ -94,7 +94,7 @@
       {:else}
         {@const kinds = marks.get(position) ?? []}
         <div
-          class={["block", kinds[0], typeOf(node)]}
+          class={["block", kinds[0] ?? "same", typeOf(node)]}
           class:here={position === current}
           aria-current={position === current || undefined}
           data-position={position}
@@ -309,5 +309,13 @@
     margin: var(--space-5) auto;
     border: 0;
     border-block-start: var(--border-width) solid var(--color-line);
+  }
+
+  /* Tương phản cao tô viền trong suốt thành vạch: đoạn không đổi bỏ viền và bù lề (HD-415). */
+  @media (forced-colors: active) {
+    .block.same {
+      border-inline-start: 0;
+      margin-inline-start: var(--focus-ring-width);
+    }
   }
 </style>

@@ -53,6 +53,8 @@
       includeLater: boolean,
     ) => void;
     onbackup?: () => void;
+    // Gói nằm trong thư mục kho đang mất: nói cần nối lại thay vì «chưa có gói», và mở hộp nối lại.
+    onrelink?: () => void;
     onopen: (folder: string) => void;
     onclose: () => void;
     // Thay bản làm việc hỏng của đúng một kho (phiếu P-G11): không hỏi tên và nơi đặt kho mới.
@@ -83,6 +85,7 @@
     onchoose,
     onrestore,
     onbackup,
+    onrelink,
     onopen,
     onclose,
     replacing = null,
@@ -227,7 +230,9 @@
   const title = $derived(
     t(
       generations.length === 0
-        ? "settings.restore.empty"
+        ? onrelink
+          ? "settings.restore.unread"
+          : "settings.restore.empty"
         : reviewing
           ? "settings.restore.review"
           : "settings.restore.title",
@@ -237,7 +242,13 @@
 
 <Dialog bind:open {title} size="medium" oncancel={onclose}>
   {#if !selected}
-    <p>{t("settings.restore.empty_description")}</p>
+    <p>
+      {t(
+        onrelink
+          ? "settings.restore.unread_description"
+          : "settings.restore.empty_description",
+      )}
+    </p>
   {:else if reviewing}
     <dl class="details" bind:this={details} tabindex="-1">
       <dt>{t("settings.restore.generation")}</dt>
@@ -390,15 +401,26 @@
   {#snippet footer()}
     {#if !selected}
       <Button label={t("settings.common.close")} onclick={close} />
-      <Button
-        variant="primary"
-        label={t("settings.restore.backup_library")}
-        disabled={backupDisabled}
-        onclick={() => {
-          close();
-          onbackup?.();
-        }}
-      />
+      {#if onrelink}
+        <Button
+          variant="primary"
+          label={t("settings.recovery.relink")}
+          onclick={() => {
+            close();
+            onrelink();
+          }}
+        />
+      {:else}
+        <Button
+          variant="primary"
+          label={t("settings.restore.backup_library")}
+          disabled={backupDisabled}
+          onclick={() => {
+            close();
+            onbackup?.();
+          }}
+        />
+      {/if}
     {:else if reviewing}
       {@const generation = selected}
       <Button label={t("settings.common.back")} onclick={() => void back()} />
@@ -423,6 +445,7 @@
   {@const folder = restored.folder}
   {@const journal = journalResult(restored.journal)}
   <Dialog
+    primaryOnOpen
     open
     title={t("settings.restore.complete")}
     size="medium"
@@ -495,6 +518,10 @@
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
     gap: var(--space-2) calc(var(--space-3) + var(--space-1) / 2);
     margin: 0 0 var(--space-3);
+  }
+  .details:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: var(--space-1);
   }
   .search {
     display: grid;

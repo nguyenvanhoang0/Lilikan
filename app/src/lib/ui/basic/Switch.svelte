@@ -1,12 +1,16 @@
 <!-- Công tắc bật/tắt có hiệu lực ngay (phiếu P-B06). Nút `role="switch"`: Space và Enter
      đều kích hoạt như mọi nút. -->
 <script lang="ts">
+  import { t } from "../../i18n/translate";
+
   interface Props {
     // Nhãn đã dịch bởi nơi gọi qua t().
     label: string;
     checked?: boolean;
     hideLabel?: boolean;
     disabled?: boolean;
+    // Đang ghi lựa chọn vừa bấm: bỏ qua lần bấm nhưng giữ focus.
+    busy?: boolean;
     onchange?: (checked: boolean) => void;
   }
 
@@ -15,10 +19,12 @@
     checked = $bindable(false),
     hideLabel = false,
     disabled = false,
+    busy = false,
     onchange,
   }: Props = $props();
 
   function toggle() {
+    if (busy) return;
     checked = !checked;
     onchange?.(checked);
   }
@@ -30,11 +36,19 @@
   role="switch"
   aria-checked={checked}
   aria-label={hideLabel ? label : undefined}
+  aria-disabled={busy || undefined}
   {disabled}
   onclick={toggle}
 >
   <span class="track" aria-hidden="true"><span class="thumb"></span></span>
-  {#if !hideLabel}<span class="label">{label}</span>{/if}
+  {#if hideLabel}
+    <!-- Trạng thái đã đọc qua `aria-checked`; chữ này cho người nhìn. -->
+    <span class="label" aria-hidden="true">
+      {t(checked ? "ui.switch.on" : "ui.switch.off")}
+    </span>
+  {:else}
+    <span class="label">{label}</span>
+  {/if}
 </button>
 
 <style>
@@ -100,9 +114,55 @@
     cursor: default;
   }
 
+  .switch:disabled .track {
+    opacity: 0.5;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .thumb {
       transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .track,
+    .thumb {
+      forced-color-adjust: none;
+    }
+
+    .track {
+      border-color: ButtonText;
+      background: ButtonFace;
+    }
+
+    .thumb {
+      background: ButtonText;
+    }
+
+    [aria-checked="true"] .track {
+      border-color: Highlight;
+      background: Highlight;
+    }
+
+    [aria-checked="true"] .thumb {
+      background: HighlightText;
+    }
+
+    .switch:disabled .track {
+      border-color: GrayText;
+      opacity: 1;
+    }
+
+    .switch:disabled:not([aria-checked="true"]) .thumb {
+      background: GrayText;
+    }
+
+    .switch:disabled[aria-checked="true"] .track {
+      background: GrayText;
+    }
+
+    .switch:disabled[aria-checked="true"] .thumb {
+      background: Canvas;
     }
   }
 </style>

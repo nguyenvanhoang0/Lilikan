@@ -43,6 +43,8 @@ export interface BackupSampleOptions {
   // Hai Truyện đầu được sao lưu sau mọi gói cả kho. `damaged`: gói mới nhất của cả hai hỏng, chỉ Truyện
   // đầu còn gói liền trước để lấy (P-G72).
   later?: "taken" | "damaged";
+  // Kho mở chỉ đọc: từ chối ghi thiết lập và sao lưu như lõi; phục hồi vẫn được vì tạo kho mới.
+  readOnly?: boolean;
   // Bản làm việc của kho lần trước đã hỏng hoặc đang bị giữ (P-G11).
   // «chapter»: kho vẫn mở được, đọc Chương mới báo hỏng.
   workspace?: "damaged" | "busy" | "chapter";
@@ -90,6 +92,7 @@ export function backupSampleOptions(
     sameDrive: params.get("backup-same-drive") === "1",
     found: FOUND_KINDS.find((kind) => kind === found),
     later: LATER_KINDS.find((kind) => kind === later),
+    readOnly: params.get("vault") === "read-only",
     workspace: WORKSPACES.find((kind) => kind === workspace),
   };
 }
@@ -492,6 +495,8 @@ export function sampleBackup(
       return Promise.resolve({ value: settings[key] });
     },
     cfgLocalSet({ key, value }) {
+      // eslint-disable-next-line @typescript-eslint/only-throw-error -- Cùng kiểu AppError với cầu thật.
+      if (options.readOnly) throw error("vault.read_only");
       if (key === "backup.destination" && typeof value === "string") {
         checkDestination(value);
         settings[key] = value;
@@ -531,6 +536,8 @@ export function sampleBackup(
     async vaultBackupNow({ scope, destination, op_id }) {
       const prior = submissions.get(op_id);
       if (prior) return prior;
+      // eslint-disable-next-line @typescript-eslint/only-throw-error -- Cùng kiểu AppError với cầu thật.
+      if (options.readOnly) throw error("vault.read_only");
       if (active().unavailable === "missing") {
         // eslint-disable-next-line @typescript-eslint/only-throw-error -- Cùng kiểu AppError với cầu thật.
         throw error("conflict.state");

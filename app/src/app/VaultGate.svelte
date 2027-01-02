@@ -34,6 +34,8 @@
     canRetry: boolean;
     // Chưa từng mở kho nào trên máy: «Tạo kho mới…» là nút chính (phiếu P-E71).
     neverOpened: boolean;
+    // Chữ của nút vừa bấm; nơi gọi giữ vì màn dựng lại trong lúc mở kho (phiếu P-F42).
+    pressed: string | null;
     open: () => Promise<void>;
     create: () => Promise<void>;
     restore?: () => Promise<void>;
@@ -58,6 +60,7 @@
     unfinishedFolder,
     canRetry,
     neverOpened,
+    pressed = $bindable(),
     open,
     create,
     restore,
@@ -99,8 +102,27 @@
     return key === undefined ? undefined : t(key);
   });
 
-  export function focusPrimary() {
-    primary?.querySelector<HTMLButtonElement>("button:not(:disabled)")?.focus();
+  let screenNode = $state<HTMLElement>();
+
+  // Hộp của màn vừa hủy: về nút đã bấm; nút đó không còn thì về nút chính.
+  export function focusBack() {
+    const buttons = screenNode?.querySelectorAll<HTMLButtonElement>(
+      "button:not(:disabled)",
+    );
+    const same = Array.from(buttons ?? []).find(
+      (button) => !button.closest("dialog") && buttonText(button) === pressed,
+    );
+    (
+      same ?? primary?.querySelector<HTMLButtonElement>("button:not(:disabled)")
+    )?.focus();
+  }
+
+  const buttonText = (button: HTMLButtonElement) =>
+    button.textContent?.trim() ?? "";
+
+  function rememberPressed({ target }: MouseEvent) {
+    const button = target instanceof Element ? target.closest("button") : null;
+    if (button && !button.closest("dialog")) pressed = buttonText(button);
   }
 
   async function runDesktop(action: () => Promise<void>) {
@@ -141,7 +163,13 @@
   {before}<b>{path}</b>{after}
 {/snippet}
 
-<main class="vault-gate" aria-labelledby="vault-gate-title">
+<svelte:document onclickcapture={rememberPressed} />
+
+<main
+  class="vault-gate"
+  aria-labelledby="vault-gate-title"
+  bind:this={screenNode}
+>
   <span
     data-vault-badge
     class="badge"
@@ -310,7 +338,7 @@
       bind:relink
       bind:rebuild
       bind:pending={recoveryBusy}
-      onclose={focusPrimary}
+      onclose={focusBack}
       ondone={continueWriting}
     />
   {/if}

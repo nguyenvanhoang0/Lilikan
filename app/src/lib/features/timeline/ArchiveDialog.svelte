@@ -52,27 +52,18 @@
         onclick={() => (open = false)}
       />
     </span>
-    <span class="danger">
-      <Button
-        label={confirm}
-        variant="primary"
-        disabled={busy}
-        onclick={onconfirm}
-      />
-    </span>
+    <Button
+      label={confirm}
+      variant="danger"
+      disabled={busy}
+      onclick={onconfirm}
+    />
   {/snippet}
 </Dialog>
 
 <style>
   p {
     margin: 0 0 var(--space-2);
-  }
-
-  /* `.btn.dng` */
-  .danger :global(button) {
-    border-color: var(--color-error);
-    background: var(--color-error);
-    color: var(--color-paper);
   }
 
   .error {

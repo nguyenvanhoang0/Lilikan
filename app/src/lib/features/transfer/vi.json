@@ -151,5 +151,10 @@
   "transfer.package.note": "Gói có mọi thứ của Truyện: bản cũ, ý tưởng, hồ sơ và mục đã cất. Gửi cho người đọc thì dùng Xuất Markdown.",
   "transfer.package.running": "Đang chạy",
   "transfer.package.submit": "Xuất gói Truyện…",
-  "transfer.package.title": "Xuất gói Truyện"
+  "transfer.package.title": "Xuất gói Truyện",
+  "transfer.slot.done": "Xong · {job}",
+  "transfer.slot.failed": "Lỗi · {job}",
+  "transfer.slot.reopen": "Mở lại",
+  "transfer.slot.unread": "Chưa đọc được tiến độ · {job}",
+  "transfer.slot.unresolved": "Xong, còn {count} mục chưa xử lý · {job}"
 }

@@ -3046,6 +3046,11 @@
         : t("studio.close.lost_since", { time: CLOCK.format(closeSavedAt) })}
     {/if}
   </p>
+  <p>
+    <button type="button" class="copy-link" onclick={() => void copyUnsaved()}>
+      {t("studio.close.copy")}
+    </button>
+  </p>
   {#if closeCopyNotice !== null}
     <p class="notice" role="status">{closeCopyNotice}</p>
   {/if}
@@ -3053,15 +3058,13 @@
     <p class="copy-error" role="alert">{closeCopyError}</p>
   {/if}
   {#snippet footer()}
-    <span class:danger={!savedWhileAsking}>
-      <Button
-        label={savedWhileAsking
-          ? t("studio.close.close")
-          : t("studio.close.discard")}
-        onclick={() => void discard()}
-      />
-    </span>
-    <Button label={t("studio.close.copy")} onclick={() => void copyUnsaved()} />
+    <Button
+      variant={savedWhileAsking ? "secondary" : "danger"}
+      label={savedWhileAsking
+        ? t("studio.close.close")
+        : t("studio.close.discard")}
+      onclick={() => void discard()}
+    />
     <span bind:this={keepButton}>
       <Button
         variant="primary"
@@ -3243,10 +3246,18 @@
     cursor: pointer;
   }
 
-  /* Nút bỏ chữ: màu cảnh báo tô tại chỗ, như hộp xem trước của Lưu trữ (P-F28). */
-  .danger :global(button) {
-    border-color: var(--color-error);
-    background: var(--color-error);
-    color: var(--color-paper);
+  .copy-link {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-accent);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  .copy-link:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: var(--focus-ring-width);
   }
 </style>

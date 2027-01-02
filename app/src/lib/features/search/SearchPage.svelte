@@ -1746,4 +1746,15 @@
       margin-inline-start: 0;
     }
   }
+
+  @media (forced-colors: active) {
+    .index-state i {
+      forced-color-adjust: none;
+      border-color: CanvasText;
+    }
+
+    .index-state[data-state="ready"] i {
+      background: CanvasText;
+    }
+  }
 </style>

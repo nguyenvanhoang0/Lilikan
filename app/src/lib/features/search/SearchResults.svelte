@@ -525,4 +525,15 @@
     font-size: var(--font-size-secondary);
     text-decoration: underline;
   }
+
+  @media (forced-colors: active) {
+    .row {
+      border-color: Canvas;
+    }
+
+    .row[aria-pressed="true"] {
+      outline: var(--focus-ring-width) solid Highlight;
+      outline-offset: calc(-1 * var(--focus-ring-width));
+    }
+  }
 </style>

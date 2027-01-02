@@ -30,14 +30,15 @@ export interface AppCommands extends WritingCommands {
 
 const APP_COMMANDS = Symbol("app-commands");
 
+// Trả lại đúng bộ lệnh các màn sẽ nhận, để vỏ tìm được phiên xuất, nhập của chúng (phiếu P-F42).
 export function provideCommands(
   commands: Omit<AppCommands, "storyTerms">,
-): void {
+): AppCommands {
   const { writes, storyTerms } = watchStoryTerms(
     commands,
     commands.vaultFolder,
   );
-  setContext<AppCommands>(APP_COMMANDS, {
+  return setContext<AppCommands>(APP_COMMANDS, {
     ...commands,
     ...writes,
     storyTerms,

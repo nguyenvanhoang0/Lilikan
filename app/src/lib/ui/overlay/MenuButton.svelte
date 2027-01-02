@@ -140,7 +140,12 @@
     inset: calc(var(--focus-ring-width) / -2) 0;
   }
 
+  .trigger:hover:not(:disabled) {
+    background: var(--color-selected);
+  }
+
   .trigger[aria-expanded="true"] {
+    border-color: var(--color-accent);
     background: var(--color-selected);
   }
 

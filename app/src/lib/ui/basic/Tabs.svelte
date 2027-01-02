@@ -198,6 +198,10 @@
     font-variant-numeric: tabular-nums;
   }
 
+  .tab:hover:not([aria-selected="true"]) {
+    background: var(--color-selected);
+  }
+
   .label {
     display: block;
     min-inline-size: 0;
@@ -214,5 +218,15 @@
 
   .panel {
     padding: var(--space-4) 0;
+  }
+
+  @media (forced-colors: active) {
+    .tab:not([aria-selected="true"]) {
+      border-bottom-color: Canvas;
+    }
+
+    .tab[aria-selected="true"] {
+      border-bottom-color: Highlight;
+    }
   }
 </style>

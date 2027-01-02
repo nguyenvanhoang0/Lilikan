@@ -361,7 +361,7 @@ test("keeps the running backup across groups and pages", async ({ page }) => {
   await ipc.hold("vaultJobStatus", 1);
   await group(page, "Dữ liệu").click();
   const scope = page.getByRole("row", { name: /Mùa gió chướng/ });
-  await scope.getByRole("button", { name: "Sao lưu ngay" }).click();
+  await scope.getByRole("button", { name: /^Sao lưu ngay/ }).click();
   await expect
     .poll(ipc.held)
     .toContainEqual({ command: "vaultJobStatus", callNumber: 1 });

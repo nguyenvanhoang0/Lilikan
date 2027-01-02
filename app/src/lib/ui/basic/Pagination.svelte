@@ -85,6 +85,9 @@
     font: inherit;
     cursor: pointer;
   }
+  button:hover {
+    background: var(--color-selected);
+  }
   button[aria-current="page"] {
     border-color: var(--color-accent);
     background: var(--color-selected);

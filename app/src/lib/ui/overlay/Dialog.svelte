@@ -22,6 +22,10 @@
     size?: DialogSize;
     // Đang ghi: Esc và nút × không đóng hộp, để lỗi về sau còn chỗ hiện (phiếu P-B58).
     busy?: boolean;
+    // Hộp đổi tên: bôi sẵn chữ cũ để gõ đè được ngay (phiếu P-F42). Mặc định con trỏ ở cuối chữ.
+    selectOnOpen?: boolean;
+    // Hộp hỏi hay báo kết quả: con trỏ ở nút chính, Enter là đi tiếp (phiếu P-F42).
+    primaryOnOpen?: boolean;
     // Gọi khi người dùng đóng bằng Esc hoặc nút ×; nơi dùng coi như Hủy.
     oncancel?: () => void;
     children: Snippet;
@@ -33,6 +37,8 @@
     title,
     size = "confirm",
     busy = false,
+    selectOnOpen = false,
+    primaryOnOpen = false,
     oncancel,
     children,
     footer,
@@ -43,7 +49,8 @@
   const focus = new ModalFocus();
 
   $effect(() => {
-    if (dialog) focus.sync(dialog, open);
+    const start = primaryOnOpen ? "primary" : selectOnOpen ? "select" : "field";
+    if (dialog) focus.sync(dialog, open, start);
   });
 
   function cancel(): void {
@@ -234,5 +241,13 @@
     gap: var(--space-2);
     padding: var(--space-3) var(--space-5) var(--space-4);
     border-top: var(--border-width) solid var(--color-line);
+  }
+
+  @media (forced-colors: active) {
+    .close span::before,
+    .close span::after {
+      forced-color-adjust: none;
+      background: ButtonText;
+    }
   }
 </style>

@@ -34,6 +34,7 @@
 
 <ProfileDialog
   bind:this={box}
+  selectOnOpen
   title={t("wiki_browse.rename.title", { name: before })}
   primary={t("wiki_browse.rename.submit")}
   close={t("wiki_browse.dialog.cancel")}

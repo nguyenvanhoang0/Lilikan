@@ -110,6 +110,10 @@
     cursor: pointer;
   }
 
+  .option:hover {
+    background: var(--color-selected);
+  }
+
   .option.bare {
     grid-template-columns: minmax(0, 1fr) auto;
   }
