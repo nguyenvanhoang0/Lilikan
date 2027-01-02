@@ -1,8 +1,8 @@
 // Theo dõi đoạn và chỗ gắn của trình soạn đang mở, cho bảng Ghi chú và dấu ở lề (phiếu P-G01).
 import type { Editor } from "@tiptap/core";
 import { TextSelection } from "@tiptap/pm/state";
+import { paragraphIds } from "../../editor/paragraph-place";
 import type { DocNoteBoundary } from "../../types/gen/DocNoteBoundary";
-import { docParagraphs } from "../scene-forms/passage-editor";
 import { placeAt } from "./live-notes";
 import type { Note } from "./notes";
 
@@ -21,11 +21,10 @@ export const NO_VIEW: NotesView = {
 };
 
 export function readView(editor: Editor): NotesView {
-  const { ids } = docParagraphs(editor);
   const place = placeAt(editor);
   const { from, to } = editor.state.selection;
   return {
-    paragraphIds: ids,
+    paragraphIds: paragraphIds(editor),
     selected:
       place?.kind === "range"
         ? editor.state.doc.textBetween(from, to, " ", " ").trim()

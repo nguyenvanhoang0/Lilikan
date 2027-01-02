@@ -5,10 +5,10 @@
   import { untrack } from "svelte";
   import { appCommands } from "../../bridge/app-commands";
   import NoteMarks from "../../editor/NoteMarks.svelte";
+  import { paragraphIds as idsOf } from "../../editor/paragraph-place";
   import type { SelectionCommand } from "../../editor/selection";
   import { t } from "../../i18n/translate";
   import type { DocTarget } from "../../types/gen/DocTarget";
-  import { docParagraphs } from "../scene-forms/passage-editor";
   import { docKeyOf, noteShelf } from "./live-notes";
   import { noteMarks } from "./notes";
 
@@ -55,7 +55,7 @@
   $effect(() => {
     const current = editor;
     const keep = () => {
-      paragraphIds = docParagraphs(current).ids;
+      paragraphIds = idsOf(current);
     };
     const changed = ({
       transaction,

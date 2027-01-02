@@ -4,13 +4,13 @@ import type { Editor } from "@tiptap/core";
 import { createSubscriber } from "svelte/reactivity";
 import type { AppCommands } from "../../bridge/app-commands";
 import { newOpId } from "../../bridge/commands";
+import { textBoundaries } from "../../editor/paragraph-place";
 import { selectedText } from "../../editor/selection";
 import type { DocNotePlace } from "../../types/gen/DocNotePlace";
 import type { DocTarget } from "../../types/gen/DocTarget";
 import type { OpId } from "../../types/gen/OpId";
 import { canResend, toAppError } from "../../workspace/autosave";
-import { readSelection, textBoundaries } from "../scene-forms/passage-editor";
-import { answered } from "../writing-checks/send";
+import { answered } from "../../workspace/idea-writes";
 import { NoteBook, type NoteStore } from "./note-book";
 import { noteOf } from "./notes";
 
@@ -97,10 +97,8 @@ const storeOf = (commands: Commands, doc: DocTarget): NoteStore => ({
 // Chữ đang bôi, bỏ khoảng trắng hai đầu; không bôi thì đoạn có con trỏ. `null`: con trỏ không ở trong chữ.
 export function placeAt(editor: Editor): DocNotePlace | null {
   const { state } = editor;
-  const info = readSelection(editor);
-  const trimmed = selectedText(state);
-  const range =
-    info && trimmed && textBoundaries(editor, { ...info, ...trimmed });
+  const selected = selectedText(state);
+  const range = selected && textBoundaries(editor, selected);
   if (range) return { kind: "range", ...range };
   const { $head } = state.selection;
   const id: unknown = $head.parent.attrs.id;
