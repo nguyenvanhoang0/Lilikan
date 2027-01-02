@@ -330,14 +330,14 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-320 | 🟡 | Soạn thảo: tab và khung | Đóng bản chính xong focus ở «Chọn Chương…», Enter không viết tiếp được | TL nhận: P-F91 (P-F83 đã gộp vào) |
 | HD-321 | 🟡 | Soạn thảo: tab và khung | Kho chỉ đọc: thanh trạng thái ghi «✎ Quyền sửa», hộp đóng tab ghi «Lưu và đóng tab» | TL nhận: P-F91 (P-F83 đã gộp vào) |
 | HD-322 | 🟡 | Soạn thảo: tab và khung | Tương phản cao: tab con nào cũng gạch chân, mất chấm quyền sửa; nên vào P-F42 | TL nhận: P-F42 |
-| HD-323 | 🟠 | Ray và cột công cụ | Cột đang xem Chương khác mà đọc lỗi: mất ‹ › và «Về chương đang viết», đóng mở lại vẫn kẹt, focus về `body` | TL nhận: P-F79 Phần 2 (P-F85 đã gộp vào) |
-| HD-324 | 🟠 | Ray và cột công cụ | Thanh «Đang tô…» đẩy danh sách xuống 40 px: bấm lại cảnh tại chỗ thì trúng «Tạo cảnh từ các đoạn này» hoặc cảnh khác | TL nhận: P-F79 Phần 2 (P-F85 đã gộp vào) |
-| HD-325 | 🟡 | Ray và cột công cụ | Bấm cảnh trong cửa sổ lớn: cửa sổ đóng, focus về `body` | TL nhận: P-F79 Phần 2 (P-F85 đã gộp vào) |
-| HD-326 | 🟡 | Ray và cột công cụ | «0 cảnh» lúc đang tải; Chương chưa có cảnh thì ghi «Timeline này chưa có cảnh» dù Chương khác đã có | TL nhận: P-F79 Phần 2 (P-F85 đã gộp vào) |
+| HD-323 | 🟠 | Ray và cột công cụ | Cột đang xem Chương khác mà đọc lỗi: mất ‹ › và «Về chương đang viết», đóng mở lại vẫn kẹt, focus về `body` | đã sửa 02/01 (P-F79) |
+| HD-324 | 🟠 | Ray và cột công cụ | Thanh «Đang tô…» đẩy danh sách xuống 40 px: bấm lại cảnh tại chỗ thì trúng «Tạo cảnh từ các đoạn này» hoặc cảnh khác | đã sửa 02/01 (P-F79) |
+| HD-325 | 🟡 | Ray và cột công cụ | Bấm cảnh trong cửa sổ lớn: cửa sổ đóng, focus về `body` | đã sửa 02/01 (P-F79) |
+| HD-326 | 🟡 | Ray và cột công cụ | «0 cảnh» lúc đang tải; Chương chưa có cảnh thì ghi «Timeline này chưa có cảnh» dù Chương khác đã có | đã sửa 02/01 (P-F79) |
 | HD-327 | 🟡 | Ray và cột công cụ | Cảnh «Cần gắn lại» cùng màu, cùng viền với cảnh thường; A0 có ⚠; nên vào P-F67 | TL nhận: P-F67 |
-| HD-328 | 🟡 | Ray và cột công cụ | Kho chỉ đọc: câu báo lặp ở đầu trang và trong cột (Timeline, Ý tưởng, Phiên bản) | TL nhận: P-F79 Phần 2 (P-F85 đã gộp vào) |
+| HD-328 | 🟡 | Ray và cột công cụ | Kho chỉ đọc: câu báo lặp ở đầu trang và trong cột (Timeline, Ý tưởng, Phiên bản) | đã sửa 02/01 (P-F79) |
 | HD-329 | 🟡 | Ray và cột công cụ | Bản thảo độc lập: cột thiếu nút «Dời vào Truyện / Quyển…» của A0; nên vào P-F05 | TL nhận: P-F05 |
-| HD-330 | 🟡 | Ray và cột công cụ | Viền đứt của cảnh dự kiến chỉ 1,28 đến 1,60 : 1; A0 cũng nhạt, nên sửa thiết kế trước | TL nhận: P-F79 Phần 2 (P-F85 đã gộp vào) |
+| HD-330 | 🟡 | Ray và cột công cụ | Viền đứt của cảnh dự kiến chỉ 1,28 đến 1,60 : 1; A0 cũng nhạt, nên sửa thiết kế trước | đã sửa 02/01 (P-F79) |
 | HD-331 | 🟠 | Viết tiếp và thanh trạng thái | Tab Hành trình viết: thanh vẫn ghi số tiếng, đoạn, phiên bản của Chương ở tab khác, không có tên màn; nên vào P-F83 | TL nhận: P-F91 (P-F83 đã gộp vào) |
 | HD-332 | 🟡 | Viết tiếp và thanh trạng thái | «Độ dài 15 %» không có số đích ở chú giải, bấm không mở Kiểm tra; nên vào P-F79 | TL nhận: P-F79 |
 | HD-333 | 🟡 | Viết tiếp và thanh trạng thái | Hộp «Không thấy thư mục kho» ở Soạn thảo: focus ở nút ×, nút chính một mình ở hàng hai; nên vào P-F42 | TL nhận: P-F42 |
@@ -471,7 +471,7 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-461 | 🟠 | Trang Truyện | Gom vào Quyển mới đứng trước: Quyển 1, 2 thành 2, 3 mà xem trước chỉ ghi «Không Chương nào khác đổi số»; nên sửa cả A21 theo P-A96 | TL nhận: P-E91 |
 | HD-462 | 🟡 | Trang Truyện | Kho bị khóa: trang Truyện, trang Quyển chỉ có «Thử lại», không có «Mở lại kho» như Thư viện và A26; nên vào P-E82, P-E91 | TL nhận: P-E82, P-E91 |
 | HD-463 | 🟡 | Trang Quyển | Dời Chương ra khỏi Quyển thì trang nhảy về đầu (985 → 3), Lưu trữ thì giữ chỗ; A21 và A20 nói khác nhau, nên sửa A21; nên vào P-E91 | TL nhận: P-E91 (ca 6b) |
-| HD-464 | 🟡 | Trang Quyển | Danh sách chọn Quyển cao 466 đến 556 px (A21 tối đa 340), che đầu hộp Dời và dải khung; nên vào P-F42 hàng 6c | mở |
+| HD-464 | 🟡 | Trang Quyển | Danh sách chọn Quyển cao 466 đến 556 px (A21 tối đa 340), che đầu hộp Dời và dải khung; nên vào P-F42 hàng 6c | TL nhận: P-E91 (hàng 10c) |
 | HD-465 | 🟠 | Soạn thảo: vùng viết | Câu «Chương này được viết bằng bản Lilikan mới hơn» ở x 160, ngoài tờ giấy, mép giấy cắt ngang chữ; chín nút mờ không nêu lý do; nên vào P-F88 hàng 14 (#1706) | đã sửa 02/01 (P-F88); nút «Tìm» mờ theo HD-313 |
 | HD-466 | 🟠 | Soạn thảo: vùng viết | Bôi chữ rồi Ctrl+K: Esc đầu chỉ tắt thanh nổi, phải Esc lần hai mới đóng hộp Liên kết; nên vào P-F91 Phần 2 ca 5 | TL nhận: P-F91 |
 | HD-467 | 🟡 | Soạn thảo: vùng viết | Tập trung ở đầu Chương: dải lỗi lưu và thanh Tìm cách thanh định dạng 104 px, đứng giữa khoảng trống tạm | TL nhận: P-F91 |
@@ -588,7 +588,12 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-578 | 🟠 | Soạn thảo: vùng viết | Cửa sổ 1100 px mở cột nào cũng mất nút «Định dạng khác» và «Tìm» vào ⋯, từ lượt đổi chữ 01/01; T2 §5 bỏ nhãn chữ trước; nên vào P-F91 Phần 2 | TL nhận: P-F91 (Phần 2, hàng 13) |
 | HD-579 | 🟠 | Soạn thảo: vùng viết | ⋯ › «Mục tiêu viết…»: Hủy, Esc hay Lưu xong thì ở lại tab Hành trình viết, không về bài; A26 «Về điều khiển mở»; nên vào P-U13 | TL nhận: P-C53 (hàng 20) |
 | HD-580 | 🟡 | Soạn thảo: vùng viết | Hộp Liên kết vẫn gợi ý «Bắt đầu bằng http://…» dù đã nhận `lilikan.vn`; địa chỉ thư thiếu `mailto:` bị từ chối; nên vào P-F94 cạnh hàng 13b | TL nhận: P-F94 (hàng 13c) |
-| HD-581 | 🔴 | Soạn thảo: tab và khung | Chương có bản chính v1, đang viết v2 ở khung Phụ: «Sửa ở đây» bị từ chối mà không báo, con trỏ về khung Chính, chữ gõ tiếp vào Chương khác; nên vào P-F91 Phần 2 hàng 12 | mở |
-| HD-582 | 🟠 | Soạn thảo: tab và khung | Dải «Bạn đang viết v2…» hiện, ẩn theo focus làm hai khung nhảy 64 px: cú bấm «Sửa ở đây», «Đưa vào khung Chính» bị mất; nên đặt dải trong khung, vào P-F91 Phần 2 hàng 12 | mở |
-| HD-583 | 🟠 | Soạn thảo: tab và khung | Mở lại app: khung bản cũ mất «So sánh với bản đang viết», «Viết bản mới từ đây…» (`saved-layout.ts` bỏ `opener`); nên vào P-F94 hàng 2 | mở |
-| HD-584 | 🟡 | Soạn thảo: tab và khung | Không khung nào giữ quyền sửa mà thanh trạng thái vẫn ghi «Quyền sửa: Cầu Bến Gió»; nên vào P-F91 Phần 3 hàng 6 | mở |
+| HD-581 | 🔴 | Soạn thảo: tab và khung | Chương có bản chính v1, đang viết v2 ở khung Phụ: «Sửa ở đây» bị từ chối mà không báo, con trỏ về khung Chính, chữ gõ tiếp vào Chương khác; nên vào P-F91 Phần 2 hàng 12 | TL nhận: P-U17 |
+| HD-582 | 🟠 | Soạn thảo: tab và khung | Dải «Bạn đang viết v2…» hiện, ẩn theo focus làm hai khung nhảy 64 px: cú bấm «Sửa ở đây», «Đưa vào khung Chính» bị mất; nên đặt dải trong khung, vào P-F91 Phần 2 hàng 12 | TL nhận: P-U17 |
+| HD-583 | 🟠 | Soạn thảo: tab và khung | Mở lại app: khung bản cũ mất «So sánh với bản đang viết», «Viết bản mới từ đây…» (`saved-layout.ts` bỏ `opener`); nên vào P-F94 hàng 2 | TL nhận: P-U17 |
+| HD-584 | 🟡 | Soạn thảo: tab và khung | Không khung nào giữ quyền sửa mà thanh trạng thái vẫn ghi «Quyền sửa: Cầu Bến Gió»; nên vào P-F91 Phần 3 hàng 6 | TL nhận: P-U17 |
+| HD-585 | 🟠 | Ray và cột công cụ | Tương phản cao: bấm một cảnh thì đoạn trên trang không được tô, trang viết không đổi gì; nên vào P-C53 cạnh hàng 10 | mở |
+| HD-586 | 🟡 | Ray và cột công cụ | Cửa sổ lớn: chỗ chừa của thanh «Đang tô…» thành dải xám trống 40 px, che một thẻ cảnh, kể cả thẻ đang nhận focus; nên vào P-F94 hàng 19 | mở |
+| HD-587 | 🟡 | Ray và cột công cụ | Thêm hay xóa cảnh xong mà đọc lại lỗi: mất cả danh sách đã đọc; thêm cảnh thì ô tên không mở, focus về `body`; nên vào P-F94 cạnh hàng 20 | mở |
+| HD-588 | 🟡 | Ray và cột công cụ | Cột hẹp hơn 280 px: đầu cột còn «Chư…», mất số Chương; chưa có phiếu | mở |
+| HD-589 | 🟡 | Ray và cột công cụ | Nhãn nổi của ⋯ kèm cả tên cảnh: 861 px một dòng, che bài viết và chính tên cảnh (do P-F88); nên vào P-F54 hàng 20c | mở |
