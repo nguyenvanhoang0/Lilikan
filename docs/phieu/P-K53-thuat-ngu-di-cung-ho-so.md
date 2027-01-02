@@ -13,9 +13,9 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m10_tr/terms.rs` | dòng 300–380 | 300–380 | 228 |
+| 1 | `crates/lilikan-core/src/modules/m10_tr/terms.rs` | dòng 300–380 | 300–380 | 258 |
 | 2 | `app/src/lib/bridge/story-terms.ts` | dòng 1–80 | 1–80 | 377 |
-| 3 | `app/src/lib/features/wiki-browse/browse.ts` | dòng 1–70 | 1–70 | 320 |
+| 3 | `app/src/lib/features/wiki-browse/browse.ts` | dòng 1–70 | 1–70 | 305 |
 | 4 | `app/src/lib/features/command-palette/palette.ts` | dòng 150–200 | 150–200 | 206 |
 | 5 | `docs/phieu/P-F76-thuat-ngu-danh-sach-va-trang-doc.md` | dòng 34–60 | 34–60 | 556 |
 
