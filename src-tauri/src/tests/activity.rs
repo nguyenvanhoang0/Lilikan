@@ -1,10 +1,7 @@
 //! Bộ thử lệnh `cfg_activity_mark`: dấu thao tác editor thành phiên viết, quãng, cụm gõ và dòng đếm
 //! của nhật ký (phiếu P-B14; Hợp đồng giao tiếp §2; 17 §6.6 bất biến 1–7).
 
-use std::{
-    thread,
-    time::{Duration, Instant},
-};
+use std::{thread, time::Duration};
 
 use lilikan_core::{
     common::id::{DocId, OpId, StoryId},
@@ -471,42 +468,32 @@ fn a_disabled_scope_at_open_is_durable_before_close() {
 // Duyệt vòng 1 #93, Nên sửa (ca kết hợp): hai lượt lưu ở hai Doc, lô dấu của Doc A tới chậm, sau khi khung chính
 // đã chuyển sang Doc B. Đổi Doc nằm trong cửa sổ sắp xếp (17 §6.6 bất biến 8) nên dấu của A vẫn mang mốc
 // theo tuổi, trước mốc đổi Doc, và mỗi Doc có quãng đúng khoảng giữa hai dấu của nó.
+// Mốc đặt bằng đồng hồ của bộ thử (P-C48, ca 8): khi đo bằng giờ thật, lệnh gửi dấu tới chậm trên máy bận đẩy lần gõ
+// thứ hai của A qua mốc mở B, và quãng của A mất.
 fn late_marks_of_the_previous_doc_keep_their_times_after_a_doc_switch() {
     let root = tempfile::tempdir().unwrap();
-    let (app, vault_id) = start(root.path());
-    let story = app.create_story(2);
-    let (first, second) = (&story.docs[0], &story.docs[1]);
-    let opened = app.open_main(first)["revision_id"].clone();
-    // Hai lần gõ ở A, ghi mốc thật của từng lần; tuổi tính từ các mốc này lúc gửi, như `performance.now` của
-    // giao diện, nên dấu luôn rơi trong khoảng A đang mở dù máy bận.
-    thread::sleep(Duration::from_millis(100));
-    let first_key = Instant::now();
-    thread::sleep(Duration::from_millis(200));
-    let second_key = Instant::now();
-    thread::sleep(Duration::from_millis(100));
-    let saved = app.save_text(first, &opened, "Gió lại về");
-    let reopened = app.open_main(second)["revision_id"].clone();
-    thread::sleep(Duration::from_millis(400));
-    let typing = |ages: [u32; 2]| {
-        json!([
-            { "kind": "typing", "age_ms": ages[0], "added": 1, "removed": 0 },
-            { "kind": "typing", "age_ms": ages[1], "added": 1, "removed": 0 },
-        ])
+    let (recorder, base, vault_id) = standalone_journal(root.path());
+    let (first, second) = (DocId::new(), DocId::new());
+    let at = |ms| shifted(base, ms, ms);
+    let open = |ms| Signal::DocOpened {
+        now: at(ms),
+        setting_scope: None,
     };
-    // Lô của A tới sau khi mở B.
-    let sent = Instant::now();
-    let age = |key: Instant| u32::try_from((sent - key).as_millis()).unwrap();
-    let ages = [age(first_key), age(second_key)];
-    assert_eq!(
-        app.mark(&op(), first, &saved, typing(ages)),
-        json!({ "accepted": true })
-    );
-    let saved_second = app.save_text(second, &reopened, "Mưa");
-    assert_eq!(
-        app.mark(&op(), second, &saved_second, typing([300, 200])),
-        json!({ "accepted": true })
-    );
-    app.state().close_vault();
+    // Gõ ở A lúc 100 và 300 ms, lưu, mở B lúc 450 ms; lô của A tới sau đó 450 ms.
+    recorder.send(open(0));
+    recorder.send(Signal::Activity { now: at(400) });
+    recorder.send(open(450));
+    recorder.send(Signal::Marks {
+        received: at(900),
+        marks: vec![typing_mark(first, 800), typing_mark(first, 600)],
+    });
+    recorder.send(Signal::Activity { now: at(920) });
+    recorder.send(Signal::Marks {
+        received: at(950),
+        marks: vec![typing_mark(second, 300), typing_mark(second, 200)],
+    });
+    recorder.send(Signal::Closed { now: at(1_000) });
+    recorder.close();
 
     let conn = journal(&root.path().join("data"), &vault_id);
     let mut statement = conn
@@ -517,12 +504,8 @@ fn late_marks_of_the_previous_doc_keep_their_times_after_a_doc_switch() {
         .unwrap()
         .map(Result::unwrap)
         .collect();
-    let doc = |target: &Value| {
-        let doc_id: DocId = serde_json::from_value(target["doc_id"].clone()).unwrap();
-        doc_id.0.as_bytes().to_vec()
-    };
-    let measured_first = i64::from(ages[0] - ages[1]);
-    assert_eq!(spans, [(doc(first), measured_first), (doc(second), 100)]);
+    let bytes = |doc: DocId| doc.0.as_bytes().to_vec();
+    assert_eq!(spans, [(bytes(first), 200), (bytes(second), 100)]);
     assert_eq!(
         count(
             &conn,
@@ -530,6 +513,33 @@ fn late_marks_of_the_previous_doc_keep_their_times_after_a_doc_switch() {
         ),
         1
     );
+}
+
+#[test]
+// Nửa còn lại của ca trên, qua lệnh thật và không xét thời gian: lô của Doc trước tới sau khi đã mở Doc khác vẫn được
+// nhận, và chữ của cả hai Doc đều được đếm.
+fn late_marks_of_the_previous_doc_are_accepted_after_a_doc_switch() {
+    let root = tempfile::tempdir().unwrap();
+    let (app, vault_id) = start(root.path());
+    let story = app.create_story(2);
+    let (first, second) = (&story.docs[0], &story.docs[1]);
+    let opened = app.open_main(first)["revision_id"].clone();
+    let saved = app.save_text(first, &opened, "Gió lại về");
+    let reopened = app.open_main(second)["revision_id"].clone();
+    let typing = json!([{ "kind": "typing", "age_ms": 0, "added": 1, "removed": 0 }]);
+    assert_eq!(
+        app.mark(&op(), first, &saved, typing.clone()),
+        json!({ "accepted": true })
+    );
+    let saved_second = app.save_text(second, &reopened, "Mưa");
+    assert_eq!(
+        app.mark(&op(), second, &saved_second, typing),
+        json!({ "accepted": true })
+    );
+    app.state().close_vault();
+
+    let conn = journal(&root.path().join("data"), &vault_id);
+    assert_eq!(count(&conn, "SELECT SUM(added) FROM act_counts"), 2);
 }
 
 // Dấu gõ của một Doc độc lập, tuổi cho trước.

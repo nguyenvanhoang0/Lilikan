@@ -4,134 +4,24 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use serde::{Deserialize, Serialize};
-use serde_json::json;
 
 use super::{
     RuleLevel, ScopeTarget,
-    catalog::{Catalog, FeatureTier, catalog, invalid},
-    module::append_level_change,
-    received::bump_defaults_version,
-    scope::{CfgScopeGetRes, decode, scope_configuration, scope_path},
-    tool_rows::{Draft, ToolRows},
+    catalog::{Catalog, FeatureTier, invalid},
+    scope::decode,
 };
-use crate::{
-    common::{UtcMs, error::AppError, id::OpId},
-    foundation::n1_vault::storage::{DbFile, Vault},
-};
+use crate::common::{UtcMs, error::AppError, id::OpId};
 
 /// Bộ công cụ theo bo_cong_cu.schema.json. Khóa tự chỉnh là feature_key.
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
-pub struct Kit {
+pub(super) struct Kit {
     pub base: String,
     pub packs: Vec<String>,
     #[serde(rename = "man")]
     pub manual: BTreeMap<String, bool>,
     #[serde(rename = "pol")]
     pub policy: Option<RuleLevel>,
-}
-
-/// Xem trước, áp, hoặc hoàn tác lượt đang áp tại đích.
-#[derive(Debug, Deserialize, Serialize)]
-#[serde(tag = "kind", rename_all = "snake_case")]
-pub enum KitAction {
-    Preview { kit: Kit },
-    Apply { kit: Kit },
-    Undo { apply_id: OpId },
-}
-
-/// Yêu cầu cfg_kit_apply. Lượt áp dùng op_id làm mã lượt.
-#[derive(Debug, Deserialize, Serialize)]
-pub struct CfgKitApplyReq {
-    pub op_id: OpId,
-    pub target: ScopeTarget,
-    pub action: KitAction,
-}
-
-/// Giá trị xem trước hoặc mã lượt áp đã thay đổi.
-#[derive(Debug, Deserialize, Serialize)]
-#[serde(tag = "kind", rename_all = "snake_case")]
-pub enum CfgKitApplyRes {
-    Preview { configuration: CfgScopeGetRes },
-    Applied { apply_id: OpId },
-    Undone { apply_id: OpId },
-}
-
-/// Xem trước chỉ đọc. Áp/hoàn tác ghi lịch sử và sự kiện cùng giao dịch.
-/// Mã bộ/lựa chọn sai trả `input.invalid`; lượt không còn ở đầu trả `conflict.state`.
-pub fn cfg_kit_apply(
-    vault: &Vault,
-    req: CfgKitApplyReq,
-    now: UtcMs,
-) -> Result<CfgKitApplyRes, AppError> {
-    let catalog = catalog()?;
-    let target = req.target;
-    let target_id = target.id();
-    let payload = json!({ "op_id": req.op_id.0 });
-    match req.action {
-        KitAction::Preview { kit } => vault.read(DbFile::Workspace, |conn| {
-            kit.validate(catalog)?;
-            let path = scope_path(conn, target)?;
-            let mut rows = ToolRows::load(conn, target)?;
-            rows.kit = Some(merge_manual(kit, rows.kit.as_ref()));
-            let draft = Draft {
-                target,
-                rows: &rows,
-            };
-            let configuration = scope_configuration(conn, catalog, &path, target, Some(draft))?;
-            Ok(CfgKitApplyRes::Preview { configuration })
-        }),
-        KitAction::Apply { kit } => {
-            kit.validate(catalog)?;
-            vault.write(DbFile::Workspace, |tx| {
-                let apply_id = req.op_id;
-                if let Some(existing) = tx.query_row(
-                    "SELECT target_id, target_kind FROM kit_applies WHERE apply_id = ?1",
-                    [apply_id.to_bytes()],
-                    |row| Ok((row.get::<_, [u8; 16]>(0)?, row.get::<_, String>(1)?)),
-                ).optional()? {
-                    if existing != (*target_id.as_bytes(), target.kind().to_owned()) {
-                        return Err(AppError::new("conflict.state").with_detail("Kit operation targets another scope"));
-                    }
-                    return Ok(CfgKitApplyRes::Applied { apply_id });
-                }
-                let path = scope_path(tx, target)?;
-                let previous = current_kit(tx, target)?;
-                let kit = merge_manual(kit, previous.as_ref().map(|(_, kit)| kit));
-                insert_kit(tx, target, apply_id, &kit, previous.as_ref().map(|entry| entry.0), now)?;
-                if let ScopeTarget::Library(library) = target
-                    && previous.is_none_or(|entry| !entry.1.same_selection(&kit))
-                {
-                    bump_defaults_version(tx, library, now)?;
-                }
-                append_level_change(tx, &path, target, &payload, now)?;
-                Ok(CfgKitApplyRes::Applied { apply_id })
-            })
-        }
-        KitAction::Undo { apply_id } => vault.write(DbFile::Workspace, |tx| {
-            let path = scope_path(tx, target)?;
-            let undone = tx.query_row(
-                "SELECT undone_utc_ms FROM kit_applies WHERE apply_id = ?1 AND target_id = ?2 AND target_kind = ?3",
-                params![apply_id.to_bytes(), target_id.as_bytes(), target.kind()],
-                |row| row.get::<_, Option<UtcMs>>(0),
-            ).optional()?;
-            if matches!(undone, Some(Some(_))) {
-                return Ok(CfgKitApplyRes::Undone { apply_id });
-            }
-            let Some((_, current)) = current_kit(tx, target)?
-                .filter(|entry| entry.0 == apply_id.to_bytes()) else {
-                return Err(AppError::new("conflict.state").with_detail("Kit application is not current"));
-            };
-            mark_kit_undone(tx, apply_id, now)?;
-            if let ScopeTarget::Library(library) = target
-                && current_kit(tx, target)?.is_none_or(|entry| !entry.1.same_selection(&current))
-            {
-                bump_defaults_version(tx, library, now)?;
-            }
-            append_level_change(tx, &path, target, &payload, now)?;
-            Ok(CfgKitApplyRes::Undone { apply_id })
-        }),
-    }
 }
 
 /// Thêm một lượt áp vào lịch sử, nối với lượt đang áp trước nó.
@@ -184,15 +74,6 @@ pub(super) fn current_kit(
         .optional()?;
     row.map(|(id, encoded)| Ok((id, decode(&encoded)?)))
         .transpose()
-}
-
-pub(super) fn merge_manual(mut kit: Kit, previous: Option<&Kit>) -> Kit {
-    if let Some(previous) = previous {
-        let mut manual = previous.manual.clone();
-        manual.append(&mut kit.manual);
-        kit.manual = manual;
-    }
-    kit
 }
 
 impl Kit {

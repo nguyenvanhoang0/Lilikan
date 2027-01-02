@@ -7,8 +7,9 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use super::{
-    Kit, ScopeTarget,
+    ScopeTarget,
     catalog::Catalog,
+    kit::Kit,
     module::{LEVEL_CHANGED, append_level_change},
     received::bump_defaults_version,
     tool_edit::{OpenRoots, ToolScope},

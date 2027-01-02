@@ -5,11 +5,12 @@ use std::{collections::BTreeMap, fs, path::PathBuf};
 use rusqlite::{Connection, types::Value as SqlValue};
 use serde_json::json;
 
-use super::*;
+use super::{kit::Kit, *};
 use crate::{
-    common::{error::AppError, id::OpId},
+    common::{UtcMs, error::AppError, id::OpId},
     foundation::n1_vault::storage::{DbFile, Vault},
 };
+use kit_apply::{CfgKitApplyReq, CfgKitApplyRes, KitAction, cfg_kit_apply};
 
 const LIBRARY: ScopeTarget = ScopeTarget::Library(LibraryId(Uuid::from_u128(0x01)));
 const STORY_ID: StoryId = StoryId(Uuid::from_u128(0x10));
@@ -365,6 +366,7 @@ fn local_values_follow_catalog_and_invalid_input_never_writes() {
 }
 
 mod archived_scope;
+mod kit_apply;
 mod kits;
 mod new_story;
 mod scope_set;
