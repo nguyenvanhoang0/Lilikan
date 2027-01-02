@@ -160,8 +160,13 @@ pub enum PathRole {
 pub struct PathStep {
     /// Vai so với người ở cuối chặng trước; chặng đầu thì so với người xem.
     pub role: PathRole,
-    /// Hôn nhân hoặc việc nhận nuôi của chặng đã kết thúc tại mốc.
+    /// Hôn nhân hoặc việc nhận nuôi của chặng đã chấm dứt tại mốc.
     pub ended: bool,
+    /// Hôn nhân hoặc việc nhận nuôi của chặng đã kết thúc vì một người qua đời; khi đó `ended` là
+    /// sai. Vắng là không.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[ts(optional, as = "Option<bool>")]
+    pub ended_by_death: bool,
     /// Giới tính đã ghi của người ở cuối chặng.
     #[ts(type = "\"male\" | \"female\" | \"other\" | null")]
     pub gender: Option<Gender>,
@@ -181,8 +186,11 @@ pub struct Kin {
     pub adopted: bool,
     /// Đủ hai cha mẹ mỗi bên và chung một người.
     pub half: bool,
-    /// Hôn nhân hoặc việc nhận nuôi đã kết thúc.
+    /// Hôn nhân hoặc việc nhận nuôi đã chấm dứt.
     pub former: bool,
+    /// Chỉ còn nối qua hôn nhân hoặc việc nhận nuôi đã kết thúc vì một người qua đời: vẫn gọi như
+    /// cũ, không tính là `former`.
+    pub ended_by_death: bool,
     /// Có ít nhất một đường chắc chắn tại mốc. Không gửi mốc thì luôn chắc chắn.
     pub certain: bool,
     /// Các đường ID quan hệ từ người xem.
@@ -209,8 +217,10 @@ pub struct FamilyEdge {
     pub relation_id: Uuid,
     /// Biết chắc tình trạng tại mốc, kể cả khi đã kết thúc.
     pub certain: bool,
-    /// Đã kết thúc tại mốc.
+    /// Đã chấm dứt tại mốc.
     pub former: bool,
+    /// Đã kết thúc tại mốc vì một người qua đời; khi đó `former` là sai.
+    pub ended_by_death: bool,
 }
 /// Thành phần gia đình liên thông với người xem.
 #[derive(Debug, PartialEq, Eq)]

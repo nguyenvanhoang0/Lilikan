@@ -28,6 +28,7 @@ impl Arrival {
     }
 }
 
+/// Đã chấm dứt. Hôn nhân, việc nhận nuôi kết thúc vì qua đời thì đi tiếp như còn hiệu lực.
 fn ended(link: &Link) -> bool {
     link.state == Coverage::Past
 }
@@ -54,11 +55,16 @@ fn offer(layer: &mut Layer, ego: Uuid, walk: &[Link], link: Link) {
 }
 
 impl Graph {
-    /// Đường đi tới mọi người trong vòng bốn chặng. Chắc chắn trước, chưa rõ sau, đã kết thúc
-    /// sau cùng; rồi ít chặng hơn; rồi theo mã quan hệ.
+    /// Đường đi tới mọi người trong vòng bốn chặng. Chắc chắn trước, rồi chưa rõ, qua đời, chấm
+    /// dứt; rồi ít chặng hơn; rồi theo mã quan hệ.
     pub(super) fn paths(&self, ego: Uuid) -> HashMap<Uuid, Vec<PathStep>> {
         let mut found = HashMap::new();
-        for weakest in [Coverage::Certain, Coverage::Unclear, Coverage::Past] {
+        for weakest in [
+            Coverage::Certain,
+            Coverage::Unclear,
+            Coverage::EndedByDeath,
+            Coverage::Past,
+        ] {
             // Không có cạnh nào yếu tới mức này thì lượt tìm trước đã đủ.
             let mut links = self.links.keys().flat_map(|&id| self.tree_neighbors(id));
             if links.any(|l| l.state == weakest) {
@@ -129,13 +135,15 @@ impl Graph {
                 (Down, _) => PathRole::Child,
                 (Marriage, _) => PathRole::Spouse,
             };
+            let mut ended_by_death = link.state == Coverage::EndedByDeath;
             if arrival.merges(link) {
-                steps.pop();
+                ended_by_death |= steps.pop().is_some_and(|up| up.ended_by_death);
                 role = PathRole::Sibling;
             }
             steps.push(PathStep {
                 role,
                 ended: ended(link),
+                ended_by_death,
                 gender,
                 profile_id: link.to,
             });
@@ -144,8 +152,19 @@ impl Graph {
         steps
     }
 
+    /// Lần cưới đầu của hai người. Không ghi, hoặc có lần chưa rõ lúc cưới, thì `None`.
+    fn married_at(&self, a: Uuid, b: Uuid) -> Option<u64> {
+        let marriages = self
+            .neighbors(a)
+            .filter(|l| l.step == Marriage && l.to == b)
+            .map(|l| l.start);
+        marriages.collect::<Option<Vec<_>>>()?.into_iter().min()
+    }
+
     /// Vợ hay chồng của cha mẹ ruột chỉ là mẹ kế, cha dượng khi người cha mẹ ruột còn lại đã
     /// được ghi và là người khác. Chưa ghi thì rất có thể đó là cha mẹ ruột ghi thiếu.
+    /// Người vợ hay chồng đã mất thì còn phải biết chắc cưới sau cha mẹ ruột: người mất trước đó
+    /// chưa từng là mẹ kế, cha dượng.
     pub(super) fn is_step_parent(&self, ego: Uuid, walk: &[Link]) -> bool {
         let [parent, spouse] = walk else { return false };
         let gender = |id| self.gender.get(&id).copied().flatten();
@@ -153,9 +172,18 @@ impl Graph {
             matches!(gender(id), Some(Gender::Male | Gender::Female))
                 && gender(id) == gender(parent.to)
         };
+        let after = |other| {
+            let birth = self.married_at(parent.to, other);
+            spouse.start.zip(birth).is_some_and(|(s, b)| s > b)
+        };
         !parent.adopted
             && self.neighbors(ego).any(|l| {
-                l.step == Up && !l.adopted && l.to != parent.to && l.to != spouse.to && !same(l.to)
+                l.step == Up
+                    && !l.adopted
+                    && l.to != parent.to
+                    && l.to != spouse.to
+                    && !same(l.to)
+                    && (spouse.state != Coverage::EndedByDeath || after(l.to))
             })
     }
 }

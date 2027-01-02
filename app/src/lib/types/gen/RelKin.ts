@@ -29,9 +29,14 @@ adopted: boolean,
  */
 half: boolean, 
 /**
- * Hôn nhân hoặc việc nhận nuôi đã kết thúc.
+ * Hôn nhân hoặc việc nhận nuôi đã chấm dứt.
  */
 former: boolean, 
+/**
+ * Chỉ còn nối qua hôn nhân hoặc việc nhận nuôi đã kết thúc vì một người qua đời: vẫn gọi như
+ * cũ, không tính là `former`.
+ */
+ended_by_death: boolean, 
 /**
  * Có ít nhất một đường chắc chắn tại mốc.
  */

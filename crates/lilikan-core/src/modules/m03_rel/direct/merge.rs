@@ -80,7 +80,12 @@ fn operation(op: &ProfileMerge, id: Uuid, action: &str) -> archive::ArchiveOpera
 }
 
 fn same_periods(a: &[Span], b: &[Span]) -> bool {
-    let subset = |x: &[Span], y: &[Span]| x.iter().all(|s| y.iter().any(|t| s.period == t.period));
+    let subset = |x: &[Span], y: &[Span]| {
+        x.iter().all(|s| {
+            y.iter()
+                .any(|t| (&s.period, &s.end_reason) == (&t.period, &t.end_reason))
+        })
+    };
     subset(a, b) && subset(b, a)
 }
 

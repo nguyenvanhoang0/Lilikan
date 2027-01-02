@@ -9,6 +9,8 @@ pub(super) type Units = (u64, u64);
 pub(super) enum Coverage {
     Upcoming,
     Past,
+    /// Đã qua vì một người qua đời, chỉ cây gia đình phân biệt (P-G83). `coverage` không trả.
+    EndedByDeath,
     Unclear,
     Certain,
 }

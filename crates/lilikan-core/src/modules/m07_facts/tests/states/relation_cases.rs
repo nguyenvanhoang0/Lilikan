@@ -60,6 +60,7 @@ fn span_bound_without_its_id_is_a_bug() {
                 end: bound(end),
                 note: None,
                 before_story: false,
+                end_reason: None,
             });
             relations_at(
                 tx,

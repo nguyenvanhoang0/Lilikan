@@ -93,6 +93,13 @@ pub(super) fn read_relation(db: &Connection, relation: Uuid) -> Result<Option<Va
         ),
         [relation.as_bytes()],
     )?);
+    for span in record["spans"].as_array_mut().into_iter().flatten() {
+        if span[END_REASON].is_null()
+            && let Some(span) = span.as_object_mut()
+        {
+            span.remove(END_REASON);
+        }
+    }
     // Chỉ nhật ký của lượt đang giữ loại cũ mới còn dùng khi khôi phục (Bất biến 3).
     record["type_changes"] = json!(rows(
         db,

@@ -327,8 +327,10 @@ REL_BIEN = '{0}_mode, {0}_chapter_id, {0}_scene_id, {0}_world_min'
 def _rel_khoang(db, ctx, rid):
     def bien(m, c, s, w):
         return {'mode': m, 'chapter_id': U(c), 'scene_id': U(s), 'world_min': w}
-    return [{'id': U(r[0]), 'start': bien(*r[1:5]), 'end': bien(*r[5:9]), 'note': r[9], 'before_story': bool(r[10])} for r in db.execute(
-        f"SELECT span_id, {REL_BIEN.format('start')}, {REL_BIEN.format('end')}, note, before_story FROM rel_spans "
+    # Lý do kết thúc vắng khi trống, như bên cung cấp.
+    return [{'id': U(r[0]), 'start': bien(*r[1:5]), 'end': bien(*r[5:9]), 'note': r[9], 'before_story': bool(r[10])}
+            | ({'end_reason': r[11]} if r[11] is not None else {}) for r in db.execute(
+        f"SELECT span_id, {REL_BIEN.format('start')}, {REL_BIEN.format('end')}, note, before_story, end_reason FROM rel_spans "
         'WHERE context_id = ? AND relation_id = ? ORDER BY rowid', (ctx, rid))]
 
 

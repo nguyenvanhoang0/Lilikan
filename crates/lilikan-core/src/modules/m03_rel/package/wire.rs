@@ -40,7 +40,7 @@ pub(super) const RELATION_COLUMNS: [&str; 12] = [
     "is_real",
     "created_utc_ms",
 ];
-pub(super) const SPAN_COLUMNS: [&str; 11] = [
+pub(super) const SPAN_COLUMNS: [&str; 12] = [
     "span_id",
     "start_mode",
     "start_chapter_id",
@@ -52,9 +52,12 @@ pub(super) const SPAN_COLUMNS: [&str; 11] = [
     "end_world_min",
     "note",
     BEFORE_STORY,
+    END_REASON,
 ];
 /// Gói trước 0007 không có trường này. Vắng nghĩa là không phải «Trước truyện».
 pub(super) const BEFORE_STORY: &str = "before_story";
+/// Chỉ có trong gói khi khoảng ghi lý do kết thúc, để gói không dùng tới vẫn như trước 0009.
+pub(super) const END_REASON: &str = "end_reason";
 pub(super) const CHANGE_COLUMNS: [&str; 5] = [
     "op_id",
     "from_type_id",
@@ -268,6 +271,13 @@ pub(super) fn validate(record: &Value) -> Result<(), AppError> {
             let open = span["start_mode"] == "unknown" && span["end_mode"] == "unknown";
             if !(before == 0 || (before == 1 && open)) {
                 return Err(bad(BEFORE_STORY));
+            }
+        }
+        // Mã lạ là của bản app mới hơn: nhận và giữ, đọc như chấm dứt.
+        if let Some(reason) = span.get(END_REASON) {
+            let text = reason.as_str().is_some_and(|code| !code.is_empty());
+            if !text || span["end_mode"] == "ongoing" {
+                return Err(bad(END_REASON));
             }
         }
         if !seen.insert(id(span, "span_id")?) {

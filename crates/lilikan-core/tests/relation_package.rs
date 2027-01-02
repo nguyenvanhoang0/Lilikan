@@ -384,6 +384,7 @@ fn span(start: Bound, end: Bound) -> Span {
         id: Uuid::new_v4(),
         period: Period::Between { start, end },
         note: Some("giữ nguyên".into()),
+        end_reason: None,
     }
 }
 
@@ -632,7 +633,15 @@ fn refuses_malformed_records_before_writing() {
     let f = Case::new();
     f.story_of_the_ferry();
     type Edit = fn(&mut Value);
-    let edits: [Edit; 10] = [
+    let edits: [Edit; 14] = [
+        |r| r["spans"][0]["end_reason"] = json!(1),
+        |r| r["spans"][0]["end_reason"] = json!(""),
+        |r| r["spans"][0]["end_reason"] = Value::Null,
+        |r| {
+            r["spans"][0]["end_reason"] = json!("death");
+            r["spans"][0]["end_mode"] = json!("ongoing");
+            r["spans"][0]["end_chapter_id"] = Value::Null;
+        },
         |r| r["spans"][0]["before_story"] = json!(1),
         |r| r["spans"][0]["before_story"] = json!(true),
         |r| drop(r.as_object_mut().unwrap().remove("secret")),
@@ -707,6 +716,7 @@ fn carries_relations_before_the_story() {
             id: Uuid::new_v4(),
             period: Period::BeforeStory,
             note: Some("mười năm trước".into()),
+            end_reason: None,
         },
         f.chapters(1, 2),
     ];
@@ -740,4 +750,84 @@ fn reads_packages_written_before_the_flag() {
         imports::import(&target, &path, &[]).unwrap();
         assert_eq!(relation_rows(&target), relation_rows(&f.v));
     }
+}
+
+/// Bản ghi quan hệ của M3 trong gói, đúng như gói mang.
+fn packed_relations(f: &Case) -> Vec<Value> {
+    let seen = std::sync::Mutex::new(vec![]);
+    let codec = Altered(|record: &mut Value| {
+        if record["kind"] == "rel_relation" {
+            seen.lock().unwrap().push(record.clone());
+        }
+    });
+    f.capture_with(PackageScope::Story(f.story.0), &codec)
+        .unwrap();
+    seen.into_inner().unwrap()
+}
+
+// Nghiệm thu P-G83: 12. Phục hồi, nhập vào kho chưa có rồi kho đã có quan hệ đó.
+#[test]
+fn carries_the_reason_a_relation_ended() {
+    let f = Case::new();
+    let died = |span: Span| Span {
+        end_reason: Some("death".into()),
+        ..span
+    };
+    let scene = Bound::Scene(f.scene());
+    let spans = vec![
+        died(Span {
+            period: Period::BeforeStory,
+            ..f.chapters(0, 1)
+        }),
+        f.chapters(0, 1),
+        died(span(Bound::Chapter(f.ch[0]), Bound::Unknown)),
+        died(span(scene.clone(), scene)),
+    ];
+    let edge = f.edge(f.ty("vợ chồng"), 0, 1, spans);
+    let path = f.package();
+    let (v, _dir) = restore(&path).unwrap();
+    assert_eq!(relation_rows(&v), relation_rows(&f.v));
+    assert_eq!(f.read(&v, edge), f.read(&f.v, edge));
+    let dir = new_dir();
+    let target = empty_vault(&dir);
+    for _ in 0..2 {
+        imports::import(&target, &path, &[]).unwrap();
+        assert_eq!(f.read(&target, edge), f.read(&f.v, edge));
+    }
+    let packed = packed_relations(&f);
+    let reasons: Vec<_> = packed[0]["spans"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|span| span.get("end_reason").cloned())
+        .collect();
+    let death = Some(json!("death"));
+    assert_eq!(reasons, [death.clone(), None, death.clone(), death]);
+}
+
+// Nghiệm thu P-G83: 12. Không dùng tới lý do thì gói vẫn đúng dạng trước P-G83: gói cũ đọc được ở
+// đây và bản app cũ đọc được gói mới. Mã của bản app mới hơn thì giữ nguyên.
+#[test]
+fn packages_without_a_reason_keep_the_old_shape() {
+    let f = Case::new();
+    f.story_of_the_ferry();
+    for record in packed_relations(&f) {
+        for span in record["spans"].as_array().unwrap() {
+            assert!(span.get("end_reason").is_none());
+        }
+    }
+    let codec = Altered(|record: &mut Value| {
+        let spans = record.get_mut("spans").and_then(Value::as_array_mut);
+        for span in spans.into_iter().flatten() {
+            span["end_reason"] = json!("exile");
+        }
+    });
+    let path = f
+        .capture_with(PackageScope::Story(f.story.0), &codec)
+        .unwrap();
+    let (v, _dir) = restore(&path).unwrap();
+    assert_eq!(
+        dump(&v, "SELECT DISTINCT end_reason FROM rel_spans"),
+        [[Sql::Text("exile".into())]]
+    );
 }

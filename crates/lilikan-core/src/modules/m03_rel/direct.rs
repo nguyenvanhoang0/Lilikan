@@ -55,7 +55,12 @@ pub struct Span {
     pub id: Uuid,
     pub period: Period,
     pub note: Option<String>,
+    /// Vì sao kết thúc, theo `m03.relation.end_reason`. Trống là chấm dứt.
+    pub end_reason: Option<String>,
 }
+
+/// Mã «một người qua đời» của `m03.relation.end_reason`.
+const DEATH: &str = "death";
 
 impl Span {
     /// Ghép từ dạng phẳng của kho và lệnh. Vừa «Trước truyện» vừa có biên trả input.invalid.
@@ -65,6 +70,7 @@ impl Span {
         start: Bound,
         end: Bound,
         note: Option<String>,
+        end_reason: Option<String>,
     ) -> Result<Self, AppError> {
         let period = if !before_story {
             Period::Between { start, end }
@@ -73,7 +79,16 @@ impl Span {
         } else {
             return Err(invalid("spans"));
         };
-        Ok(Self { id, period, note })
+        Ok(Self {
+            id,
+            period,
+            note,
+            end_reason,
+        })
+    }
+    /// Một trong hai người đã qua đời.
+    fn by_death(&self) -> bool {
+        self.end_reason.as_deref() == Some(DEATH)
     }
     fn between(&self) -> Option<(&Bound, &Bound)> {
         match &self.period {
@@ -166,7 +181,8 @@ fn bounds(tx: &Transaction, scope: Uuid, world: bool, spans: &[Span]) -> Result<
         let Some((start, end)) = s.between() else {
             continue;
         };
-        if *start == Bound::Ongoing {
+        // Còn tiếp thì chưa có lý do kết thúc; chưa rõ lúc kết thúc thì vẫn ghi được lý do.
+        if *start == Bound::Ongoing || (*end == Bound::Ongoing && s.end_reason.is_some()) {
             return Err(invalid("spans"));
         }
         for b in [start, end] {
@@ -192,6 +208,22 @@ fn bounds(tx: &Transaction, scope: Uuid, world: bool, spans: &[Span]) -> Result<
         {
             return Err(invalid("spans"));
         }
+    }
+    Ok(())
+}
+
+/// Lý do kết thúc phải có trong danh mục. Mã lạ đang có trong kho, do gói của bản app mới hơn mang
+/// tới, thì được giữ.
+fn known_reasons(spans: &[Span], stored: &[Span]) -> Result<(), AppError> {
+    let known = &relation_codes()?.end_reason;
+    let mut given = spans.iter().filter_map(|s| s.end_reason.as_ref());
+    if given.any(|reason| {
+        !known.contains(reason)
+            && !stored
+                .iter()
+                .any(|old| old.end_reason.as_ref() == Some(reason))
+    }) {
+        return Err(invalid("spans"));
     }
     Ok(())
 }
@@ -261,6 +293,7 @@ pub fn create_relation(
         r.source = profile(tx, wiki, scope, r.source, "source_id", &rules.from)?;
         r.target = profile(tx, wiki, scope, r.target, "target_id", &rules.to)?;
         bounds(tx, scope, world, &r.spans)?;
+        known_reasons(&r.spans, &[])?;
         if let Some(id) = graph::validate(tx, &r, &rules, SpanSource::Submitted)? {
             return Ok(id);
         }
@@ -367,6 +400,7 @@ fn same_spans(a: &[Span], b: &[Span]) -> bool {
 
 /// Như `replace_spans`, thêm phép so với tập màn đang thấy. Kho đã bằng tập gửi lên thì thành công,
 /// xét trước `seen` (MHT-06); khác `seen` trả conflict.stale.
+/// Lý do kết thúc ngoài danh mục trả input.invalid tại `spans`.
 /// Có `timeline` thì việc dời mốc của biên cảnh cũng theo kịp lượt sửa.
 pub fn replace_spans_seen(
     v: &Vault,
@@ -388,6 +422,7 @@ pub fn replace_spans_seen(
                 return Err(AppError::new("conflict.stale"));
             }
         }
+        known_reasons(spans, &r.spans)?;
         r.spans = spans.to_vec();
         validate_change(tx, &r, scope, world, SpanSource::Submitted)?;
         store(tx, &r)?;

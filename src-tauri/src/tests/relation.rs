@@ -298,6 +298,46 @@ fn relation_types_come_and_go() {
     assert!(!hidden(false) && hidden(true));
 }
 
+// Nghiệm thu P-G83: 2, 10, 11 qua lệnh: gửi lý do kết thúc, đọc lại, đổi rồi trả về.
+#[test]
+fn the_end_reason_goes_through_the_commands() {
+    let d = Desk::seeded();
+    let (wife, husband) = (d.person("Lan"), d.person("Tám"));
+    let span = json!({"span_id":op(),"before_story":true,"start":{"mode":"unknown"},
+                      "end":{"mode":"unknown"},"note":null});
+    let mut died = span.clone();
+    died["end_reason"] = json!("death");
+    let mut married = d.link("vợ chồng", &wife, &husband);
+    married["spans"] = json!([died]);
+    let made = d.ok("rel_create", married);
+    let id = made["written"]["relation"]["relation_id"].clone();
+    assert_eq!(d.list(&wife)[0]["spans"], json!([died]));
+    let state = || {
+        let at = json!({"profile_id":wife,"chapter_id":d.chapter()});
+        let kin = d.ok("rel_kinship_get", at.clone())["kin"][0].clone();
+        let edge = d.ok("rel_family_get", at)["edges"][0].clone();
+        for mark in ["ended_by_death", "former"] {
+            assert_eq!(kin[mark], edge[mark]);
+        }
+        (kin["former"].clone(), kin["ended_by_death"].clone())
+    };
+    assert_eq!(state(), (json!(false), json!(true)));
+
+    let set = |spans: Value, seen: Value| json!({"op_id":op(),"relation_id":id,"spans":spans,"seen":seen});
+    d.ok("rel_spans_set", set(json!([span]), json!([died])));
+    assert_eq!(d.list(&wife)[0]["spans"], json!([span]), "vắng khi trống");
+    assert_eq!(state(), (json!(true), json!(false)));
+    let mut open = died.clone();
+    open["before_story"] = json!(false);
+    open["end"] = json!({"mode":"ongoing"});
+    let mut unknown = died.clone();
+    unknown["end_reason"] = json!("divorce");
+    for wrong in [open, unknown] {
+        let refused = set(json!([wrong]), json!([span]));
+        assert_eq!(d.code("rel_spans_set", refused), "input.invalid");
+    }
+}
+
 // Nghiệm thu P-E36: cây gia đình, xưng hô, nơi chốn trả kèm tên; hai vợ thì nhắc.
 #[test]
 fn read_models_carry_names() {

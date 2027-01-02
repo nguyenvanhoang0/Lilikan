@@ -368,6 +368,27 @@ fn copies_a_story_with_new_ids_everywhere() {
     }
 }
 
+// Nghiệm thu P-G83: 12, vế Sao chép Truyện.
+#[test]
+fn a_copied_story_keeps_the_end_reason() {
+    let f = Case::new();
+    let died = Span {
+        end_reason: Some("death".into()),
+        ..f.chapters(0, 1)
+    };
+    f.edge(f.ty("vợ chồng"), 0, 1, vec![died, f.chapters(1, 2)]);
+    let path = f.package();
+    import(&f.v, &path, &[(f.story.0, ImportDecision::Copy)]).unwrap();
+    let (story, context) = story_copy(&f.v, f.story);
+    let copied = only(&f.v, context, type_id(&f.v, story, "vợ chồng"));
+    let reasons: Vec<_> = copied
+        .spans
+        .iter()
+        .map(|span| span.end_reason.as_deref())
+        .collect();
+    assert_eq!(reasons, [Some("death"), None]);
+}
+
 // Nghiệm thu P-M84: ca 14 và ca 16.
 #[test]
 fn undoes_a_profile_merge_after_restore_and_after_copy() {

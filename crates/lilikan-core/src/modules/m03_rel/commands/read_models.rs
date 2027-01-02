@@ -53,8 +53,10 @@ pub struct RelFamilyEdge {
     pub target_id: Uuid,
     /// Cha mẹ nuôi.
     pub adopted: bool,
-    /// Đã kết thúc tại mốc.
+    /// Đã chấm dứt tại mốc.
     pub former: bool,
+    /// Đã kết thúc tại mốc vì một người qua đời; khi đó `former` là sai.
+    pub ended_by_death: bool,
     /// Biết chắc tình trạng tại mốc.
     pub certain: bool,
     /// Các khoảng tồn tại, rỗng là suốt Truyện.
@@ -107,6 +109,7 @@ pub fn rel_family_get(
                 target_id: names.get(r.target).profile_id,
                 adopted: parent && r.variant.as_deref() == Some("nuôi"),
                 former: edge.former,
+                ended_by_death: edge.ended_by_death,
                 certain: edge.certain,
                 spans: r.spans.into_iter().map(Into::into).collect(),
             }
@@ -156,8 +159,11 @@ pub struct RelKin {
     pub adopted: bool,
     /// Cùng cha khác mẹ hoặc cùng mẹ khác cha.
     pub half: bool,
-    /// Hôn nhân hoặc việc nhận nuôi đã kết thúc.
+    /// Hôn nhân hoặc việc nhận nuôi đã chấm dứt.
     pub former: bool,
+    /// Chỉ còn nối qua hôn nhân hoặc việc nhận nuôi đã kết thúc vì một người qua đời: vẫn gọi như
+    /// cũ, không tính là `former`.
+    pub ended_by_death: bool,
     /// Có ít nhất một đường chắc chắn tại mốc.
     pub certain: bool,
     /// Các đường ID quan hệ từ người xem.
@@ -192,6 +198,7 @@ pub fn rel_kinship_get(
             adopted: k.adopted,
             half: k.half,
             former: k.former,
+            ended_by_death: k.ended_by_death,
             certain: k.certain,
             via: k.via,
             extra_path: k.extra_path,

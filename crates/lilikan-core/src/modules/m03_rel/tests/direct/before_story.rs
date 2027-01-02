@@ -90,7 +90,7 @@ fn before_the_story_excludes_bounds_in_the_same_span() {
         (Bound::Unknown, Bound::Ongoing),
         (Bound::World(1.0), Bound::Unknown),
     ] {
-        let e = Span::from_parts(Uuid::new_v4(), true, start, end, None).unwrap_err();
+        let e = Span::from_parts(Uuid::new_v4(), true, start, end, None, None).unwrap_err();
         assert_eq!(e.code, "input.invalid");
         assert_issue(e, "spans", "invalid");
     }

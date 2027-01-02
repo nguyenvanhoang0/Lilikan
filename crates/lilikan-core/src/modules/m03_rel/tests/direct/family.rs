@@ -723,6 +723,7 @@ impl WikiProvider<Transaction<'_>> for Family {
     }
 }
 mod before_story;
+mod death;
 mod gaps;
 mod moments;
 mod paths;

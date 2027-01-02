@@ -457,6 +457,56 @@ fn an_adoption_before_the_story_is_never_a_path() {
     let path = g.path(HANH, 2, Some(5)).unwrap();
     assert_eq!(path.len(), 3);
     assert_eq!(path[0], (P::Sibling, false, 4));
+
+    // Đường thật dài quá bốn chặng nên trống: việc nhận nuôi cũ không được thế chỗ, dù chỉ hai chặng.
+    let g = Family::new();
+    let adoption = g.edge("cha/mẹ của", 1, HANH, Some("nuôi"));
+    g.put_before(adoption);
+    g.spouse(1, 2);
+    for (a, b) in [(HANH, 3), (3, 4), (4, 5), (5, 6), (6, 2)] {
+        g.spouse(a, b);
+    }
+    for at in [Some(5), None] {
+        assert_eq!(g.path(HANH, 2, at), Some(vec![]));
+    }
+}
+
+// Nghiệm thu P-G83: ca còn hở của P-G78. Hai đường mẹ kế cùng bị che thì giữ đường chắc chắn.
+#[test]
+fn the_certain_hidden_stepmother_path_is_kept() {
+    // Đường bằng nhau thì theo mã quan hệ từ chặng đầu, nên thử cả hai thứ tự mã.
+    for (father, mother) in [(1, 2), (2, 1)] {
+        // Lan nhận nuôi Hạnh nên vai mẹ kế bị che; Lan nối với cả Hải (chưa rõ) và Mai.
+        let mut g = Family::new();
+        g.gender[HAI] = Some(Male);
+        g.gender[MAI] = Some(Female);
+        g.gender[LAN] = Some(Female);
+        g.edge("cha/mẹ của", LAN, HANH, Some("nuôi"));
+        g.insert_edge(Uuid::from_u128(father), "cha/mẹ của", HAI, HANH, None);
+        g.insert_edge(Uuid::from_u128(mother), "cha/mẹ của", MAI, HANH, None);
+        let unclear = g.spouse(HAI, LAN);
+        g.spouse(MAI, LAN);
+        g.f.vault
+            .write(DbFile::Workspace, |tx| {
+                tx.execute(
+                    "INSERT INTO rel_spans(span_id,context_id,relation_id,start_mode,end_mode)
+                     VALUES(?1,?2,?3,'unknown','unknown')",
+                    params![
+                        Uuid::new_v4().as_bytes(),
+                        g.f.context.as_bytes(),
+                        unclear.as_bytes()
+                    ],
+                )?;
+                Ok(())
+            })
+            .unwrap();
+        let kin = g.role(HANH, LAN, Some(5)).unwrap();
+        assert_eq!(kin.role, Role::Parent);
+        assert_eq!(
+            g.hops(&kin.extra_path),
+            [(P::Mother, false, MAI), (P::Spouse, false, LAN)]
+        );
+    }
 }
 
 // Nghiệm thu P-G78: 3, 1 với danh sách điều còn thiếu của P-E36.

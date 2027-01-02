@@ -204,28 +204,53 @@ fn validate_family(request: &CreateRelationType) -> Result<i64, AppError> {
     Ok(family_no)
 }
 
-fn family_numbers() -> Result<&'static [i64], AppError> {
+/// Các tập mã của `[m03.relation]` trong danh mục.
+struct RelationCodes {
+    family_no: Vec<i64>,
+    end_reason: Vec<String>,
+}
+
+fn relation_codes() -> Result<&'static RelationCodes, AppError> {
     const CATALOG: &str = include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../../docs/phat-trien/sqlite/danh_muc_ma.toml"
     ));
-    static FAMILIES: OnceLock<Result<Vec<i64>, AppError>> = OnceLock::new();
-    FAMILIES
+    static CODES: OnceLock<Result<RelationCodes, AppError>> = OnceLock::new();
+    CODES
         .get_or_init(|| {
             let catalog: toml::Table = toml::from_str(CATALOG)
                 .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?;
-            let families: Option<Vec<i64>> = catalog
-                .get("m03")
-                .and_then(|section| section.get("relation"))
-                .and_then(|section| section.get("family_no"))
-                .and_then(toml::Value::as_array)
-                .and_then(|values| values.iter().map(toml::Value::as_integer).collect());
-            families.filter(|values| !values.is_empty()).ok_or_else(|| {
-                AppError::new("internal.bug").with_detail("Invalid m03.relation.family_no catalog")
+            let list = |key: &str| {
+                catalog
+                    .get("m03")
+                    .and_then(|section| section.get("relation"))
+                    .and_then(|section| section.get(key))
+                    .and_then(toml::Value::as_array)
+                    .filter(|values| !values.is_empty())
+            };
+            let codes = || {
+                let text = |value: &toml::Value| value.as_str().map(str::to_owned);
+                Some(RelationCodes {
+                    family_no: list("family_no")?
+                        .iter()
+                        .map(toml::Value::as_integer)
+                        .collect::<Option<_>>()?,
+                    end_reason: list("end_reason")?
+                        .iter()
+                        .map(text)
+                        .collect::<Option<_>>()?,
+                })
+            };
+            codes().ok_or_else(|| {
+                AppError::new("internal.bug").with_detail("Invalid m03.relation catalog")
             })
         })
-        .as_deref()
+        .as_ref()
         .map_err(Clone::clone)
+}
+
+fn family_numbers() -> Result<&'static [i64], AppError> {
+    Ok(&relation_codes()?.family_no)
 }
 
 fn invalid_fields<'a>(fields: impl IntoIterator<Item = (&'a str, &'a str)>) -> AppError {

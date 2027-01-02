@@ -72,6 +72,9 @@ pub mod v1 {
         /// Đã kết thúc trước Chương đầu, hai biên là `unknown`. Vắng nghĩa là `false`.
         #[serde(default)]
         pub before_story: bool,
+        /// Vì sao kết thúc, theo `m03.relation.end_reason`. Vắng là chấm dứt hoặc chưa kết thúc.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub end_reason: Option<String>,
     }
     /// Quan hệ nhìn từ một hồ sơ, với mức quan trọng hiệu lực.
     #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
