@@ -47,9 +47,14 @@ export interface ScopeOption {
   current?: boolean;
   // Có khi tìm được hồ sơ Wiki theo tên ở phạm vi này.
   storyId?: StoryId;
+  // Số của Chương đang mở ở «Chỉ Chương này»; trống khi Chương không đánh số.
+  chapterNo?: number | null;
 }
 
-type ScopePlace = Pick<ScopeOption, "title" | "owner" | "storyId"> & {
+type ScopePlace = Pick<
+  ScopeOption,
+  "title" | "owner" | "storyId" | "chapterNo"
+> & {
   current?: boolean;
 };
 
@@ -140,6 +145,8 @@ export interface DocResult {
   hit: SearchHit;
   // Chú giải của bản mẫu dùng cho nhóm và thứ tự kể, tách khỏi SearchHit của N5.
   kind: DocKindFilter;
+  // Số Chương như ở mục lục; trống với nháp và Chương không đánh số.
+  chapterNo: number | null;
   position: number;
   rank: number;
   volumeId: VolumeId | null;
@@ -156,6 +163,7 @@ export interface VolumeCoverage {
 export interface ScopeChapter {
   docId: DocId | null;
   title: string;
+  chapterNo: number | null;
   position: number;
   volumeId: VolumeId | null;
   volumeTitle: string | null;

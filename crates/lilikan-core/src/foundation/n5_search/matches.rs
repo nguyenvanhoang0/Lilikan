@@ -156,6 +156,13 @@ pub(super) fn read_postings(
     Ok(postings)
 }
 
+/// Bản thảo là bài `prose` không thuộc Chương nào, cùng luật với danh sách bản thảo (`n2_library/drafts.rs`).
+/// Không đòi hàng ở `doc_placements`: nháp tạo ở Thư viện hay ngoài Quyển không có hàng đó (phiếu P-U04).
+const LOOSE_PROSE: &str = "FROM doc_heads h JOIN docs d USING (doc_id)
+                 WHERE h.context_id = ?1 AND d.doc_kind = 'prose' AND NOT EXISTS (
+                     SELECT 1 FROM chapter_docs c
+                     WHERE (c.context_id, c.doc_id) = (h.context_id, h.doc_id))";
+
 /// Danh sách Doc đủ hẹp để lọc ngay trong chỉ mục, hoặc `None` khi phạm vi gần như là cả ngữ cảnh.
 /// Chỉ xét vị trí; trạng thái và loại của từng Doc do [`Docs::resolve`] quyết định.
 pub(super) fn docs_in_scope(
@@ -171,24 +178,28 @@ pub(super) fn docs_in_scope(
     let drafts = wants(SearchDocKind::Draft);
     let context = req.scope.context().to_bytes();
     let (sql, volume) = match req.scope {
+        // Nhận cả hai loại thì chỉ còn dàn ý, tư liệu và thân của mô-đun bị loại, để `Docs::resolve` làm.
+        SearchScope::Context(_) if chapters && drafts => return Ok(None),
         SearchScope::Doc(_, id) => return Ok(Some(HashSet::from([id]))),
         SearchScope::Context(_) => {
-            // Loại chiếm đa số thì lọc trước hầu như không bớt hàng nào, chỉ thêm việc.
-            let (chapter_docs, placed_docs): (i64, i64) = workspace.query_row(
-                "SELECT (SELECT COUNT(*) FROM chapter_docs WHERE context_id = ?1),
-                        (SELECT COUNT(*) FROM doc_placements WHERE context_id = ?1)",
-                [context],
-                |row| Ok((row.get(0)?, row.get(1)?)),
-            )?;
-            if chapters && (drafts || chapter_docs >= placed_docs)
-                || drafts && placed_docs > chapter_docs
+            // Chương chiếm đa số thì lọc trước hầu như không bớt hàng nào, chỉ thêm việc. So với mọi Doc của
+            // ngữ cảnh để khỏi đọc bảng `docs` chỉ để đếm.
+            if chapters
+                && workspace.query_row(
+                    "SELECT 2 * (SELECT COUNT(*) FROM chapter_docs WHERE context_id = ?1)
+                            >= (SELECT COUNT(*) FROM doc_heads WHERE context_id = ?1)",
+                    [context],
+                    |row| row.get(0),
+                )?
             {
                 return Ok(None);
             }
             (
-                "SELECT doc_id FROM chapter_docs WHERE context_id = ?1 AND ?2
-                 UNION ALL
-                 SELECT doc_id FROM doc_placements WHERE context_id = ?1 AND ?3 AND ?4 IS NULL",
+                format!(
+                    "SELECT doc_id FROM chapter_docs WHERE context_id = ?1 AND ?2
+                     UNION ALL
+                     SELECT h.doc_id {LOOSE_PROSE} AND ?3 AND ?4 IS NULL"
+                ),
                 None,
             )
         }
@@ -197,11 +208,12 @@ pub(super) fn docs_in_scope(
              JOIN chapter_docs cd ON (cd.context_id, cd.chapter_id) = (cp.context_id, cp.chapter_id)
              WHERE cp.context_id = ?1 AND ?2 AND cp.volume_id = ?4
              UNION ALL
-             SELECT doc_id FROM doc_placements WHERE context_id = ?1 AND ?3 AND volume_id = ?4",
+             SELECT doc_id FROM doc_placements WHERE context_id = ?1 AND ?3 AND volume_id = ?4"
+                .to_owned(),
             Some(id.to_bytes()),
         ),
     };
-    let mut statement = workspace.prepare(sql)?;
+    let mut statement = workspace.prepare(&sql)?;
     let docs = statement.query_map(params![context, chapters, drafts, volume], |row| {
         row.get(0).map(DocId::from_bytes)
     })?;
@@ -317,7 +329,7 @@ fn resolve_doc(
         "SELECT d.title, v.title, ch.title, r.content_key,
                 CASE WHEN d.doc_kind = 'prose' AND cd.role_code IN ('main', 'part', 'translation')
                      THEN cd.chapter_id END,
-                (d.doc_kind = 'prose' AND p.doc_id IS NOT NULL AND cd.chapter_id IS NULL),
+                (d.doc_kind = 'prose' AND cd.chapter_id IS NULL),
                 {DOC_HEADING},
                 CASE WHEN cd.role_code = 'translation' THEN d.language_tag END
          FROM docs d JOIN doc_heads h USING (doc_id)

@@ -26,17 +26,18 @@
   import SearchPreview from "./SearchPreview.svelte";
   import SearchResults from "./SearchResults.svelte";
   import { withStoryScopes } from "../../bridge/search";
+  import { PAGE_SIZES } from "./preferences";
   import { choiceOf, pickScope, storyOf } from "./scopes";
   import {
     CONDITIONS,
     DOC_KINDS,
     LEVELS,
-    PAGE_SIZES,
     QUERY_MARK,
     SORTS,
     SOURCES,
     UNITS,
     chapterHits,
+    chapterName,
     densityBars,
     densityVolumes,
     draftRows,
@@ -367,6 +368,7 @@
 
   function scopeTitle(option: ScopeOption) {
     if (option.kind === "draft") return t("search.doc_kind.draft");
+    if (option.kind === "doc") return chapterName(option);
     return t(`search.scope.${option.kind}`, { title: option.title });
   }
 
@@ -596,6 +598,13 @@
 
   const addCondition = () =>
     filterBar?.querySelector<HTMLElement>('[aria-haspopup="menu"]');
+
+  function searchWider(kind: "library") {
+    preferences.scope = { kind, key: null };
+    preferences.preferCurrentDraft = false;
+    resetPosition();
+    void restoreFocus(() => input);
+  }
 
   function resetPosition() {
     page = 1;
@@ -1246,6 +1255,11 @@
                 />
               </strong>
               <div class="empty-actions">
+                <!-- Nháp rời không thuộc Truyện nào, nên chỉ mời tìm rộng ra Thư viện (phiếu P-U04, ca 8). -->
+                {#if scope.kind === "draft"}<Button
+                    label={t("search.empty.all_drafts")}
+                    onclick={() => searchWider("library")}
+                  />{/if}
                 {#if !preferences.aliasProfile && mode === "accented"}<span
                     class="switch"
                     title={switchLabel()}

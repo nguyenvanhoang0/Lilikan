@@ -3,10 +3,10 @@
   import { SvelteMap } from "svelte/reactivity";
   import { t } from "../../i18n/translate";
   import Highlight from "./Highlight.svelte";
+  import { segmentNumber } from "./passages";
   import {
     formatCount,
     nameRange,
-    segmentNumber,
     type DocRow,
     type ResultRow,
     type VolumeRow,
@@ -65,11 +65,11 @@
       const hit = "hits" in row ? row.hits[0] : undefined;
       const id =
         hit?.volumeId ?? (hit?.kind === "draft" ? "draft" : "unassigned");
+      // Nháp ở nhiều chỗ nằm chung một nhóm, nên nhóm không mang tên Quyển của nháp đầu tiên.
       const title =
-        hit?.hit.volume_title ??
-        (hit?.kind === "draft"
+        hit?.kind === "draft"
           ? t("search.doc_kind.draft")
-          : t("search.results.no_volume"));
+          : (hit?.hit.volume_title ?? t("search.results.no_volume"));
       const group = groups.get(id) ?? {
         title,
         rows: [],
@@ -195,7 +195,7 @@
     {:else}
       {@const { hit, kind } = row.hits[0]}
       <!-- Đã đứng dưới tiêu đề Quyển thì không lặp tên Quyển. -->
-      {#if row.kind === "title" || !groupByVolume || hit.volume_title === null}<span
+      {#if row.kind === "title" || !groupByVolume || kind === "draft" || hit.volume_title === null}<span
           class="path"
         >
           {hit.volume_title ?? t(`search.doc_kind.${kind}`)}

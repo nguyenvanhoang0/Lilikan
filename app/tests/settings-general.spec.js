@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { initialSearch } from "../src/lib/features/search/results.ts";
+import { initialSearch } from "../src/lib/features/search/preferences.ts";
 
 // Trang Cài đặt: giao diện, phím tắt, trợ giúp trên dữ liệu mẫu, và kiểu nhúng của Tìm kiếm, Cài đặt
 // (phiếu P-B77).

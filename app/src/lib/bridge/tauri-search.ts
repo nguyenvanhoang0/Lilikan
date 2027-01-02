@@ -38,6 +38,7 @@ function toDocResult(
         revision_id: hit.revision_id,
       },
       kind: chapter || hit.chapter_title !== null ? "chapter" : "draft",
+      chapterNo: chapter?.chapter_no ?? null,
       position: chapter?.position_no ?? Number.MAX_SAFE_INTEGER,
       volumeId: chapter?.volume_id ?? null,
       rank,
@@ -115,7 +116,12 @@ export function tauriSearchCommands(): SearchCommands {
         docOption(
           "doc",
           { context_id, doc_id: chapter.doc_id },
-          { title: chapter.title, owner, current: true },
+          {
+            title: chapter.title,
+            chapterNo: chapter.chapter_no,
+            owner,
+            current: true,
+          },
         ),
       );
     return parts;
@@ -228,6 +234,7 @@ export function tauriSearchCommands(): SearchCommands {
         chapters: inScope.map((chapter) => ({
           docId: chapter.doc_id,
           title: chapter.title,
+          chapterNo: chapter.chapter_no,
           position: chapter.position_no ?? Number.MAX_SAFE_INTEGER,
           volumeId: chapter.volume_id,
           volumeTitle: volumeTitle(chapter.volume_id),

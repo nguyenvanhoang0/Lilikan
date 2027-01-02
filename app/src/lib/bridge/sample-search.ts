@@ -78,7 +78,8 @@ const sampleDocs: SampleDoc[] = [
   },
   ...Array.from({ length: 20 }, (_, index): SampleDoc => ({
     id: sampleId(2701 + index) as DocId,
-    title: `Chương ${8 + index}`,
+    // Một nửa chưa đặt tên, như kho của tác giả đăng theo số Chương.
+    title: index % 2 ? `Bến thứ ${8 + index}` : "",
     contextId: sampleStory.context_id,
     volumeId: index < 8 ? mainVolume.volume_id : firstVolume.id,
     volumeTitle: index < 8 ? mainVolume.title : firstVolume.title,
@@ -148,7 +149,7 @@ function crowdedDocs(size: string | null): SampleDoc[] | null {
     const late = large && index >= 85;
     return {
       id: sampleId(5000 + index) as DocId,
-      title: `Chương ${index + 1}`,
+      title: large ? "" : `Hạnh qua bến ${index + 1}`,
       contextId: sampleStory.context_id,
       volumeId: index < 55 ? mainVolume.volume_id : firstVolume.id,
       volumeTitle: index < 55 ? mainVolume.title : firstVolume.title,
@@ -243,6 +244,7 @@ function searchDrafts(
       chapters.push({
         docId: doc.id,
         title: doc.title,
+        chapterNo: doc.position,
         position: doc.position,
         volumeId: doc.volumeId,
         volumeTitle: doc.volumeTitle,
@@ -277,6 +279,7 @@ function searchDrafts(
           chapter_title: doc.kind === "chapter" ? doc.title : null,
         },
         kind: doc.kind,
+        chapterNo: doc.kind === "chapter" ? doc.position : null,
         position: doc.position,
         rank: range[0],
         volumeId: doc.volumeId,
@@ -352,7 +355,12 @@ function storyScopes(storyId: StoryId, hint: SearchHint): ScopeOption[] {
       docOption(
         "doc",
         { context_id: story.context_id, doc_id: chapter.id },
-        { title: chapter.title, owner, current: true },
+        {
+          title: chapter.title,
+          chapterNo: chapter.position,
+          owner,
+          current: true,
+        },
       ),
     );
   return parts;

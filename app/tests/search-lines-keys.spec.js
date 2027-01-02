@@ -343,18 +343,20 @@ test("row 15: the line under the strip follows the pointer and tells how to use 
   await choose(page, "Nâng cao");
   const density = page.locator("[data-search-density]");
   const line = density.locator(".viewed");
-  await expect(line).toHaveText("Đang xem: Cầu Bến Gió");
+  await expect(line).toHaveText("Đang xem: Chương 7 · Cầu Bến Gió");
   const last = await density.locator("[data-chapter]").last().boundingBox();
   await page.mouse.move(last.x + last.width / 2, last.y + last.height / 2);
-  await expect(line).toHaveText("Chương 26 · 2 đoạn");
+  await expect(line).toHaveText("Chương 26 · Chương chưa đặt tên · 2 đoạn");
   // Vạch không khớp thì lấy Chương khớp gần nhất, đúng Chương mà lần bấm sẽ mở.
   const none = await density.locator(".density-bar.unmatched").boundingBox();
   await page.mouse.move(none.x + none.width / 2, none.y + 2);
-  await expect(line).toHaveText(/^Chương \d+ · \d+ đoạn$/);
+  await expect(line).toHaveText(/^Chương \d+ · .+ · \d+ đoạn$/);
   const named = (await line.textContent()).trim();
   await page.mouse.click(none.x + none.width / 2, none.y + 2);
   await page.mouse.move(10, 10);
-  await expect(line).toHaveText(`Đang xem: ${named.split(" · ")[0]}`);
+  await expect(line).toHaveText(
+    `Đang xem: ${named.replace(/ · \d+ đoạn$/, "")}`,
+  );
   const { height } = await density.boundingBox();
   // Đang chọn hồ sơ: chưa xem Chương nào.
   await rows(page).first().click();

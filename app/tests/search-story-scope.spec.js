@@ -179,7 +179,7 @@ test("row 8: title matches stay on top of every page and out of the numbers", as
   await expect(titles.locator("[data-search-result]")).toHaveCount(10);
   await titles.locator("[data-search-result]").first().click();
   await expect(preview(page).locator("[data-current-segment]")).toHaveText(
-    /Chương 1/,
+    "Hạnh qua bến 1",
   );
 });
 

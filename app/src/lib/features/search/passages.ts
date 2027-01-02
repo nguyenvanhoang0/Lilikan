@@ -1,7 +1,6 @@
 // Đoạn trước và sau chỗ khớp trong Xem nhanh (phiếu P-F43).
 import type { VerRevisionGetRes } from "../../types/gen/VerRevisionGetRes";
 import type { DocResult } from "../../bridge/search";
-import { segmentNumber } from "./results";
 
 type Content = VerRevisionGetRes["content"];
 
@@ -17,6 +16,13 @@ export interface PreviewPassage extends Passage {
 }
 
 const NEIGHBOURS = 2;
+
+export function segmentNumber(key: string): number | null {
+  const match = /^\/content\/(\d+)(?:\/|$)/.exec(key);
+  if (!match) return null;
+  const index = Number(match[1]);
+  return Number.isSafeInteger(index + 1) ? index + 1 : null;
+}
 
 const field = (node: Content, name: string): Content | undefined =>
   node !== null && typeof node === "object" && !Array.isArray(node)
