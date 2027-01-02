@@ -12,6 +12,8 @@
     title: string;
     scopeName: string;
     lines: readonly { readonly label: LineLabel; readonly text: string }[];
+    // Đang tắt Hành trình viết: app vẫn ghi nhật ký, chỗ tắt ghi ở nơi khác (phiếu P-F51, phần 2 ca 4).
+    stillRecording?: boolean;
     // Không công cụ nào đổi.
     unchanged: boolean;
     // Đang chờ lõi tính tác động.
@@ -33,6 +35,7 @@
     title,
     scopeName,
     lines,
+    stillRecording = false,
     unchanged,
     loading,
     failure,
@@ -85,6 +88,14 @@
           </div>
         {/each}
       </dl>
+    {/if}
+    {#if stillRecording}
+      <p>
+        {t("toolset.preview.still_recording")}
+        <a href="#/settings/data">
+          {t("toolset.preview.still_recording.open")}
+        </a>
+      </p>
     {/if}
   </div>
   {#snippet footer()}

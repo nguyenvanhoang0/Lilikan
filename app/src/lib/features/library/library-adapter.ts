@@ -39,10 +39,10 @@ import type { Story } from "../../types/gen/Story";
 import type { StoryId } from "../../types/gen/StoryId";
 import type { Volume } from "../../types/gen/Volume";
 import type { VolumeId } from "../../types/gen/VolumeId";
+import { DEFAULT_SHELF_PAGE_SIZE } from "../../workspace/shelf-pages";
 
-// Giá trị mặc định của `lib.page_size` trong danh_muc_ma.toml; lõi dùng cùng giá trị khi `limit` trống.
 // Kệ cần biết cỡ trang để tính số trang nên adapter luôn gửi `limit`.
-export const DEFAULT_SHELF_PAGE_SIZE = 24;
+export { DEFAULT_SHELF_PAGE_SIZE };
 
 export interface ShelfQuery {
   // Trang bắt đầu từ 1. Cỡ trang trống dùng `lib.page_size`.

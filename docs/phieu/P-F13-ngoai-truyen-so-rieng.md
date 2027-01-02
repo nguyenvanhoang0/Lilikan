@@ -29,7 +29,7 @@
 | 14 | `crates/lilikan-core/tests/import_package/reconciliation.rs` | dòng 143–195 | 143–195 | 177 |
 | 15 | `app/src/lib/features/propositions/propositions.ts` | dòng 305–320 | 305–320 | 91 |
 | 16 | `app/src/lib/features/propositions/propositions.ts` | dòng 455–464 | 455–464 | 33 |
-| 17 | `app/src/lib/features/timeline/timeline.ts` | dòng 248–260 | 248–260 | 63 |
+| 17 | `app/src/lib/features/timeline/timeline.ts` | dòng 248–260 | 248–260 | 59 |
 | 18 | `app/src/lib/features/command-palette/palette.ts` | dòng 136–217 | 136–217 | 340 |
 | 19 | `crates/lilikan-core/src/foundation/n2_library/structure.rs` | dòng 24–45 | 24–45 | 71 |
 | 20 | `crates/lilikan-core/src/foundation/n2_library/structure.rs` | dòng 103–124 | 103–124 | 45 |

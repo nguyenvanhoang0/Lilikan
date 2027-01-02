@@ -17,7 +17,7 @@
 | 2 | `docs/web/README.md` | dòng 37–41 | 37–41 | 172 |
 | 3 | `docs/web/README.md` | dòng 72–86 | 72–86 | 191 |
 | 4 | `docs/hien-hanh/Lilikan-00-Muc-luc-va-dinh-huong.md` | dòng 1–30 | 1–30 | 672 |
-| 5 | `docs/hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md` | dòng 126–150 | 126–150 | 728 |
+| 5 | `docs/hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md` | dòng 126–150 | 126–150 | 735 |
 
 ## Mục tiêu
 

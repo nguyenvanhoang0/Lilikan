@@ -237,6 +237,11 @@ graph LR
 | 3 | [P-K43](../phieu/P-K43-nhan-gan-vao-ban-chinh.md) | Nhãn gắn vào bản chính (tách từ P-C50 2/1) | — |
 | 5 | [P-K44](../phieu/P-K44-nhap-lai-goi-khong-bao-khac.md) | Nhập gói: hai máy cùng chữ thì không báo khác (câu hỏi ở #1914, #1903) | P-A86, P-G46 |
 | 4 | [P-K45](../phieu/P-K45-quan-he-hieu-moc-canh.md) | Quan hệ hiểu mốc ở giữa Chương (đối chiếu mục đích 2/1 4:22) | — |
+| 3 | [P-K46](../phieu/P-K46-canh-keo-sang-chuong-sau.md) | Cảnh kéo sang Chương sau khi chia (đối chiếu mục đích 2/1 5:26) | — |
+| 5 | [P-C53](../phieu/P-C53-don-sau-cac-dot-02-01.md) | Dọn sau các đợt 2/1 | P-F49, P-G91 |
+| 3 | [P-K47](../phieu/P-K47-nhap-goi-lan-dang-va-ho-so-da-gop.md) | Nhập gói: lần đăng trỏ mốc cũ, hồ sơ Giữ không bị gộp (kiểm định 2/1 7:48) | P-G90, P-G46 |
+| 3 | [P-K48](../phieu/P-K48-neo-canh-cat-dan.md) | Neo cảnh khi cắt, dán, hoàn tác và nối đoạn | P-G63 |
+| 4 | [P-K49](../phieu/P-K49-luoi-va-tai-moc-doc-theo-gio.md) | Lưới và khung Tại mốc đọc theo giờ (MD-414) | P-K01, P-E44, P-F36 |
 | 6 | [P-K30](../phieu/P-K30-kiem-goi-theo-luong.md) | Kiểm gói theo luồng (thêm 1/1) | P-A90, P-C30 |
 | 3 | [P-K01](../phieu/P-K01-du-kien-theo-moc-the-gioi.md) | Dữ kiện có hiệu lực theo phút thế giới và theo sự kiện | P-M85 |
 | 3 | [P-K02](../phieu/P-K02-du-kien-theo-doan-van.md) | Dữ kiện bắt đầu ở giữa Chương, gắn đoạn văn (lõi) | P-G36, P-M85 |
