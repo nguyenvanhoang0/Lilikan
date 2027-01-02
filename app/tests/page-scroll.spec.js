@@ -882,6 +882,58 @@ test("P-U16 a page opened at one of its rows shows that row", async ({
   }
 });
 
+test("P-U16 another item in the same screen starts at the top", async ({
+  page,
+}) => {
+  await openLongStory(page);
+  await follow(page, "#/p/ideas-sample?id=a");
+  await expect(
+    page.getByRole("button", { name: "Mở ý" }).first(),
+  ).toBeVisible();
+  await settle(page);
+  await scrollAndSettle(page, 200);
+  await follow(page, "#/p/ideas-sample?id=b");
+  await settle(page);
+  await expect.poll(() => pageTop(page)).toBe(0);
+});
+
+// Kệ và danh sách Wiki tự về hàng vừa mở khi tác giả bấm «←». Timeline có ca riêng ở `timeline-written-scenes.spec.js`.
+for (const [name, hash, rowOf, back] of [
+  [
+    "shelf",
+    "#/library",
+    (page) => page.locator("[data-story-id]").last(),
+    (page) => page.getByRole("link", { name: "← Thư viện" }),
+  ],
+  [
+    "wiki list",
+    "#/p/wiki-sample",
+    (page) => page.getByRole("link", { name: /^Ông Sáu/ }),
+    (page) => page.getByRole("button", { name: "Quay lại" }),
+  ],
+])
+  test(`P-U16 going back with the page's own button returns to the same row of the ${name}`, async ({
+    page,
+  }) => {
+    await openLongStory(page);
+    await follow(page, hash);
+    const row = rowOf(page);
+    await expect(row).toBeVisible();
+    await row.evaluate((node) => node.scrollIntoView({ block: "center" }));
+    await settle(page);
+    const before = await pageTop(page);
+    expect(before).toBeGreaterThan(50);
+    await row.press("Enter");
+    await expect(back(page)).toBeVisible();
+    await settle(page);
+    expect(await pageTop(page)).toBe(0);
+    await back(page).press("Enter");
+    await expect(row).toBeFocused();
+    await settle(page);
+    expect(Math.abs((await pageTop(page)) - before)).toBeLessThanOrEqual(1);
+    await expect(row).toBeInViewport({ ratio: 1 });
+  });
+
 test("P-U16 the author scrolling first wins over the old place", async ({
   page,
 }) => {

@@ -1,6 +1,25 @@
 // Nhớ vị trí cuộn của trang theo từng mục lịch sử (phiếu P-E18). Trình duyệt chỉ tự nhớ cho cửa sổ; trang nay cuộn
 // trong vùng riêng nên Lùi, Tiến và tải lại trang phải tự đặt lại.
+import { routeHref, type Route } from "./router";
+
 const STORAGE_KEY = "lilikan.page_scroll";
+
+// Hai tuyến cùng khóa là cùng một trang, giữ chỗ cuộn (phiếu P-U16): tab của trang Truyện, nhóm của Cài đặt và bộ lọc
+// trong địa chỉ có tuyến riêng nhưng không phải trang khác. Màn theo thư mục khác nhau ở hồ sơ, ý hay Truyện đang mở.
+export function scrolledPageOf(route: Route): string {
+  switch (route.page) {
+    case "story":
+      return routeHref({ page: "story", storyId: route.storyId });
+    case "settings":
+      return routeHref({ page: "settings" });
+    case "feature": {
+      const opened = ["id", "story"].map((name) => route.params.get(name));
+      return JSON.stringify([route.id, ...opened]);
+    }
+    default:
+      return routeHref(route);
+  }
+}
 
 export interface PageScroll {
   // Gọi ngay trước khi trang khác dựng vào vùng cuộn, khi trang cũ còn hiện (phiếu P-U16): trang mới tự cuộn tới mục

@@ -160,7 +160,11 @@
   import LeaveQuestion from "./LeaveQuestion.svelte";
   import Navbar from "./Navbar.svelte";
   import { placeName } from "./place-name";
-  import { rememberPageScroll, type PageScroll } from "./page-scroll";
+  import {
+    rememberPageScroll,
+    scrolledPageOf,
+    type PageScroll,
+  } from "./page-scroll";
   import {
     navigate,
     parseRoute,
@@ -2171,14 +2175,7 @@
     route.page === "feature" ? route.id : routeHref(route),
   );
 
-  // Tab của trang Truyện và nhóm của Cài đặt có địa chỉ riêng nhưng vẫn cùng một trang, nên giữ chỗ cuộn.
-  const scrollKey = $derived(
-    route.page === "story"
-      ? routeHref({ page: "story", storyId: route.storyId })
-      : route.page === "settings"
-        ? routeHref({ page: "settings" })
-        : pageKey,
-  );
+  const scrollKey = $derived(scrolledPageOf(route));
   let scrolledPage = untrack(() => scrollKey);
 
   $effect.pre(() => {
