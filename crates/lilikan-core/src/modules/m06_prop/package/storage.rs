@@ -1,18 +1,19 @@
 //! Đọc và ghi trọn mệnh đề. Lúc chụp mỗi bảng đúng một câu SQL, không theo số mệnh đề.
-use super::{record::*, *};
+use super::{super::turns::insert_seen, record::*, *};
 use crate::{
     common::clock::{Clock, SystemClock},
     foundation::n2_library::review::{TurnReview, sync_turn_review},
 };
 use std::collections::{BTreeMap, HashMap};
 
-const TABLES: [&str; 7] = [
+const TABLES: [&str; 8] = [
     "prop_propositions",
     "prop_answers",
     "prop_participants",
     "prop_pins",
     "prop_turns",
     "prop_turn_people",
+    "prop_turn_seen_answers",
     "prop_closings",
 ];
 
@@ -220,7 +221,24 @@ pub(super) fn read(db: &Connection, only: Option<Uuid>) -> Result<Vec<Record>, A
             implied_answer_version: r.get(16)?,
             before_story: r.get(17)?,
             quote: r.get(18)?,
+            seen_answers: vec![],
             people: vec![],
+        });
+    }
+    let mut stmt = load(
+        "t.turn_id, t.answer_id, t.answer_version",
+        "prop_turn_seen_answers",
+        "ORDER BY p.proposition_id, t.turn_id, t.answer_id",
+    )?;
+    let mut rows = stmt.query(args.clone())?;
+    while let Some(r) = rows.next()? {
+        let id = uuid(r, 1)?;
+        let &(at, turn) = turns
+            .get(&id)
+            .ok_or_else(|| unreadable(format!("Missing turn: {id}")))?;
+        records[at].turns[turn].seen_answers.push(SeenRow {
+            answer_id: uuid(r, 2)?,
+            answer_version: r.get(3)?,
         });
     }
     let mut stmt = db.prepare_cached(&format!(
@@ -334,6 +352,7 @@ fn clear(tx: &Transaction, record: &Record) -> Result<BTreeSet<Uuid>, AppError> 
         key,
     )?;
     for table in [
+        "prop_turn_seen_answers",
         "prop_turns",
         "prop_participants",
         "prop_pins",
@@ -550,6 +569,13 @@ fn turns(tx: &Transaction, record: &Record) -> Result<(), AppError> {
                 p.reaction_code
             ])?;
         }
+        insert_seen(
+            tx,
+            (ContextId(record.context_id), record.id, t.turn_id),
+            t.seen_answers
+                .iter()
+                .map(|a| (a.answer_id, a.answer_version)),
+        )?;
     }
     Ok(())
 }

@@ -28,6 +28,7 @@ impl Story {
                     index: 1,
                     negated: false,
                 }),
+                seen: vec![],
                 content: TurnContent {
                     kind: TurnKind::Say,
                     from: vec![person(who)],
@@ -456,8 +457,8 @@ fn the_list_summarises_turns_and_reads_marks_at_a_place() {
     assert_eq!((row.turn_count, row.latest.unwrap().id), (3, last));
     assert_eq!(row.chapters, [f.chapters[0], f.chapters[2]]);
     let mark = |row: &PropositionSummary, who| {
-        let found = row.marks.iter().find(|(w, _)| *w == person(who));
-        found.map(|(_, verdict)| *verdict)
+        let found = row.marks.iter().find(|mark| mark.who == person(who));
+        found.map(|mark| mark.verdict)
     };
     assert_eq!(mark(row, me), Some(Verdict::Known));
 
@@ -523,7 +524,10 @@ fn marks_stop_at_an_earlier_closing() {
     };
     for at in [ReadingPlace::default(), to_end] {
         let marks = &f.summaries(Filter::default(), at).unwrap()[0].marks;
-        assert!(marks.iter().all(|(_, v)| *v != Verdict::Known), "{marks:?}");
+        assert!(
+            marks.iter().all(|m| m.verdict != Verdict::Known),
+            "{marks:?}"
+        );
     }
 }
 

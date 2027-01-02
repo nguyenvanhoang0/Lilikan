@@ -96,8 +96,10 @@ mirror! {
 mirror! {
     /// Nhóm người để lọc danh sách.
     PropStanding = Standing {
-        /// Biết đủ hoặc biết một phần.
+        /// Biết đủ mọi đáp án cuối.
         Correct,
+        /// Biết một phần.
+        Partial,
         /// Tin sai.
         Wrong,
     }
@@ -178,7 +180,7 @@ pub enum PropVerdict {
     Undetermined,
     /// Đúng nhờ căn cứ sai.
     RightForWrongReason,
-    /// Chỉ biết đáp án nào không phải.
+    /// Chỉ biết đáp án nào không phải, hoặc mới biết một số trong nhiều đáp án cuối.
     Partial,
     /// Biết sự thật.
     Known,

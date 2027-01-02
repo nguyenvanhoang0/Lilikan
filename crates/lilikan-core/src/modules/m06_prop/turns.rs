@@ -54,6 +54,10 @@ pub(super) fn check_fields(r: &TurnContent) -> Result<(), AppError> {
     if r.implication.is_some() && !rules.implication {
         return Err(invalid("implication"));
     }
+    let distinct: HashSet<_> = r.seen.iter().collect();
+    if distinct.len() != r.seen.len() || rules.answer && !r.seen.is_empty() {
+        return Err(invalid("seen_answer_ids"));
+    }
     if r.sort.is_some_and(|sort| !is_safe(sort)) {
         return Err(invalid("sort"));
     }
@@ -309,6 +313,8 @@ fn same_fields(turn: &Turn, r: &TurnContent) -> bool {
         && turn.scene == r.place.scene()
         && answer == r.answer
         && implication == r.implication
+        && turn.seen.len() == r.seen.len()
+        && turn.seen.iter().all(|answer| r.seen.contains(&answer.id))
         && turn.quote == r.quote
 }
 
@@ -365,6 +371,18 @@ fn save<'a>(
             }
         })
         .transpose()?;
+    let seen = r
+        .seen
+        .iter()
+        .map(|&answer| {
+            let old = previous.and_then(|turn| turn.seen.iter().find(|old| old.id == answer));
+            let version = match old {
+                Some(old) => old.version,
+                None => current_version(tx, ctx, proposition, answer, "seen_answer_ids")?,
+            };
+            Ok((answer, version))
+        })
+        .collect::<Result<Vec<_>, AppError>>()?;
     let sort = match (r.sort, previous) {
         (Some(sort), _) => sort,
         (None, Some(old)) if old.stands_at(place) => old.sort,
@@ -412,7 +430,37 @@ fn save<'a>(
         [id.as_bytes()],
     )?;
     insert_people(tx, id, &people.from, &people.to)?;
+    tx.execute(
+        "DELETE
+             FROM prop_turn_seen_answers
+             WHERE turn_id=?1",
+        [id.as_bytes()],
+    )?;
+    insert_seen(tx, (ctx, proposition, id), seen)?;
     Ok(order)
+}
+
+/// Ghi các đáp án đã thấy, kèm phiên bản, của một lượt chưa có hàng nào.
+pub(super) fn insert_seen(
+    tx: &Transaction,
+    (ctx, proposition, id): (ContextId, Uuid, Uuid),
+    seen: impl IntoIterator<Item = (Uuid, i64)>,
+) -> Result<(), AppError> {
+    let mut stmt = tx.prepare_cached(
+        "INSERT INTO prop_turn_seen_answers(context_id, proposition_id, turn_id, answer_id,
+                 answer_version)
+             VALUES(?1, ?2, ?3, ?4, ?5)",
+    )?;
+    for (answer, version) in seen {
+        stmt.execute(params![
+            ctx.to_bytes(),
+            proposition.as_bytes(),
+            id.as_bytes(),
+            answer.as_bytes(),
+            version
+        ])?;
+    }
+    Ok(())
 }
 
 /// Ghi mọi người của một lượt chưa có hàng người nào.

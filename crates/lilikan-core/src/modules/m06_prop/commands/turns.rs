@@ -50,6 +50,9 @@ pub struct PropTurnContent {
     pub answer: Option<PropSpokenAnswer>,
     /// Điều ngụ ý.
     pub implication: Option<PropImplication>,
+    /// Các đáp án đã thấy, chỉ ở Chứng kiến và Bằng chứng. Vắng hay rỗng là thấy đủ mọi đáp án cuối.
+    #[ts(optional)]
+    pub seen_answer_ids: Option<Vec<Uuid>>,
     /// Câu đã nói, rỗng là không có.
     pub quote: String,
 }
@@ -71,6 +74,7 @@ impl PropTurnContent {
                 proposition_id: i.proposition_id,
                 answer_id: i.answer_id,
             }),
+            seen: self.seen_answer_ids.unwrap_or_default(),
             quote: self.quote,
         })
     }
@@ -132,6 +136,8 @@ pub struct PropTurn {
     pub answer_negated: bool,
     /// Điều ngụ ý.
     pub implication: Option<PropRecordedImplication>,
+    /// Các đáp án đã thấy ở Chứng kiến, Bằng chứng. Rỗng là thấy đủ mọi đáp án cuối.
+    pub seen_answers: Vec<PropRecordedAnswer>,
     /// Câu đã nói.
     pub quote: String,
     /// Đang tắt.
@@ -194,6 +200,7 @@ impl From<prop::Turn> for PropTurn {
                     proposition_id,
                     answer: answer.into(),
                 }),
+            seen_answers: t.seen.into_iter().map(Into::into).collect(),
             quote: t.quote,
             hidden: t.hidden,
             orphan_code: t.orphan,
@@ -216,6 +223,7 @@ impl From<PropTurn> for prop::Turn {
             answer: t.answer.map(Into::into),
             answer_negated: t.answer_negated,
             implication: t.implication.map(|i| (i.proposition_id, i.answer.into())),
+            seen: t.seen_answers.into_iter().map(Into::into).collect(),
             quote: t.quote,
             hidden: t.hidden,
             orphan: t.orphan_code,

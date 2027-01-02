@@ -310,6 +310,7 @@ impl Case {
             }],
             answer: None,
             implication: None,
+            seen: vec![],
             quote: String::new(),
         };
         let proposition = self.proposition(self.chapters[0], None);
@@ -618,6 +619,7 @@ fn twin_scenes(c: &Case) -> (Uuid, Uuid) {
         }],
         answer: None,
         implication: None,
+        seen: vec![],
         quote: String::new(),
     };
     c.turn(proposition, &content);

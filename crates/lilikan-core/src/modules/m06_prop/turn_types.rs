@@ -156,6 +156,8 @@ pub struct TurnContent {
     pub to: Vec<Recipient>,
     pub answer: Option<SpokenAnswer>,
     pub implication: Option<Implication>,
+    /// Các đáp án đã thấy, chỉ ở Chứng kiến và Bằng chứng. Trống là thấy đủ mọi đáp án cuối.
+    pub seen: Vec<Uuid>,
     /// Câu đã nói, giữ đúng chữ đã gõ. Không vào bảng câu trả lời.
     pub quote: String,
 }
@@ -188,6 +190,8 @@ pub struct Turn {
     pub answer_negated: bool,
     /// ID mệnh đề được ngụ ý và đáp án của nó.
     pub implication: Option<(Uuid, RecordedAnswer)>,
+    /// Các đáp án đã thấy, xếp theo ID. Trống là thấy đủ mọi đáp án cuối.
+    pub seen: Vec<RecordedAnswer>,
     pub quote: String,
     pub hidden: bool,
     pub orphan: String,

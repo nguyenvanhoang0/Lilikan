@@ -382,7 +382,8 @@ fn migration_keeps_every_row_in_order() {
                     0,
                 ),
                 (
-                    "SELECT count(*) FROM sqlite_schema WHERE type='index' AND name GLOB '[iu]x_prop_*'",
+                    "SELECT count(*) FROM sqlite_schema WHERE type='index' AND name GLOB '[iu]x_prop_*'
+                     AND tbl_name<>'prop_turn_seen_answers'",
                     17,
                 ),
                 ("SELECT sum(start_before_story) FROM prop_propositions", 0),

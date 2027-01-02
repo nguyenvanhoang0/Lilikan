@@ -146,6 +146,15 @@ fn read_turns(
              FROM prop_turn_people
              WHERE turn_id=?1",
     )?;
+    let mut seen = c.prepare_cached(
+        "SELECT s.answer_id, s.answer_version, a.answer_text
+             FROM prop_turn_seen_answers s
+             JOIN prop_answers a USING(context_id, proposition_id, answer_id, answer_version)
+             WHERE s.context_id=?1
+             AND s.proposition_id=?2
+             AND s.turn_id=?3
+             ORDER BY s.answer_id",
+    )?;
     let mut rows = stmt.query(args)?;
     let mut turns = Vec::new();
     while let Some(r) = rows.next()? {
@@ -182,6 +191,7 @@ fn read_turns(
             answer: recorded(optional(7)?, 8, 9)?,
             answer_negated: r.get(10)?,
             implication: optional(11)?.zip(implied),
+            seen: vec![],
             quote: r.get(19)?,
             hidden: r.get(15)?,
             orphan,
@@ -203,6 +213,25 @@ fn read_turns(
                 "to" => turn.to.push(Recipient { subject, reaction }),
                 _ => return Err(AppError::new("db.integrity")),
             }
+        }
+        // Loại khác luôn giữ đáp án ở chính lượt nên không có hàng nào để đọc.
+        if !turn.kind.rules().answer {
+            turn.seen = seen
+                .query_map(
+                    params![
+                        r.get::<_, [u8; 16]>(1)?,
+                        r.get::<_, [u8; 16]>(2)?,
+                        id.as_bytes()
+                    ],
+                    |r| {
+                        Ok(RecordedAnswer {
+                            id: uuid(r, 0)?,
+                            version: r.get(1)?,
+                            text: r.get(2)?,
+                        })
+                    },
+                )?
+                .collect::<Result<_, _>>()?;
         }
         turn.from.sort();
         turn.to.sort();

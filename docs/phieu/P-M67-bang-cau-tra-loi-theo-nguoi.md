@@ -44,8 +44,8 @@ Mệnh đề «Ai làm vỡ chậu cây?», đáp án cuối là Anh thợ. Các
 ## Bất biến
 
 1. **Chỉ đọc, luôn tính lại.** Không lưu kết quả, không migration. Đổi đáp án cuối, bật tắt hay sửa lượt thì lần đọc sau khác theo.
-2. **Sự thật** là các đáp án có `is_final` ở phiên bản hiện hành. Không có: sự thật chưa xác định, mọi phép đúng sai trả «chưa rõ». Có nhiều: giữ đáp án nào trong số đó cũng đúng; «Không phải X» đúng khi X không thuộc số đó. So bằng `answer_id`, không so phiên bản hay chữ.
-3. **Mỗi người giữ hai tầng** (R7): tin thật và thể hiện. Tin thật gồm điều giữ, mức và căn cứ. Điều giữ: chưa rõ, một đáp án, «Không phải X», hoặc sự thật (từ Chứng kiến, Bằng chứng, để đổi sự thật thì đổi theo). Mức: biết, tin, nghi, tin cứng. Căn cứ: tận mắt, nghe, nghe lời dối, tự nói.
+2. **Sự thật** là các đáp án có `is_final` ở phiên bản hiện hành. Không có: sự thật chưa xác định, mọi phép đúng sai trả «chưa rõ». Có nhiều: biết đủ cả số đó mới là «biết», biết một số là «biết một phần» ([P-G54](P-G54-biet-mot-phan-khi-nhieu-dap-an.md)); «Không phải X» đúng khi X không thuộc số đó. So bằng `answer_id`, không so phiên bản hay chữ.
+3. **Mỗi người giữ hai tầng** (R7): tin thật và thể hiện. Tin thật gồm điều giữ, mức và căn cứ. Điều giữ: chưa rõ, một hay nhiều đáp án, một hay nhiều «Không phải X», hoặc sự thật (từ Chứng kiến, Bằng chứng, để đổi sự thật thì đổi theo); mỗi điều có mức và căn cứ riêng, điều mới chỉ thay điều trái với nó (P-G54 Bất biến 2). Mức: biết, tin, nghi, tin cứng. Căn cứ: tận mắt, nghe, nghe lời dối, tự nói.
 4. **Ai có hàng.** Người tham gia và Độc giả có hàng từ đầu, bắt đầu ở «chưa rõ». Người khác có hàng từ lượt đầu tiên họ là người nói hoặc người nhận; trước đó là «không biết có câu hỏi» (R10). Ngoại lệ: người **nhận** của `pretend` không được thêm hàng. Một hồ sơ có nhiều vai vẫn một hàng. Chưa rõ thì mức và căn cứ để trống. Vai của người tham gia không dùng để suy.
 5. **Thứ tự** đúng như `list_turns`. Lượt đang tắt bỏ qua. Lượt mất cảnh bỏ qua khi [P-M70](P-M70-luot-menh-de-mat-canh.md) có `orphan_code` khác `none`.
 6. **Tác động của từng loại lượt** theo bảng dưới. «Tin cứng thì giữ» là hàng có mức tin cứng không đổi (R13).
@@ -59,7 +59,7 @@ Mệnh đề «Ai làm vỡ chậu cây?», đáp án cuối là Anh thợ. Các
    | `propaganda` | như `say` | không ghi phản ứng: nhân vật giữ đáp án, tin cứng; Độc giả tin. Có ghi phản ứng: như `say` |
    | `pretend` | chỉ đổi thể hiện | không đổi, và không thêm hàng |
 
-7. **Phản ứng.** Tin cứng thì giữ. Tin: điều đang giữ đã nhất quán với lời nói thì không đổi, ngược lại giữ lời nói, mức tin. Nghi: giữ lời nói, mức nghi. Không tin: giữ nguyên; chưa có hàng thì thành chưa rõ. Điều giữ đổi thì thể hiện đổi theo, tới lượt Giả vờ kế tiếp; `witness`, `evidence`, `unmask` luôn đặt lại thể hiện, kể cả khi điều giữ không đổi.
+7. **Phản ứng.** Tin cứng thì giữ. Tin: đã giữ đúng điều đó và nó không trái với điều khác đang giữ thì không đổi, ngược lại nhận thêm lời nói, mức tin. Nghi: nhận thêm lời nói, mức nghi. Cả hai chỉ thay điều trái với lời nói (P-G54 Bất biến 2). Không tin: giữ nguyên; chưa có hàng thì thành chưa rõ. Điều giữ đổi thì thể hiện đổi theo, tới lượt Giả vờ kế tiếp; `witness`, `evidence`, `unmask` luôn đặt lại thể hiện, kể cả khi điều giữ không đổi.
 8. **Nhất quán** (R3): cùng đáp án; hoặc lời là «Không phải X» và người đó giữ một đáp án khác X. Vế sau chỉ áp khi mệnh đề có không quá một đáp án cuối. Luật này một chiều: đang giữ «Không phải X» mà nói Y thì **không** tính là nhất quán, cũng **không** phải trái (xem Bất biến 9); ghi vào chú thích mã.
 9. **Xếp loại lời nói** (R6, R12), so với tin thật của người nói ngay trước lượt:
 
@@ -95,7 +95,7 @@ Mệnh đề «Ai làm vỡ chậu cây?», đáp án cuối là Anh thợ. Các
 | 11 | Tuyên truyền có ghi phản ứng Nghi cho Lan | Lan nghi, không tin cứng |
 | 12 | Nửa sự thật: Anh thợ đã chứng kiến ở cả P và mệnh đề Q «Dũng có đá bóng trước hiên?»; ở Q anh nói Có (đúng) với Ông lão, Ông lão Tin, ngụ ý P là Dũng | bảng của P: Ông lão Tin sai, căn cứ nghe lời dối; bảng của Q: Anh thợ nói thật, thêm nhãn đánh lừa bằng sự thật |
 | 13 | Như ca 12, Anh thợ chưa rõ ở P | ngụ ý sai, không chủ ý |
-| 14 | Hai đáp án cuối Dũng và Minh; Lan giữ Dũng, nói «Không phải Minh» | nói dối (Bất biến 8), không phải nói thật |
+| 14 | Hai đáp án cuối Dũng và Minh; Lan giữ Dũng, nói «Không phải Minh» | hiểu lầm: Lan chưa biết Minh cũng là đáp án (P-G54 ca 3) |
 | 15 | Người tham gia chưa có lượt nào; người không tham gia, chưa có lượt | chưa rõ; không có hàng |
 | 16 | Lộ dấu hiệu, người thấy Nghi; lộ dấu hiệu trước người tin cứng | nghi, đúng; giữ nguyên |
 | 17 | Hai lượt Q ngụ ý lẫn nhau (Q ngụ ý P, P ngụ ý Q) | cả hai bảng đọc được, không lặp vô hạn |

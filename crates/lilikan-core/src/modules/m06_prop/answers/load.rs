@@ -93,8 +93,8 @@ pub(super) fn read(
             };
             let negated = !incoming && r.get(9)?;
             let spoken = match optional(8)? {
-                Some(answer_id) => Held::Answer(SpokenAnswer { answer_id, negated }),
-                None if matches!(kind, TurnKind::Witness | TurnKind::Evidence) => Held::Truth,
+                Some(answer_id) => Claim::Answer(SpokenAnswer { answer_id, negated }),
+                None if matches!(kind, TurnKind::Witness | TurnKind::Evidence) => Claim::Truth,
                 None => return Err(AppError::new("db.integrity")),
             };
             events.push(Event {
@@ -126,6 +126,7 @@ pub(super) fn read(
             _ => return Err(AppError::new("db.integrity")),
         }
     }
+    read_seen(tx, args, &mut scripts)?;
     let mut late = vec![];
     for (board, script) in &mut scripts {
         script
@@ -152,4 +153,38 @@ pub(super) fn read(
         people,
         late,
     })
+}
+
+/// Đổi lượt thấy đủ thành lượt chỉ thấy các đáp án tác giả đã chọn. Không lượt nào có thể có hàng
+/// thì không đọc, vì danh sách mệnh đề gọi hàm này cho từng mệnh đề.
+fn read_seen(
+    tx: &Transaction,
+    args: &[&dyn rusqlite::ToSql],
+    scripts: &mut HashMap<Uuid, Script>,
+) -> Result<(), AppError> {
+    let mut events = scripts.values_mut().flat_map(|script| &mut script.events);
+    if !events.any(|e| e.spoken == Claim::Truth) {
+        return Ok(());
+    }
+    let mut stmt = tx.prepare_cached(&format!(
+        "{TARGETS}
+ SELECT s.turn_id,s.answer_id FROM targets x
+ CROSS JOIN prop_turn_seen_answers s ON s.context_id=?1 AND s.proposition_id=x.id"
+    ))?;
+    let mut rows = stmt.query(args)?;
+    let mut seen = HashMap::<Uuid, Vec<Uuid>>::new();
+    while let Some(r) = rows.next()? {
+        seen.entry(uuid(r, 0)?).or_default().push(uuid(r, 1)?);
+    }
+    if seen.is_empty() {
+        return Ok(());
+    }
+    for e in scripts.values_mut().flat_map(|script| &mut script.events) {
+        if e.spoken == Claim::Truth
+            && let Some(ids) = seen.remove(&e.id)
+        {
+            e.spoken = Claim::Seen(ids);
+        }
+    }
+    Ok(())
 }

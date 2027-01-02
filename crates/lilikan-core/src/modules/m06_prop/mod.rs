@@ -60,12 +60,14 @@ pub struct Proposition {
     pub participants: Vec<(Uuid, String)>,
 }
 
-/// Một người đang biết đúng hay tin sai so với đáp án cuối, theo tin thật và luật của A8.
+/// Một người đang biết đúng, biết một phần hay tin sai so với đáp án cuối, theo tin thật và luật của A8.
 /// Người chưa biết, hoặc mệnh đề chưa có đáp án cuối, không thuộc nhóm nào.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Standing {
-    /// Biết đủ hoặc biết một phần.
+    /// Biết đủ mọi đáp án cuối.
     Correct,
+    /// Biết một phần hoặc nghi đúng, cùng nghĩa với `Grade::Partial`.
+    Partial,
     /// Tin sai, tin cứng sai hoặc nghi sai, cùng nghĩa với `ClosingState::still_wrong`.
     Wrong,
 }
@@ -136,7 +138,7 @@ pub use text_move::PropositionTextMove;
 mod turn_removal;
 pub use turn_removal::{remove_turn, restore_turn};
 mod summaries;
-pub use summaries::{LatestTurn, PropositionSummary, ReadingPlace, list_summaries};
+pub use summaries::{LatestTurn, Mark, PropositionSummary, ReadingPlace, list_summaries};
 pub mod commands;
 
 fn insert_answer(
@@ -541,7 +543,8 @@ pub fn set_final_answers(
 }
 
 /// Bỏ đáp án cùng mọi phiên bản của nó. Đáp án không còn thì vẫn thành công.
-/// Còn lượt nhắc tới, kể cả lượt đang tắt và ngụ ý từ mệnh đề khác, trả `conflict.state`.
+/// Còn lượt nhắc tới hay đã thấy, kể cả lượt đang tắt và ngụ ý từ mệnh đề khác, trả
+/// `conflict.state`.
 /// Tắt tính năng trả `module.off`, thiếu mệnh đề hoạt động trả `notfound.object`.
 pub fn remove_answer(v: &Vault, ctx: ContextId, id: Uuid, answer: Uuid) -> Result<(), AppError> {
     change(v, ctx, id, |tx, _| {
@@ -551,7 +554,12 @@ pub fn remove_answer(v: &Vault, ctx: ContextId, id: Uuid, answer: Uuid) -> Resul
              FROM prop_turns
              WHERE context_id=?1
              AND ((proposition_id=?2 AND leans_answer_id=?3)
-             OR (implied_proposition_id=?2 AND implied_answer_id=?3)))",
+             OR (implied_proposition_id=?2 AND implied_answer_id=?3)))
+             OR EXISTS(SELECT 1
+             FROM prop_turn_seen_answers
+             WHERE context_id=?1
+             AND proposition_id=?2
+             AND answer_id=?3)",
             args,
             |r| r.get::<_, bool>(0),
         )? {

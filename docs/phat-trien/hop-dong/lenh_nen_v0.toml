@@ -271,9 +271,9 @@ cal_event_scene_unlink = { loai = "mutation", buoc = 7, mo_ta = "Gỡ cảnh kh�
 cal_event_conflict_get = { loai = "query", buoc = 7, mo_ta = "Đường đi của một cặp trái giờ qua event_conflict, null khi cặp không trái; đọc được khi tl.world tắt (dùng: E63; màn Sự kiện, dự kiến; TL 30/12)" }
 cal_origin_get = { loai = "query", buoc = 7, mo_ta = "Hai mốc gốc và ngưỡng của một Truyện qua story_origins, kèm world_start_length_min, narrator_length_min khi mốc chưa đủ phút (P-G84); đọc được khi tl.world tắt (dùng: E63; màn Sự kiện, dự kiến; TL 30/12)" }
 cal_origin_set = { loai = "mutation", buoc = 7, mo_ta = "Thay hai mốc gốc và ngưỡng qua set_story_origins; độ dài của từng mốc gửi như cal_event_time_set (P-G84); xét lại việc thiếu giờ của cảnh khi ngưỡng đổi (dùng: E63; màn Sự kiện, dự kiến; TL 30/12)" }
-prop_list = { loai = "query", buoc = 7, mo_ta = "Mệnh đề đang dùng qua list_summaries: người trong lượt, người nói, số lượt, Chương có lượt, lượt gần nhất; nhãn từng người và bộ lọc standing tính tại at, trống là cuối truyện (dùng: E42; P-E41)" }
+prop_list = { loai = "query", buoc = 7, mo_ta = "Mệnh đề đang dùng qua list_summaries: người trong lượt, người nói, số lượt, Chương có lượt, lượt gần nhất; nhãn từng người kèm số đáp án cuối đã biết trên tổng số, và bộ lọc standing (correct là biết đủ, partial là biết một phần hay nghi đúng, wrong là tin sai) tính tại at, trống là cuối truyện (dùng: E42; P-E41, P-G54)" }
 prop_get = { loai = "query", buoc = 7, mo_ta = "Một mệnh đề qua get_proposition, kèm ghi chú, đáp án, người tham gia; đọc được khi đã Lưu trữ (dùng: E42; P-E41)" }
-prop_create = { loai = "mutation", buoc = 7, mo_ta = "Tạo mệnh đề kèm đáp án, người tham gia và lượt đầu trong một giao dịch qua create_full_proposition; op_id là ID mệnh đề; trùng câu hỏi trả conflict.state, detail là ID mệnh đề đã có (dùng: E42; P-E41)" }
+prop_create = { loai = "mutation", buoc = 7, mo_ta = "Tạo mệnh đề kèm đáp án, người tham gia và lượt đầu trong một giao dịch qua create_full_proposition; op_id là ID mệnh đề; trùng câu hỏi trả conflict.state, detail là ID mệnh đề đã có; seen_indexes là các đáp án lượt đầu đã thấy, như seen_answer_ids của prop_turn_create (dùng: E42; P-E41, P-G54)" }
 prop_question_set = { loai = "mutation", buoc = 7, mo_ta = "Sửa câu hỏi qua edit_question; trùng câu trả conflict.state kèm ID (dùng: E42; P-E41)" }
 prop_note_set = { loai = "mutation", buoc = 7, mo_ta = "Sửa ghi chú qua edit_note, rỗng là xóa (dùng: E42; P-E41)" }
 prop_archive = { loai = "mutation", buoc = 7, mo_ta = "Lưu trữ mệnh đề qua set_archived, đóng việc mất cảnh của nó (dùng: E42; P-E41)" }
@@ -284,16 +284,16 @@ prop_answer_final_set = { loai = "mutation", buoc = 7, mo_ta = "Đặt cả tậ
 prop_answer_remove = { loai = "mutation", buoc = 7, mo_ta = "Bỏ đáp án không lượt nào nhắc tới qua remove_answer; đang dùng thì conflict.state (dùng: E42; P-E41)" }
 prop_participant_add = { loai = "mutation", buoc = 7, mo_ta = "Thêm một người ở một vai qua add_participant (dùng: E42; P-E41)" }
 prop_participant_remove = { loai = "mutation", buoc = 7, mo_ta = "Bỏ một vai của một người qua remove_participant (dùng: E42; P-E41)" }
-prop_turn_list = { loai = "query", buoc = 7, mo_ta = "Mọi lượt theo thứ tự kể qua list_turns, gồm lượt đang tắt và mất cảnh; stored_place là chỗ đang lưu, có cả khi Timeline tắt, chỉ để gửi lại (dùng: E42; P-E41)" }
-prop_turn_create = { loai = "mutation", buoc = 7, mo_ta = "Tạo lượt qua create_turn; op_id là ID lượt; một chỗ nhận nhiều việc (dùng: E42; P-E41)" }
-prop_turn_update = { loai = "mutation", buoc = 7, mo_ta = "Ghi lại đủ bộ trường của lượt qua update_turn; sort tùy chọn, Hoàn tác một lần dời gửi cả chỗ cũ lẫn sort cũ (dùng: E42; P-E41)" }
-prop_turn_remove = { loai = "mutation", buoc = 7, mo_ta = "Xóa hẳn lượt và đóng việc mất cảnh qua remove_turn; Res trả trọn lượt để Hoàn tác, trống khi gửi lại (dùng: E42; P-E41)" }
-prop_turn_restore = { loai = "mutation", buoc = 7, mo_ta = "Đặt lại nguyên hàng của lượt đã xóa qua restore_turn, chỉ để Hoàn tác (dùng: E42; P-E41)" }
+prop_turn_list = { loai = "query", buoc = 7, mo_ta = "Mọi lượt theo thứ tự kể qua list_turns, gồm lượt đang tắt và mất cảnh; stored_place là chỗ đang lưu, có cả khi Timeline tắt, chỉ để gửi lại; seen_answers rỗng là thấy đủ (dùng: E42; P-E41, P-G54)" }
+prop_turn_create = { loai = "mutation", buoc = 7, mo_ta = "Tạo lượt qua create_turn; op_id là ID lượt; một chỗ nhận nhiều việc; seen_answer_ids là các đáp án đã thấy, chỉ ở Chứng kiến và Bằng chứng, vắng hay rỗng là thấy đủ mọi đáp án cuối, sai thì input.invalid (dùng: E42; P-E41, P-G54)" }
+prop_turn_update = { loai = "mutation", buoc = 7, mo_ta = "Ghi lại đủ bộ trường của lượt qua update_turn; sort tùy chọn, Hoàn tác một lần dời gửi cả chỗ cũ lẫn sort cũ; seen_answer_ids như prop_turn_create, vắng thì thành thấy đủ nên dời lượt phải gửi lại (dùng: E42; P-E41, P-G54)" }
+prop_turn_remove = { loai = "mutation", buoc = 7, mo_ta = "Xóa hẳn lượt và đóng việc mất cảnh qua remove_turn; Res trả trọn lượt, gồm seen_answers, để Hoàn tác, trống khi gửi lại (dùng: E42; P-E41, P-G54)" }
+prop_turn_restore = { loai = "mutation", buoc = 7, mo_ta = "Đặt lại nguyên hàng của lượt đã xóa, gồm seen_answers, qua restore_turn, chỉ để Hoàn tác (dùng: E42; P-E41, P-G54)" }
 prop_turn_hidden_set = { loai = "mutation", buoc = 7, mo_ta = "Tắt hoặc bật lượt qua set_turn_hidden (dùng: E42; P-E41)" }
 prop_orphan_hidden_set = { loai = "mutation", buoc = 7, mo_ta = "Ẩn hoặc hiện lượt mất cảnh qua set_orphan_hidden (dùng: E42; P-E41)" }
 prop_chapter_turns_count = { loai = "query", buoc = 7, mo_ta = "Số lượt mệnh đề mất chỗ nếu cất một Chương hoặc một Quyển lúc này (đúng một trong hai), và số lượt sẽ thành việc mới ở Cần xử lý; công cụ tắt trả 0, Truyện đang ở Lưu trữ trả notfound.archived. Chỉ để hỏi trước ở hộp cất (dùng: E42)" }
 prop_turn_order_set = { loai = "mutation", buoc = 7, mo_ta = "Đặt thứ tự mọi việc trong một chỗ qua reorder_turns; chỗ lấy từ stored_place (dùng: E42; P-E41)" }
-prop_table_get = { loai = "query", buoc = 7, mo_ta = "Bảng câu trả lời theo người và theo bước kể qua answer_table (dùng: E42; P-E41)" }
+prop_table_get = { loai = "query", buoc = 7, mo_ta = "Bảng câu trả lời theo người và theo bước kể qua answer_table; mỗi ô có held là điều đại diện, beliefs là mọi điều đang giữ, known_count và total_count là số đáp án cuối đã biết trên tổng số (dùng: E42; P-E41, P-G54)" }
 prop_closing_get = { loai = "query", buoc = 7, mo_ta = "Trạng thái đóng qua closing_state: chỗ, kiểu, lượt không tính, lý do cần mở lại; null khi đang mở (dùng: E42; P-E41)" }
 prop_closing_suggest = { loai = "query", buoc = 7, mo_ta = "Gợi ý đóng tại một chỗ qua suggest_closing, không ghi gì (dùng: E42; P-E41)" }
 prop_close = { loai = "mutation", buoc = 7, mo_ta = "Đóng tại một chỗ qua close_proposition; Res trả bản ghi sau thao tác (dùng: E42; P-E41)" }

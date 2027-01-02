@@ -88,15 +88,16 @@
     <ul class="people">
       {#each people.slice(0, MAX_PEOPLE) as person (person)}
         {@const verdict = summary.verdicts.get(person)}
+        {@const score = summary.scores?.get(person)}
         <li data-tone={verdict ? verdictTone({ verdict }) : "none"}>
           {#if verdict}
             <span
               class="sign"
               role="img"
-              aria-label={verdictLabel({ verdict })}
+              aria-label={verdictLabel({ verdict, score })}
               title={t("propositions.row.person", {
                 name: personName(board, person),
-                verdict: verdictLabel({ verdict }),
+                verdict: verdictLabel({ verdict, score }),
               })}
             >
               {verdictSign({ verdict })}

@@ -24,6 +24,14 @@ pub struct LatestTurn {
     pub before_story: bool,
 }
 
+/// Nhãn của một người tại chỗ tính.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Mark {
+    pub who: TurnSubject,
+    pub verdict: Verdict,
+    pub score: Score,
+}
+
 /// Một dòng của danh sách. Phần lượt chỉ tính lượt đang bật và không mất cảnh, trong cả truyện.
 #[derive(Debug, PartialEq, Eq)]
 pub struct PropositionSummary {
@@ -38,7 +46,7 @@ pub struct PropositionSummary {
     pub latest: Option<LatestTurn>,
     /// Nhãn từng người tại chỗ tính, theo thứ tự cột của bảng. Bỏ người chưa biết có câu hỏi.
     /// Trống khi mệnh đề bắt đầu sau chỗ tính.
-    pub marks: Vec<(TurnSubject, Verdict)>,
+    pub marks: Vec<Mark>,
 }
 
 /// Như [`list_propositions`], thêm phần tóm tắt và dấu. Dấu và `Filter::standing` tính tại `at`,
@@ -93,8 +101,12 @@ pub fn list_summaries<'a>(
                 .people
                 .into_iter()
                 .zip(board.standing)
-                .map(|(who, cell)| (who, cell.verdict))
-                .filter(|(_, verdict)| *verdict != Verdict::Unaware)
+                .map(|(who, cell)| Mark {
+                    who,
+                    verdict: cell.verdict,
+                    score: cell.score,
+                })
+                .filter(|mark| mark.verdict != Verdict::Unaware)
                 .collect();
         } else if f.standing.is_some() {
             continue;

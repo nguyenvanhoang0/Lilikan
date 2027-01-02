@@ -33,14 +33,45 @@ impl From<prop::Held> for PropHeld {
     }
 }
 
+/// Một điều đang giữ.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct PropBelief {
+    /// ID đáp án.
+    pub answer_id: Uuid,
+    /// Giữ «Không phải X».
+    pub negated: bool,
+    /// Mức tin.
+    pub level: PropLevel,
+    /// Căn cứ.
+    pub basis: PropBasis,
+}
+
+impl From<prop::Belief> for PropBelief {
+    fn from(b: prop::Belief) -> Self {
+        Self {
+            answer_id: b.answer.answer_id,
+            negated: b.answer.negated,
+            level: b.level.into(),
+            basis: b.basis.into(),
+        }
+    }
+}
+
 /// Một ô của bảng: một người sau một bước kể.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct PropCell {
     /// Nhãn của ô.
     pub verdict: PropVerdict,
-    /// Điều đang giữ trong lòng.
+    /// Điều đang giữ trong lòng, là điều đại diện khi giữ nhiều điều.
     pub held: PropHeld,
+    /// Mọi điều đang giữ, theo thứ tự nhận. Khi `held` là `truth` thì chỉ gồm điều giữ thêm.
+    pub beliefs: Vec<PropBelief>,
+    /// Số đáp án cuối đã biết, 0 khi chỉ biết ai không phải.
+    pub known_count: usize,
+    /// Số đáp án cuối của mệnh đề.
+    pub total_count: usize,
     /// Mức tin, vắng khi chưa giữ điều gì.
     #[serde(skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
@@ -49,7 +80,7 @@ pub struct PropCell {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub basis: Option<PropBasis>,
-    /// Điều thể hiện ra, chỉ có khi khác `held`.
+    /// Điều thể hiện ra, chỉ có khi khác điều đang giữ.
     #[serde(skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub shown: Option<PropHeld>,
@@ -130,9 +161,12 @@ pub fn prop_table_get(
                     .map(|cell| PropCell {
                         verdict: cell.verdict.into(),
                         held: cell.held.into(),
+                        beliefs: cell.beliefs.into_iter().map(Into::into).collect(),
+                        known_count: cell.score.known,
+                        total_count: cell.score.total,
                         level: cell.level.map(Into::into),
                         basis: cell.basis.map(Into::into),
-                        shown: (cell.shown != cell.held).then(|| cell.shown.into()),
+                        shown: cell.pretends.then(|| cell.shown.into()),
                     })
                     .collect(),
             })

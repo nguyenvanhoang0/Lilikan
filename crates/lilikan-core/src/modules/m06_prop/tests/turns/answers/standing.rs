@@ -1,6 +1,6 @@
 //! Nghiệm thu P-K10: lọc danh sách mệnh đề theo người biết đúng, tin sai.
 use super::*;
-use Standing::{Correct, Wrong as Mistook};
+use Standing::{Correct, Partial as Partly, Wrong as Mistook};
 
 fn stands(who: TurnSubject, standing: Standing) -> Filter {
     Filter {
@@ -68,10 +68,8 @@ impl Case {
                 };
                 let verdict = last.cells[column].verdict;
                 match standing {
-                    Correct => matches!(
-                        verdict,
-                        Known | Partial | RightForWrongReason | Doubt(Some(true))
-                    ),
+                    Correct => matches!(verdict, Known | RightForWrongReason),
+                    Partly => matches!(verdict, Partial | Doubt(Some(true))),
                     Mistook => matches!(verdict, Wrong | HardWrong | Doubt(Some(false))),
                 }
             })
@@ -165,12 +163,19 @@ fn goal_matches_reading_every_table() {
     let old = person(c.old);
     let wrong = c.found(open(stands(old, Mistook)));
     let right = c.found(open(stands(old, Correct)));
+    let partly = c.found(open(stands(old, Partly)));
     assert!(wrong.contains(&c.p));
     assert!(right.iter().all(|p| !wrong.contains(p)));
-    // Mỗi kiểu 1 đến 8 có bốn mệnh đề. Tin sai: kiểu 2, 5, 6 và mệnh đề chính.
-    assert_eq!((wrong.len(), right.len()), (13, 16));
+    assert!(
+        partly
+            .iter()
+            .all(|p| !right.contains(p) && !wrong.contains(p))
+    );
+    // Mỗi kiểu 1 đến 8 có bốn mệnh đề. Tin sai: kiểu 2, 5, 6 và mệnh đề chính. Biết một phần
+    // (P-G54 ca 8): kiểu 3, 4.
+    assert_eq!((wrong.len(), right.len(), partly.len()), (13, 8, 8));
     for who in [old, person(c.minh), person(c.mom), Reader] {
-        for standing in [Correct, Mistook] {
+        for standing in [Correct, Partly, Mistook] {
             assert_eq!(
                 c.found(open(stands(who, standing))),
                 c.by_hand(who, standing),
@@ -246,9 +251,9 @@ fn reader_can_be_filtered() {
     assert_eq!(c.sides(untold.id, Reader), (false, false));
 }
 
-// Nghiệm thu P-K10: biết một phần là biết đúng, dù nghe từ lời thật hay lời dối.
+// Nghiệm thu P-G54 ca 8 (đổi P-K10): biết một phần là nhóm riêng, dù nghe từ lời thật hay lời dối.
 #[test]
-fn partial_knowledge_counts_from_truth_and_from_lies() {
+fn partial_knowledge_is_its_own_group() {
     let c = Case::new();
     c.s.create(c.p, &c.s.witness(person(c.lan))).unwrap();
     c.tell(c.lan, c.old, negative(c.d));
@@ -258,7 +263,8 @@ fn partial_knowledge_counts_from_truth_and_from_lies() {
     assert_eq!(table.last(c.old).verdict, Partial);
     assert_eq!(table.last(c.mom).verdict, RightForWrongReason);
     for who in [c.old, c.mom] {
-        assert_eq!(c.sides(c.p, person(who)), (true, false));
+        assert_eq!(c.sides(c.p, person(who)), (false, false));
+        assert!(c.found(stands(person(who), Partly)).contains(&c.p));
     }
 }
 
@@ -270,7 +276,7 @@ fn doubt_agrees_with_still_wrong() {
     c.line(&right, c.lan, c.old, answer(right.right), Reaction::Doubt);
     c.line(&wrong, c.lan, c.old, answer(wrong.wrong), Reaction::Doubt);
     let old = person(c.old);
-    for (p, expected) in [(&right, (true, false)), (&wrong, (false, true))] {
+    for (p, expected) in [(&right, (false, false)), (&wrong, (false, true))] {
         c.close_at(p.id, c.s.chapters[2], c.s.s22_2);
         assert_eq!(c.sides(p.id, old), expected);
         let state =

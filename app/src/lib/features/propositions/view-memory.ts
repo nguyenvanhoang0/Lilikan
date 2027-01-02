@@ -41,6 +41,7 @@ export function rememberedView(
         oneOf<Filters["role"]>(saved.role, [
           "any",
           "right",
+          "partial",
           "wrong",
           "speak",
         ]) ?? NO_FILTERS.role,

@@ -39,6 +39,10 @@ answer: PropSpokenAnswer | null,
  */
 implication: PropImplication | null, 
 /**
+ * Các đáp án đã thấy, chỉ ở Chứng kiến và Bằng chứng. Vắng hay rỗng là thấy đủ mọi đáp án cuối.
+ */
+seen_answer_ids?: Array<string>, 
+/**
  * Câu đã nói, rỗng là không có.
  */
 quote: string, };

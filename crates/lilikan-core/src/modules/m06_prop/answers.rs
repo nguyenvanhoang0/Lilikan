@@ -1,7 +1,8 @@
-//! Tính lại bảng câu trả lời theo P-M67 trong ảnh chụp của bên gọi.
+//! Tính lại bảng câu trả lời theo P-M67 trong ảnh chụp của bên gọi. Một người giữ nhiều điều cùng
+//! lúc theo P-G54, xem [`mind`].
 use super::*;
 
-/// Điều đang giữ. Sự thật theo toàn bộ đáp án cuối hiện hành.
+/// Điều đại diện của một ô. Sự thật theo toàn bộ đáp án cuối hiện hành.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Held {
     Unknown,
@@ -32,6 +33,8 @@ pub enum Verdict {
     Doubt(Option<bool>),
     Undetermined,
     RightForWrongReason,
+    /// Chỉ biết ai không phải, hoặc mới biết một số trong nhiều đáp án cuối, kể cả khi còn tin sai
+    /// thêm một người.
     Partial,
     Known,
     HardWrong,
@@ -55,14 +58,39 @@ pub enum Implied {
     Deceptive,
     Unintentional,
 }
-/// Trạng thái một người sau bước kể, tách tin thật và điều thể hiện.
+/// Một điều đang giữ, có mức và căn cứ riêng.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Belief {
+    pub answer: SpokenAnswer,
+    pub level: Level,
+    pub basis: Basis,
+}
+/// Số đáp án cuối mà một người đang giữ chắc.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Score {
+    /// Số đáp án cuối đã biết. Chỉ biết ai không phải thì là 0.
+    pub known: usize,
+    /// Phần của `known` không đến từ lời dối.
+    pub sound: usize,
+    /// Số đáp án cuối của mệnh đề.
+    pub total: usize,
+    /// Còn tin thêm một người không phải đáp án cuối.
+    pub astray: bool,
+}
+/// Trạng thái một người sau bước kể, tách tin thật và điều thể hiện.
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Cell {
     pub verdict: Verdict,
+    /// Điều đại diện khi người đó giữ nhiều điều, xem `beliefs`.
     pub held: Held,
     pub level: Option<Level>,
     pub basis: Option<Basis>,
     pub shown: Held,
+    /// Điều thể hiện khác điều tin.
+    pub pretends: bool,
+    pub score: Score,
+    /// Mọi điều đang giữ, theo thứ tự nhận. Khi `held` là sự thật thì chỉ gồm điều giữ thêm.
+    pub beliefs: Vec<Belief>,
 }
 /// Mỗi người nói có nhãn riêng, kể cả khi có nhiều người nói cùng lượt.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -86,6 +114,10 @@ pub struct AnswerTable {
 }
 
 mod load;
+mod mind;
+#[cfg(test)]
+mod single_final;
+use mind::{Claim, Mind, correct};
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
 /// Đọc trong cùng giao dịch, kể cả khi mệnh đề đang lưu trữ.
@@ -149,114 +181,78 @@ struct Event {
     sort: i64,
     incoming: bool,
     kind: TurnKind,
-    spoken: Held,
+    spoken: Claim,
     from: Vec<TurnSubject>,
     to: Vec<Recipient>,
 }
 
-impl Held {
-    fn correct(self, truth: &Truth) -> Option<bool> {
-        if truth.is_empty() {
-            return None;
-        }
-        match self {
-            Self::Unknown => None,
-            Self::Truth => Some(true),
-            Self::Answer(a) => Some(truth.contains(&a.answer_id) != a.negated),
-        }
-    }
-    fn consistent(self, spoken: Self, truth: &Truth) -> bool {
-        match (self, spoken) {
-            (Self::Truth, _) => spoken.correct(truth) == Some(true),
-            // Chỉ suy từ Y ra «không phải X». Chiều ngược lại vẫn là đoán.
-            (Self::Answer(h), Self::Answer(s)) => {
-                h == s
-                    || (!h.negated && s.negated && h.answer_id != s.answer_id && truth.len() <= 1)
-            }
-            _ => false,
-        }
-    }
-    fn classify(self, spoken: Self, truth: &Truth) -> StatementKind {
-        use StatementKind::*;
-        let right = spoken.correct(truth);
-        if self == Self::Truth && right.is_none() {
-            return Unclassified;
-        }
-        let guess = matches!((self,spoken),(Self::Answer(h),Self::Answer(s)) if h.negated && h.answer_id!=s.answer_id);
-        if self == Self::Unknown || guess {
-            match right {
-                Some(true) => GuessRight,
-                Some(false) => GuessWrong,
-                None => Unfounded,
-            }
-        } else if self.consistent(spoken, truth) {
-            if right == Some(false) {
-                Mistaken
-            } else {
-                Honest
-            }
-        } else if right == Some(true) {
-            LuckyLie
-        } else {
-            Lie
-        }
+impl Event {
+    /// Lời sai so với đáp án cuối. Chứng kiến, Bằng chứng không phải lời nói.
+    fn is_false(&self, truth: &Truth) -> bool {
+        self.spoken.spoken().and_then(|a| correct(a, truth)) == Some(false)
     }
 }
 
-impl Cell {
-    const EMPTY: Self = Self {
-        verdict: Verdict::Unknown,
-        held: Held::Unknown,
-        level: None,
-        basis: None,
-        shown: Held::Unknown,
-    };
-    fn update(&mut self, held: Held, level: Level, basis: Basis) {
-        if self.held != held || level == Level::Know {
-            self.shown = held;
-        }
-        self.held = held;
-        self.level = Some(level);
-        self.basis = Some(basis);
+impl Score {
+    /// Biết đủ mọi đáp án cuối và không tin thêm ai.
+    pub(super) fn is_complete(self) -> bool {
+        self.total > 0 && self.known == self.total && !self.astray
     }
-    fn snapshot(mut self, truth: &Truth) -> Self {
-        use Verdict::*;
-        self.verdict = match (self.held, self.level, self.held.correct(truth)) {
-            (Held::Unknown, _, _) => Unknown,
-            (_, Some(Level::Doubt), right) => Doubt(right),
-            (_, _, None) => Undetermined,
-            (_, _, Some(true)) if self.basis == Some(Basis::HeardLie) => RightForWrongReason,
-            (Held::Answer(a), _, Some(true)) if a.negated => Partial,
-            (_, _, Some(true)) => Known,
-            (_, Some(Level::Hard), _) => HardWrong,
-            _ => Wrong,
+}
+
+/// Một người giữa hai lượt: điều giữ trong lòng, và điều đang giả vờ nếu có.
+#[derive(Default)]
+struct Person {
+    mind: Mind,
+    mask: Option<SpokenAnswer>,
+    /// Ô của lượt trước, bỏ khi một trong hai phần trên đổi. Đa số lượt không đổi đa số người.
+    cell: Option<Cell>,
+}
+
+impl Person {
+    /// Điều giữ đổi thì thể hiện đổi theo, tới lượt Giả vờ kế tiếp (P-M67 Bất biến 7).
+    fn learn(&mut self, answer: SpokenAnswer, level: Level, basis: Basis, truth: &Truth) {
+        let before = self.mind.contents(truth);
+        let belief = Belief {
+            answer,
+            level,
+            basis,
         };
-        self
+        self.mind.take(vec![belief], truth);
+        self.cell = None;
+        if self.mind.contents(truth) != before {
+            self.mask = None;
+        }
     }
     fn receive(&mut self, e: &Event, r: &Recipient, basis: Basis, truth: &Truth) {
         use TurnKind::*;
         if matches!(e.kind, Witness | Evidence | Unmask) {
-            self.update(e.spoken, Level::Know, Basis::Witness);
+            self.mind.witness(&e.spoken, truth);
+            self.mask = None;
+            self.cell = None;
             return;
         }
-        if self.level == Some(Level::Hard) {
+        let Some(told) = e.spoken.spoken() else {
+            return;
+        };
+        if self.mind.is_locked() {
             return;
         }
         if e.kind == Propaganda && r.reaction.is_none() && r.subject != TurnSubject::Reader {
-            self.update(e.spoken, Level::Hard, basis);
+            self.learn(told, Level::Hard, basis, truth);
             return;
         }
         match r.reaction.unwrap_or(Reaction::Believe) {
-            Reaction::Believe if !self.held.consistent(e.spoken, truth) => {
-                self.update(e.spoken, Level::Believe, basis)
+            Reaction::Believe if !self.mind.settles(told, truth) => {
+                self.learn(told, Level::Believe, basis, truth)
             }
-            Reaction::Doubt => self.update(e.spoken, Level::Doubt, basis),
+            Reaction::Doubt => self.learn(told, Level::Doubt, basis, truth),
             _ => {}
         }
     }
 }
 
-type State = BTreeMap<TurnSubject, Cell>;
+type State = BTreeMap<TurnSubject, Person>;
 type Intent = BTreeMap<(Uuid, TurnSubject), bool>;
 
 /// Cùng một luật cho hai bước. Bước đầu chỉ giữ tin thật, không cần căn cứ để xét chủ ý.
@@ -265,19 +261,25 @@ fn apply(e: &Event, truth: &Truth, state: &mut State, labels: Option<&Intent>) -
     let mut statements = Vec::new();
     let mut basis = if e.kind == Reveal {
         Basis::Witness
-    } else if e.incoming && e.spoken.correct(truth) == Some(false) {
+    } else if e.incoming && e.is_false(truth) {
         Basis::HeardLie
     } else {
         Basis::Heard
     };
     if !e.incoming {
         for &speaker in &e.from {
-            let cell = state.entry(speaker).or_insert(Cell::EMPTY);
+            let person = state.entry(speaker).or_default();
+            let Some(said) = e.spoken.spoken() else {
+                continue;
+            };
             match e.kind {
-                Pretend => cell.shown = e.spoken,
+                Pretend => {
+                    person.mask = Some(said);
+                    person.cell = None;
+                }
                 Say | Rebut | Propaganda => {
                     if let Some(labels) = labels {
-                        let kind = cell.held.classify(e.spoken, truth);
+                        let kind = person.mind.classify(said, truth);
                         if matches!(
                             kind,
                             StatementKind::Lie
@@ -287,7 +289,7 @@ fn apply(e: &Event, truth: &Truth, state: &mut State, labels: Option<&Intent>) -
                             basis = Basis::HeardLie
                         }
                         let implied = labels.get(&(e.id, speaker)).map(|&knows| {
-                            if knows && e.spoken.correct(truth) != Some(false) {
+                            if knows && !e.is_false(truth) {
                                 Implied::Deceptive
                             } else {
                                 Implied::Unintentional
@@ -299,8 +301,8 @@ fn apply(e: &Event, truth: &Truth, state: &mut State, labels: Option<&Intent>) -
                             implied,
                         });
                     }
-                    if cell.held == Held::Unknown {
-                        cell.update(e.spoken, Level::Believe, Basis::SelfReported);
+                    if person.mind.is_empty() {
+                        person.learn(said, Level::Believe, Basis::SelfReported, truth);
                     }
                 }
                 _ => {}
@@ -311,7 +313,7 @@ fn apply(e: &Event, truth: &Truth, state: &mut State, labels: Option<&Intent>) -
         for r in &e.to {
             state
                 .entry(r.subject)
-                .or_insert(Cell::EMPTY)
+                .or_default()
                 .receive(e, r, basis, truth);
         }
     }
@@ -329,11 +331,9 @@ fn replay(
     for script in others.values() {
         let mut state = State::new();
         for e in &script.events {
-            if e.incoming && e.spoken.correct(&script.truth) == Some(false) {
+            if e.incoming && e.is_false(&script.truth) {
                 for &who in &e.from {
-                    let knows = state.get(&who).is_some_and(|x| {
-                        x.level != Some(Level::Doubt) && x.held.correct(&script.truth) == Some(true)
-                    });
+                    let knows = state.get(&who).is_some_and(|x| x.mind.knows(&script.truth));
                     labels.insert((e.id, who), knows);
                 }
             }
@@ -344,7 +344,7 @@ fn replay(
         .iter()
         .copied()
         .chain([TurnSubject::Reader])
-        .map(|s| (s, Cell::EMPTY))
+        .map(|s| (s, Person::default()))
         .collect();
     let mut seen: BTreeSet<_> = state.keys().copied().collect();
     for e in &main.events {
@@ -356,17 +356,19 @@ fn replay(
         }
     }
     people.push(TurnSubject::Reader);
-    let snapshot = |state: &State| -> Vec<Cell> {
+    let unaware = Cell {
+        verdict: Verdict::Unaware,
+        ..Mind::EMPTY.cell(None, &main.truth)
+    };
+    let snapshot = |state: &mut State| -> Vec<Cell> {
         people
             .iter()
             .map(|who| {
-                state.get(who).map_or(
-                    Cell {
-                        verdict: Verdict::Unaware,
-                        ..Cell::EMPTY
-                    },
-                    |x| x.snapshot(&main.truth),
-                )
+                let Some(Person { mind, mask, cell }) = state.get_mut(who) else {
+                    return unaware.clone();
+                };
+                cell.get_or_insert_with(|| mind.cell(*mask, &main.truth))
+                    .clone()
             })
             .collect()
     };
@@ -376,13 +378,13 @@ fn replay(
         if e.incoming && i + 1 < main.events.len() {
             continue;
         }
-        let cells = snapshot(&state);
+        let cells = snapshot(&mut state);
         steps.push(Step {
             turn_id: (!e.incoming).then_some(e.id),
             statements,
             cells,
         });
     }
-    let standing = snapshot(&state);
+    let standing = snapshot(&mut state);
     (AnswerTable { people, steps }, standing)
 }

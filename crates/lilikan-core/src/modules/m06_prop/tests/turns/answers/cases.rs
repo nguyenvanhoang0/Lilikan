@@ -188,7 +188,7 @@ fn innocent() {
     let q = c.ball();
     assert_eq!(c.read(q).label(1).implied, Some(Implied::Unintentional));
 }
-// Nghiệm thu P-M67: 14.
+// Nghiệm thu P-M67: 14, kỳ vọng đổi theo P-G54 ca 3: Lan chưa biết Minh cũng là đáp án.
 #[test]
 fn multiple_finals() {
     let c = Case::new();
@@ -197,7 +197,7 @@ fn multiple_finals() {
     c.mark(c.m, true);
     c.tell(c.worker, c.lan, answer(c.d));
     c.tell(c.lan, c.old, negative(c.m));
-    assert_eq!(c.table().label(1).kind, Lie);
+    assert_eq!(c.table().label(1).kind, Mistaken);
 }
 // Nghiệm thu P-M67: 15.
 #[test]

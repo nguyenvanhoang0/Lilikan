@@ -34,12 +34,33 @@ export type Verdict =
   | "hard_wrong"
   | "wrong";
 
+export type Level = "know" | "believe" | "doubt" | "hard";
+export type Basis = "witness" | "heard" | "heard_lie" | "self_reported";
+
+// Một điều đang giữ, có mức và căn cứ riêng (phiếu P-G54).
+export interface Belief extends SpokenAnswer {
+  readonly level: Level;
+  readonly basis: Basis;
+}
+
+// Số đáp án cuối đã biết trên tổng số.
+export interface Score {
+  readonly known: number;
+  readonly total: number;
+}
+
 export interface Cell {
   readonly verdict: Verdict;
+  // Điều đại diện khi giữ nhiều điều.
   readonly held: Held;
-  readonly level: "know" | "believe" | "doubt" | "hard" | null;
-  readonly basis: "witness" | "heard" | "heard_lie" | "self_reported" | null;
+  readonly level: Level | null;
+  readonly basis: Basis | null;
   readonly shown: Held;
+  // Mọi điều đang giữ; khi `held` là sự thật thì chỉ gồm điều giữ thêm. Vắng ở bản mẫu: chỉ có `held`.
+  readonly beliefs?: readonly Belief[];
+  readonly score?: Score;
+  // Ngoài mặt khác trong lòng. Vắng ở bản mẫu: so `shown` với `held`.
+  readonly pretends?: boolean;
 }
 
 export type StatementKind =
@@ -114,6 +135,8 @@ export interface TurnFields {
   readonly to: readonly Recipient[];
   readonly answer: SpokenAnswer | null;
   readonly implication: Implication | null;
+  // Các đáp án đã thấy ở lượt chứng kiến. Vắng là thấy đủ mọi đáp án cuối.
+  readonly seen?: readonly string[];
 }
 
 export interface Turn extends TurnFields {
@@ -227,6 +250,7 @@ export interface Summary {
   readonly speakers: ReadonlySet<string>;
   // Nhãn từng người ở chỗ đang tính tới.
   readonly verdicts: ReadonlyMap<string, Verdict>;
+  readonly scores?: ReadonlyMap<string, Score>;
 }
 
 export interface PropositionView extends Proposition {
@@ -273,7 +297,7 @@ export interface Board {
   readonly shared?: readonly Person[];
   // Riêng các nhân vật trong số đó, cho ô chọn người.
   readonly shared_people?: readonly Person[];
-  // Mệnh đề mà lõi trả cho vai «biết đúng» hay «tin sai» của người đang lọc. Vắng: bản mẫu tự xét.
+  // Mệnh đề mà lõi trả cho vai «biết đúng», «biết một phần» hay «tin sai» của người đang lọc. Vắng: bản mẫu tự xét.
   readonly standing?: ReadonlySet<string>;
 }
 
@@ -300,12 +324,33 @@ export function sameHeld(left: Held, right: Held): boolean {
   return left.answer_id === right.answer_id && left.negated === right.negated;
 }
 
-function sameCell(left: Cell, right: Cell): boolean {
+const sameBelief = (left: Belief, right: Belief) =>
+  sameHeld(left, right) &&
+  left.level === right.level &&
+  left.basis === right.basis;
+
+// Các điều của `cell` mà trước đó chưa có, hoặc có ở mức hay căn cứ khác.
+const freshBeliefs = (cell: Cell, before: Cell | undefined) =>
+  (cell.beliefs ?? []).filter(
+    (belief) => !before?.beliefs?.some((old) => sameBelief(old, belief)),
+  );
+
+function sameMind(left: Cell, right: Cell): boolean {
   return (
-    verdictCode(left.verdict) === verdictCode(right.verdict) &&
     left.level === right.level &&
     left.basis === right.basis &&
     sameHeld(left.held, right.held) &&
+    left.beliefs?.length === right.beliefs?.length &&
+    freshBeliefs(left, right).length === 0
+  );
+}
+
+function sameCell(left: Cell, right: Cell): boolean {
+  return (
+    verdictCode(left.verdict) === verdictCode(right.verdict) &&
+    left.score?.known === right.score?.known &&
+    left.pretends === right.pretends &&
+    sameMind(left, right) &&
     sameHeld(left.shown, right.shown)
   );
 }
@@ -394,6 +439,8 @@ export function lastReady(columns: readonly Column[]): Column | undefined {
 export interface HistoryEntry {
   readonly column: Column;
   readonly cell: Cell;
+  // Mức và căn cứ của điều vừa nhận, có thể khác điều đại diện của ô.
+  readonly source: Pick<Cell, "level" | "basis">;
   // Chỉ điều thể hiện đổi, tin thật giữ nguyên.
   readonly onlyShown: boolean;
 }
@@ -416,13 +463,15 @@ export function historyOf(
       entries.push({
         column,
         cell,
+        source:
+          cell.held === "truth" && previous?.held !== "truth"
+            ? cell
+            : (freshBeliefs(cell, previous).at(-1) ?? cell),
         // Người đang giả vờ mà thấy bằng chứng cũng chỉ đổi điều thể hiện, nhưng đó không phải lượt giả vờ.
         onlyShown:
           column.turn?.kind === "pretend" &&
           !!previous &&
-          sameHeld(previous.held, cell.held) &&
-          previous.level === cell.level &&
-          previous.basis === cell.basis,
+          sameMind(previous, cell),
       });
     }
     previous = cell;
@@ -430,7 +479,12 @@ export function historyOf(
   return entries;
 }
 
-export type PersonRole = "any" | "right" | "wrong" | "speak";
+// Ba vai do lõi xét theo bảng câu trả lời.
+export type JudgedRole = "right" | "partial" | "wrong";
+export type PersonRole = "any" | JudgedRole | "speak";
+
+export const isJudged = (role: PersonRole): role is JudgedRole =>
+  role === "right" || role === "partial" || role === "wrong";
 export type SortKey = "created" | "latest";
 export type GroupKey = "none" | "status" | "person";
 
@@ -461,13 +515,11 @@ export function isFiltering(filters: Filters): boolean {
   );
 }
 
-const RIGHT: readonly VerdictCode[] = [
-  "known",
-  "partial",
-  "right_for_wrong_reason",
-  "doubt_right",
-];
-const WRONG: readonly VerdictCode[] = ["wrong", "hard_wrong", "doubt_wrong"];
+const JUDGED: Readonly<Record<JudgedRole, readonly VerdictCode[]>> = {
+  right: ["known", "right_for_wrong_reason"],
+  partial: ["partial", "doubt_right"],
+  wrong: ["wrong", "hard_wrong", "doubt_wrong"],
+};
 const SPEAKING: readonly TurnKind[] = ["say", "rebut", "propaganda", "pretend"];
 
 export function summaryOf(proposition: PropositionView): Summary {
@@ -500,7 +552,7 @@ export function summaryOf(proposition: PropositionView): Summary {
   };
 }
 
-// Người của một mệnh đề theo từng vai của câu lọc (A8 mục 2). Chỉ bản mẫu tự xét hai vai «biết đúng», «tin sai»; kho thật
+// Người của một mệnh đề theo từng vai của câu lọc (A8 mục 2). Chỉ bản mẫu tự xét các vai ở `JudgedRole`; kho thật
 // hỏi lõi, xem `Board.standing`.
 function peopleByRole(
   proposition: PropositionView,
@@ -509,7 +561,7 @@ function peopleByRole(
   const { people, speakers, verdicts } = summaryOf(proposition);
   if (role === "any") return people;
   if (role === "speak") return speakers;
-  const wanted = role === "right" ? RIGHT : WRONG;
+  const wanted = JUDGED[role];
   return new Set(
     [...verdicts]
       .filter(([, verdict]) => wanted.includes(verdictCode(verdict)))
@@ -543,8 +595,7 @@ export function filterPropositions(
     if (filters.status !== "all" && statusOf(proposition) !== filters.status) {
       return false;
     }
-    const judged = filters.role === "right" || filters.role === "wrong";
-    if (judged && board.standing) {
+    if (isJudged(filters.role) && board.standing) {
       if (!board.standing.has(proposition.proposition_id)) return false;
     } else {
       const people = peopleByRole(proposition, filters.role);

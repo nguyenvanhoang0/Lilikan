@@ -48,9 +48,7 @@
         "op_id": "@op5",
         "scope_id": "@story",
         "title": "Lan",
-        "type_codes": [
-          "character"
-        ]
+        "type_codes": ["character"]
       },
       "save": {
         "@lan": "profile_id"
@@ -62,9 +60,7 @@
         "op_id": "@op6",
         "scope_id": "@story",
         "title": "Mẹ",
-        "type_codes": [
-          "character"
-        ]
+        "type_codes": ["character"]
       },
       "save": {
         "@me": "profile_id"
@@ -146,9 +142,7 @@
         "op_id": "@op10",
         "context_id": "@context",
         "proposition_id": "@p",
-        "answer_ids": [
-          "@a"
-        ]
+        "answer_ids": ["@a"]
       }
     },
     {
@@ -204,9 +198,7 @@
               "closed": false
             },
             "turn_count": 1,
-            "chapter_ids": [
-              "@c1"
-            ],
+            "chapter_ids": ["@c1"],
             "speakers": [
               {
                 "profile_id": "@lan"
@@ -659,9 +651,7 @@
             "chapter_id": "@c2",
             "scene_id": null,
             "kind": "left_open",
-            "final_answer_ids": [
-              "@a"
-            ]
+            "final_answer_ids": ["@a"]
           }
         }
       },
@@ -699,9 +689,7 @@
       },
       "expect": {
         "closing": {
-          "reopen": [
-            "final_changed"
-          ]
+          "reopen": ["final_changed"]
         }
       }
     },
@@ -808,6 +796,284 @@
           }
         ]
       }
+    },
+    {
+      "command": "prop_create",
+      "req": {
+        "op_id": "@op30",
+        "context_id": "@context",
+        "question": "Những ai đốt ghe?",
+        "note": "",
+        "start": {
+          "before_story": false,
+          "chapter_id": "@c1",
+          "scene_id": null
+        },
+        "answers": [
+          {
+            "text": "Dì Tư",
+            "is_final": true
+          }
+        ],
+        "participants": [
+          {
+            "profile_id": "@me",
+            "role": "witness"
+          }
+        ],
+        "first_turn": null
+      },
+      "save": {
+        "@two": "proposition_id"
+      }
+    },
+    {
+      "command": "prop_answer_add",
+      "req": {
+        "op_id": "@op31",
+        "context_id": "@context",
+        "proposition_id": "@two",
+        "text": "Chú Năm"
+      },
+      "save": {
+        "@nam": "answer_id"
+      }
+    },
+    {
+      "command": "prop_answer_add",
+      "req": {
+        "op_id": "@op32",
+        "context_id": "@context",
+        "proposition_id": "@two",
+        "text": "Cô Ba"
+      },
+      "save": {
+        "@ba": "answer_id"
+      }
+    },
+    {
+      "command": "prop_answer_add",
+      "req": {
+        "op_id": "@op33",
+        "context_id": "@context",
+        "proposition_id": "@two",
+        "text": "Bác Sáu"
+      },
+      "save": {
+        "@sau": "answer_id"
+      }
+    },
+    {
+      "command": "prop_answer_final_set",
+      "req": {
+        "op_id": "@op34",
+        "context_id": "@context",
+        "proposition_id": "@two",
+        "answer_ids": ["@nam", "@ba"]
+      }
+    },
+    {
+      "command": "prop_turn_create",
+      "req": {
+        "op_id": "@op35",
+        "context_id": "@context",
+        "proposition_id": "@two",
+        "turn": {
+          "kind": "witness",
+          "place": {
+            "before_story": false,
+            "chapter_id": "@c1",
+            "scene_id": null
+          },
+          "from": [],
+          "to": [
+            {
+              "subject": {
+                "profile_id": "@me"
+              },
+              "reaction": null
+            }
+          ],
+          "answer": null,
+          "implication": null,
+          "quote": "",
+          "seen_answer_ids": ["@nam"]
+        }
+      },
+      "save": {
+        "@w": "turn_id"
+      }
+    },
+    {
+      "command": "prop_turn_list",
+      "req": {
+        "context_id": "@context",
+        "proposition_id": "@two"
+      },
+      "expect": {
+        "turns": [
+          {
+            "turn_id": "@w",
+            "answer": null,
+            "seen_answers": [
+              {
+                "answer_id": "@nam",
+                "text": "Chú Năm",
+                "version": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "command": "prop_table_get",
+      "req": {
+        "context_id": "@context",
+        "proposition_id": "@two"
+      },
+      "expect": {
+        "people": [
+          {
+            "profile_id": "@me"
+          },
+          {
+            "profile_id": null
+          }
+        ],
+        "steps": [
+          {
+            "turn_id": "@w",
+            "cells": [
+              {
+                "verdict": "partial",
+                "held": {
+                  "kind": "answer",
+                  "answer_id": "@nam",
+                  "negated": false
+                },
+                "beliefs": [
+                  {
+                    "answer_id": "@nam",
+                    "negated": false,
+                    "level": "know",
+                    "basis": "witness"
+                  }
+                ],
+                "known_count": 1,
+                "total_count": 2,
+                "level": "know",
+                "basis": "witness",
+                "shown": "@absent"
+              },
+              {
+                "verdict": "unknown",
+                "held": {
+                  "kind": "unknown"
+                },
+                "beliefs": [],
+                "known_count": 0,
+                "total_count": 2
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "command": "prop_list",
+      "req": {
+        "context_id": "@context",
+        "standing": {
+          "subject": {
+            "profile_id": "@me"
+          },
+          "standing": "partial"
+        }
+      },
+      "expect": {
+        "propositions": [
+          {
+            "proposition": {
+              "proposition_id": "@two"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "command": "prop_list",
+      "req": {
+        "context_id": "@context",
+        "standing": {
+          "subject": {
+            "profile_id": "@me"
+          },
+          "standing": "correct"
+        }
+      },
+      "expect": {
+        "propositions": []
+      }
+    },
+    {
+      "command": "prop_closing_suggest",
+      "req": {
+        "context_id": "@context",
+        "proposition_id": "@two",
+        "count_reader": false,
+        "count_lucky": true,
+        "place": {
+          "chapter_id": "@c2",
+          "scene_id": null
+        }
+      },
+      "expect": {
+        "suggestion": {
+          "state": "close",
+          "kind": "partial"
+        }
+      }
+    },
+    {
+      "command": "prop_answer_remove",
+      "req": {
+        "op_id": "@op36",
+        "context_id": "@context",
+        "proposition_id": "@two",
+        "answer_id": "@nam"
+      },
+      "error": "conflict.state"
+    },
+    {
+      "command": "prop_turn_create",
+      "req": {
+        "op_id": "@op37",
+        "context_id": "@context",
+        "proposition_id": "@two",
+        "turn": {
+          "kind": "witness",
+          "place": {
+            "before_story": false,
+            "chapter_id": "@c1",
+            "scene_id": null
+          },
+          "from": [],
+          "to": [
+            {
+              "subject": {
+                "profile_id": "@me"
+              },
+              "reaction": null
+            }
+          ],
+          "answer": null,
+          "implication": null,
+          "seen_answer_ids": ["@a"],
+          "quote": ""
+        }
+      },
+      "error": "input.invalid"
     }
   ]
 }

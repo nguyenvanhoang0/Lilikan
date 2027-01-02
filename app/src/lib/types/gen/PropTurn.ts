@@ -52,6 +52,10 @@ answer_negated: boolean,
  */
 implication: PropRecordedImplication | null, 
 /**
+ * Các đáp án đã thấy ở Chứng kiến, Bằng chứng. Rỗng là thấy đủ mọi đáp án cuối.
+ */
+seen_answers: Array<PropRecordedAnswer>, 
+/**
  * Câu đã nói.
  */
 quote: string, 

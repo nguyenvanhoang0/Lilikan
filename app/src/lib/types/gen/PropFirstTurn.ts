@@ -39,6 +39,11 @@ answer: PropFirstAnswer | null,
  */
 implication: PropImplication | null, 
 /**
+ * Các đáp án đã thấy, số thứ tự như `PropFirstAnswer::index`. Chỉ ở Chứng kiến và Bằng chứng;
+ * vắng hay rỗng là thấy đủ mọi đáp án cuối.
+ */
+seen_indexes?: Array<number>, 
+/**
  * Câu đã nói, rỗng là không có.
  */
 quote: string, };
